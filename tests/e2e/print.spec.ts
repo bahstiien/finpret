@@ -15,7 +15,7 @@ test("la vue imprimable tient sur une page A4", async ({ page }) => {
   await page.goto("/semaine");
   await page.getByRole("button", { name: "Plus d'actions" }).click();
   await page.getByRole("link", { name: "Imprimer la semaine" }).click();
-  await expect(page).toHaveURL(/\/app\/print\?week=/);
+  await expect(page).toHaveURL(/\/imprimer\?week=/);
   const sheet = page.getByTestId("print-sheet");
   await expect(sheet).toContainText("Menu de la semaine du");
   await expect(sheet).toContainText("Batch cooking");

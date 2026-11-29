@@ -10,7 +10,7 @@ test.skip(({ isMobile }) => isMobile, "parcours joué sur le projet desktop");
 
 test("une page de l'application demande une connexion", async ({ page }) => {
   await page.goto("/courses");
-  await expect(page).toHaveURL(/\/login\?next=%2Fapp%2Fshopping$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Fcourses$/);
 });
 
 test("le formulaire envoie le lien de connexion", async ({ page }) => {
