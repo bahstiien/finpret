@@ -1188,6 +1188,7 @@ export const fr = {
     timers: {
       label: "Minuteurs",
       ready: (label: string) => `${label} : prêt !`,
+      readyAlone: "Prêt !",
       snooze: "+5 min",
       ok: "OK",
     },
