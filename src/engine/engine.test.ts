@@ -20,7 +20,7 @@ import { ageOn, householdPortions, legacyPortions, mealPd, portionForAge } from 
 import { applyPantryChanges, needs, pantryAfterWeek, totals } from "./quantities";
 import { seededRandom } from "./random";
 import { resolve } from "./season";
-import { buildSession } from "./session";
+import { buildSession, shortAction } from "./session";
 import { DEFAULT_EQUIPMENT, DEFAULT_MENU_SETTINGS, type MenuSettings, type WeekPlan } from "./types";
 import { slotMap, weekendItems } from "./week";
 
@@ -292,9 +292,25 @@ describe("garde-manger, totaux et session", () => {
       equipment: { ...DEFAULT_EQUIPMENT, ovenRacks: 1, burners: 2 },
     });
     expect(beginner.total).toBeGreaterThan(base.total);
+    // Le niveau débutant n'allonge pas les cuissons : mêmes minuteurs.
+    const timers = (s: typeof base) => s.steps.flatMap((x) => (x.timer ? [x.timer.minutes] : [])).sort();
+    expect(timers(beginner)).toEqual(timers(base));
     expect(oneRack.total).toBeGreaterThanOrEqual(base.total);
     expect(base.steps[1]!.name).toBe("Ingrédients de la session");
     expect(base.steps.at(-1)!.name).toBe("Frigo et congélateur");
+  });
+
+  it("action courte d'une étape : la cuisson minutée, sinon le premier geste", () => {
+    expect(
+      shortAction([
+        "Dore le poulet dans 1 c.s. d'huile, ajoute poireaux et pommes de terre. Mijote 25 min, ajoute 200 ml de crème.",
+      ]),
+    ).toBe("Mijote 25 min");
+    expect(shortAction(["Fais fondre l'échalote 3 min.", "Ajoute la crème, puis le saumon. Cuis 5 min à feu doux."])).toBe(
+      "Cuis 5 min à feu doux",
+    );
+    expect(shortAction(["Cuis 250 g de riz à l'eau salée."])).toBe("Cuis 250 g de riz à l'eau salée");
+    expect(shortAction(["Émince 650 g d'échine finement et laisse mariner avec la sauce soja et le miel"])).toHaveLength(48);
   });
 
   it("chaque étape de plat rappelle la recette et les ingrédients à utiliser", () => {
@@ -414,5 +430,19 @@ describe("recette choisie sur un créneau de semaine", () => {
     const r = [...e.mainById.values()].find((x) => !x.freeze && x.fridge < 5);
     if (!r) return;
     expect(canBatch(e, week, "5-dinner", r.id)).toBe(false);
+  });
+});
+
+describe("semaine enregistrée après un changement de régime", () => {
+  it("reste lisible si une de ses recettes est désormais exclue, mais on ne peut plus la choisir", () => {
+    const { week } = generate(4);
+    const banned = Object.keys(LIB.mains.find((m) => m.id === week.groups[0]!.id)!.ing)[0]!;
+    const e = env(4, { diet: { diet: "omnivore", allergens: [], refused: [banned] } });
+    expect(e.mainById.has(week.groups[0]!.id)).toBe(true);
+    expect(e.allowed.has(week.groups[0]!.id)).toBe(false);
+    expect(() => slotMap(e, week)).not.toThrow();
+    const free = (r: { ing: Record<string, number> }) => !(banned in r.ing);
+    const swapIn = LIB.mains.find((m) => !free(m) && !week.groups.some((g) => g.id === m.id))!;
+    expect(replaceDish(e, week, "main", 1, swapIn.id)).toEqual({ ok: false, reason: "wrong_kind" });
   });
 });

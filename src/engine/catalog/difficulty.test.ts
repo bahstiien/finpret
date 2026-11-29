@@ -23,7 +23,8 @@ describe("difficulté des recettes", () => {
   });
 
   it("tout le seed porte un niveau de 1 à 4", () => {
-    const all = [...rawSeed.mains, ...rawSeed.soups, ...rawSeed.simples, ...rawSeed.cakes] as { diff: number }[];
+    // Tableaux typés un à un : l'union des quatre seeds dépasse ce que TypeScript sait représenter.
+    const all = [rawSeed.mains, rawSeed.soups, rawSeed.simples, rawSeed.cakes].flatMap((l) => l as { diff: number }[]);
     for (const r of all) expect([1, 2, 3, 4]).toContain(r.diff);
   });
 });

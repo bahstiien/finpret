@@ -26,9 +26,9 @@ describe("validité du seed (§7.6)", () => {
   });
 
   it("contient les volumes annoncés", () => {
-    expect(Object.keys(seed!.ingredients)).toHaveLength(201);
+    expect(Object.keys(seed!.ingredients)).toHaveLength(203);
     expect(seed!.mains.length + seed!.soups.length + seed!.simples.length).toBe(850);
-    expect(seed!.cakes).toHaveLength(68);
+    expect(seed!.cakes).toHaveLength(170);
     expect(seed!.breakfasts).toHaveLength(39);
   });
 
@@ -46,7 +46,7 @@ describe("lignes du catalogue", () => {
     expect(counts.main).toHaveLength(542);
     expect(counts.soup).toHaveLength(59);
     expect(counts.simple).toHaveLength(249);
-    expect(counts.cake).toHaveLength(68);
+    expect(counts.cake).toHaveLength(170);
     expect(counts.breakfast).toHaveLength(39);
     expect(new Set(rows!.recipes.map((r) => r.id)).size).toBe(rows!.recipes.length);
   });
