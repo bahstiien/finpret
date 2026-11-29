@@ -305,7 +305,8 @@ h3 {
 /* Mode cuisine : pendant une session lancée, la barre d'onglets mobile laisse la place aux actions de l'étape
    (la navigation Précédent / Suivant reste collée en bas). */
 @media (max-width: 899px) {
-  body:has([data-session-live]) .tabbar {
+  body:has([data-session-live]) .tabbar,
+  body:has([data-session-live]) .account-row {
     display: none;
   }
 }
