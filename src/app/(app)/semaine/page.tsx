@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { type CanteenEntry, type MenuMode, MenuScreen, type PickerOption } from "@/components/menu/MenuScreen";
+import {
+  type CanteenEntry,
+  type MenuMode,
+  MenuScreen,
+  type PickerOption,
+} from "@/components/menu/MenuScreen";
 import { canteenDays, duplicateGroups } from "@/engine/canteen";
 import { isRemoved, slotMap } from "@/engine/week";
 import { NoWeek } from "@/components/menu/NoWeek";
@@ -17,7 +22,13 @@ import { addDays, formatLong, timeIn } from "@/lib/dates";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { buildMenuView, canPrepareNext, flagOf } from "@/server/menu-view";
 import { householdCan } from "@/server/entitlements-load";
-import { firstSessionInfo, isFirstSessionFor, syncChecklist, tipForTab, tipsSeen } from "@/server/getting-started";
+import {
+  firstSessionInfo,
+  isFirstSessionFor,
+  syncChecklist,
+  tipForTab,
+  tipsSeen,
+} from "@/server/getting-started";
 import { schoolMenusFor } from "@/server/school-canteen";
 import { getProfile, getUser, requireHousehold, withSession } from "@/server/session";
 import { currentAndNext, engineEnvFor, summarize } from "@/server/weeks";
@@ -183,7 +194,9 @@ export default async function MenuPage({
     const pack = packaging(env, sessionWeek.plan, sessionPm);
     const weekId = sessionWeek.id;
     const [all, seen, sessionSummary] = await Promise.all([
-      withSession((db) => db.selectFrom("shopping_items").select("checked").where("week_id", "=", weekId).execute()),
+      withSession((db) =>
+        db.selectFrom("shopping_items").select("checked").where("week_id", "=", weekId).execute(),
+      ),
       tipsSeen(authUser.id),
       summarize(ctx, sessionWeek.plan, env, level),
     ]);
@@ -206,7 +219,10 @@ export default async function MenuPage({
     checklist && !checklist.dismissed && checklist.state.mode !== "hidden"
       ? {
           mode: checklist.state.mode,
-          done: Object.fromEntries(STEPS.map((k) => [k, checklist.state.steps[k].done])) as Record<StepKey, boolean>,
+          done: Object.fromEntries(STEPS.map((k) => [k, checklist.state.steps[k].done])) as Record<
+            StepKey,
+            boolean
+          >,
           doneCount: checklist.state.doneCount,
           total: checklist.state.total,
           next: checklist.state.next,
@@ -233,6 +249,7 @@ export default async function MenuPage({
         view={view}
         canEdit={canEdit}
         sessionMinutes={row.frozen?.total ?? summary.sessionMinutes}
+        sessionDay={fr.days[(ctx.settings.session.day + 6) % 7]!}
         frozen={!!row.frozen}
         weekendOptions={weekendOptions}
         cakeOptions={cakeOptions}

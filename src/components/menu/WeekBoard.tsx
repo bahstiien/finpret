@@ -160,7 +160,7 @@ function DayCard({
 }
 
 /**
- * Semaine en carrousel de cartes-jours, en lecture (vue « Cette semaine ») : les sept jours défilent à l'horizontale.
+ * Semaine en carrousel de cartes-jours, en lecture (vue « Au jour le jour ») : les sept jours défilent à l'horizontale.
  * Seule la carte du jour sélectionné (aujourd'hui par défaut) porte le programme : consigne, goûter, décongélation
  * et cantine. Toucher un repas ouvre sa recette.
  */

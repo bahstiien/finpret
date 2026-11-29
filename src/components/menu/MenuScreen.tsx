@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { SectionHeader } from "@/components/ui/Layout";
 import { RecipeImage } from "@/components/ui/RecipeImage";
+import { Sheet } from "@/components/ui/Sheet";
 import { dur } from "@/engine/format";
 import { fr } from "@/i18n/fr";
 import { formatShort } from "@/lib/dates";
@@ -88,9 +89,10 @@ type Sheet =
   | { kind: "weekend"; key: string; batch?: "add" | "restore" }
   | { kind: "cake" }
   | { kind: "recipe"; recipeId: string }
+  | { kind: "regenerate" }
   | null;
 
-/** « Cette semaine » : lecture du jour (carrousel) ; « Organiser » : grille des repas et plats à changer. */
+/** « Au jour le jour » : lecture du jour (carrousel) ; « Organiser » : grille des repas et plats à changer. */
 export type MenuMode = "eat" | "prep";
 
 export function MenuScreen({
@@ -99,6 +101,7 @@ export function MenuScreen({
   canEdit,
   frozen = false,
   sessionMinutes,
+  sessionDay,
   weekendOptions,
   cakeOptions,
   shortcuts,
@@ -116,6 +119,8 @@ export function MenuScreen({
   /** Session lancée : la semaine est figée, ses boutons de modification disparaissent. */
   frozen?: boolean;
   sessionMinutes: number;
+  /** Jour de session du foyer (« dimanche », « samedi »…), réglable. */
+  sessionDay: string;
   weekendOptions: PickerOption[];
   cakeOptions: PickerOption[];
   shortcuts: { family: { a: number; c: number }; adults: { a: number; c: number } };
@@ -197,14 +202,15 @@ export function MenuScreen({
           {t.prepareNext}
         </Button>
       </Card>
-    ) : (
+    ) : frozen ? null : (
+      // Session déjà lancée : l'inviter à la lancer n'a plus de sens (le minuteur et l'onglet Session restent).
       <Card
         tone="peach"
         className="flex flex-wrap items-center justify-between gap-4"
         data-testid="week-summary"
       >
         <div className="flex flex-col gap-1.5">
-          <p className="t-kicker">{t.sessionBanner.kicker}</p>
+          <p className="t-kicker">{t.sessionBanner.kicker(sessionDay)}</p>
           <p className="t-2">{t.sessionBanner.title(dur(sessionMinutes))}</p>
         </div>
         <LinkButton href="/session" size="lg">
@@ -245,13 +251,7 @@ export function MenuScreen({
           )}
           <MoreMenu
             printHref={`/imprimer?week=${view.start}`}
-            onRegenerate={
-              editable
-                ? () => {
-                    if (window.confirm(t.regenerateConfirm)) run(() => prepareWeekAction(view.start));
-                  }
-                : null
-            }
+            onRegenerate={editable ? () => setSheet({ kind: "regenerate" }) : null}
             settings={canEdit}
           />
         </div>
@@ -277,9 +277,7 @@ export function MenuScreen({
               variant="outline"
               size="sm"
               disabled={pending}
-              onClick={() =>
-                run(() => swapDish(view.weekId, a.dinner!.kind as SwapKind, a.dinner!.index))
-              }
+              onClick={() => run(() => swapDish(view.weekId, a.dinner!.kind as SwapKind, a.dinner!.index))}
             >
               {t.change}
             </Button>
@@ -435,6 +433,26 @@ export function MenuScreen({
           current={view.cake?.id ?? null}
           onClose={() => setSheet(null)}
         />
+      )}
+      {sheet?.kind === "regenerate" && (
+        <Sheet open onClose={() => setSheet(null)} title={t.regenerateConfirm.title}>
+          <p className="t-ui">{t.regenerateConfirm.body}</p>
+          <Button
+            type="button"
+            disabled={pending}
+            onClick={() =>
+              run(
+                () => prepareWeekAction(view.start),
+                () => setSheet(null),
+              )
+            }
+          >
+            {t.regenerateConfirm.go}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => setSheet(null)}>
+            {t.regenerateConfirm.cancel}
+          </Button>
+        </Sheet>
       )}
     </>
   );
