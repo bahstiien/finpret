@@ -30,8 +30,9 @@ test("premier menu après l'onboarding (§5)", async ({ page }) => {
   await expect(page).toHaveURL(/\/semaine$/);
   await expect(page.getByTestId("week-title")).toContainText("Semaine du");
   await expect(page.getByTestId("summary-meals")).toHaveText("10");
-  // Nouveau foyer : la checklist tient lieu de carte d'action (le bandeau de session revient après).
-  await expect(page.getByTestId("checklist")).toBeVisible();
+  // Nouveau foyer : une seule carte d'action, la checklist, ou la Tile de première session la veille et le jour
+  // de la session (dimanche par défaut, voir getting-started.spec.ts). Le bandeau de session revient après.
+  await expect(page.getByTestId("checklist").or(page.getByTestId("prep-tile"))).toHaveCount(1);
   await expect(page.getByTestId("week-summary")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Changer / }).first()).toBeVisible();
   await expect(page.getByTestId("dishes").getByRole("listitem")).toHaveCount(5); // 4 plats et la soupe
