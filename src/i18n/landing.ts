@@ -19,7 +19,7 @@ export const landingExample = {
   portions: 26.25,
   /** Durée estimée par l'application (minutes) : niveau « à l'aise », puis niveau « débutant » (+20 % par étape). */
   sessionMinutes: 163,
-  beginnerMinutes: 184,
+  beginnerMinutes: 167,
   /** Fourchette des estimations sur 24 semaines générées pour ce foyer (4 dates × 6 graines). */
   rangeMinutes: [130, 232],
   boxes: 10,

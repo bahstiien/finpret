@@ -2,7 +2,7 @@ import "server-only";
 import { effectiveLevel } from "@/engine/first-session";
 import { snapshotPortions, type FrozenWeek } from "@/engine/frozen";
 import { totals } from "@/engine/quantities";
-import { buildSession } from "@/engine/session";
+import { buildSession, shortAction } from "@/engine/session";
 import { toEquipment } from "@/lib/settings";
 import { firstSessionInfo, isFirstSessionFor } from "@/server/getting-started";
 import { type HouseholdContext, portionModelFor, type WeekRow } from "@/server/household-context";
@@ -22,7 +22,9 @@ export async function weekSession(ctx: HouseholdContext, week: WeekRow) {
     setting: ctx.settings.session.level,
   });
   if (week.frozen) {
-    return { first, firstWeek, level, steps: week.frozen.steps, total: week.frozen.total };
+    // Étapes figées avant l'ajout de `action` : on la déduit des tâches enregistrées.
+    const steps = week.frozen.steps.map((s) => (s.recipe && !s.action ? { ...s, action: shortAction(s.tasks) } : s));
+    return { first, firstWeek, level, steps, total: week.frozen.total };
   }
   const env = await engineEnvFor(ctx);
   const pm = portionModelFor(ctx, week.plan.start);

@@ -93,7 +93,7 @@ export const gettingStartedFr = {
     levelLabel: "Niveau de la première session",
     beginner: "Débutant",
     confident: "À l'aise",
-    levelHint: "Débutant ajoute 20 % de marge à chaque étape, pour cuisiner sans courir.",
+    levelHint: "Débutant ajoute 20 % de temps de préparation à chaque étape (les cuissons ne changent pas), pour cuisiner sans courir.",
     ok: "C'est noté",
     session: "Voir ma session",
     move: "Décaler la session",
@@ -103,7 +103,7 @@ export const gettingStartedFr = {
     levelLabel: "Niveau de cette session",
     beginner: "Débutant",
     confident: "À l'aise",
-    levelHint: "Débutant ajoute 20 % de marge à chaque étape.",
+    levelHint: "Débutant ajoute 20 % de temps de préparation à chaque étape (les cuissons ne changent pas).",
     tips: {
       fs_wake: "Ton écran reste allumé pendant la session : pas besoin de le toucher pour qu'il ne s'éteigne pas.",
       fs_timers:
