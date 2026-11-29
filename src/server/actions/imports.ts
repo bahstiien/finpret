@@ -22,7 +22,7 @@ const t = fr.recipeImport;
 
 async function editor() {
   if (!FEATURES.recipeImport) return null;
-  const { household } = await requireHousehold("/app/discover/import");
+  const { household } = await requireHousehold("/decouvrir/import");
   return household.role === "viewer" ? null : household;
 }
 
@@ -238,7 +238,7 @@ export async function saveImport(input: {
           .execute();
     });
   }
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { id, message: editId ? t.updated : t.saved } };
 }
 
@@ -257,6 +257,6 @@ export async function deleteImportedRecipe(id: string): Promise<ActionResult<{ m
       .execute(),
   ).catch(() => []);
   if (!data.length) return { ok: false, error: fr.errors.forbidden };
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: fr.discover.removed } };
 }

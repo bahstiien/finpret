@@ -73,7 +73,7 @@ export function SessionDoneBanner({ weekId }: { weekId: string }) {
           <span className="t-ui">{stamp.label}</span>
         </p>
       )}
-      <Link href="/app/progress?from=session" className="lnk min-h-11 content-center self-start">
+      <Link href="/progres?from=session" className="lnk min-h-11 content-center self-start">
         {t.title}
       </Link>
     </section>
@@ -95,7 +95,7 @@ function FirstRecapCard({ recap }: { recap: NonNullable<SessionDoneResult["recap
         <p>{recap.consigne.monday ? t.monday(recap.consigne.text) : t.next(recap.consigne.day, recap.consigne.text)}</p>
       )}
       <p>{t.closing}</p>
-      <LinkButton href="/app" className="self-start">
+      <LinkButton href="/semaine" className="self-start">
         {t.cta}
       </LinkButton>
     </section>

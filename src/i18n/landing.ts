@@ -19,7 +19,7 @@ export const landingExample = {
   portions: 26.25,
   /** Durée estimée par l'application (minutes) : niveau « à l'aise », puis niveau « débutant » (+20 % par étape). */
   sessionMinutes: 163,
-  beginnerMinutes: 184,
+  beginnerMinutes: 167,
   /** Fourchette des estimations sur 24 semaines générées pour ce foyer (4 dates × 6 graines). */
   rangeMinutes: [130, 232],
   boxes: 10,
@@ -237,7 +237,7 @@ export const landingV2 = {
     label: "Le catalogue",
     items: [
       { n: "800+", label: "recettes de repas" },
-      { n: "60+", label: "goûters" },
+      { n: "100+", label: "goûters" },
       { n: "30+", label: "petits-déjeuners" },
     ],
     season: "De saison, toute l'année",

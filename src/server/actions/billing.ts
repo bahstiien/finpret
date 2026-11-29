@@ -14,7 +14,7 @@ const t = fr.subscription;
 
 export type BillingState = { error?: string; ok?: string };
 
-/** Page Réglages › Abonnement (l’ancienne adresse /app/abonnement y redirige). */
+/** Page Réglages › Abonnement (l’ancienne adresse /abonnement y redirige). */
 const BASE = "/settings/subscription";
 const appUrl = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 

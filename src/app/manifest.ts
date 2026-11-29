@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: fr.app.shortName,
     description: fr.app.description,
     lang: "fr",
-    start_url: "/app",
+    start_url: "/semaine",
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
@@ -25,7 +25,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ...(FEATURES.recipeImport
       ? {
           share_target: {
-            action: "/app/discover/import",
+            action: "/decouvrir/import",
             method: "GET" as const,
             params: { title: "title", text: "text", url: "url" },
           },

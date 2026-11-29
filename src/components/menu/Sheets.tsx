@@ -471,7 +471,7 @@ export function AlternativesSheet({
             {ta.more}
           </Button>
         )}
-        <LinkButton href="/app/discover" variant="outline" size="sm">
+        <LinkButton href="/decouvrir" variant="outline" size="sm">
           {ta.all}
         </LinkButton>
       </div>

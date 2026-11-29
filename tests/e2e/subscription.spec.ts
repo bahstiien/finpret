@@ -23,7 +23,7 @@ async function signUpWithHousehold(page: Page, name: string, role: "admin" | "me
 
 test("l'ancienne adresse redirige vers Réglages et l'essai propose les deux formules", async ({ page }) => {
   await signUpWithHousehold(page, "Famille Essai");
-  await page.goto("/app/abonnement?ok=1");
+  await page.goto("/abonnement?ok=1");
   await expect(page).toHaveURL(/\/settings\/subscription\?ok=1$/);
   await expect(page.getByRole("heading", { level: 1, name: "Réglages" })).toBeVisible();
   await expect(

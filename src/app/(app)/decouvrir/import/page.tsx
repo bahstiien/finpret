@@ -17,8 +17,8 @@ type Params = { url?: string; text?: string; title?: string; edit?: string };
 export default async function ImportPage({ searchParams }: { searchParams: Promise<Params> }) {
   if (!FEATURES.recipeImport) notFound();
   const params = await searchParams;
-  const { household } = await requireHousehold("/app/discover/import");
-  if (household.role === "viewer") redirect("/app/discover");
+  const { household } = await requireHousehold("/decouvrir/import");
+  if (household.role === "viewer") redirect("/decouvrir");
   const { lib } = await loadLibrary(household.id);
 
   let edit: { id: string; form: ReturnType<typeof fromRecipe> } | null = null;
@@ -32,7 +32,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
         .where("household_id", "=", household.id)
         .executeTakeFirst(),
     );
-    if (!data || data.kind === "breakfast") redirect("/app/discover");
+    if (!data || data.kind === "breakfast") redirect("/decouvrir");
     edit = {
       id: data.id,
       form: fromRecipe(

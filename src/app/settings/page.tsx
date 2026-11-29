@@ -40,7 +40,7 @@ export default async function SettingsIndex() {
           <Row key={s} href={`/settings/${s}`} label={t.sections[s]} hint={t.hints[s]} />
         ))}
         {g.key === "account" && (
-          <Row href="/app/progress?from=profile" label={fr.progress.nav} hint={t.progressHint} icon="passport" />
+          <Row href="/progres?from=profile" label={fr.progress.nav} hint={t.progressHint} icon="passport" />
         )}
       </Card>
     </section>

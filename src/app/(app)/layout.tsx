@@ -11,7 +11,7 @@ import { currentAndNext } from "@/server/weeks";
 
 /** Onglets de l'application (§10) : il faut une session, un foyer configuré, et la navigation. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, household } = await requireHousehold("/app");
+  const { user, household } = await requireHousehold("/semaine");
   const ctx = await loadHouseholdContext(household.id);
   if (!ctx.onboardedAt && household.role === "admin") redirect("/onboarding");
   const { current, next } = currentAndNext(ctx);

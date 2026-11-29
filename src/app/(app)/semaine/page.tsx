@@ -34,7 +34,7 @@ export default async function MenuPage({
 }: {
   searchParams: Promise<{ week?: string; prep?: string; vue?: string }>;
 }) {
-  const { user: authUser, household } = await requireHousehold("/app");
+  const { user: authUser, household } = await requireHousehold("/semaine");
   const [ctx, profile, user, params] = await Promise.all([
     loadHouseholdContext(household.id),
     getProfile(),

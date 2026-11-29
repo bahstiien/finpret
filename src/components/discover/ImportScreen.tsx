@@ -217,7 +217,7 @@ function ReviewForm({
         return;
       }
       toast(res.data.message);
-      router.push(`/app/discover?open=${res.data.id}${plan ? "&plan=1" : ""}`);
+      router.push(`/decouvrir?open=${res.data.id}${plan ? "&plan=1" : ""}`);
     });
   };
 
@@ -626,7 +626,7 @@ function ReviewForm({
             {t.saveAndPlan}
           </Button>
         )}
-        <Link href="/app/discover" className="btn btn--ghost">
+        <Link href="/decouvrir" className="btn btn--ghost">
           {t.cancel}
         </Link>
       </div>

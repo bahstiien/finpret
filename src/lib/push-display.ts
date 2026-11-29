@@ -22,7 +22,7 @@ export function notificationFor(p: PushPayload): { title: string; options: Notif
       lang: "fr",
       // Un rappel du même type remplace le précédent au lieu de s'empiler.
       tag: p.kind,
-      data: { url: p.url ?? "/app" },
+      data: { url: p.url ?? "/semaine" },
     },
   };
 }
@@ -31,5 +31,5 @@ export function notificationFor(p: PushPayload): { title: string; options: Notif
 export function notificationTarget(path: unknown, origin: string): string {
   const safe =
     typeof path === "string" && path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/\\");
-  return new URL(safe ? path : "/app", origin).href;
+  return new URL(safe ? path : "/semaine", origin).href;
 }

@@ -103,7 +103,7 @@ export function PassportBlock({ countries, seasons, seasonEnd, nextSeasonStart, 
             {ghosts.map((c) => (
               <li key={c.code} className="border-t-[length:var(--bw)] border-line">
                 <Link
-                  href={`/app/discover?origin=${c.code}`}
+                  href={`/decouvrir?origin=${c.code}`}
                   data-state="empty"
                   onClick={() => void recordProgressEvent({ name: "empty_stamp_tapped", origin: c.code })}
                   className="flex min-h-16 items-center gap-3 py-2 text-inherit no-underline"
@@ -239,7 +239,7 @@ export function PassportBlock({ countries, seasons, seasonEnd, nextSeasonStart, 
               )}
             </div>
             {country.remaining.length > 0 && (
-              <Link href={`/app/discover?origin=${country.code}`} className={buttonClass()}>
+              <Link href={`/decouvrir?origin=${country.code}`} className={buttonClass()}>
                 {t.discover}
               </Link>
             )}

@@ -17,7 +17,7 @@ const t = fr.stock;
 type Result = ActionResult<{ message: string }>;
 
 async function editor() {
-  const { household } = await requireHousehold("/app/stock");
+  const { household } = await requireHousehold("/stock");
   if (household.role === "viewer") return null;
   return household;
 }
@@ -76,7 +76,7 @@ export async function setPantry(key: string, qty: number | null | "remove"): Pro
     return { ok: false, error: toUserMessage(e) };
   }
   await resyncShopping(household.id);
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: p.qty === "remove" || p.qty === 0 ? t.pantryRemoved : t.pantrySaved } };
 }
 
@@ -105,7 +105,7 @@ export async function setPantryUseBy(key: string, useBy: string | null): Promise
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: p.useBy ? t.useBySaved : t.useByCleared } };
 }
 
@@ -131,7 +131,7 @@ export async function adjustFreezer(id: string, delta: number): Promise<Result> 
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: next <= 0 ? t.freezerEmptied : t.freezerSaved(next) } };
 }
 
@@ -152,7 +152,7 @@ export async function addToFreezer(recipeId: string, portions: number): Promise<
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: t.freezerAdded(portions) } };
 }
 
@@ -167,7 +167,7 @@ export async function updatePantryAfterSession(weekId: string): Promise<Result> 
   if (row.pantry_done) return { ok: true, data: { message: t.alreadyUpdated } };
   const changes = await applyLeftovers(ctx, await engineEnvFor(ctx), row);
   await resyncShopping(household.id);
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   const kept = changes.filter((c) => c.after > 0).length;
   return { ok: true, data: { message: t.updated(kept, changes.length - kept) } };
 }
@@ -181,6 +181,6 @@ export async function bankDoublesAction(weekId: string): Promise<Result> {
   const row = ctx.weeks.find((w) => w.id === weekId);
   if (!row) return { ok: false, error: fr.menuActions.weekGone };
   const n = await bankDoubles(ctx, row);
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: t.banked(n) } };
 }

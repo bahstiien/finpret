@@ -91,7 +91,7 @@ export function CelebrationHost({ data }: { data: Celebrations }) {
           <div className="flex flex-col items-center gap-4 text-center" data-testid="badge-sheet">
             <BadgeMark badge={badge} large />
             <p className="t-body !text-lg">{t.passport.badgeSheetBody(data.badge.countries)}</p>
-            <Link href="/app/progress?from=session" className={buttonClass({ variant: "outline", className: "btn--block" })} onClick={next}>
+            <Link href="/progres?from=session" className={buttonClass({ variant: "outline", className: "btn--block" })} onClick={next}>
               {t.passport.seeProgress}
             </Link>
           </div>

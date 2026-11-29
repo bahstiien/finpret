@@ -29,7 +29,7 @@ export default async function DiscoverPage({
   searchParams: Promise<{ open?: string; plan?: string; origin?: string }>;
 }) {
   const params = await searchParams;
-  const { user, household } = await requireHousehold("/app/discover");
+  const { user, household } = await requireHousehold("/decouvrir");
   const ctx = await loadHouseholdContext(household.id);
   const { lib: full, imported } = await loadLibrary(household.id);
   // Les recettes supprimées par le foyer ne sont plus proposées.

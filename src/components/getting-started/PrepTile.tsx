@@ -90,7 +90,7 @@ export function PrepTile({ data }: { data: PrepData }) {
             </h3>
             <p>{allChecked ? p.shoppingDone : p.shopping(data.shopping.checked, data.shopping.total)}</p>
             {!allChecked && (
-              <LinkButton href="/app/shopping" variant="outline" size="sm" className="self-start">
+              <LinkButton href="/courses" variant="outline" size="sm" className="self-start">
                 {p.shoppingCta}
               </LinkButton>
             )}
@@ -120,7 +120,7 @@ export function PrepTile({ data }: { data: PrepData }) {
             <Button type="button" onClick={() => setOpen(false)}>
               {p.ok}
             </Button>
-            <LinkButton href="/app/session" variant="outline">
+            <LinkButton href="/session" variant="outline">
               {p.session}
             </LinkButton>
           </div>

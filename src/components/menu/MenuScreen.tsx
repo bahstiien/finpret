@@ -240,7 +240,7 @@ export function MenuScreen({
               startValidate(async () => {
                 const res = await validateMenuAction(view.weekId);
                 // La page se rafraîchit après l'action (revalidation) : on propose les courses plutôt que d'y sauter.
-                if (res.ok) toast(res.data.message, "info", { label: t.review.seeShopping, onClick: () => router.push("/app/shopping") });
+                if (res.ok) toast(res.data.message, "info", { label: t.review.seeShopping, onClick: () => router.push("/courses") });
                 else toast(res.error, "error");
               })
             }
@@ -285,7 +285,7 @@ export function MenuScreen({
           <p className="t-kicker">{t.sessionBanner.kicker}</p>
           <p className="t-2">{t.sessionBanner.title(dur(sessionMinutes))}</p>
         </div>
-        <LinkButton href="/app/session" size="lg">
+        <LinkButton href="/session" size="lg">
           {t.sessionBanner.go}
         </LinkButton>
       </Card>
@@ -312,17 +312,17 @@ export function MenuScreen({
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {weeks.hasNext && (
-            <LinkButton href="/app?week=next" variant="secondary" size="sm">
+            <LinkButton href="/semaine?week=next" variant="secondary" size="sm">
               {t.nextWeek}
             </LinkButton>
           )}
           {weeks.hasCurrent && (
-            <LinkButton href="/app" variant="outline" size="sm">
+            <LinkButton href="/semaine" variant="outline" size="sm">
               {t.currentWeek}
             </LinkButton>
           )}
           <MoreMenu
-            printHref={`/app/print?week=${view.start}`}
+            printHref={`/imprimer?week=${view.start}`}
             onRegenerate={
               editable
                 ? () => {

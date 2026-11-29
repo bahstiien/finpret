@@ -121,7 +121,7 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
   await expect(page.getByTestId("menu-review")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Changer / }).first()).toBeVisible();
   await toast.getByRole("button", { name: "Voir les courses" }).click();
-  await expect(page).toHaveURL(/\/app\/shopping/, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/courses/, { timeout: 30_000 });
 });
 
 test.describe("mobile", () => {

@@ -1265,5 +1265,16 @@
   "l": "Sauge séchée",
   "u": "cc",
   "c": "base"
+ },
+ "noisette": {
+  "l": "Poudre de noisette",
+  "u": "g",
+  "c": "epicerie"
+ },
+ "ananas": {
+  "l": "Ananas au sirop",
+  "u": "boite",
+  "s": " de 570 g",
+  "c": "epicerie"
  }
 }

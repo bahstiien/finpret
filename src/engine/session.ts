@@ -22,6 +22,8 @@ export type SessionStep = {
   timer?: { label: string; minutes: number };
   /** Étape d'un plat : nom complet, rang de l'étape dans la recette, temps de travail et de cuisson (minutes). */
   recipe?: { name: string; part: number; parts: number; active: number; passive: number };
+  /** Étape d'un plat : action courte (« Mijote 25 min »), pour le suivi par recette et le nom du minuteur. */
+  action?: string;
   /** Ingrédients cités dans l'étape : libellé avec quantité, nom court ; `again` : déjà utilisé plus tôt dans le plat. */
   ingredients?: { text: string; name: string; again: boolean }[];
   /** Dernière étape : proposer de ranger les plats doublés et de mettre à jour le garde-manger. */
@@ -44,18 +46,30 @@ export type SessionInput = {
   /** Totaux de la semaine (pour les restes du garde-manger). */
   totals: Totals;
   equipment: Equipment;
-  /** Niveau débutant : +20 % sur chaque étape. */
+  /** Niveau débutant : +20 % de temps de travail actif (pas de cuisson). */
   level?: SessionLevel;
 };
+
+/**
+ * Action courte d'une étape : la dernière proposition qui donne une durée (la cuisson qu'on minute),
+ * sinon la première proposition ; 48 caractères au plus.
+ */
+export function shortAction(tasks: string[]): string {
+  // Coupe aux virgules et aux fins de phrase (pas dans « 1 c.s. d'huile »).
+  const parts = tasks
+    .flatMap((x) => x.split(/,\s+|(?<=[.;!])\s+(?=[A-ZÀ-Ý])/))
+    .map((x) => x.trim().replace(/[.;]$/, ""))
+    .filter(Boolean);
+  const pick = parts.findLast((x) => /\d+\s*min\b/.test(x)) ?? parts[0] ?? "";
+  return pick.length > 48 ? `${pick.slice(0, 47).trimEnd()}…` : pick;
+}
 
 export function buildSession(input: SessionInput): Session {
   const { env, week, pm, equipment } = input;
   const lib = env.lib;
   const margin = input.level === "beginner" ? 1.2 : 1;
-  const scaleBlock = (b: Block): Block =>
-    margin === 1
-      ? b
-      : { ...b, active: Math.round(b.active * margin), passive: Math.round(b.passive * margin) };
+  // Seul le travail actif s'allonge : la cuisson (et son minuteur) ne dépend pas du niveau.
+  const scaleBlock = (b: Block): Block => (margin === 1 ? b : { ...b, active: Math.round(b.active * margin) });
 
   const mains = activeMains(env, week, pm);
   const so = activeSoup(env, week, pm);
@@ -223,11 +237,13 @@ export function buildSession(input: SessionInput): Session {
       again: seen[i]!.has(k),
     }));
     for (const k of cited) seen[i]!.add(k);
+    const tasks = b.a.map((x) => fill(lib, scaleText(x, it.sc), it.r.ing, it.sc));
     steps.push({
       start: e,
       name: it.r.s,
       where: label,
-      tasks: b.a.map((x) => fill(lib, scaleText(x, it.sc), it.r.ing, it.sc)),
+      tasks,
+      action: shortAction(tasks),
       recipe: {
         name: it.r.n,
         part: ptr[i]! + 1,

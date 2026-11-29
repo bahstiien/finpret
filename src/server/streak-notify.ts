@@ -61,7 +61,7 @@ export async function runStreakPausedNotifications(
         kind: "streak_paused",
         title: fr.app.name,
         body: fr.progress.streak.autoPausedPush,
-        url: "/app/progress",
+        url: "/progres",
         day: row.week_start,
       };
       if (!(await deps.claim(userId, "streak_paused", row.week_start, payload))) continue;
