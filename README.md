@@ -12,6 +12,7 @@ PWA multi-foyers de planification de repas et de batch cooking. Spécification :
 ```bash
 pnpm install
 cp .env.example .env.local        # puis complète-le (au minimum DATABASE_URL, BETTER_AUTH_SECRET, APP_URL=http://localhost:3000)
+                                  # secret : node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 pnpm db:local start               # base PostgreSQL locale sur le port 54329 (stop | status | reset)
 pnpm db:migrate                   # applique db/migrations
 pnpm seed                         # importe seed/*.json (catalogue) ; --dry-run pour valider sans écrire
