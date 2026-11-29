@@ -19,6 +19,8 @@ pnpm seed                         # importe seed/*.json (catalogue) ; --dry-run 
 pnpm dev                          # http://localhost:3000
 ```
 
+Ensuite, chaque jour : `pnpm local` (démarre la base si besoin, applique les nouvelles migrations, lance `pnpm dev`).
+
 Connexion en local : sans `BREVO_API_KEY`, le lien de connexion s'affiche dans le terminal de `pnpm dev`.
 Google se configure dans Google Cloud (URI de redirection `<APP_URL>/api/auth/callback/google`), voir `.env.example`.
 
