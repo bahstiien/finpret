@@ -159,8 +159,12 @@ function DayCard({
   );
 }
 
+/** Défilement animé, sauf si la personne a demandé de réduire les animations (WCAG 2.3.3). */
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
 /**
- * Semaine en carrousel de cartes-jours, en lecture (vue « Cette semaine ») : les sept jours défilent à l'horizontale.
+ * Semaine en carrousel de cartes-jours, en lecture (vue « Au jour le jour ») : les sept jours défilent à l'horizontale.
  * Seule la carte du jour sélectionné (aujourd'hui par défaut) porte le programme : consigne, goûter, décongélation
  * et cantine. Toucher un repas ouvre sa recette.
  */
@@ -198,7 +202,7 @@ export function WeekBoard({
       const hidden =
         card.offsetLeft < el.scrollLeft ||
         card.offsetLeft + card.offsetWidth > el.scrollLeft + el.clientWidth;
-      if (hidden) el.scrollTo({ left: card.offsetLeft - 4, behavior: "smooth" });
+      if (hidden) el.scrollTo({ left: card.offsetLeft - 4, behavior: scrollBehavior() });
     }
     updateEdges();
   }, [selected, updateEdges]);
@@ -209,7 +213,7 @@ export function WeekBoard({
     const card = el?.querySelector<HTMLElement>("[data-day]");
     if (!el || !card) return;
     const perPage = Math.max(1, Math.floor(el.clientWidth / (card.offsetWidth + 16)));
-    el.scrollBy({ left: dir * perPage * (card.offsetWidth + 16), behavior: "smooth" });
+    el.scrollBy({ left: dir * perPage * (card.offsetWidth + 16), behavior: scrollBehavior() });
   };
 
   return (
@@ -237,7 +241,11 @@ export function WeekBoard({
       <div
         ref={track}
         onScroll={updateEdges}
-        className="relative -mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pt-1 pb-4"
+        // Bande focusable et nommée : les flèches du clavier la font défiler, même sans les boutons (sous 700 px).
+        role="region"
+        aria-label={t.board.track}
+        tabIndex={0}
+        className="relative -mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pt-1 pb-4 motion-safe:scroll-smooth"
       >
         {days.map((d) => (
           <div key={d.day} data-day={d.day} className="flex w-[min(78vw,280px)] shrink-0 snap-start">

@@ -558,7 +558,7 @@ export const fr = {
     stock: "Stock",
     session: "Session",
     account: "Mon compte",
-    sessionPromo: "Prêt pour la session du dimanche ?",
+    sessionPromo: "Prêt pour ta prochaine session ?",
   },
   menuView: {
     labels: {
@@ -606,10 +606,10 @@ export const fr = {
     evening: "Bonsoir",
     tonightLead: "Ce soir :",
     title: "Menu de la semaine",
-    mode: { label: "Vue", eat: "Cette semaine", prep: "Organiser" },
+    mode: { label: "Vue", eat: "Au jour le jour", prep: "Organiser" },
     more: "Plus d'actions",
     sessionBanner: {
-      kicker: "Dimanche · session",
+      kicker: (day: string) => `${day.charAt(0).toUpperCase()}${day.slice(1)} · session`,
       title: (time: string) => `Toute la semaine en ${time}`,
       go: "C'est parti",
     },
@@ -622,6 +622,7 @@ export const fr = {
       removed: "Retiré",
       prev: "Jours précédents",
       next: "Jours suivants",
+      track: "Jours de la semaine",
     },
     duplicateAlert: (day: string, groups: string) =>
       `${day} : même base à la cantine et au dîner (${groups}).`,
@@ -678,7 +679,12 @@ export const fr = {
     feedbackTitle: "Alors, c'était bon ?",
     moveMeal: "Déplacer ce repas",
     prepareNext: "Préparer la semaine suivante",
-    regenerateConfirm: "Composer un nouveau menu pour cette semaine ? Tes changements seront remplacés.",
+    regenerateConfirm: {
+      title: "Générer un nouveau menu ?",
+      body: "Un nouveau menu remplace celui de cette semaine, avec tous tes changements.",
+      go: "Générer",
+      cancel: "Garder ce menu",
+    },
     quickSettings: "Réglages du menu",
   },
   sheets: {
