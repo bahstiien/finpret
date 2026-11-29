@@ -6,6 +6,7 @@ import {
   moveSlot,
   moveTargets,
   replaceDish,
+  setFresh,
   setGuests,
   setWeekend,
   suggestWeekend,
@@ -27,10 +28,11 @@ import { fr } from "@/i18n/fr";
 import { todayIn } from "@/lib/dates";
 import { FEATURES } from "@/lib/features";
 import { toMenuSettings } from "@/lib/settings";
-import { json } from "@/server/db";
+import { sql } from "kysely";
+import { json, withAdmin } from "@/server/db";
 import type { Feature } from "@/server/entitlements";
-import { loadOffer, swapsUsed } from "@/server/entitlements-load";
-import { can } from "@/server/entitlements";
+import { countSwaps, loadOffer, swapsUsed } from "@/server/entitlements-load";
+import { can, FREE_SWAPS_PER_WEEK } from "@/server/entitlements";
 import { type ActionResult, toUserMessage } from "@/server/errors";
 import { trackEvent } from "@/server/events";
 import { lockedFor, loadLockState } from "@/server/allocations";
@@ -68,14 +70,19 @@ async function editWeek(
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   if (!uuid.safeParse(weekId).success) return { ok: false, error: fr.errors.generic };
   // Offre gratuite ou payante (SPEC_JANVIER §4) : décidée côté serveur.
+  // Quota gratuit de changements : revérifié au moment d'écrire (`quota`), sinon deux « Changer » simultanés le dépassent.
+  let quota = false;
   if (feature) {
+    const offer = await loadOffer(household.id);
     const used = feature === "menu.swap" ? await swapsUsed(household.id, weekId) : 0;
-    if (!can(await loadOffer(household.id), feature, { used }))
-      return { ok: false, error: fr.errors.upgrade };
+    if (!can(offer, feature, { used })) return { ok: false, error: fr.errors.upgrade };
+    quota = feature === "menu.swap" && !can(offer, feature, { used: FREE_SWAPS_PER_WEEK });
   }
   const ctx = await loadHouseholdContext(household.id);
   const row = ctx.weeks.find((w) => w.id === weekId);
   if (!row) return { ok: false, error: t.weekGone };
+  // Session lancée : le menu de la semaine est figé.
+  if (row.frozen) return { ok: false, error: t.frozen };
   const env = await engineEnvFor(ctx);
   // Préparations à identité stable : posées avant toute modification (courses réelles, lot L2).
   const basePlan = FEATURES.realPurchases
@@ -92,24 +99,43 @@ async function editWeek(
     const locked = lockedFor(before, await loadLockState(weekId));
     if (touched.some((uid) => locked.has(uid))) return { ok: false, error: t.locked };
   }
-  let written: { id: string }[];
+  let written: { id: string }[] | "quota";
   try {
-    written = await withSession((db) => {
+    // Avec quota : clé de service (le décompte lit `events`), d'où le filtre explicite sur le foyer.
+    written = await (quota ? withAdmin : withSession)(async (db) => {
+      if (quota) {
+        await sql`select pg_advisory_xact_lock(hashtext(${`swaps:${weekId}`}))`.execute(db);
+        if ((await countSwaps(db, household.id, weekId)) >= FREE_SWAPS_PER_WEEK) return "quota";
+      }
       // Écriture conditionnée à la version lue : un autre appareil qui a modifié le plan entre-temps n'est pas écrasé.
-      const update = db
+      const rows = await db
         .updateTable("weeks")
         .set({ plan: json(res.plan), pasta_need: res.plan.pastaNeed })
-        .where("id", "=", weekId);
-      return (FEATURES.realPurchases ? update.where("updated_at", "=", row.updated_at) : update)
+        .where("id", "=", weekId)
+        .where("household_id", "=", household.id)
+        .where("updated_at", "=", row.updated_at)
         .returning("id")
         .execute();
+      if (quota && rows.length) {
+        await db
+          .insertInto("events")
+          .values({
+            name: "menu_swap",
+            user_id: user.id,
+            household_id: household.id,
+            props: json({ week: weekId }),
+          })
+          .execute();
+      }
+      return rows;
     });
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
+  if (written === "quota") return { ok: false, error: fr.errors.upgrade };
   if (!written.length) return { ok: false, error: t.conflict };
   await syncShoppingItems(ctx, env, { id: weekId, plan: res.plan });
-  if (feature === "menu.swap") {
+  if (feature === "menu.swap" && !quota) {
     await trackEvent("menu_swap", { userId: user.id, householdId: household.id, props: { week: weekId } });
   }
   // Prise en main (SPEC_PRISE_EN_MAIN §4.1) : « Déplacer » coche l'étape « Ajuster un repas ».
@@ -269,6 +295,22 @@ export async function setWeekendAction(weekId: string, key: string, recipeId: st
   });
 }
 
+/** Bascule d'un plat entre la session de batch et « le jour même » (créneaux `1-lunch`…). */
+export async function setFreshAction(weekId: string, keys: string[], fresh: boolean) {
+  const parsed = z
+    .array(z.string().regex(/^[1-7]-(lunch|dinner)$/))
+    .min(1)
+    .max(14)
+    .safeParse(keys);
+  if (!parsed.success || typeof fresh !== "boolean") return { ok: false as const, error: fr.errors.generic };
+  return editWeek(weekId, ({ env, plan }) => {
+    const next = setFresh(env, plan, parsed.data, fresh);
+    const k = parsed.data[0]!;
+    const id = (fresh ? slotMap(env, plan)[k]?.r.id : plan.weekend?.[k]) ?? "";
+    return { plan: next, message: (fresh ? t.toFresh : t.toBatch)(shortOf(env, id)) };
+  });
+}
+
 /** « Mettre au menu » depuis Découvrir : la recette remplace un plat déjà prévu en semaine. */
 export async function replaceDishAction(
   weekId: string,
@@ -312,7 +354,7 @@ export async function setCakeAction(weekId: string, cakeId: string) {
  * semaines suivantes ; un créneau absent du plan recompose la semaine si elle n'a pas commencé.
  */
 export async function toggleGridSlot(weekId: string, d: number, m: "lunch" | "dinner") {
-  if (!day.safeParse(d).success || d > 5 || !meal.safeParse(m).success) {
+  if (!day.safeParse(d).success || !meal.safeParse(m).success) {
     return { ok: false as const, error: fr.errors.generic };
   }
   const { household } = await requireHousehold("/app");
@@ -320,10 +362,14 @@ export async function toggleGridSlot(weekId: string, d: number, m: "lunch" | "di
   const ctx = await loadHouseholdContext(household.id);
   const row = ctx.weeks.find((w) => w.id === weekId);
   if (!row) return { ok: false as const, error: t.weekGone };
+  if (row.frozen) return { ok: false as const, error: t.frozen };
   const env = await engineEnvFor(ctx);
   const k = `${d}-${m}`;
   const inWeek = !!slotMap(env, row.plan)[k];
+  // Le week-end ne se retire ou ne se remet que lorsqu'il est préparé pendant la session (réglage du foyer).
+  if (d > 5 && !inWeek && !ctx.settings.menu.weekendBatch) return { ok: false as const, error: fr.errors.generic };
   const on = inWeek && !row.plan.removed.includes(k);
+  let conflict = false;
   try {
     await withSession(async (db) => {
       // Structure mémorisée pour les semaines suivantes (réglage du foyer, modifiable par l'administrateur).
@@ -341,14 +387,23 @@ export async function toggleGridSlot(weekId: string, d: number, m: "lunch" | "di
         const plan = on
           ? { ...row.plan, removed: [...new Set([...row.plan.removed, k])] }
           : { ...row.plan, removed: row.plan.removed.filter((x) => x !== k) };
-        await db
+        // Écriture conditionnée à la version lue, comme editWeek : un autre appareil n'est pas écrasé.
+        const written = await db
           .updateTable("weeks")
           .set({ plan: json(plan) })
           .where("id", "=", weekId)
+          .where("updated_at", "=", row.updated_at)
+          .returning("id")
           .execute();
+        // Version dépassée : on annule aussi le réglage écrit plus haut dans la même transaction.
+        if (!written.length) {
+          conflict = true;
+          throw new Error("conflict");
+        }
       }
     });
   } catch (e) {
+    if (conflict) return { ok: false as const, error: t.conflict };
     return { ok: false as const, error: toUserMessage(e) };
   }
   if (on || inWeek) {
@@ -416,7 +471,8 @@ export async function feedbackAction(weekId: string | null, recipeId: string, ac
   if (action === "long") return { ok: true as const, data: { message: t.tooLong } };
 
   const row = weekId ? ctx.weeks.find((w) => w.id === weekId) : null;
-  if (!row) return { ok: true as const, data: { message: t.disliked } };
+  // Semaine figée : l'avis est gardé pour les prochains menus, le plat reste.
+  if (!row || row.frozen) return { ok: true as const, data: { message: t.disliked } };
   const p = row.plan;
   const gi = p.groups.findIndex((g) => g.id === recipeId);
   const si = p.simples.findIndex((s) => s.id === recipeId);
@@ -436,6 +492,7 @@ export async function prepareWeekAction(start: string) {
   if (household.role === "viewer") return { ok: false as const, error: fr.errors.forbidden };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return { ok: false as const, error: fr.errors.generic };
   const res = await generateAndStore(household.id, start);
+  if (!res.ok && res.reason === "frozen") return { ok: false as const, error: t.frozen };
   if (!res.ok && res.reason === "locked") return { ok: false as const, error: t.locked };
   if (!res.ok) return { ok: false as const, error: fr.menu.impossible };
   revalidatePath("/app", "layout");

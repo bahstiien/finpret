@@ -1,7 +1,9 @@
 import "server-only";
 import { portionCost } from "@/engine/cost";
+import { canBatch } from "@/engine/edit";
 import type { Env } from "@/engine/env";
 import { fill, fmtP, fmtQ } from "@/engine/format";
+import { equipmentOf } from "@/engine/equipment";
 import { originOf } from "@/engine/origins";
 import { guestsOf, mealPd, type PortionModel } from "@/engine/portions";
 import type { Meal, WeekPlan } from "@/engine/types";
@@ -40,18 +42,17 @@ export type MealView = {
 export type DayView = { day: number; iso: string; meals: MealView[]; tonight: string | null; thaw: string[] };
 
 export type DishCard = {
-  kind: "main" | "soup" | "simple" | "bank";
+  kind: "main" | "soup" | "simple" | "bank" | "weekend";
   index: number;
   recipeId: string;
   name: string;
   flag: Flag;
   photo: RecipePhoto | null;
   detail: string;
-  rating: 1 | -1 | null;
-  kids: boolean;
-  long: boolean;
   doubled: boolean;
   canDouble: boolean;
+  /** Mode « le jour même » : état, créneaux concernés et bascule possible ; null pour soupe, soir simple, réserve. */
+  fresh: { on: boolean; keys: string[]; canToggle: boolean } | null;
 };
 
 export type RecipeDetail = {
@@ -65,10 +66,13 @@ export type RecipeDetail = {
   cost: string | null;
   description: string | null;
   ingredients: string[];
+  /** Plaques, four, poêle… : modes de cuisson puis ustensiles nommés dans les étapes. */
+  equipment: string[];
   steps: string[];
   notes: string[];
   /** 1 (très facile) à 4 (technique). */
   difficulty: number;
+  feedback: { rating: 1 | -1 | null; kids: boolean; long: boolean };
 };
 
 export type GridCell = {
@@ -147,9 +151,8 @@ export function buildMenuView(
       const g = guestsText(ctx, pm, w, day, meal);
       const sc = mealPd(w, pm, day, meal) / 4;
       const own = fresh.find((it) => it.d === day && it.m === meal);
-      if (day <= 5 && !own) {
-        const s = map[key];
-        if (!s) continue;
+      const s = map[key];
+      if (s && !own) {
         const r = s.r;
         const how =
           s.kind === "simple"
@@ -222,7 +225,7 @@ export function buildMenuView(
         : dinner.how.split(/\.\s/)[0]!.replace(/\.$/, "")
       : null;
     const thaw: string[] = [];
-    if (day < 5) {
+    if (day < 7) {
       for (const meal of ["lunch", "dinner"] as const) {
         const s = map[`${day + 1}-${meal}`];
         if (!s || isRemoved(w, day + 1, meal)) continue;
@@ -237,7 +240,7 @@ export function buildMenuView(
   for (let day = 1; day <= 7; day++) {
     for (const meal of ["lunch", "dinner"] as const) {
       const key = `${day}-${meal}`;
-      if (day > 5) {
+      if (day > 5 && !map[key]) {
         const id = w.weekend?.[key];
         const r = id ? (env.mainById.get(id) ?? env.soupById.get(id) ?? env.simpleById.get(id)) : null;
         const g = guestsText(ctx, pm, w, day, meal);
@@ -261,9 +264,10 @@ export function buildMenuView(
   const mains = activeMains(env, w, pm);
   const so = activeSoup(env, w, pm);
   const rating = (id: string) => (env.ratings[id] ?? null) as 1 | -1 | null;
-  const flags = (id: string) => ({ kids: !!env.feedback[id]?.kids, long: !!env.feedback[id]?.long });
+  const feedback = (id: string) => ({ rating: rating(id), kids: !!env.feedback[id]?.kids, long: !!env.feedback[id]?.long });
   const dishes: DishCard[] = [
-    ...mains.map((x) => ({
+    // Un plat dont tous les repas sont retirés ou passés au jour même n'est plus cuisiné pendant la session.
+    ...mains.filter((x) => x.meals.length).map((x) => ({
       kind: "main" as const,
       index: x.i,
       recipeId: x.r.id,
@@ -271,10 +275,9 @@ export function buildMenuView(
       photo: recipePhoto(x.r.id, x.r.s),
       flag: flagOf(x.r.o),
       detail: t.portions(fmtP(x.cookP), x.doubled),
-      rating: rating(x.r.id),
-      ...flags(x.r.id),
       doubled: x.doubled,
       canDouble: x.r.freeze && ctx.settings.equipment.freezer,
+      fresh: { on: false, keys: x.meals.map((m) => `${m.day}-${m.meal}`), canToggle: true },
     })),
     ...(so
       ? [
@@ -286,10 +289,9 @@ export function buildMenuView(
             photo: recipePhoto(so.r.id, so.r.s),
             flag: flagOf(so.r.o),
             detail: t.soup,
-            rating: rating(so.r.id),
-            ...flags(so.r.id),
             doubled: false,
             canDouble: false,
+            fresh: null,
           },
         ]
       : []),
@@ -301,14 +303,14 @@ export function buildMenuView(
       photo: recipePhoto(s.r.id, s.r.s),
       flag: flagOf(s.r.o),
       detail: t.simpleOn(fr.days[s.day - 1]!),
-      rating: rating(s.r.id),
-      ...flags(s.r.id),
       doubled: false,
       canDouble: false,
+      fresh: null,
     })),
-    ...(w.bank ?? []).map((b, i) => {
-      const r = env.mainById.get(b.id) ?? env.soupById.get(b.id)!;
-      return {
+    ...(w.bank ?? []).flatMap((b, i) => {
+      const r = env.mainById.get(b.id) ?? env.soupById.get(b.id);
+      if (!r) return [];
+      return [{
         kind: "bank" as const,
         index: i,
         recipeId: b.id,
@@ -316,12 +318,23 @@ export function buildMenuView(
         photo: recipePhoto(r.id, r.s),
         flag: flagOf(r.o),
         detail: t.bankOn(`${fr.days[b.day - 1]} ${fr.meals[b.meal].toLowerCase()}`),
-        rating: rating(b.id),
-        ...flags(b.id),
         doubled: false,
         canDouble: false,
-      };
+        fresh: null,
+      }];
     }),
+    ...fresh.map((x) => ({
+      kind: "weekend" as const,
+      index: 0,
+      recipeId: x.id,
+      name: x.r.s,
+      photo: recipePhoto(x.r.id, x.r.s),
+      flag: flagOf(x.r.o),
+      detail: t.freshOn(`${fr.days[x.d - 1]} ${fr.meals[x.m].toLowerCase()}`),
+      doubled: false,
+      canDouble: false,
+      fresh: { on: true, keys: [x.k], canToggle: canBatch(env, w, x.k, x.id) },
+    })),
   ];
 
   const recipes: RecipeDetail[] = [];
@@ -344,9 +357,11 @@ export function buildMenuView(
       cost: costOf(r.ing),
       description: r.d,
       ingredients: ingLines(r.ing, x.cookP / 4),
+      equipment: equipmentOf(r.blocks.map((b) => b.mode), [...r.prep, ...r.blocks.flatMap((b) => b.a), r.jj]),
       steps: [...r.prep, ...r.blocks.flatMap((b) => b.a)].map((s) => fill(lib, s, r.ing, x.cookP / 4)),
       notes: [t.keeps(r.fridge, r.freeze), ...(r.jj ? [t.dayJ(fill(lib, r.jj, r.ing, 2 / 4))] : [])],
       difficulty: r.diff,
+      feedback: feedback(r.id),
     });
   }
   if (so && so.P) {
@@ -361,9 +376,11 @@ export function buildMenuView(
       cost: costOf(r.ing),
       description: r.d,
       ingredients: ingLines(r.ing, so.P / 4),
+      equipment: equipmentOf(r.blocks.map((b) => b.mode), [...r.prep, ...r.blocks.flatMap((b) => b.a), r.jj]),
       steps: [...r.prep, ...r.blocks.flatMap((b) => b.a)].map((s) => fill(lib, s, r.ing, so.P / 4)),
       notes: [t.keeps(r.fridge, r.freeze)],
       difficulty: r.diff,
+      feedback: feedback(r.id),
     });
   }
   for (const s of activeSimples(env, w).filter((x) => x.on)) {
@@ -378,15 +395,62 @@ export function buildMenuView(
       cost: costOf(s.r.ing),
       description: t.simpleLead,
       ingredients: ingLines(s.r.ing, sc),
+      equipment: equipmentOf([], s.r.steps),
       steps: s.r.steps.map((x) => fill(lib, x, s.r.ing, sc)),
       notes: [],
       difficulty: s.r.diff,
+      feedback: feedback(s.r.id),
+    });
+  }
+  // Congélateur : déjà cuisiné, seule la remise en température compte.
+  for (const b of w.bank ?? []) {
+    const r = env.mainById.get(b.id) ?? env.soupById.get(b.id);
+    if (!r || recipes.some((x) => x.recipeId === r.id)) continue;
+    const reheat = r.jj ? fill(lib, r.jj, r.ing, mealPd(w, pm, b.day, b.meal) / 4) : t.reheat;
+    recipes.push({
+      recipeId: r.id,
+      title: t.recipeKinds.bank,
+      name: r.n,
+      photo: recipePhoto(r.id, r.n),
+      flag: flagOf(r.o),
+      portions: `${fr.days[b.day - 1]} ${fr.meals[b.meal].toLowerCase()}`,
+      cost: null,
+      description: r.d,
+      ingredients: [],
+      equipment: equipmentOf([], [reheat]),
+      steps: [t.fromFreezer + reheat],
+      notes: [],
+      difficulty: r.diff,
+      feedback: feedback(r.id),
+    });
+  }
+  // Week-end : cuisiné le jour même, recette complète aux quantités du créneau.
+  for (const x of fresh) {
+    if (recipes.some((y) => y.recipeId === x.id)) continue;
+    const sc = mealPd(w, pm, x.d, x.m) / 4;
+    const r = x.r;
+    const raw = "steps" in r ? r.steps : [...r.prep, ...r.blocks.flatMap((b) => b.a), ...(r.jj ? [r.jj] : [])];
+    recipes.push({
+      recipeId: x.id,
+      title: t.recipeKinds.weekend,
+      name: r.n,
+      photo: recipePhoto(r.id, r.n),
+      flag: flagOf(r.o),
+      portions: `${fr.days[x.d - 1]} ${fr.meals[x.m].toLowerCase()}`,
+      cost: costOf(r.ing),
+      description: "d" in r ? r.d : null,
+      ingredients: ingLines(r.ing, sc),
+      equipment: equipmentOf("blocks" in r ? r.blocks.map((b) => b.mode) : [], raw),
+      steps: raw.map((s) => fill(lib, s, r.ing, sc)),
+      notes: [],
+      difficulty: r.diff,
+      feedback: feedback(x.id),
     });
   }
 
   const cakeRecipe = ctx.settings.menu.cake.enabled && w.cake ? env.cakeById.get(w.cake) : null;
   const plannedMeals =
-    grid.filter((c) => c.day <= 5 && c.state === "on").length + grid.filter((c) => c.state === "set").length;
+    grid.filter((c) => c.state === "on").length + grid.filter((c) => c.state === "set").length;
 
   return {
     weekId: row.id,

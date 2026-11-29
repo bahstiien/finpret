@@ -1,4 +1,5 @@
 /** Textes de l'interface (CLAUDE.md, règle 5) : tutoiement, ton chaleureux et direct. */
+import { dur } from "@/engine/format";
 import { assoFr, subscriptionFr } from "./asso";
 import { gettingStartedFr } from "./getting-started";
 
@@ -401,6 +402,9 @@ export const fr = {
       grid: "Repas à prévoir",
       gridHint: "Décoche les repas pris ailleurs : rien n'est cuisiné ni acheté pour eux.",
       weekend: "Proposer des idées pour le week-end",
+      weekendBatch: "Inclure le week-end dans la session",
+      weekendBatchHint:
+        "Samedi et dimanche sont cuisinés pendant ta session, puis congelés jusqu'à la veille. Prend effet au prochain menu.",
       cake: "Goûter de la semaine",
       cakeDay: "Jour du goûter",
       cakeTypes: "Types de goûter",
@@ -472,9 +476,6 @@ export const fr = {
       displayName: "Ton prénom",
       activeHousehold: "Foyer actif sur cet appareil",
       notifications: "Mes notifications",
-      theme: "Apparence",
-      themeHint: "Sur cet appareil.",
-      themes: { system: "Comme le système", light: "Clair", dark: "Sombre" },
       push: "Notifications sur cet appareil",
       email: "Recevoir aussi par e-mail",
       dinner: "Le plat du soir",
@@ -582,8 +583,15 @@ export const fr = {
       `≈ ${eur.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })} la portion${partial ? " (hors ingrédients sans prix)" : ""}`,
     soup: "Soupe du soir, sur 2 soirs",
     simpleOn: (day: string) => `Soir simple, ${day}`,
+    freshOn: (slot: string) => `Le jour même, ${slot}`,
     bankOn: (slot: string) => `Du congélateur, ${slot}`,
-    recipeKinds: { main: "Plat de batch", soup: "Soupe du soir", simple: "Soir simple" },
+    recipeKinds: {
+      main: "Plat de batch",
+      soup: "Soupe du soir",
+      simple: "Soir simple",
+      bank: "Du congélateur",
+      weekend: "Cuisiné le jour même",
+    },
     difficulty: {
       label: (level: number) => `Difficulté ${level} sur 4`,
       levels: ["Très facile", "Facile", "Demande de l'attention", "Technique"],
@@ -598,23 +606,22 @@ export const fr = {
     evening: "Bonsoir",
     tonightLead: "Ce soir :",
     title: "Menu de la semaine",
-    filter: { label: "Afficher", week: "Semaine", lunch: "Midis", dinner: "Soirs", weekend: "Week-end" },
+    mode: { label: "Vue", eat: "Cette semaine", prep: "Organiser" },
+    more: "Plus d'actions",
     sessionBanner: {
       kicker: "Dimanche · session",
-      title: (meals: number, time: string) => `${meals} repas en ${time}`,
+      title: (time: string) => `Toute la semaine en ${time}`,
       go: "C'est parti",
     },
+    nextBanner: {
+      kicker: "Semaine prochaine",
+      title: "Ton prochain menu peut être préparé",
+    },
     board: {
-      meals: (n: number) => `${n} repas`,
       mealsUnit: "repas",
-      onSite: "Sur place",
       removed: "Retiré",
       prev: "Jours précédents",
       next: "Jours suivants",
-    },
-    seriesBanner: {
-      kicker: "Série fin prête",
-      weeks: (n: number) => (n <= 1 ? "semaine d'affilée" : "semaines d'affilée"),
     },
     duplicateAlert: (day: string, groups: string) =>
       `${day} : même base à la cantine et au dîner (${groups}).`,
@@ -626,9 +633,6 @@ export const fr = {
     weekendEmpty: "Rien de prévu. Choisis une recette dans la grille « Repas à prévoir ».",
     removedLabel: "retiré",
     cakeLabel: "Goûter",
-    actionsFor: (name: string) => `Actions pour ${name}`,
-    menu: { move: "Déplacer", guests: "Qui est à table ?", remove: "Retirer", restore: "Remettre" },
-    badges: { favorite: "Favori", simple: "Soir simple", freezer: "Congélateur" },
     thawTonight: "Avant de dormir :",
     thawEve: "La veille au soir :",
     thaw: (items: string[]) => `sors ${items.join(", ")} du congélateur.`,
@@ -638,7 +642,8 @@ export const fr = {
       weekend: "Le jour même",
       on: (slot: string, name: string, people: number) =>
         `${slot} : ${name}, ${people} à table. Touche pour changer qui est à table ou ne rien prévoir.`,
-      off: (slot: string) => `${slot} : rien de prévu. Touche pour choisir une recette ou le prévoir avec le batch.`,
+      off: (slot: string) =>
+        `${slot} : rien de prévu. Touche pour choisir une recette ou le prévoir avec le batch.`,
       removedCell: (slot: string) =>
         `${slot} : plat du batch retiré. Touche pour le remettre ou choisir une autre recette.`,
       weekendSet: (slot: string, name: string) => `${slot} : ${name}. Touche pour changer.`,
@@ -661,8 +666,17 @@ export const fr = {
     dislike: (name: string) => `Ne plus proposer ${name}`,
     dishes: "Plats de la semaine",
     dishCount: (n: number) => `${n} plat${n > 1 ? "s" : ""}`,
+    fresh: "Le jour même",
+    freshLabel: (name: string) => `Cuisiner ${name} le jour même, hors session`,
     ingredients: "Ingrédients",
+    equipment: "Matériel",
+    facts: { for: "Pour", cost: "Coût", difficulty: "Difficulté" },
+    goodToKnow: "Bon à savoir",
     steps: "Étapes",
+    openRecipe: (name: string) => `Voir la recette : ${name}`,
+    openRecipeLead: "Voir la recette : ",
+    feedbackTitle: "Alors, c'était bon ?",
+    moveMeal: "Déplacer ce repas",
     prepareNext: "Préparer la semaine suivante",
     regenerateConfirm: "Composer un nouveau menu pour cette semaine ? Tes changements seront remplacés.",
     quickSettings: "Réglages du menu",
@@ -1140,19 +1154,33 @@ export const fr = {
       `${steps} étapes. En commençant maintenant, fin prévue vers ${end}.`,
     overMax: (max: string) =>
       `Plus longue que ta durée maximale (${max}) : retire un plat ou passe un soir en soupe.`,
-    start: "Commencer la session",
+    start: "Commencer ma session",
+    freezeConfirm: "Le menu de la semaine sera figé.",
+    freezeGo: "Commencer",
+    freezeCancel: "Annuler",
     viewerWait: "La session démarrera dès qu'une personne du foyer la lancera.",
     overview: "Le déroulé",
     plannedEnd: (time: string) => `fin prévue ${time}`,
     stepOf: (i: number, n: number) => `Étape ${i} sur ${n}`,
+    recipePart: (part: number, parts: number) =>
+      parts > 1 ? `étape ${part} sur ${parts} de la recette` : null,
+    work: (active: number, passive: number) =>
+      [active ? `${dur(active)} de travail` : null, passive ? `${dur(passive)} de cuisson` : null]
+        .filter(Boolean)
+        .join(" + "),
+    needs: "Il te faut",
+    alreadyOut: (names: string[]) => `Déjà préparé : ${names.join(", ")}.`,
     late: (min: number) => `${min} min de retard`,
     ahead: (min: number) => `${min} min d'avance`,
     onTime: "À l'heure",
     startTimer: (min: number) => `Lancer le minuteur de ${min} min`,
     timerRunning: "Minuteur lancé",
     then: (time: string) => `Ensuite, ${time} :`,
-    upcoming: "À venir",
-    lastStep: "C'est la dernière étape.",
+    byRecipe: "Par recette",
+    cooking: "En cuisson",
+    ready: "Prêt",
+    current: "En cours",
+    recipeDone: "Terminé",
     navigation: "Étapes",
     previous: "Étape précédente",
     next: (name: string | null) => (name ? `Étape suivante · ${name}` : "Étape suivante"),
@@ -1167,6 +1195,7 @@ export const fr = {
   menuActions: {
     conflict: "Le menu a changé sur un autre appareil. Recharge la page pour voir la version à jour.",
     locked: "Cette préparation a déjà commencé. Elle ne peut plus être remplacée.",
+    frozen: "La session est lancée : le menu de cette semaine ne change plus.",
     weekGone: "Cette semaine n'existe plus. Recharge la page.",
     weekStarted: "La semaine a commencé : génère un nouveau menu pour ajouter ce repas.",
     unknownRecipe: "Cette recette n'est pas disponible.",
@@ -1202,6 +1231,8 @@ export const fr = {
     },
     weekendSet: (name: string, slot: string) => `${name} prévu ${slot}.`,
     weekendCleared: (slot: string) => `Rien de prévu ${slot}.`,
+    toFresh: (name: string) => `${name} sera cuisiné le jour même, hors session.`,
+    toBatch: (name: string) => `${name} sera préparé pendant la session.`,
     slotBusy: "Ce créneau a déjà un plat du batch. Retire-le d'abord.",
     pastaWarning: "Attention : il y a déjà des pâtes ce jour-là.",
     cakeSet: (name: string) => `Goûter de la semaine : ${name}.`,

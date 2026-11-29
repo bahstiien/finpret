@@ -18,6 +18,7 @@ import { loadHouseholdContext } from "@/server/household-context";
 import { flagOf } from "@/server/menu-view";
 import { requireHousehold, withSession } from "@/server/session";
 import { currentAndNext } from "@/server/weeks";
+import { recipePhoto } from "@/seo/images";
 
 export const metadata: Metadata = { title: fr.nav.discover };
 
@@ -97,6 +98,7 @@ export default async function DiscoverPage({
     kind,
     name: r.n,
     short: r.s,
+    photo: recipePhoto(r.id, r.n),
     description: "d" in r ? r.d : null,
     flag: flagOf(r.o),
     region: originOf(r.o)?.region ?? null,
@@ -117,6 +119,7 @@ export default async function DiscoverPage({
     kind: "cake",
     name: c.n,
     short: c.n,
+    photo: recipePhoto(c.id, c.n),
     description: `${c.tm} · ${c.parts}. ${c.kid}`,
     flag: null,
     region: null,
@@ -196,7 +199,8 @@ export default async function DiscoverPage({
       recipes={[...recipes, ...cakes]}
       breakfasts={breakfasts}
       regions={[...new Set(recipes.map((r) => r.region).filter((x): x is string => !!x))]}
-      week={week && household.role !== "viewer" ? { id: week.id, start: week.start_date } : null}
+      // Semaine figée (session lancée) : plus de « Mettre au menu ».
+      week={week && !week.frozen && household.role !== "viewer" ? { id: week.id, start: week.start_date } : null}
       canEdit={household.role !== "viewer"}
       openId={params.open ?? null}
       openPlan={params.plan === "1"}

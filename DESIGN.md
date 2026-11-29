@@ -105,7 +105,7 @@ Toutes les couleurs viennent des jetons, jamais écrites en dur.
   | `alerte` | rose |
 
 - **Statuts.** `info` (bleu), `success` (vert), `warning` (banane) et `danger` (rose). Ils vont toujours avec une icône et un texte : l'état ne se lit jamais par la couleur seule.
-- **Texte sur aplat.** Encre (`on-fill`) sur vert, bleu, rose, pêche, banane et jaune. Blanc uniquement sur violet et sur `nav`. Jamais de blanc sur vert (contraste 3,09:1).
+- **Texte sur aplat.** Encre (`on-fill`) sur vert, bleu, rose, pêche, banane et jaune ; le texte secondaire y est `on-fill` atténué, jamais `muted`. Blanc uniquement sur violet et sur `nav`. Jamais de blanc sur vert (contraste 3,09:1).
 - **Support imprimé** (kit des associations) :
   - `kit-band` / `on-kit-band` pour le bandeau ;
   - `kit-offer` / `on-kit-offer` pour l'encart offre ;
@@ -116,7 +116,7 @@ Toutes les couleurs viennent des jetons, jamais écrites en dur.
 
 ## Themes
 
-Le design system est en **thème clair uniquement**. `tokens.json` garde encore un bloc `color.dark` hérité de l'ancien design. Le code ne l'utilise pas : il reste à retirer ou à redessiner. Un nouveau jeton n'a pas de valeur sombre.
+Le design system est en **thème clair uniquement**. L'app reste claire même quand l'appareil est réglé en sombre : `tokens.json` n'a plus de bloc `color.dark`, `tokens.css` ne réagit pas à `prefers-color-scheme` et les réglages ne proposent plus de choix de thème. Un nouveau jeton n'a pas de valeur sombre.
 
 ## Typography
 
@@ -154,6 +154,8 @@ Cibles tactiles :
 - `--touch-session` 60 px : bouton lg et navigation de la session guidée.
 
 Les éléments d'une même grille peuvent se coller sur des filets encre (`Bento`) au lieu d'être espacés.
+
+Sous 900 px, la barre d'onglets flotte en bas de l'écran. **Mode cuisine** : pendant une session lancée, elle disparaît (règle `body:has([data-session-live])` dans `globals.css`) et la navigation Précédent / Suivant de la session reste collée en bas, pour que la première action de chaque étape soit visible sans défiler. Le grand numéro d'étape n'apparaît qu'à partir de 900 px ; sur mobile, le bandeau « Étape n sur N » suffit.
 
 ## Elevation & Depth
 
@@ -201,6 +203,7 @@ Durées : `--t-fast` 90 ms pour le survol et le clic, `--t-stamp` 360 ms pour le
 
 ## Do's and Don'ts
 
+- Ne pas poser `muted` sur un aplat : utiliser `on-fill` atténué.
 - Ne jamais écrire une couleur en dur : déclarer le jeton dans `design-system/tokens.json`, puis lancer `pnpm tokens`.
 - Ne pas mettre plus d'une action banane par écran.
 - Ne pas poser de texte blanc sur vert, ni de texte blanc de moins de 16 px gras sur violet.

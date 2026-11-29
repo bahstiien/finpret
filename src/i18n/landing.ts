@@ -19,9 +19,9 @@ export const landingExample = {
   portions: 26.25,
   /** Durée estimée par l'application (minutes) : niveau « à l'aise », puis niveau « débutant » (+20 % par étape). */
   sessionMinutes: 163,
-  beginnerMinutes: 184,
+  beginnerMinutes: 167,
   /** Fourchette des estimations sur 24 semaines générées pour ce foyer (4 dates × 6 graines). */
-  rangeMinutes: [130, 205],
+  rangeMinutes: [130, 232],
   boxes: 10,
   fridgeMeals: 7,
   freezerMeals: 3,
@@ -236,7 +236,7 @@ export const landingV2 = {
   catalogue: {
     label: "Le catalogue",
     items: [
-      { n: "600+", label: "recettes de repas" },
+      { n: "800+", label: "recettes de repas" },
       { n: "60+", label: "goûters" },
       { n: "30+", label: "petits-déjeuners" },
     ],
@@ -368,6 +368,7 @@ export const landingV2 = {
   },
   faq: {
     title: "Questions",
+    more: "Toutes les questions fréquentes",
     items: [
       {
         q: "Qu'est-ce que le batch cooking ?",
@@ -428,6 +429,7 @@ export const landingV2 = {
       { href: "/recettes", label: "Recettes" },
       { href: "/menus", label: "Menus de la semaine" },
       { href: "/batch-cooking", label: "Guides batch cooking" },
+      { href: "/faq", label: "Questions fréquentes" },
     ],
     legalLinks: [
       { href: "/cgu", label: "CGU" },
