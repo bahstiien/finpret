@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeader } from "@/components/ui/Layout";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { SessionTip } from "@/components/getting-started/SessionTip";
@@ -105,7 +106,8 @@ export function SessionScreen({
   const [, startLevel] = useTransition();
   useEffect(() => {
     setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 30_000);
+    // 5 s : le retard et le badge « Prêt » de la colonne par recette suivent les minuteurs sans attendre.
+    const id = setInterval(() => setNow(Date.now()), 5_000);
     return () => clearInterval(id);
   }, []);
 
@@ -218,23 +220,40 @@ export function SessionScreen({
             : null
       : null;
   const fsClose = (key: FirstSessionTip) => () => setFsDone((d) => [...d, key]);
+  const tracks = {
+    steps,
+    index,
+    now,
+    timers: row!.timers,
+    at,
+    onGo: canEdit ? (k: number) => void session?.setStep(k) : undefined,
+  };
 
   return (
     <>
-      <div className="tone-session nb flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div>
+      <div className="tone-session nb flex items-center gap-3 px-4 py-3">
+        <div className="min-w-0 flex-1">
           <p className="t-kicker mono">
             {hhmm(begin)} → {t.plannedEnd(hhmm(end))}
           </p>
-          <p className="t-ui">{t.stepOf(index + 1, steps.length)}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="t-ui">{t.stepOf(index + 1, steps.length)}</p>
+            <Pill
+              tone={delay !== null && delay > 2 ? "peach" : "green"}
+              className={delay === null ? "invisible" : ""}
+              data-testid="session-delay"
+            >
+              {delay === null || Math.abs(delay) <= 2 ? t.onTime : delay > 2 ? t.late(delay) : t.ahead(-delay)}
+            </Pill>
+          </div>
         </div>
-        <Pill
-          tone={delay !== null && delay > 2 ? "peach" : "green"}
-          className={delay === null ? "invisible" : ""}
-          data-testid="session-delay"
-        >
-          {delay === null || Math.abs(delay) <= 2 ? t.onTime : delay > 2 ? t.late(delay) : t.ahead(-delay)}
-        </Pill>
+        {/* Mode cuisine sur mobile : la ligne « Mon compte » est masquée pour gagner de la hauteur ; ce lien
+            garde une sortie vers le menu (la barre d'onglets l'est déjà). */}
+        {canEdit && (
+          <Link href="/semaine" aria-label={fr.nav.menu} className="iconbtn shrink-0 min-[900px]:hidden">
+            <Icon name="menu" />
+          </Link>
+        )}
       </div>
 
       <div
@@ -255,21 +274,28 @@ export function SessionScreen({
       </div>
 
       <div className="grid gap-5 min-[900px]:grid-cols-[minmax(15rem,1fr)_minmax(0,2fr)] min-[900px]:items-start">
+        {/* Deux rendus pour que l'ordre de lecture suive l'ordre visuel : colonne avant l'étape à partir de 900 px,
+            après sur mobile. L'exemplaire masqué (display: none) sort de l'arbre d'accessibilité. */}
+        <RecipeTracks {...tracks} className="hidden min-[900px]:flex" />
         <section
           className="flex min-w-0 flex-col gap-4 min-[900px]:gap-5"
           data-testid="session-step"
           aria-labelledby="session-step-title"
         >
-          {/* Sur mobile, le bandeau dit déjà « Étape n sur N » : le grand numéro laisse la place aux actions. */}
-          <div className="flex items-center gap-3 min-[900px]:items-end">
+          {/* Sur mobile et sur les écrans bas (tablette en paysage), le bandeau dit déjà « Étape n sur N » : le grand
+              numéro laisse la place aux actions, pour que la première tâche reste visible sans défiler. */}
+          <div className="flex items-center gap-3 min-[900px]:[@media(min-height:860px)]:items-end">
             <span
               aria-hidden="true"
-              className="t-hero mono hidden !text-[120px] !leading-[.8] min-[900px]:block"
+              className="num-xl hidden !leading-[.8] min-[900px]:[@media(min-height:860px)]:block"
             >
               {String(index + 1).padStart(2, "0")}
             </span>
-            <div className="flex flex-wrap items-center gap-2 min-[900px]:flex-col min-[900px]:items-start min-[900px]:pb-1.5">
-              <span aria-hidden="true" className="mono hidden text-xl font-bold min-[900px]:inline">
+            <div className="flex flex-wrap items-center gap-2 min-[900px]:[@media(min-height:860px)]:flex-col min-[900px]:[@media(min-height:860px)]:items-start min-[900px]:[@media(min-height:860px)]:pb-1.5">
+              <span
+                aria-hidden="true"
+                className="mono hidden text-xl font-bold min-[900px]:[@media(min-height:860px)]:inline"
+              >
                 / {steps.length}
               </span>
               <Pill>
@@ -279,11 +305,15 @@ export function SessionScreen({
               <span className="mono t-kicker">{hhmm(at(step.start))}</span>
             </div>
           </div>
-          <h1 id="session-step-title" className="t-1 balance">
+          {/* Écran bas (tablette en paysage) : titre au palier t-2 (32 px) pour garder la première tâche visible. */}
+          <h1 id="session-step-title" className="t-1 balance min-[900px]:[@media(max-height:859px)]:!text-[32px]">
             {step.name}
           </h1>
           {step.recipe && (
-            <p className="t-small -mt-2 text-muted min-[900px]:-mt-3" data-testid="session-recipe">
+            <p
+              className="t-small -mt-2 text-muted min-[900px]:-mt-3 max-[899px]:[@media(max-height:760px)]:line-clamp-1"
+              data-testid="session-recipe"
+            >
               {[
                 step.recipe.name,
                 t.recipePart(step.recipe.part, step.recipe.parts),
@@ -338,7 +368,7 @@ export function SessionScreen({
           </ul>
           {step.timer && canEdit && (
             <Card tone="peach" className="flex flex-col items-center gap-3 text-center">
-              <p className="num-xl !text-[72px] min-[900px]:!text-[96px]" aria-hidden="true">
+              <p className="num-xl" aria-hidden="true">
                 {String(step.timer.minutes).padStart(2, "0")}:00
               </p>
               <Button
@@ -392,13 +422,7 @@ export function SessionScreen({
             </p>
           )}
         </section>
-        <RecipeTracks
-          steps={steps}
-          index={index}
-          timers={row!.timers}
-          at={at}
-          onGo={canEdit ? (k) => void session?.setStep(k) : undefined}
-        />
+        <RecipeTracks {...tracks} className="flex min-[900px]:hidden" />
       </div>
 
       {fsTip === "fs_next" && <SessionTip tip="fs_next" onDone={fsClose("fs_next")} />}
@@ -441,13 +465,18 @@ export function SessionScreen({
 function RecipeTracks({
   steps,
   index,
+  now,
   timers,
   at,
   onGo,
+  className,
 }: {
   steps: SessionStep[];
   index: number;
+  /** Horloge du parent (null avant le montage) : pas de Date.now() pendant le rendu. */
+  now: number | null;
   timers: Timer[];
+  className: string;
   at: (minutes: number) => Date;
   onGo?: (step: number) => void;
 }) {
@@ -456,7 +485,7 @@ function RecipeTracks({
   if (!recipes.size) return null;
   return (
     <aside
-      className="order-last flex min-w-0 flex-col gap-3 min-[900px]:order-first"
+      className={`${className} min-w-0 flex-col gap-3`}
       aria-label={t.byRecipe}
       data-testid="session-recipes"
     >
@@ -464,7 +493,7 @@ function RecipeTracks({
         const done = ks.filter((k) => k < index).length;
         const running = timers.filter((x) => !x.doneAt && ks.includes(x.step));
         // Un minuteur prêt passe avant tout : c'est ce plat qui attend.
-        const ready = running.some((x) => Date.parse(x.endsAt) <= Date.now());
+        const ready = now !== null && running.some((x) => Date.parse(x.endsAt) <= now);
         const current = ks.includes(index);
         const [tone, label] = ready
           ? (["banane", t.ready] as const)
@@ -478,7 +507,7 @@ function RecipeTracks({
         return (
           <section
             key={name}
-            className={`card flex flex-col gap-1 !py-3 ${current ? "tone-sel" : ""}`}
+            className={`card flex flex-col gap-1 !py-3 ${current ? "!shadow-[var(--sh-violet)]" : ""}`}
             aria-label={name}
           >
             <div className="flex items-center justify-between gap-2">

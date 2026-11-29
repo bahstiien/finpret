@@ -1539,6 +1539,22 @@
    "pack": "15g (≈ 10 c.c.)",
    "packPrice": 1.5,
    "note": "estimation du 14/11/2026 à vérifier au drive"
+  },
+  "noisette": {
+   "p": 20,
+   "per": "kg",
+   "product": "Poudre de noisette",
+   "pack": "125g",
+   "packPrice": 2.5,
+   "note": "estimation du 29/11/2026 à vérifier au drive"
+  },
+  "ananas": {
+   "p": 1.65,
+   "per": "boite",
+   "product": "Ananas au sirop",
+   "pack": "570g",
+   "packPrice": 1.65,
+   "note": "estimation du 29/11/2026 à vérifier au drive"
   }
  }
 }
