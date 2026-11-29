@@ -435,7 +435,7 @@ export function MenuScreen({
         />
       )}
       {sheet?.kind === "regenerate" && (
-        <Sheet open onClose={() => setSheet(null)} title={t.regenerateConfirm.title}>
+        <Sheet open busy={pending} onClose={() => setSheet(null)} title={t.regenerateConfirm.title}>
           <p className="t-ui">{t.regenerateConfirm.body}</p>
           <Button
             type="button"
@@ -449,7 +449,7 @@ export function MenuScreen({
           >
             {t.regenerateConfirm.go}
           </Button>
-          <Button type="button" variant="outline" onClick={() => setSheet(null)}>
+          <Button type="button" variant="outline" disabled={pending} onClick={() => setSheet(null)}>
             {t.regenerateConfirm.cancel}
           </Button>
         </Sheet>
