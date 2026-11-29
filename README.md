@@ -12,11 +12,14 @@ PWA multi-foyers de planification de repas et de batch cooking. Spécification :
 ```bash
 pnpm install
 cp .env.example .env.local        # puis complète-le (au minimum DATABASE_URL, BETTER_AUTH_SECRET, APP_URL=http://localhost:3000)
+                                  # secret : node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 pnpm db:local start               # base PostgreSQL locale sur le port 54329 (stop | status | reset)
 pnpm db:migrate                   # applique db/migrations
 pnpm seed                         # importe seed/*.json (catalogue) ; --dry-run pour valider sans écrire
 pnpm dev                          # http://localhost:3000
 ```
+
+Ensuite, chaque jour : `pnpm local` (démarre la base si besoin, applique les nouvelles migrations, lance `pnpm dev`).
 
 Connexion en local : sans `BREVO_API_KEY`, le lien de connexion s'affiche dans le terminal de `pnpm dev`.
 Google se configure dans Google Cloud (URI de redirection `<APP_URL>/api/auth/callback/google`), voir `.env.example`.
