@@ -95,15 +95,12 @@ type Sheet =
   | { kind: "cake" }
   | { kind: "recipe"; recipeId: string }
   | { kind: "alt"; dish: DishCard & { kind: "main" | "soup" | "simple" } }
+  | { kind: "regenerate" }
   | null;
 
 const letterOf = (i: number) => String.fromCharCode(65 + i);
 const isSwappable = (d: DishCard): d is DishCard & { kind: "main" | "soup" | "simple" } =>
   d.kind === "main" || d.kind === "soup" || d.kind === "simple";
-
-/** « Cette semaine » : lecture du jour (carrousel) ; « Organiser » : grille des repas et plats à changer. */
-  | { kind: "regenerate" }
-  | null;
 
 /** « Au jour le jour » : lecture du jour (carrousel) ; « Organiser » : grille des repas et plats à changer. */
 export type MenuMode = "eat" | "prep";
