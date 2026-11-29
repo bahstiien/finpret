@@ -24,14 +24,6 @@ import { buildMenuView, canPrepareNext, flagOf } from "@/server/menu-view";
 import { householdCan, loadOffer, swapsUsed } from "@/server/entitlements-load";
 import { can, FREE_SWAPS_PER_WEEK } from "@/server/entitlements";
 import { firstSessionInfo, isFirstSessionFor, syncChecklist, tipForTab, tipsSeen } from "@/server/getting-started";
-import { householdCan } from "@/server/entitlements-load";
-import {
-  firstSessionInfo,
-  isFirstSessionFor,
-  syncChecklist,
-  tipForTab,
-  tipsSeen,
-} from "@/server/getting-started";
 import { schoolMenusFor } from "@/server/school-canteen";
 import { getProfile, getUser, requireHousehold, withSession } from "@/server/session";
 import { currentAndNext, engineEnvFor, summarize } from "@/server/weeks";
