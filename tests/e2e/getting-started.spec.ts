@@ -37,13 +37,16 @@ test("nouveau foyer : checklist de « 1 sur 6 » à la réussite, puis dispariti
   await expect(page.getByTestId("checklist-progress")).toHaveText("1 sur 6");
   await expect(card.locator('[data-step="discover_menu"]')).toHaveAttribute("data-done", "true");
 
-  // Changer un repas.
+  // Changer un repas : « Autre idée », puis un des plats proposés.
   const firstDish = page.getByTestId("dishes").getByRole("listitem").first();
-  // Le bouton est dans le HTML serveur avant l'hydratation : on retente le clic jusqu'à ce que l'action réponde.
+  // Le bouton est dans le HTML serveur avant l'hydratation : on retente le clic jusqu'à ce que la feuille s'ouvre.
   await expect(async () => {
-    await firstDish.getByRole("button", { name: /^Changer / }).click();
-    await expect(page.getByTestId("toast")).toContainText("remplacé par", { timeout: 6_000 });
+    await firstDish.getByRole("button", { name: /^Autre idée pour / }).click();
+    await expect(page.getByTestId("alternatives")).toBeVisible({ timeout: 6_000 });
   }).toPass({ timeout: 40_000 });
+  await page.getByTestId("alternatives").getByRole("radio").first().check();
+  await page.getByRole("dialog").getByRole("button", { name: /^Mettre .+ au menu$/ }).click();
+  await expect(page.getByTestId("toast")).toContainText("remplacé par");
   await expectProgress(page, "2 sur 6");
 
   // Cocher une course.

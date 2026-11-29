@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useToast } from "@/components/ui/Toast";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
@@ -14,16 +16,19 @@ import { formatShort } from "@/lib/dates";
 import {
   prepareWeekAction,
   feedbackAction,
+  keepDishAction,
+  moveAction,
   setFreshAction,
   suggestWeekendAction,
   swapDish,
   toggleDoubleAction,
   toggleGridSlot,
+  validateMenuAction,
 } from "@/server/actions/menu";
 import type { DishCard, MenuView } from "@/server/menu-view";
 import { WeekBoard } from "./WeekBoard";
 import { Flag } from "./Flag";
-import { GuestsSheet, MoveSheet, RecipePickerSheet, RecipeSheet } from "./Sheets";
+import { AlternativesSheet, GuestsSheet, MoveSheet, RecipePickerSheet, RecipeSheet } from "./Sheets";
 import { useMenuAction } from "./useMenuAction";
 
 const t = fr.menuScreen;
@@ -89,6 +94,14 @@ type Sheet =
   | { kind: "weekend"; key: string; batch?: "add" | "restore" }
   | { kind: "cake" }
   | { kind: "recipe"; recipeId: string }
+  | { kind: "alt"; dish: DishCard & { kind: "main" | "soup" | "simple" } }
+  | null;
+
+const letterOf = (i: number) => String.fromCharCode(65 + i);
+const isSwappable = (d: DishCard): d is DishCard & { kind: "main" | "soup" | "simple" } =>
+  d.kind === "main" || d.kind === "soup" || d.kind === "simple";
+
+/** « Cette semaine » : lecture du jour (carrousel) ; « Organiser » : grille des repas et plats à changer. */
   | { kind: "regenerate" }
   | null;
 
@@ -112,7 +125,10 @@ export function MenuScreen({
   topSlot,
   hideBanner = false,
   dayTip,
+  swapsLeft = null,
 }: {
+  /** Changements gratuits restants cette semaine ; null : illimités. */
+  swapsLeft?: number | null;
   header: { date: string; greeting: string; name: string };
   view: MenuView;
   canEdit: boolean;
@@ -144,6 +160,9 @@ export function MenuScreen({
   const [selected, setSelected] = useState(inWeek ? view.todayIndex : 1);
   const [sheet, setSheet] = useState<Sheet>(null);
   const { run, pending } = useMenuAction();
+  const router = useRouter();
+  const toast = useToast();
+  const [validating, startValidate] = useTransition();
   // Semaine figée (session lancée) : plus de bouton de modification, seulement la lecture et les retours.
   const editable = canEdit && !frozen;
   const [chosen, setMode] = useState<MenuMode>(initialMode);
@@ -166,18 +185,80 @@ export function MenuScreen({
   const open = (recipeId: string) => {
     if (recipeOf(recipeId)) setSheet({ kind: "recipe", recipeId });
   };
-  const dishActions = (d: DishCard, after?: () => void) => (
+  const dishActions = (d: DishCard, after?: () => void, hideSwap = false) => (
     <DishActions
       dish={d}
       pending={pending}
+      hideSwap={hideSwap}
       onDouble={() => run(() => toggleDoubleAction(view.weekId, d.index))}
       onFresh={() => d.fresh && run(() => setFreshAction(view.weekId, d.fresh!.keys, !d.fresh!.on), after)}
       onSwap={() =>
         d.kind === "weekend"
           ? setSheet({ kind: "weekend", key: d.fresh!.keys[0]! })
-          : run(() => swapDish(view.weekId, d.kind as SwapKind, d.index), after)
+          : isSwappable(d)
+            ? setSheet({ kind: "alt", dish: d })
+            : run(() => swapDish(view.weekId, d.kind as SwapKind, d.index), after)
       }
     />
+  );
+  // Revue du menu proposé : semaine pas encore commencée, ni validée ni figée.
+  const reviewing = mode === "prep" && !view.validated && view.todayIndex < 1;
+  const reviewable = view.dishes.filter(isSwappable);
+  const keptCount = reviewable.filter((d) => d.kept).length;
+  const dishList = (
+    <section id="plats" className="flex scroll-mt-4 flex-col gap-4">
+      <SectionHeader
+        title={t.dishes}
+        aside={<span className="mono">{t.dishCount(view.dishes.length)}</span>}
+      />
+      <ul className="flex flex-col gap-3" data-testid="dishes">
+        {view.dishes.map((d, i) => (
+          <DishRow
+            key={`${d.kind}-${d.index}`}
+            dish={d}
+            letter={letterOf(i)}
+            onOpen={recipeOf(d.recipeId) ? () => open(d.recipeId) : undefined}
+            actions={
+              reviewing && isSwappable(d) ? (
+                // Pleine largeur sous le nom : les bascules, puis Garder / Autre idée.
+                <span className="flex w-full flex-col gap-2 [&>span]:ml-0">
+                  {dishActions(d, undefined, true)}
+                  <ReviewActions
+                    dish={d}
+                    pending={pending}
+                    onKeep={() => run(() => keepDishAction(view.weekId, d.recipeId, !d.kept))}
+                    onOther={() => setSheet({ kind: "alt", dish: d })}
+                  />
+                </span>
+              ) : (
+                dishActions(d)
+              )
+            }
+          />
+        ))}
+      </ul>
+      {reviewing && (
+        <div className="flex flex-col gap-2">
+          <Button
+            type="button"
+            size="lg"
+            disabled={pending || validating}
+            data-testid="validate-menu"
+            onClick={() =>
+              startValidate(async () => {
+                const res = await validateMenuAction(view.weekId);
+                // La page se rafraîchit après l'action (revalidation) : on propose les courses plutôt que d'y sauter.
+                if (res.ok) toast(res.data.message, "info", { label: t.review.seeShopping, onClick: () => router.push("/courses") });
+                else toast(res.error, "error");
+              })
+            }
+          >
+            {t.review.validate}
+          </Button>
+          <p className="t-small muted text-center">{t.review.validateHint}</p>
+        </div>
+      )}
+    </section>
   );
   const openRecipe = sheet?.kind === "recipe" ? recipeOf(sheet.recipeId) : null;
   const openDish =
@@ -258,7 +339,8 @@ export function MenuScreen({
       </div>
 
       {topSlot}
-      {!hideBanner && banner}
+      {/* Pendant la revue, l'action principale est « Valider mon menu » : pas de second bouton banane. */}
+      {!hideBanner && !reviewing && banner}
 
       {alerts.map((a) => (
         <div
@@ -311,6 +393,31 @@ export function MenuScreen({
         />
       ) : (
         <>
+          {reviewing && (
+            <Card className="flex flex-col gap-4" data-testid="menu-review">
+              <div className="flex flex-col gap-1.5">
+                <p className="t-kicker">{t.review.kicker}</p>
+                <h2 className="t-2">{t.review.title}</h2>
+                <p>{t.review.lead}</p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="t-ui">{t.review.progressLabel}</span>
+                  <span className="mono font-bold" aria-live="polite" data-testid="review-progress">
+                    {t.review.progress(keptCount, reviewable.length)}
+                  </span>
+                </div>
+                <div className="nb-flat h-3.5 bg-surface" aria-hidden="true">
+                  <div
+                    className="h-full bg-violet"
+                    style={{ width: `${reviewable.length ? (keptCount / reviewable.length) * 100 : 0}%` }}
+                  />
+                </div>
+                {swapsLeft !== null && <p className="t-small">{t.review.swapsLeft(swapsLeft)}</p>}
+              </div>
+            </Card>
+          )}
+          {reviewing && dishList}
           <div className="max-w-3xl">
             <PlanGrid
               view={view}
@@ -328,6 +435,7 @@ export function MenuScreen({
               }
               onWeekend={(key, batch) => setSheet({ kind: "weekend", key, batch })}
               onSuggest={() => run(() => suggestWeekendAction(view.weekId))}
+              onMove={(from, to) => run(() => moveAction(view.weekId, from, to))}
               cakeLine={
                 view.cake ? (
                   <CakeLine cake={view.cake} canEdit={editable} onChange={() => setSheet({ kind: "cake" })} />
@@ -336,23 +444,17 @@ export function MenuScreen({
             />
           </div>
 
-          <section id="plats" className="flex scroll-mt-4 flex-col gap-4">
-            <SectionHeader
-              title={t.dishes}
-              aside={<span className="mono">{t.dishCount(view.dishes.length)}</span>}
-            />
-            <ul className="flex flex-col gap-3" data-testid="dishes">
-              {view.dishes.map((d) => (
-                <DishRow
-                  key={`${d.kind}-${d.index}`}
-                  dish={d}
-                  onOpen={recipeOf(d.recipeId) ? () => open(d.recipeId) : undefined}
-                  actions={dishActions(d)}
-                />
-              ))}
-            </ul>
-          </section>
+          {!reviewing && dishList}
         </>
+      )}
+
+      {sheet?.kind === "alt" && (
+        <AlternativesSheet
+          weekId={view.weekId}
+          dish={sheet.dish}
+          swapsLeft={swapsLeft}
+          onClose={() => setSheet(null)}
+        />
       )}
 
       {openRecipe && (
@@ -553,6 +655,103 @@ function MoreMenu({
   );
 }
 
+type DragState = { from: string; over: string | null; x: number; y: number; label: string };
+
+/**
+ * Glisser-déposer d'un repas sur un autre créneau : à la souris, on glisse ; au doigt, un appui long saisit la case
+ * (le défilement reste libre sinon). Lâcher sur une autre case échange les deux créneaux ; Échap annule. Au clavier,
+ * « Déplacer ce repas » reste dans la feuille de la case.
+ */
+function useSlotDrag(onDrop: (from: string, to: string) => void) {
+  const [drag, setDrag] = useState<DragState | null>(null);
+  const press = useRef<{ key: string; label: string; x: number; y: number; touch: boolean; timer?: number; active: boolean } | null>(null);
+  const justDropped = useRef(false);
+  const drop = useRef(onDrop);
+  drop.current = onDrop;
+
+  const begin = (x: number, y: number) => {
+    const p = press.current;
+    if (!p) return;
+    p.active = true;
+    navigator.vibrate?.(15);
+    setDrag({ from: p.key, over: p.key, x, y, label: p.label });
+  };
+
+  useEffect(() => {
+    const slotAt = (x: number, y: number) =>
+      (document.elementFromPoint(x, y)?.closest("[data-slot]") as HTMLElement | null)?.dataset.slot ?? null;
+    const cancel = () => {
+      if (press.current) clearTimeout(press.current.timer);
+      press.current = null;
+      setDrag(null);
+    };
+    const move = (e: PointerEvent) => {
+      const p = press.current;
+      if (!p) return;
+      if (!p.active) {
+        const dist = Math.hypot(e.clientX - p.x, e.clientY - p.y);
+        // Au doigt, bouger avant l'appui long, c'est faire défiler la page.
+        if (p.touch) return void (dist > 10 && cancel());
+        if (dist < 6) return;
+        begin(e.clientX, e.clientY);
+      }
+      const over = slotAt(e.clientX, e.clientY);
+      setDrag((d) => d && { ...d, x: e.clientX, y: e.clientY, over });
+    };
+    const up = (e: PointerEvent) => {
+      const p = press.current;
+      if (!p) return;
+      clearTimeout(p.timer);
+      if (p.active) {
+        justDropped.current = true;
+        const to = slotAt(e.clientX, e.clientY);
+        if (to && to !== p.key) drop.current(p.key, to);
+      }
+      press.current = null;
+      setDrag(null);
+    };
+    const touchMove = (e: TouchEvent) => {
+      if (press.current?.active) e.preventDefault();
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && cancel();
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+    document.addEventListener("pointercancel", cancel);
+    document.addEventListener("touchmove", touchMove, { passive: false });
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointercancel", cancel);
+      document.removeEventListener("touchmove", touchMove);
+      document.removeEventListener("keydown", key);
+    };
+  }, []);
+
+  /** Rend une case saisissable (`enabled`) ; toute case est une cible grâce à `data-slot`. */
+  const bind = (key: string, label: string | null, enabled: boolean) => ({
+    "data-slot": key,
+    onPointerDown:
+      enabled && label
+        ? (e: React.PointerEvent) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            const touch = e.pointerType !== "mouse";
+            press.current = { key, label, x: e.clientX, y: e.clientY, touch, active: false };
+            if (touch) press.current.timer = window.setTimeout(() => begin(e.clientX, e.clientY), 350);
+          }
+        : undefined,
+    onContextMenu: (e: React.MouseEvent) => press.current && e.preventDefault(),
+  });
+  /** Un lâcher n'ouvre pas la feuille de la case : le clic qui suit est avalé. */
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (!justDropped.current) return;
+    justDropped.current = false;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  return { drag, bind, onClickCapture };
+}
+
 function PlanGrid({
   view,
   canEdit,
@@ -560,6 +759,7 @@ function PlanGrid({
   onGuests,
   onWeekend,
   onSuggest,
+  onMove,
   cakeLine,
 }: {
   view: MenuView;
@@ -569,9 +769,22 @@ function PlanGrid({
   /** Choisir une recette pour un créneau ; `batch` : créneau de semaine à prévoir (ou remettre) avec le batch. */
   onWeekend: (key: string, batch?: "add" | "restore") => void;
   onSuggest: () => void;
+  /** Repas glissé d'un créneau sur un autre. */
+  onMove: (from: string, to: string) => void;
   cakeLine: React.ReactNode;
 }) {
   const cell = (d: number, m: "lunch" | "dinner") => view.grid.find((c) => c.day === d && c.meal === m)!;
+  const { drag, bind, onClickCapture } = useSlotDrag(onMove);
+  const movable = canEdit && !pending;
+  // Case saisie (atténuée) ou survolée (cadre pointillé) pendant un glisser-déposer.
+  const dragClass = (key: string) =>
+    !drag
+      ? ""
+      : key === drag.from
+        ? "opacity-50"
+        : key === drag.over
+          ? "outline-3 outline-dashed outline-offset-2 outline-ink"
+          : "";
   const weekendGaps = view.grid.some((c) => c.day > 5 && c.state === "empty");
   // Placement : écrit en entier pour Tailwind. Position d'un élément : ligne `d` (0 = en-têtes) et colonne `col` sur mobile, transposées dès 560 px.
   const pos =
@@ -606,7 +819,9 @@ function PlanGrid({
       <div
         role="group"
         aria-label={t.grid.title}
-        className="grid grid-cols-[auto_1fr_1fr] gap-1 min-[560px]:grid-cols-[auto_repeat(7,1fr)]"
+        onClickCapture={onClickCapture}
+        data-testid="plan-grid"
+        className="grid grid-cols-[auto_1fr_1fr] gap-1 select-none [-webkit-touch-callout:none] min-[560px]:grid-cols-[auto_repeat(7,1fr)]"
       >
         {(["lunch", "dinner"] as const).map((m, i) => (
           <span
@@ -629,23 +844,30 @@ function PlanGrid({
           </span>,
           ...(["lunch", "dinner"] as const).map((m) => {
             const c = cell(d, m);
+            const k = `${d}-${m}`;
             const slot = `${fr.days[d - 1]} ${fr.meals[m].toLowerCase()}`;
+            const dnd = bind(k, c.name, movable && (c.state === "on" || c.state === "set"));
             // Week-end cuisiné sur place ; préparé pendant la session, il se lit comme la semaine.
             if (d > 5 && (c.state === "set" || c.state === "empty")) {
               return (
                 <button
-                  key={`${d}-${m}`}
+                  key={k}
+                  {...dnd}
                   style={at(d, m === "lunch" ? 2 : 3)}
                   type="button"
                   disabled={!canEdit}
-                  onClick={() => onWeekend(`${d}-${m}`)}
+                  onClick={() => onWeekend(k)}
                   aria-label={c.name ? t.grid.weekendSet(slot, c.name) : t.grid.weekendEmpty(slot)}
-                  className={`${pos} grid h-11 w-full place-items-center rounded-r1 border-[length:var(--bw)] border-line ${
+                  className={`${pos} ${dragClass(k)} grid h-11 w-full min-w-0 place-items-center overflow-hidden rounded-r1 border-[length:var(--bw)] border-line ${
                     c.state === "set" ? "tone-banane" : "tone-surface border-dashed"
                   }`}
                 >
                   {c.state === "set" ? (
-                    <Icon name="check" className="size-5" />
+                    c.dish !== null ? (
+                      <CellDish c={c} />
+                    ) : (
+                      <Icon name="check" className="size-5" />
+                    )
                   ) : canEdit ? (
                     <Icon name="plus" className="size-5" />
                   ) : (
@@ -659,28 +881,30 @@ function PlanGrid({
             if (c.state === "set") {
               return (
                 <button
-                  key={`${d}-${m}`}
+                  key={k}
+                  {...dnd}
                   style={at(d, m === "lunch" ? 2 : 3)}
                   type="button"
                   disabled={!canEdit}
                   aria-haspopup="dialog"
-                  onClick={() => onWeekend(`${d}-${m}`)}
+                  onClick={() => onWeekend(k)}
                   aria-label={t.grid.weekendSet(slot, c.name ?? "")}
-                  className={`${pos} grid h-11 w-full place-items-center rounded-r1 border-[length:var(--bw)] border-line tone-banane`}
+                  className={`${pos} ${dragClass(k)} grid h-11 w-full min-w-0 place-items-center overflow-hidden rounded-r1 border-[length:var(--bw)] border-line tone-banane`}
                 >
-                  <Icon name="check" className="size-5" />
+                  {c.dish !== null ? <CellDish c={c} /> : <Icon name="check" className="size-5" />}
                 </button>
               );
             }
             return (
               <button
-                key={`${d}-${m}`}
+                key={k}
+                {...dnd}
                 style={at(d, m === "lunch" ? 2 : 3)}
                 type="button"
                 disabled={!canEdit || pending}
                 aria-pressed={on}
                 aria-haspopup="dialog"
-                onClick={() => (on ? onGuests(c) : onWeekend(`${d}-${m}`, replace ? "restore" : "add"))}
+                onClick={() => (on ? onGuests(c) : onWeekend(k, replace ? "restore" : "add"))}
                 aria-label={
                   on
                     ? t.grid.on(slot, c.name ?? "", c.counts.a + c.counts.c)
@@ -688,17 +912,13 @@ function PlanGrid({
                       ? t.grid.removedCell(slot)
                       : t.grid.off(slot)
                 }
-                className={`${pos} mono grid h-11 w-full place-items-center rounded-r1 border-[length:var(--bw)] border-line ${
+                className={`${pos} ${dragClass(k)} mono grid h-11 w-full min-w-0 place-items-center overflow-hidden rounded-r1 border-[length:var(--bw)] border-line ${
                   // Le jour courant est signalé par l'en-tête de colonne : le jaune reste celui du « jour même ».
                   on ? "tone-violet" : replace ? "tone-yellow border-dashed border-violet" : "tone-chip muted"
                 }`}
               >
                 {on ? (
-                  <span
-                    className={`text-base font-bold ${c.custom ? "underline decoration-2 underline-offset-4" : ""}`}
-                  >
-                    {c.counts.a + c.counts.c}
-                  </span>
+                  <CellDish c={c} />
                 ) : (
                   "–"
                 )}
@@ -707,6 +927,16 @@ function PlanGrid({
           }),
         ])}
       </div>
+      {canEdit && <p className="t-small muted">{t.grid.dragHint}</p>}
+      {drag && (
+        <span
+          aria-hidden="true"
+          className="nb-sm tone-banane t-small pointer-events-none fixed z-[60] -translate-x-1/2 -translate-y-[130%] px-3 py-1.5 font-bold"
+          style={{ left: drag.x, top: drag.y }}
+        >
+          {drag.label}
+        </span>
+      )}
       {canEdit && weekendGaps && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="t-small muted flex-1">{t.weekend.lead}</p>
@@ -718,6 +948,23 @@ function PlanGrid({
       )}
       {cakeLine}
     </Card>
+  );
+}
+
+/**
+ * Contenu d'une case occupée : la lettre du plat (la même que dans « Plats de la semaine ») et, sur mobile où la case
+ * est large, son nom. Les convives n'apparaissent que s'ils changent de l'habitude.
+ */
+function CellDish({ c }: { c: MenuView["grid"][number] }) {
+  return (
+    <span className="flex w-full min-w-0 items-center justify-center gap-1.5 overflow-hidden px-1.5">
+      {c.dish !== null && <span className="shrink-0 text-base font-bold">{letterOf(c.dish)}</span>}
+      {/* Texte blanc sur violet : 16 px gras au minimum (design system). */}
+      <span className="min-w-0 truncate font-sans text-base font-bold min-[560px]:hidden">{c.name}</span>
+      {c.custom && (
+        <span className="t-small underline decoration-2 underline-offset-4">{c.counts.a + c.counts.c}</span>
+      )}
+    </span>
   );
 }
 
@@ -746,12 +993,26 @@ function CakeLine({
 }
 
 /** Un plat de la semaine : photo et nom ouvrent sa recette ; Doubler et Changer restent à portée. */
+/** Pastille-lettre d'un plat, reprise dans la grille « Repas à prévoir ». */
+function Letter({ letter }: { letter: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="mono nb-flat tone-surface grid size-6 shrink-0 place-items-center text-sm font-bold"
+    >
+      {letter}
+    </span>
+  );
+}
+
 function DishRow({
   dish,
+  letter,
   onOpen,
   actions,
 }: {
   dish: DishCard;
+  letter: string;
   onOpen?: () => void;
   actions: React.ReactNode;
 }) {
@@ -761,11 +1022,15 @@ function DishRow({
         <RecipeImage photo={dish.photo} sizes="96px" decorative className="nb-flat w-20 shrink-0" />
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <b className="t-3">
-          <Flag flag={dish.flag} />
-          {dish.name}
+        <b className="t-3 flex items-start gap-2">
+          <Letter letter={letter} />
+          <span>
+            <Flag flag={dish.flag} />
+            {dish.name}
+          </span>
         </b>
-        <span className="t-small mono">{dish.detail}</span>
+        <span className="t-small mono">{dish.when}</span>
+        <span className="t-small muted">{dish.detail}</span>
       </span>
     </>
   );
@@ -789,6 +1054,47 @@ function DishRow({
   );
 }
 
+/** Revue du menu proposé : garder le plat, ou voir d'autres idées pour les mêmes repas. */
+function ReviewActions({
+  dish,
+  pending,
+  onKeep,
+  onOther,
+}: {
+  dish: DishCard;
+  pending: boolean;
+  onKeep: () => void;
+  onOther: () => void;
+}) {
+  return (
+    <span className="grid w-full grid-cols-2 gap-2 min-[560px]:max-w-sm">
+      <Button
+        type="button"
+        variant={dish.kept ? "secondary" : "outline"}
+        size="sm"
+        aria-pressed={dish.kept}
+        aria-label={t.review.keepLabel(dish.name)}
+        disabled={pending}
+        onClick={onKeep}
+      >
+        <Icon name="check" className="size-5" />
+        {dish.kept ? t.review.kept : t.review.keep}
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-haspopup="dialog"
+        aria-label={t.review.otherLabel(dish.name)}
+        disabled={pending}
+        onClick={onOther}
+      >
+        {t.review.other}
+      </Button>
+    </span>
+  );
+}
+
 /** Doubler (pour le congélateur) et Changer : absents d'une semaine figée, l'appelant ne les rend pas. */
 function DishActions({
   dish,
@@ -796,13 +1102,17 @@ function DishActions({
   onDouble,
   onFresh,
   onSwap,
+  hideSwap = false,
 }: {
   dish: DishCard;
   pending: boolean;
   onDouble: () => void;
   onFresh: () => void;
   onSwap: () => void;
+  /** Revue du menu : « Autre idée » remplace « Changer ». */
+  hideSwap?: boolean;
 }) {
+  if (hideSwap && !dish.fresh?.canToggle && !dish.canDouble) return null;
   return (
     <span className="ml-auto flex flex-wrap items-center gap-2">
       {dish.fresh?.canToggle && (
@@ -828,16 +1138,18 @@ function DishActions({
           {t.double}
         </button>
       )}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={pending}
-        onClick={onSwap}
-        aria-label={`${t.change} ${dish.name}`}
-      >
-        {t.change}
-      </Button>
+      {!hideSwap && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          onClick={onSwap}
+          aria-label={`${t.change} ${dish.name}`}
+        >
+          {t.change}
+        </Button>
+      )}
     </span>
   );
 }

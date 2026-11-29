@@ -649,6 +649,7 @@ export const fr = {
         `${slot} : plat du batch retiré. Touche pour le remettre ou choisir une autre recette.`,
       weekendSet: (slot: string, name: string) => `${slot} : ${name}. Touche pour changer.`,
       weekendEmpty: (slot: string) => `${slot} : choisir une recette`,
+      dragHint: "Glisse un repas sur une autre case pour les échanger (appui long au doigt).",
     },
     weekend: {
       lead: "Le week-end, on cuisine le jour même : des idées de saison qui finissent le frigo.",
@@ -678,6 +679,25 @@ export const fr = {
     openRecipeLead: "Voir la recette : ",
     feedbackTitle: "Alors, c'était bon ?",
     moveMeal: "Déplacer ce repas",
+    review: {
+      kicker: "Ton menu proposé",
+      title: "Garde ce qui te tente, change le reste",
+      lead: "Rien n'est figé avant ta session. Les plats que tu ne touches pas restent au menu.",
+      progress: (n: number, total: number) => `${n} sur ${total}`,
+      progressLabel: "Plats choisis",
+      swapsLeft: (n: number) =>
+        n > 0
+          ? `${n} changement${n > 1 ? "s" : ""} gratuit${n > 1 ? "s" : ""} cette semaine`
+          : "Plus de changement gratuit cette semaine",
+      keep: "Je garde",
+      kept: "Gardé",
+      keepLabel: (name: string) => `Garder ${name}`,
+      other: "Autre idée",
+      otherLabel: (name: string) => `Autre idée pour ${name}`,
+      validate: "Valider mon menu",
+      validateHint: "Tu pourras encore changer un plat jusqu'à ta session.",
+      seeShopping: "Voir les courses",
+    },
     prepareNext: "Préparer la semaine suivante",
     regenerateConfirm: {
       title: "Générer un nouveau menu ?",
@@ -726,6 +746,31 @@ export const fr = {
       chooseCake: "Choisir ce goûter",
       choose: "Choisis une recette",
       clear: "Ne rien prévoir",
+    },
+    alternatives: {
+      title: (name: string) => `Autre idée pour ${name}`,
+      lead: "Même type de plat, pour les mêmes repas :",
+      legend: "Plats proposés",
+      more: "3 autres idées",
+      noMore: "C'est tout ce qui respecte tes réglages cette semaine.",
+      empty: "Aucun autre plat ne tient sur ces repas avec tes réglages.",
+      all: "Toutes les recettes",
+      free: "Regarder les idées ne coûte rien.",
+      quota: (n: number) =>
+        n > 0
+          ? `Remplacer le plat utilise 1 de tes ${n} changement${n > 1 ? "s" : ""} gratuit${n > 1 ? "s" : ""} de la semaine.`
+          : "Tu as utilisé tes changements gratuits de la semaine. Passe à l'abonnement pour en faire d'autres.",
+      confirm: (name: string) => `Mettre ${name} au menu`,
+      choose: "Choisis un plat",
+      keep: "Finalement, je garde ce plat",
+      undo: "Annuler",
+      tags: {
+        favorite: "Tu l'as aimé",
+        kids: "Aimé des enfants",
+        comfort: "Plat réconfort",
+        veg: "Végétarien",
+        freeze: "Se congèle",
+      },
     },
   },
   discover: {
@@ -1215,6 +1260,10 @@ export const fr = {
     },
     removed: "Repas retiré : courses et session recalculées.",
     restored: "Repas remis : courses et session recalculées.",
+    kept: (name: string) => `${name} reste au menu.`,
+    unkept: (name: string) => `${name} n'est plus marqué comme gardé.`,
+    validated: "Menu validé : ta liste de courses est prête.",
+    notAnAlternative: "Ce plat ne tient plus sur ces repas. Rouvre les idées pour en voir d'autres.",
     moved: (a: string, b: string) => `Repas échangés entre ${a} et ${b}.`,
     tooLate: (name: string) =>
       `Attention : ${name} dépasse sa durée de conservation au frigo et ne se congèle pas.`,

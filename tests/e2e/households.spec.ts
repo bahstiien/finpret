@@ -34,7 +34,8 @@ test("premier menu après l'onboarding (§5)", async ({ page }) => {
   // de la session (dimanche par défaut, voir getting-started.spec.ts). Le bandeau de session revient après.
   await expect(page.getByTestId("checklist").or(page.getByTestId("prep-tile"))).toHaveCount(1);
   await expect(page.getByTestId("week-summary")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^Changer / }).first()).toBeVisible();
+  // Semaine pas encore commencée : revue du menu proposé (« Autre idée » à la place de « Changer »).
+  await expect(page.getByRole("button", { name: /^Autre idée pour / }).first()).toBeVisible();
   await expect(page.getByTestId("dishes").getByRole("listitem")).toHaveCount(5); // 4 plats et la soupe
 });
 

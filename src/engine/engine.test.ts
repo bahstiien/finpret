@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { LIB } from "../../tests/legacy/fixtures";
 import { recipeAllergens } from "./catalog/derive";
-import { addsPastaClash, generateWeek, pastaClash, pastaCount } from "./compose";
+import { addsPastaClash, generateWeek, pastaClash, pastaCount, weekRecipeIds } from "./compose";
 import {
+  alternatives,
   canBatch,
   moveSlot,
   moveTargets,
@@ -157,6 +158,27 @@ describe("Changer et Déplacer (§7.6)", () => {
     expect(moveSlot(e, week, "6-dinner", "2-dinner")).toEqual({ ok: false, reason: "weekend_boundary" });
     const targets = moveTargets(e, week, `${soupDay}-dinner`);
     expect(targets.filter((t) => t.key.endsWith("lunch")).every((t) => !t.ok)).toBe(true);
+  });
+
+  it.each([1, 4, 7])("« Autre idée » ne propose que des remplaçants sûrs sur place (graine %i)", (seed) => {
+    const { e, week } = generate(seed, { light: 4 });
+    const s = { ...DEFAULT_MENU_SETTINGS, light: 4 };
+    const planned = weekRecipeIds(week);
+    const check = (kind: "main" | "simple" | "soup", i: number) => {
+      const ids = alternatives(e, week, s, kind, i);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) {
+        expect(planned).not.toContain(id);
+        const res = replaceDish(e, week, kind, i, id);
+        expect(res.ok).toBe(true);
+        if (res.ok) expect(res.warnings).toEqual({ pasta: false, tooLate: false });
+      }
+      return ids;
+    };
+    for (let i = 0; i < week.groups.length; i++) expect(check("main", i).length).toBeGreaterThan(2);
+    for (let i = 0; i < week.simples.length; i++) check("simple", i);
+    if (week.soup) check("soup", 0);
+    expect(alternatives(e, week, s, "main", 99)).toEqual([]);
   });
 
   it("retire et remet un repas", () => {

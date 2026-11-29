@@ -38,17 +38,25 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
   await expect(recipe.getByRole("button", { name: /^À refaire/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
 
-  // Changer le premier plat.
-  const before = await firstDish.locator("b").innerText();
-  await firstDish.getByRole("button", { name: /^Changer / }).click();
-  await expect(toast).toContainText("remplacé par");
-  // « Changer » peut réattribuer les plats aux créneaux : le plat remplacé n'est plus dans la semaine.
-  await expect(
-    page
-      .getByTestId("dishes")
-      .locator("b")
-      .filter({ hasText: before.replace(/^[A-Z]{2}/, "") }),
-  ).toHaveCount(0);
+  // Revue du menu proposé : garder un plat, en remplacer un autre par une des idées proposées.
+  await expect(page.getByTestId("review-progress")).toHaveText(/^0 sur \d$/);
+  await page.getByTestId("dishes").getByRole("button", { name: /^Garder / }).nth(1).click();
+  await expect(toast).toContainText("reste au menu");
+  await expect(page.getByTestId("review-progress")).toHaveText(/^1 sur \d$/);
+  const other = firstDish.getByRole("button", { name: /^Autre idée pour / });
+  const before = (await other.getAttribute("aria-label"))!.replace("Autre idée pour ", "");
+  await other.click();
+  const alts = page.getByTestId("alternatives");
+  await expect(alts.getByRole("radio")).toHaveCount(3);
+  await alts.getByRole("radio").first().check();
+  await page.getByRole("dialog").getByRole("button", { name: /^Mettre .+ au menu$/ }).click();
+  await expect(toast).toContainText(`${before} remplacé par`);
+  await expect(page.getByTestId("dishes").getByRole("button", { name: `Autre idée pour ${before}` })).toHaveCount(0);
+  // Le plat choisi compte comme gardé.
+  await expect(page.getByTestId("review-progress")).toHaveText(/^2 sur \d$/);
+  // Annuler depuis le toast remet le plat d'origine.
+  await toast.getByRole("button", { name: "Annuler" }).click();
+  await expect(page.getByTestId("dishes").getByRole("button", { name: `Autre idée pour ${before}` })).toHaveCount(1);
 
   // Retirer puis remettre le dîner du lundi depuis la grille.
   await page.getByRole("button", { name: /^lundi soir : .+à table/ }).click();
@@ -94,6 +102,29 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
   await picker.getByRole("radio").nth(2).check();
   await picker.getByRole("button", { name: /^Mettre .+ samedi soir$/ }).click();
   await expect(toast).toContainText("prévu samedi soir");
+
+  // Glisser-déposer : le déjeuner du mardi lâché sur celui du mercredi échange les deux repas.
+  const from = page.locator('[data-slot="2-lunch"]');
+  const to = page.locator('[data-slot="3-lunch"]');
+  const a = (await from.boundingBox())!;
+  const b = (await to.boundingBox())!;
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(a.x + a.width / 2 + 20, a.y + a.height / 2, { steps: 4 });
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+  await page.mouse.up();
+  // Le menu est tiré au hasard : l'échange peut être refusé s'il met deux repas de pâtes le même jour.
+  await expect(toast).toContainText(/Repas échangés entre mardi midi et mercredi midi|deux repas de pâtes/);
+  // Le lâcher n'ouvre pas la feuille de la case.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // Valider le menu : la revue disparaît, le toast mène aux courses.
+  await page.getByTestId("validate-menu").click();
+  await expect(toast).toContainText("Menu validé");
+  await expect(page.getByTestId("menu-review")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Changer / }).first()).toBeVisible();
+  await toast.getByRole("button", { name: "Voir les courses" }).click();
+  await expect(page).toHaveURL(/\/courses/, { timeout: 30_000 });
 });
 
 test.describe("mobile", () => {

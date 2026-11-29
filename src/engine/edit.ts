@@ -63,70 +63,31 @@ export function swap(
   w.locked = (w.locked ?? []).filter((x) => x !== target);
 
   if (kind === "soup") {
-    const c = shuffle(
-      env.lib.soups.filter(
-        (s) =>
-          s.id !== w.soup!.id &&
-          eligible(env, s, month) &&
-          allowed(env, s) &&
-          !addsPastaClash(env, w, { ...w, soup: { ...w.soup!, id: s.id } }),
-      ),
-      env.random,
-    )[0];
+    const c = alternatives(env, w, rawSettings, "soup", idx)[0];
     if (!c) return { ok: false, reason: "no_soup" };
     const old = w.soup!.id;
-    w.soup!.id = c.id;
-    return { ok: true, week: w, replaced: old, added: [c.id] };
+    w.soup!.id = c;
+    return { ok: true, week: w, replaced: old, added: [c] };
   }
 
   if (kind === "simple") {
-    const used = w.simples.map((s) => s.id);
-    const wasComfort = !!env.simpleById.get(w.simples[idx]!.id)?.comfort;
-    const c = shuffle(
-      env.lib.simples.filter(
-        (s) =>
-          !used.includes(s.id) &&
-          eligible(env, s, month) &&
-          allowed(env, s) &&
-          !!s.comfort === wasComfort &&
-          !addsPastaClash(env, w, {
-            ...w,
-            simples: w.simples.map((x, j) => (j === idx ? { ...x, id: s.id } : x)),
-          }),
-      ),
-      env.random,
-    )[0];
+    const c = alternatives(env, w, rawSettings, "simple", idx)[0];
     if (!c) return { ok: false, reason: "no_simple" };
     const old = w.simples[idx]!.id;
-    w.simples[idx]!.id = c.id;
-    return { ok: true, week: w, replaced: old, added: [c.id] };
+    w.simples[idx]!.id = c;
+    return { ok: true, week: w, replaced: old, added: [c] };
   }
 
-  const st: ComposeState = { needCm: w.cm, pastaNeed: w.pastaNeed ?? null };
-  const groups = w.groups.map((g) => g.meals);
-  const cur = w.groups.map((g) => g.id);
+  const m = mainSwap(env, w, settings, idx, month);
+  const { cur, cands, groups, st, byId, complete, clashIds } = m;
   const old = cur[idx]!;
-  const byId = (id: string) => env.mainById.get(id)!;
-  const cands = wshuffle(
-    env,
-    env.lib.mains.filter((r) => !cur.includes(r.id) && eligible(env, r, month) && allowed(env, r)),
-  );
-  const okAt = (ids: string[]) =>
-    ids.every((id, i) => byId(id).freeze || gMax(groups[i]!) <= byId(id).fridge);
-  const clashIds = (ids: string[] | null) =>
-    !ids ||
-    addsPastaClash(env, w, { ...w, groups: w.groups.map((g, i) => ({ meals: g.meals, id: ids[i]! })) });
-  const complete = (ids: string[]) => completeMains(ids.map(byId) as Main[], st, settings);
 
   let ids: string[] | null = null;
   // 1. Remplacer sur place.
-  for (const r of cands) {
-    const t = cur.slice();
-    t[idx] = r.id;
-    if (complete(t) && okAt(t) && !clashIds(t)) {
-      ids = t;
-      break;
-    }
+  const inPlace = cands.find((r) => m.fitsInPlace(r.id));
+  if (inPlace) {
+    ids = cur.slice();
+    ids[idx] = inPlace.id;
   }
   // 2. Remplacer puis réattribuer les groupes (conservation).
   if (!ids) {
@@ -173,6 +134,81 @@ export function swap(
   ids.forEach((id, i) => (w.groups[i]!.id = id));
   w.doubles = w.doubles.filter((i) => byId(w.groups[i]!.id).freeze);
   return { ok: true, week: w, replaced: old, added };
+}
+
+/** Candidats au remplacement d'un plat de batch, et les contrôles partagés par `swap` et `alternatives`. */
+function mainSwap(env: Env, w: WeekPlan, settings: MenuSettings, idx: number, month: number) {
+  const st: ComposeState = { needCm: w.cm, pastaNeed: w.pastaNeed ?? null };
+  const groups = w.groups.map((g) => g.meals);
+  const cur = w.groups.map((g) => g.id);
+  const byId = (id: string) => env.mainById.get(id)!;
+  const cands = wshuffle(
+    env,
+    env.lib.mains.filter((r) => !cur.includes(r.id) && eligible(env, r, month) && allowed(env, r)),
+  );
+  const okAt = (ids: string[]) =>
+    ids.every((id, i) => byId(id).freeze || gMax(groups[i]!) <= byId(id).fridge);
+  const clashIds = (ids: string[] | null) =>
+    !ids ||
+    addsPastaClash(env, w, { ...w, groups: w.groups.map((g, i) => ({ meals: g.meals, id: ids[i]! })) });
+  const complete = (ids: string[]) => completeMains(ids.map(byId) as Main[], st, settings);
+  const fitsInPlace = (id: string) => {
+    const t = cur.slice();
+    t[idx] = id;
+    return complete(t) && okAt(t) && !clashIds(t);
+  };
+  return { st, groups, cur, byId, cands, clashIds, complete, fitsInPlace };
+}
+
+/**
+ * « Autre idée » : remplaçants possibles d'un plat, pour les mêmes repas et sans rien toucher d'autre (réglages,
+ * saison, régime, conservation, conflit de pâtes), dans l'ordre du tirage pondéré par les avis du foyer.
+ */
+export function alternatives(
+  env: Env,
+  week: WeekPlan,
+  rawSettings: MenuSettings,
+  kind: Exclude<SwapKind, "bank">,
+  idx: number,
+): string[] {
+  const settings = effectiveSettings(env, rawSettings);
+  const w = week;
+  const month = monthOf(w.start);
+  if (kind === "soup") {
+    if (!w.soup) return [];
+    return shuffle(
+      env.lib.soups.filter(
+        (s) =>
+          s.id !== w.soup!.id &&
+          eligible(env, s, month) &&
+          allowed(env, s) &&
+          !addsPastaClash(env, w, { ...w, soup: { ...w.soup!, id: s.id } }),
+      ),
+      env.random,
+    ).map((s) => s.id);
+  }
+  if (kind === "simple") {
+    if (!w.simples[idx]) return [];
+    const used = w.simples.map((s) => s.id);
+    const wasComfort = !!env.simpleById.get(w.simples[idx]!.id)?.comfort;
+    return shuffle(
+      env.lib.simples.filter(
+        (s) =>
+          !used.includes(s.id) &&
+          eligible(env, s, month) &&
+          allowed(env, s) &&
+          !!s.comfort === wasComfort &&
+          !addsPastaClash(env, w, {
+            ...w,
+            simples: w.simples.map((x, j) => (j === idx ? { ...x, id: s.id } : x)),
+          }),
+      ),
+      env.random,
+    ).map((s) => s.id);
+  }
+  if (!w.groups[idx]) return [];
+  const m = mainSwap(env, w, settings, idx, month);
+  return m.cands.filter((r) => m.fitsInPlace(r.id)).map((r) => r.id);
 }
 
 export type ReplaceResult =
