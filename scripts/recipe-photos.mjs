@@ -2,7 +2,7 @@
 // Chaque `<id>.png` devient `public/recettes/<slug>.webp` (1200 × 900), et chaque slug illustré est écrit
 // dans `src/seo/photos.json` avec la couleur du fond uni de chaque visuel (lue par src/seo/images.ts : fond d'attente,
 // carrousel de l'accueil). Relancer le script après un ajout de visuels.
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -29,8 +29,10 @@ for (const f of files) {
   const slug = slugOf(f.slice(0, -4));
   const file = path.join(src, f);
   // Le fond est uni : la moyenne d'une bande du bord gauche, à mi-hauteur (hors vignettage des coins et de l'ombre), suffit.
+  // Bande calée sur un visuel de 1448 × 1086, mise à l'échelle pour les visuels plus petits.
+  const { width: w, height: h } = await sharp(file).metadata();
   const { data, info: px } = await sharp(file)
-    .extract({ left: 16, top: 420, width: 48, height: 240 })
+    .extract({ left: Math.round(w * 0.011), top: Math.round(h * 0.387), width: Math.round(w * 0.033), height: Math.round(h * 0.221) })
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -44,5 +46,8 @@ for (const f of files) {
   bytes += info.size;
 }
 
-await writeFile(path.join(process.cwd(), "src", "seo", "photos.json"), `${JSON.stringify(colors)}\n`);
+// Le lot traité complète les couleurs déjà connues au lieu de les remplacer.
+const photosJson = path.join(process.cwd(), "src", "seo", "photos.json");
+const known = JSON.parse(await readFile(photosJson, "utf8"));
+await writeFile(photosJson, `${JSON.stringify({ ...known, ...colors })}\n`);
 console.log(`${files.length} visuels, ${(bytes / 1e6).toFixed(1)} Mo au total`);
