@@ -20,7 +20,7 @@ import { ageOn, householdPortions, legacyPortions, mealPd, portionForAge } from 
 import { applyPantryChanges, needs, pantryAfterWeek, totals } from "./quantities";
 import { seededRandom } from "./random";
 import { resolve } from "./season";
-import { buildSession } from "./session";
+import { buildSession, shortAction } from "./session";
 import { DEFAULT_EQUIPMENT, DEFAULT_MENU_SETTINGS, type MenuSettings, type WeekPlan } from "./types";
 import { slotMap, weekendItems } from "./week";
 
@@ -292,9 +292,25 @@ describe("garde-manger, totaux et session", () => {
       equipment: { ...DEFAULT_EQUIPMENT, ovenRacks: 1, burners: 2 },
     });
     expect(beginner.total).toBeGreaterThan(base.total);
+    // Le niveau débutant n'allonge pas les cuissons : mêmes minuteurs.
+    const timers = (s: typeof base) => s.steps.flatMap((x) => (x.timer ? [x.timer.minutes] : [])).sort();
+    expect(timers(beginner)).toEqual(timers(base));
     expect(oneRack.total).toBeGreaterThanOrEqual(base.total);
     expect(base.steps[1]!.name).toBe("Ingrédients de la session");
     expect(base.steps.at(-1)!.name).toBe("Frigo et congélateur");
+  });
+
+  it("action courte d'une étape : la cuisson minutée, sinon le premier geste", () => {
+    expect(
+      shortAction([
+        "Dore le poulet dans 1 c.s. d'huile, ajoute poireaux et pommes de terre. Mijote 25 min, ajoute 200 ml de crème.",
+      ]),
+    ).toBe("Mijote 25 min");
+    expect(shortAction(["Fais fondre l'échalote 3 min.", "Ajoute la crème, puis le saumon. Cuis 5 min à feu doux."])).toBe(
+      "Cuis 5 min à feu doux",
+    );
+    expect(shortAction(["Cuis 250 g de riz à l'eau salée."])).toBe("Cuis 250 g de riz à l'eau salée");
+    expect(shortAction(["Émince 650 g d'échine finement et laisse mariner avec la sauce soja et le miel"])).toHaveLength(48);
   });
 
   it("chaque étape de plat rappelle la recette et les ingrédients à utiliser", () => {

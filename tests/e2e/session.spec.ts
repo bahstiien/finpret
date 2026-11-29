@@ -44,7 +44,8 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   for (let i = 1; i <= total; i++) {
     await expect(page.getByText(`Étape ${i} sur ${total}`)).toBeVisible();
     const boxes = stepCard.getByRole("checkbox");
-    for (let j = 0; j < (await boxes.count()); j++) await boxes.nth(j).check();
+    // Dernière étape laissée sans coches : « Session terminée » clôture quand même.
+    if (i < total) for (let j = 0; j < (await boxes.count()); j++) await boxes.nth(j).check();
     const next = page.getByRole("button", { name: /^Étape suivante/ });
     if (i < total) await expect(next).toHaveAttribute("data-ready", "true");
 
@@ -69,7 +70,10 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   expect(timerLaunched).toBe(true);
 
   // Dernière étape : ranger les restes au garde-manger.
-  await expect(page.getByRole("button", { name: "Session terminée" })).toBeDisabled();
+  const finish = page.getByRole("button", { name: "Session terminée" });
+  await expect(finish).toBeEnabled();
+  await finish.click();
+  await expect(finish).toBeDisabled();
   if (FEATURES.freezerAndLeftovers) {
     await page.getByRole("button", { name: "Mettre à jour le garde-manger" }).click();
     await expect(page.getByTestId("toast")).toContainText("Garde-manger mis à jour");
