@@ -68,7 +68,7 @@ describe("envoi des rappels", () => {
       kind: "dinner",
       title: "Ce soir",
       body: "Ce soir : réchauffe le chili 3 min au micro-ondes.",
-      url: "/app",
+      url: "/semaine",
       day: "2026-10-20",
     });
     expect(emails).toHaveLength(0);

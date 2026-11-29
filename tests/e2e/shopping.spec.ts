@@ -26,10 +26,10 @@ test("courses partagées : temps réel, ajouts simultanés, hors ligne", async (
   await b.getByRole("link", { name: "Se connecter pour rejoindre" }).click();
   await signInFromLoginPage(b, uniqueEmail("courses-b"));
   await b.getByRole("button", { name: "Rejoindre le foyer" }).click();
-  await expect(b).toHaveURL(/\/app$/);
+  await expect(b).toHaveURL(/\/semaine$/);
 
-  await a.goto("/app/shopping");
-  await b.goto("/app/shopping");
+  await a.goto("/courses");
+  await b.goto("/courses");
   const progressA = a.getByTestId("shopping-progress");
   await expect(progressA).toHaveText(/^0 \/ \d+ articles$/);
   const total = Number((await progressA.innerText()).split("/")[1]!.trim().split(" ")[0]);

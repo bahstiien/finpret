@@ -35,7 +35,7 @@ async function childOf(householdId: string, memberId: string) {
 
 function done(message: string) {
   revalidatePath("/settings/canteen");
-  revalidatePath("/app");
+  revalidatePath("/semaine");
   return { ok: true as const, data: { message } };
 }
 

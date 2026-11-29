@@ -38,14 +38,14 @@ test("écrans de l'application, en clair puis en sombre", async ({ page }) => {
   await signInFromLoginPage(page, uniqueEmail("a11y"));
   await completeOnboarding(page, "Accessible");
   const screens = [
-    "/app",
-    "/app/discover",
-    "/app/shopping",
-    "/app/stock",
-    "/app/session",
-    "/app/progress",
-    "/app/print",
-    "/app/discover/import",
+    "/semaine",
+    "/decouvrir",
+    "/courses",
+    "/stock",
+    "/session",
+    "/progres",
+    "/imprimer",
+    "/decouvrir/import",
     "/settings/profile",
     "/settings/canteen",
   ];

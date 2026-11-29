@@ -354,7 +354,7 @@ export async function deleteHousehold(formData: FormData): Promise<ActionResult>
     return { ok: false, error: toUserMessage(e) };
   }
   (await cookies()).delete(ACTIVE_HOUSEHOLD_COOKIE);
-  redirect("/app");
+  redirect("/semaine");
 }
 
 const memberSchoolSchema = z.object({

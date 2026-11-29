@@ -31,7 +31,7 @@ export default async function OnboardingPage() {
         .executeTakeFirst(),
     }));
     // Paramétré sans semaine (génération échouée) : on reste ici pour réessayer ou revoir les réponses.
-    if ((data?.onboarded_at && week) || household.role !== "admin") redirect("/app");
+    if ((data?.onboarded_at && week) || household.role !== "admin") redirect("/semaine");
   }
   // Compte ouvert par lien magique ou Google : accord sur les CGU avant tout paramétrage.
   if (!(await hasAcceptedTerms(user.id))) return <TermsGate />;

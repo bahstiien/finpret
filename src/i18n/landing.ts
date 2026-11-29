@@ -237,7 +237,7 @@ export const landingV2 = {
     label: "Le catalogue",
     items: [
       { n: "800+", label: "recettes de repas" },
-      { n: "60+", label: "goûters" },
+      { n: "100+", label: "goûters" },
       { n: "30+", label: "petits-déjeuners" },
     ],
     season: "De saison, toute l'année",

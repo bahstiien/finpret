@@ -166,7 +166,7 @@ export const assoFr = {
   },
 };
 
-/** Abonnement des familles (/app/abonnement) et textes Stripe. */
+/** Abonnement des familles (/abonnement) et textes Stripe. */
 export const subscriptionFr = {
   title: "Abonnement",
   trial: (date: string) => `Essai gratuit jusqu'au ${date}`,

@@ -34,7 +34,7 @@ async function signUp(page: Page, name: string): Promise<string> {
 
 /** Foyer du compte connecté (cookie actif), lu directement en base. */
 async function householdId(page: Page): Promise<string> {
-  await page.goto("/app");
+  await page.goto("/semaine");
   const cookies = await page.context().cookies();
   const active = cookies.find((c) => c.name === "active_household")?.value;
   if (active) return active;
@@ -90,7 +90,7 @@ test("terminer une session : ligne de série à l'écran de réussite, « Nos pr
   test.setTimeout(240_000);
   const email = await signUp(page, "progres-session");
   await moveWeekIntoSessionWindow(await householdIdOf(email));
-  await page.goto("/app/session");
+  await page.goto("/session");
   await page.getByRole("button", { name: "Commencer ma session" }).click();
   await page.getByRole("button", { name: "Commencer", exact: true }).click();
   const stepCard = page.getByTestId("session-step");
@@ -104,7 +104,7 @@ test("terminer une session : ligne de série à l'écran de réussite, « Nos pr
     "Ta première semaine fin prête",
     AFTER_ACTION,
   );
-  await page.goto("/app/progress");
+  await page.goto("/progres");
   await expect(page.getByTestId("streak-current")).toContainText("1 semaine fin prête");
   await expect(page.getByTestId("passport-count")).toContainText(/\d+ pays sur 23/);
   await expect(page.locator('[data-testid="country-stamps"] [data-state="earned"]').first()).toBeVisible();
@@ -112,7 +112,7 @@ test("terminer une session : ligne de série à l'écran de réussite, « Nos pr
 
 test("planifier une pause diminue les jetons, l'annuler les rend", async ({ page }) => {
   await signUp(page, "progres-pause");
-  await page.goto("/app/progress");
+  await page.goto("/progres");
   await expect(page.getByTestId("pauses-left")).toContainText("2 pauses disponibles");
   await page.getByTestId("plan-pause").click();
   const dialog = page.getByRole("dialog", { name: "Planifier une pause" });
@@ -131,20 +131,20 @@ test("planifier une pause diminue les jetons, l'annuler les rend", async ({ page
 
 test("un tampon vide mène à Découvrir filtré par pays, avec « Mettre au menu »", async ({ page }) => {
   await signUp(page, "progres-stamp");
-  await page.goto("/app/progress");
+  await page.goto("/progres");
   const empty = page.locator('[data-testid="countries-to-earn"] [data-state="empty"]').first();
   await empty.click();
-  await expect(page).toHaveURL(/\/app\/discover\?origin=[a-z]{2}$/);
+  await expect(page).toHaveURL(/\/decouvrir\?origin=[a-z]{2}$/);
   await expect(page.getByTestId("origin-chip")).toBeVisible();
   await expect(page.getByRole("button", { name: "Mettre au menu" }).first()).toBeVisible();
 });
 
-// La série ne s'affiche plus sur l'onglet Menu (allègement de /app) : elle vit dans « Nos progrès ».
+// La série ne s'affiche plus sur l'onglet Menu (allègement de /semaine) : elle vit dans « Nos progrès ».
 test("masquer la série puis la réafficher restitue l'historique", async ({ page }) => {
   await signUp(page, "progres-hide");
   const household = await householdId(page);
   await seedStreak(household, 3);
-  await page.goto("/app");
+  await page.goto("/semaine");
   await expect(page.getByTestId("streak-tile")).toHaveCount(0);
 
   await page.goto("/settings/profile");
@@ -154,14 +154,14 @@ test("masquer la série puis la réafficher restitue l'historique", async ({ pag
   await expect(toggle).not.toBeChecked();
   await expect(page.getByText(/Enregistré/)).toBeVisible();
   // La page reste accessible depuis le profil : le calcul a continué.
-  await page.goto("/app/progress?from=profile");
+  await page.goto("/progres?from=profile");
   await expect(page.getByTestId("streak-current")).toContainText("3 semaines");
 
   await page.goto("/settings/profile");
   await page.getByText("Afficher la série et le passeport").click();
   await expect(page.getByLabel("Afficher la série et le passeport")).toBeChecked();
   await expect(page.getByText(/Enregistré/)).toBeVisible();
-  await page.goto("/app/progress");
+  await page.goto("/progres");
   await expect(page.getByTestId("streak-current")).toContainText("3 semaines");
 });
 

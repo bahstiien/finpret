@@ -15,7 +15,7 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   await signInFromLoginPage(page, uniqueEmail("session"));
   await completeOnboarding(page, "Session");
 
-  await page.goto("/app/session");
+  await page.goto("/session");
   await expect(page.getByTestId("session-start")).toContainText("étapes");
   await page.getByRole("button", { name: "Commencer ma session" }).click();
   await page.getByRole("button", { name: "Commencer", exact: true }).click();
@@ -23,21 +23,21 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   await expect(stepCard).toBeVisible();
 
   // Session lancée : le menu de la semaine est figé, lisible mais sans boutons de modification.
-  await page.goto("/app");
+  await page.goto("/semaine");
   await expect(page.getByTestId("week-board")).toBeVisible();
   await expect(page.getByTestId("menu-mode")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Changer/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Plus d'actions" }).click();
   await expect(page.getByRole("button", { name: "Générer un nouveau menu" })).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await page.goto("/app/session");
+  await page.goto("/session");
   await expect(stepCard).toBeVisible();
   const total = Number((await page.getByText(/^Étape 1 sur \d+$/).innerText()).split(" sur ")[1]);
   expect(total).toBeGreaterThan(6);
 
   // Un second appareil du même compte suit l'étape en cours.
   const other = await context.newPage();
-  await other.goto("/app/session");
+  await other.goto("/session");
   await expect(other.getByText(`Étape 1 sur ${total}`)).toBeVisible();
 
   let timerLaunched = false;
@@ -56,11 +56,11 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
       await expect(page.getByTestId("timer-bar")).toBeVisible();
       // Le minuteur reste affiché sur les autres onglets.
       await page.getByRole("link", { name: "Menu" }).first().click();
-      await expect(page).toHaveURL(/\/app$/);
+      await expect(page).toHaveURL(/\/semaine$/);
       await expect(page.getByTestId("timer-bar")).toBeVisible();
-      await page.goto("/app/shopping");
+      await page.goto("/courses");
       await expect(page.getByTestId("timer-bar")).toBeVisible();
-      await page.goto("/app/session");
+      await page.goto("/session");
       await expect(page.getByText(`Étape ${i} sur ${total}`)).toBeVisible();
     }
     if (i === 2 && FEATURES.sharedSession)
@@ -82,12 +82,12 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   // Minuteur arrivé à échéance (horloge simulée) : pilule « prêt », puis OK.
   const clockPage = await context.newPage();
   await clockPage.clock.install();
-  // Les recettes cuisinées ont pu rapporter des tampons : leur célébration s'ouvre sur /app, par-dessus le minuteur.
+  // Les recettes cuisinées ont pu rapporter des tampons : leur célébration s'ouvre sur /semaine, par-dessus le minuteur.
   await clockPage.addLocatorHandler(clockPage.getByRole("dialog"), async (dialog) => {
     // Deux « Fermer » : la croix de l'en-tête et le bouton du bas.
     await dialog.getByRole("button", { name: "Fermer" }).first().click();
   });
-  await clockPage.goto("/app");
+  await clockPage.goto("/semaine");
   await expect(clockPage.getByTestId("timer-bar")).toBeVisible();
   await clockPage.clock.fastForward("02:00:00");
   await expect(clockPage.getByTestId("timer-bar").getByText(/: prêt !$/)).toBeVisible();

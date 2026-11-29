@@ -26,7 +26,7 @@ test("le manifest PWA est servi", async ({ request }) => {
     expect.arrayContaining([expect.objectContaining({ sizes: "512x512", purpose: "maskable" })]),
   );
   // Cible de partage de l'import de recettes : seulement quand la fonction (REPORTÉE) est activée.
-  if (FEATURES.recipeImport) expect(manifest.share_target.action).toBe("/app/discover/import");
+  if (FEATURES.recipeImport) expect(manifest.share_target.action).toBe("/decouvrir/import");
   else expect(manifest.share_target).toBeUndefined();
   for (const icon of manifest.icons) {
     expect((await request.get(icon.src)).ok()).toBe(true);

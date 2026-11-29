@@ -25,7 +25,7 @@ export function SettingsShell({ groups, children }: { groups: SettingsGroup[]; c
     <div className="flex flex-col gap-4 min-[900px]:grid min-[900px]:grid-cols-[13rem_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-8">
       <div className="flex flex-col gap-2 min-[900px]:sticky min-[900px]:top-6">
         <Link
-          href={hasIndex ? "/settings" : "/app"}
+          href={hasIndex ? "/settings" : "/semaine"}
           className="lnk t-ui inline-flex min-h-11 items-center self-start text-sm min-[900px]:hidden"
         >
           ← {hasIndex ? t.overview : t.back}

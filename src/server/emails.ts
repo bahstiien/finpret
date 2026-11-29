@@ -108,7 +108,7 @@ export async function sendWelcome(to: string, userId: string, name: string): Pro
     await build(
       to,
       "Bienvenue sur Fin Prêt",
-      createElement(WelcomeEmail, { name, url: `${appUrl()}/app`, unsubscribeUrl: unsub }),
+      createElement(WelcomeEmail, { name, url: `${appUrl()}/semaine`, unsubscribeUrl: unsub }),
       {
         unsubscribeUrl: unsub,
       },
@@ -151,7 +151,7 @@ export async function sendTrialEnding(to: string, userId: string, days: number):
       days === 0
         ? "Ton essai Fin Prêt se termine aujourd'hui"
         : `Ton essai Fin Prêt se termine dans ${days} jours`,
-      createElement(TrialEndingEmail, { days, url: `${appUrl()}/app/abonnement`, unsubscribeUrl: unsub }),
+      createElement(TrialEndingEmail, { days, url: `${appUrl()}/abonnement`, unsubscribeUrl: unsub }),
       { unsubscribeUrl: unsub },
     ),
   );
@@ -177,7 +177,7 @@ export async function sendPaymentFailed(to: string): Promise<SendResult> {
     await build(
       to,
       "Ton paiement Fin Prêt n'a pas abouti",
-      createElement(PaymentFailedEmail, { url: `${appUrl()}/app/abonnement` }),
+      createElement(PaymentFailedEmail, { url: `${appUrl()}/abonnement` }),
     ),
   );
 }

@@ -19,7 +19,7 @@ const t = fr.suggest;
 export async function sendRecipeSuggestion(
   input: SuggestionInput,
 ): Promise<ActionResult<{ message: string }>> {
-  const { user, household } = await requireHousehold("/app/discover");
+  const { user, household } = await requireHousehold("/decouvrir");
   const parsed = suggestionSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: t.invalid };
   const v = parsed.data;

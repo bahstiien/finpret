@@ -348,7 +348,7 @@ export async function importSchoolMenusPdf(_prev: MenuState, formData: FormData)
 
 function revalidateMenus() {
   revalidatePath("/asso/menus");
-  revalidatePath("/app");
+  revalidatePath("/semaine");
 }
 
 /** Enregistre un jour (brouillon) ou le publie ; `intent` = save | publish | delete. */

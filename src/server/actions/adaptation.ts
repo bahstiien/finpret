@@ -203,7 +203,7 @@ export async function previewAdaptation(
   raw: z.infer<typeof previewInput>,
 ): Promise<ActionResult<PreviewData>> {
   if (!FEATURES.realPurchases) return { ok: false, error: fr.errors.forbidden };
-  const { household, user } = await requireHousehold("/app/shopping");
+  const { household, user } = await requireHousehold("/courses");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   if (!(await householdCan(household.id, "purchases"))) return { ok: false, error: fr.errors.upgrade };
   const started = Date.now();
@@ -316,7 +316,7 @@ export async function commitAdaptation(
   raw: z.infer<typeof commitInput>,
 ): Promise<ActionResult<{ message: string }>> {
   if (!FEATURES.realPurchases) return { ok: false, error: fr.errors.forbidden };
-  const { household, user } = await requireHousehold("/app/shopping");
+  const { household, user } = await requireHousehold("/courses");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   if (!(await householdCan(household.id, "purchases"))) return { ok: false, error: fr.errors.upgrade };
   const parsed = commitInput.safeParse(raw);
@@ -392,7 +392,7 @@ export async function commitAdaptation(
     });
     // Les achats déjà enregistrés sont conservés par la synchronisation (lignes à achats non supprimées).
     await syncShoppingItems(g.ctx, g.env, { id: preview.week_id, plan });
-    revalidatePath("/app", "layout");
+    revalidatePath("/semaine", "layout");
   }
   return { ok: true, data: { message: t.applied } };
 }
@@ -407,7 +407,7 @@ export async function undoAdaptation(
   raw: z.infer<typeof undoInput>,
 ): Promise<ActionResult<{ message: string }>> {
   if (!FEATURES.realPurchases) return { ok: false, error: fr.errors.forbidden };
-  const { household, user } = await requireHousehold("/app/shopping");
+  const { household, user } = await requireHousehold("/courses");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   if (!(await householdCan(household.id, "purchases"))) return { ok: false, error: fr.errors.upgrade };
   const parsed = undoInput.safeParse(raw);
@@ -462,7 +462,7 @@ export async function undoAdaptation(
   if (!data.replayed) {
     await trackEvent("adaptation_undone", { userId: user.id, householdId: household.id });
     await syncShoppingItems(g.ctx, g.env, { id: ev.week_id, plan });
-    revalidatePath("/app", "layout");
+    revalidatePath("/semaine", "layout");
   }
   return { ok: true, data: { message: t.undoneMsg } };
 }

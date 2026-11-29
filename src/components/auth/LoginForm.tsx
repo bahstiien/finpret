@@ -132,7 +132,7 @@ function Signup({ next }: { next: string }) {
       </div>
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       <form action={action} className="flex flex-col gap-5">
-        <input type="hidden" name="next" value={next === "/app" ? "/onboarding" : next} />
+        <input type="hidden" name="next" value={next === "/semaine" ? "/onboarding" : next} />
         <TextField
           id="signup-name"
           name="name"

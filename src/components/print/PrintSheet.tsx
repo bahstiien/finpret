@@ -55,7 +55,7 @@ export function PrintSheet({ data }: { data: PrintData }) {
         <Button type="button" variant="outline" onClick={() => router.refresh()}>
           {t.otherBreakfasts}
         </Button>
-        <Link href="/app" className="btn btn--ghost">
+        <Link href="/semaine" className="btn btn--ghost">
           {t.back}
         </Link>
       </div>

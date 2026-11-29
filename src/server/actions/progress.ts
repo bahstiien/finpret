@@ -40,7 +40,7 @@ const NOTHING: SessionDoneResult = { visible: false, current: 0, recap: null };
  */
 export async function finishSessionAction(weekId: string): Promise<SessionDoneResult> {
   if (!uuid.safeParse(weekId).success) return NOTHING;
-  const { user, household } = await requireHousehold("/app/session");
+  const { user, household } = await requireHousehold("/session");
   if (household.role === "viewer") return NOTHING;
   const data = await withSession((db) =>
     db
@@ -86,7 +86,7 @@ const PAUSE_ERRORS = {
 
 export async function planPauseAction(weekStart: string): Promise<ActionResult> {
   if (!monday.safeParse(weekStart).success) return { ok: false, error: fr.errors.generic };
-  const { household } = await requireHousehold("/app/progress");
+  const { household } = await requireHousehold("/progres");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   // Comptage des jetons et écriture dans une transaction, sous un verrou du foyer : deux pauses demandées en même
   // temps (deux onglets) ne prennent pas toutes les deux le dernier jeton du trimestre.
@@ -102,16 +102,16 @@ export async function planPauseAction(weekStart: string): Promise<ActionResult> 
   });
   const base = createProgressStore();
   for (const args of events) await base.track(...args);
-  revalidatePath("/app/progress");
+  revalidatePath("/progres");
   return r.ok ? { ok: true, data: undefined } : { ok: false, error: PAUSE_ERRORS[r.reason] };
 }
 
 export async function cancelPauseAction(weekStart: string): Promise<ActionResult> {
   if (!monday.safeParse(weekStart).success) return { ok: false, error: fr.errors.generic };
-  const { household } = await requireHousehold("/app/progress");
+  const { household } = await requireHousehold("/progres");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   const r = await cancelPause(createProgressStore(), { householdId: household.id, weekStart });
-  revalidatePath("/app/progress");
+  revalidatePath("/progres");
   return r.ok ? { ok: true, data: undefined } : { ok: false, error: PAUSE_ERRORS[r.reason] };
 }
 
@@ -121,7 +121,7 @@ const seenSchema = z.array(z.string().regex(/^(streak|country|season):[a-z0-9-]{
 export async function markAchievementsSeen(keys: string[]): Promise<void> {
   const parsed = seenSchema.safeParse(keys);
   if (!parsed.success || parsed.data.length === 0) return;
-  const { household } = await requireHousehold("/app");
+  const { household } = await requireHousehold("/semaine");
   const data = await withSession((db) =>
     db
       .selectFrom("achievements")
@@ -158,7 +158,7 @@ const viewSchema = z.discriminatedUnion("name", [
 export async function recordProgressEvent(input: unknown): Promise<void> {
   const parsed = viewSchema.safeParse(input);
   if (!parsed.success) return;
-  const { user, household } = await requireHousehold("/app");
+  const { user, household } = await requireHousehold("/semaine");
   const { name, ...props } = parsed.data;
   await trackEvent(name, { userId: user.id, householdId: household.id, props });
 }

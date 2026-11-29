@@ -173,7 +173,7 @@ export function AdaptationPanel({
                     <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                       {t.keepMenu}
                     </Button>
-                    <Link href="/app/discover" className="btn btn--outline btn--sm">
+                    <Link href="/decouvrir" className="btn btn--outline btn--sm">
                       {t.browseRecipes}
                     </Link>
                   </div>

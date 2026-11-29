@@ -7,16 +7,16 @@ import { signOut } from "@/server/actions/auth";
 import { Icon, type IconName } from "./Icon";
 
 const TABS: { href: string; label: keyof typeof fr.nav; icon: IconName }[] = [
-  { href: "/app", label: "menu", icon: "menu" },
-  { href: "/app/discover", label: "discover", icon: "compass" },
-  { href: "/app/shopping", label: "shopping", icon: "basket" },
-  { href: "/app/stock", label: "stock", icon: "fridge" },
-  { href: "/app/session", label: "session", icon: "timer" },
+  { href: "/semaine", label: "menu", icon: "menu" },
+  { href: "/decouvrir", label: "discover", icon: "compass" },
+  { href: "/courses", label: "shopping", icon: "basket" },
+  { href: "/stock", label: "stock", icon: "fridge" },
+  { href: "/session", label: "session", icon: "timer" },
 ];
 
 /** Entrées de la barre latérale seulement : la barre du bas mobile garde ses cinq onglets. */
 const SIDE_ONLY: { href: string; label: string; icon: IconName }[] = [
-  { href: "/app/progress", label: fr.progress.nav, icon: "passport" },
+  { href: "/progres", label: fr.progress.nav, icon: "passport" },
 ];
 
 /**
@@ -26,7 +26,7 @@ const SIDE_ONLY: { href: string; label: string; icon: IconName }[] = [
  */
 export function AppNav({ shoppingLeft, userName }: { shoppingLeft: number; userName: string }) {
   const pathname = usePathname();
-  const isActive = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
+  const isActive = (href: string) => (href === "/semaine" ? pathname === "/semaine" : pathname.startsWith(href));
   const accountActive = pathname.startsWith("/settings");
   return (
     <>
@@ -67,7 +67,7 @@ export function AppNav({ shoppingLeft, userName }: { shoppingLeft: number; userN
         aria-label={fr.nav.label}
         className="side hidden min-[900px]:sticky min-[900px]:top-4 min-[900px]:flex min-[900px]:h-[calc(100dvh-2rem)] min-[900px]:self-start min-[900px]:overflow-y-auto min-[900px]:!border-[length:var(--bw)] min-[900px]:border-line min-[900px]:shadow-[var(--sh)]"
       >
-        <Link href="/app" className="logo px-1 pb-4" aria-label={fr.app.name}>
+        <Link href="/semaine" className="logo px-1 pb-4" aria-label={fr.app.name}>
           <span aria-hidden="true" className="logo-mark">
             <Icon name="pot" className="ic" />
           </span>
@@ -104,7 +104,7 @@ export function AppNav({ shoppingLeft, userName }: { shoppingLeft: number; userN
         <div className="mt-auto flex flex-col gap-3">
           <div className="card tone-banane [@media(max-height:820px)]:hidden">
             <p className="t-3">{fr.nav.sessionPromo}</p>
-            <Link href="/app/session" className="btn btn--dark btn--sm mt-3">
+            <Link href="/session" className="btn btn--dark btn--sm mt-3">
               <Icon name="timer" className="ic" />
               {fr.nav.session}
             </Link>
