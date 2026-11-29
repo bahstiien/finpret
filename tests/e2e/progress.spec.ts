@@ -134,7 +134,7 @@ test("un tampon vide mène à Découvrir filtré par pays, avec « Mettre au men
   await page.goto("/progres");
   const empty = page.locator('[data-testid="countries-to-earn"] [data-state="empty"]').first();
   await empty.click();
-  await expect(page).toHaveURL(/\/app\/discover\?origin=[a-z]{2}$/);
+  await expect(page).toHaveURL(/\/decouvrir\?origin=[a-z]{2}$/);
   await expect(page.getByTestId("origin-chip")).toBeVisible();
   await expect(page.getByRole("button", { name: "Mettre au menu" }).first()).toBeVisible();
 });

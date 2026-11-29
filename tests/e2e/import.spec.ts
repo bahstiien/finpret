@@ -19,7 +19,7 @@ test("import d'une recette Marmiton, validation, puis affichage dans Découvrir"
 
   await page.goto("/decouvrir");
   await page.getByRole("link", { name: "Importer une recette" }).click();
-  await expect(page).toHaveURL(/\/app\/discover\/import$/);
+  await expect(page).toHaveURL(/\/decouvrir\/import$/);
 
   // URL interdite (SSRF).
   const url = page.getByLabel("Lien de la recette");
@@ -44,7 +44,7 @@ test("import d'une recette Marmiton, validation, puis affichage dans Découvrir"
     .fill("Fais dorer le poulet, ajoute les légumes et laisse mijoter 45 min.");
   await page.getByRole("button", { name: "Ajouter à mes recettes" }).click();
 
-  await expect(page).toHaveURL(/\/app\/discover\?open=imp_/, { timeout: 20_000 });
+  await expect(page).toHaveURL(/\/decouvrir\?open=imp_/, { timeout: 20_000 });
   const card = page.locator('[data-testid^="recipe-imp_"]');
   await expect(card).toBeVisible();
   await expect(card).toContainText("Mes recettes");
