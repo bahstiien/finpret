@@ -25,6 +25,8 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   // Session lancée : le menu de la semaine est figé, lisible mais sans boutons de modification.
   await page.goto("/semaine");
   await expect(page.getByTestId("week-board")).toBeVisible();
+  // Plus d'invitation à lancer une session déjà lancée.
+  await expect(page.getByTestId("week-summary")).toHaveCount(0);
   await expect(page.getByTestId("menu-mode")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Changer/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Plus d'actions" }).click();

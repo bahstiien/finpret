@@ -72,7 +72,7 @@ test("connexion par lien magique, invitation et adhésion ; le paramétrage rest
   await expect(guest).toHaveURL(/\/semaine$/);
   await expect(guest.getByTestId("week-title")).toContainText("Semaine du");
   if (FEATURES.viewerRole) await expect(guest.getByRole("button", { name: /^Changer / })).toHaveCount(0); // lecture seule
-  // Lecture seule : vue « Cette semaine », sans grille ni compteur ; sinon la semaine pas commencée s'organise.
+  // Lecture seule : vue « Au jour le jour », sans grille ni compteur ; sinon la semaine pas commencée s'organise.
   if (FEATURES.viewerRole) await expect(guest.getByTestId("week-board")).toBeVisible();
   else await expect(guest.getByTestId("summary-meals")).toHaveText("10");
 

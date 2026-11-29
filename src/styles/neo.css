@@ -282,7 +282,7 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
    Le texte posé sur la bande reste à l'encre (contraste AA sur les quatre fonds des visuels). */
 .top-band{background:var(--top-bg,var(--banane));color:var(--ink-fixed);transition:background-color .8s cubic-bezier(.3,.7,.2,1);overflow:hidden}
 .top-stage{perspective:1200px}
-.top-slide{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(14%) rotate(7deg) scale(.86);transition:opacity .45s ease,transform .8s cubic-bezier(.2,.9,.25,1.25)}
+.top-slide{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(14%) rotate(7deg) scale(.86);transition:opacity .45s ease,transform .8s cubic-bezier(.25,1,.5,1)}
 .top-slide.is-before{transform:translateX(-14%) rotate(-9deg) scale(.86)}
 .top-slide.is-on{opacity:1;pointer-events:auto;transform:rotate(-2deg)}
 .top-slide.is-on img{animation:fp-top-land 7s cubic-bezier(.2,.7,.2,1) both}
@@ -291,8 +291,8 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 .top-steam path{stroke-dasharray:120;stroke-dashoffset:120;animation:fp-steam 3.2s ease-in-out infinite}
 .top-steam path:nth-child(2){animation-delay:.7s}.top-steam path:nth-child(3){animation-delay:1.4s}
 @keyframes fp-steam{0%{stroke-dashoffset:120;opacity:0;transform:translateY(14px)}40%{opacity:1}100%{stroke-dashoffset:-120;opacity:0;transform:translateY(-18px)}}
-.top-stamp{position:absolute;right:-6px;bottom:-14px;background:var(--banane);animation:fp-stamp .45s cubic-bezier(.3,1.6,.5,1) both;z-index:2}
-.top-name{animation:fp-top-name .5s cubic-bezier(.2,.9,.3,1.2) both}
+.top-stamp{position:absolute;right:-6px;bottom:-14px;background:var(--banane);animation:fp-stamp .45s cubic-bezier(.25,1,.5,1) both;z-index:2}
+.top-name{animation:fp-top-name .5s cubic-bezier(.25,1,.5,1) both}
 @keyframes fp-top-name{from{opacity:0;transform:translateY(10px)}}
 .top-thumb{position:relative;flex:1 1 0;min-width:0;overflow:hidden;cursor:pointer;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1),transform var(--t-fast) steps(2,end)}
 .top-thumb img{object-fit:cover;transform:scale(1.7);transition:transform .6s cubic-bezier(.2,.8,.2,1)}

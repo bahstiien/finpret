@@ -17,12 +17,15 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
   await expect(page.getByTestId("summary-meals")).toHaveText("10");
 
   // Semaine pas encore commencée : la vue « Organiser » (grille et plats) s'ouvre d'office.
-  await expect(page.getByTestId("menu-mode").getByRole("button", { name: "Organiser" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("menu-mode").getByRole("button", { name: "Organiser" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 
   // Générer un nouveau menu (menu ••• de l'en-tête).
-  page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Plus d'actions" }).click();
   await page.getByRole("button", { name: "Générer un nouveau menu" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Générer", exact: true }).click();
   await expect(toast).toContainText("Nouveau menu prêt");
 
   // Toucher un plat ouvre sa fiche : ingrédients, matériel, étapes.
@@ -75,7 +78,7 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
   await expect(page.getByRole("button", { name: /^lundi midi : .+, 3 à table/ })).toBeVisible();
 
   // « Cette semaine » : le carrousel en lecture, une carte de repas ouvre la même fiche.
-  await page.getByTestId("menu-mode").getByRole("button", { name: "Cette semaine" }).click();
+  await page.getByTestId("menu-mode").getByRole("button", { name: "Au jour le jour" }).click();
   await page.getByTestId("meal-1-dinner").click();
   await expect(page.getByTestId("recipe-sheet").getByRole("heading", { name: "Étapes" })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -140,8 +143,14 @@ test("plat choisi sur un créneau de semaine : dans la session par défaut, basc
 
   await row.getByRole("button", { name: /le jour même/ }).click();
   await expect(toast).toContainText("cuisiné le jour même");
-  const freshRow = page.getByTestId("dishes").getByRole("listitem").filter({ hasText: "Le jour même, lundi soir" });
-  await expect(freshRow.getByRole("button", { name: /le jour même/ })).toHaveAttribute("aria-pressed", "true");
+  const freshRow = page
+    .getByTestId("dishes")
+    .getByRole("listitem")
+    .filter({ hasText: "Le jour même, lundi soir" });
+  await expect(freshRow.getByRole("button", { name: /le jour même/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 
   await freshRow.getByRole("button", { name: /le jour même/ }).click();
   await expect(toast).toContainText("préparé pendant la session");

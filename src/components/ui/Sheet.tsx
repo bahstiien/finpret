@@ -13,6 +13,7 @@ export function Sheet({
   onClose,
   title,
   wide = false,
+  busy = false,
   children,
 }: {
   open: boolean;
@@ -20,6 +21,8 @@ export function Sheet({
   title: string;
   /** Contenu riche (fiche recette) : la feuille s'élargit dès 1024 px. */
   wide?: boolean;
+  /** Action en cours : la feuille ne se ferme pas (Échap, croix, fond), pour ne pas faire croire à une annulation. */
+  busy?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -34,8 +37,11 @@ export function Sheet({
       ref={ref}
       aria-label={title}
       onClose={onClose}
+      onCancel={(e) => {
+        if (busy) e.preventDefault();
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose();
+        if (e.target === ref.current && !busy) onClose();
       }}
       className={`sheet m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto text-ink backdrop:bg-nav sm:m-auto sm:max-w-lg ${wide ? "lg:max-w-4xl" : ""}`}
     >
@@ -45,7 +51,13 @@ export function Sheet({
           <div className="flex flex-col gap-4 pt-2 pb-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="t-2">{title}</h2>
-              <button type="button" onClick={onClose} aria-label={fr.common.close} className="iconbtn">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={busy}
+                aria-label={fr.common.close}
+                className="iconbtn"
+              >
                 <Icon name="close" />
               </button>
             </div>
