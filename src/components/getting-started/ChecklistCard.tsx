@@ -28,11 +28,11 @@ export type ChecklistCardData = {
 };
 
 const HREF: Partial<Record<StepKey, string>> = {
-  adjust_meal: "/app?vue=organiser#plats",
+  adjust_meal: "/semaine?vue=organiser#plats",
   invite: "/settings/household",
-  shop: "/app/shopping",
-  start_session: "/app/session",
-  finish_session: "/app/session",
+  shop: "/courses",
+  start_session: "/session",
+  finish_session: "/session",
 };
 
 /** Carte « Ta première semaine » : état calculé côté serveur, aucune logique métier ici (CLAUDE.md, règle 4). */

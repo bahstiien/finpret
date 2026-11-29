@@ -17,7 +17,7 @@ test("import d'une recette Marmiton, validation, puis affichage dans Découvrir"
   await signInFromLoginPage(page, uniqueEmail("import"));
   await completeOnboarding(page, "Importeurs");
 
-  await page.goto("/app/discover");
+  await page.goto("/decouvrir");
   await page.getByRole("link", { name: "Importer une recette" }).click();
   await expect(page).toHaveURL(/\/app\/discover\/import$/);
 
@@ -53,7 +53,7 @@ test("import d'une recette Marmiton, validation, puis affichage dans Découvrir"
   await expect(page.getByText("1 recette", { exact: true })).toBeVisible();
 
   // Page sans recette, reçue par la cible de partage : message clair et saisie à la main proposée.
-  await page.goto("/app/discover/import?text=Regarde%20https%3A%2F%2Frecettes.test%2Fno-recipe");
+  await page.goto("/decouvrir/import?text=Regarde%20https%3A%2F%2Frecettes.test%2Fno-recipe");
   await expect(page.getByText(/On n'a pas trouvé de recette exploitable/)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("button", { name: "Saisir à la main" })).toBeVisible();
 });

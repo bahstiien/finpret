@@ -22,7 +22,7 @@ export default async function AssoLayout({ children }: { children: React.ReactNo
   return (
     <div className="min-h-dvh">
       <header className="topbar">
-        <Link href="/app" className="lnk t-small">
+        <Link href="/semaine" className="lnk t-small">
           ← {t.nav.back}
         </Link>
         {association && <p className="t-kicker truncate">{association.name}</p>}

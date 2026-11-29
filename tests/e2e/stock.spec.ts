@@ -15,7 +15,7 @@ test("garde-manger, restes après la session et congélateur", async ({ page }) 
   await completeOnboarding(page, "Stock");
 
   // Un article de la liste de courses.
-  await page.goto("/app/shopping");
+  await page.goto("/courses");
   const progress = page.getByTestId("shopping-progress");
   await expect(progress).toHaveText(/^0 \/ \d+ articles$/);
   const total = Number((await progress.innerText()).split("/")[1]!.trim().split(" ")[0]);
@@ -23,21 +23,21 @@ test("garde-manger, restes après la session et congélateur", async ({ page }) 
   const name = (await first.locator("span.font-semibold").innerText()).trim();
 
   // « Assez » au garde-manger : l'article quitte la liste.
-  await page.goto("/app/stock");
+  await page.goto("/stock");
   await page.getByLabel("Ajouter un ingrédient").fill(name);
   await page.getByRole("button", { name: `+ ${name}`, exact: true }).click();
   // Toast et garde-manger suivent la réponse de l'action (resynchronisation de la liste, puis rendu serveur) : sur une
   // machine chargée, l'écran rafraîchi peut arriver plusieurs secondes après.
   await expect(toast).toContainText("Garde-manger mis à jour", { timeout: 15_000 });
   await expect(page.getByTestId("pantry")).toContainText(`${name} : Assez`, { timeout: 15_000 });
-  await page.goto("/app/shopping");
+  await page.goto("/courses");
   await expect(progress).toHaveText(`0 / ${total - 1} articles`);
   await expect(page.getByTestId("shopping-item").filter({ hasText: name })).toHaveCount(0);
 
   if (!FEATURES.freezerAndLeftovers) return; // Restes et congélateur REPORTÉS (SPEC_JANVIER).
 
   // Après la session : les restes de contenants entrent au garde-manger.
-  await page.goto("/app/stock");
+  await page.goto("/stock");
   const before = await page.getByTestId("pantry").getByRole("listitem").count();
   await page.getByRole("button", { name: "Mettre à jour le garde-manger" }).click();
   await expect(toast).toContainText(/Garde-manger mis à jour : [1-9]\d* restes? ajoutés?/);

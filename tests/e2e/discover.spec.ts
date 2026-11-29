@@ -19,7 +19,7 @@ test("un allergène coché masque ses recettes dans Découvrir, sauf avec « Aff
   await page.getByRole("button", { name: "Continuer" }).click();
   await finishOnboarding(page);
 
-  await page.goto("/app/discover");
+  await page.goto("/decouvrir");
   const search = page.getByRole("searchbox");
   await search.fill("cacahu");
   await expect(page.getByTestId("recipe-pad_thai")).toHaveCount(0);

@@ -12,7 +12,7 @@ test("la vue imprimable tient sur une page A4", async ({ page }) => {
   await signInFromLoginPage(page, uniqueEmail("print"));
   await completeOnboarding(page, "Imprimeurs");
 
-  await page.goto("/app");
+  await page.goto("/semaine");
   await page.getByRole("button", { name: "Plus d'actions" }).click();
   await page.getByRole("link", { name: "Imprimer la semaine" }).click();
   await expect(page).toHaveURL(/\/app\/print\?week=/);

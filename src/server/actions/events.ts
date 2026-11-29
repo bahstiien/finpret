@@ -16,7 +16,7 @@ const schema = z.object({
 export async function recordWeekEvent(name: string, weekId: string): Promise<void> {
   const parsed = schema.safeParse({ name, weekId });
   if (!parsed.success) return;
-  const { user, household } = await requireHousehold("/app");
+  const { user, household } = await requireHousehold("/semaine");
   await trackEvent(parsed.data.name, {
     userId: user.id,
     householdId: household.id,

@@ -128,7 +128,7 @@ export function OnboardingRecap({
         </div>
       </main>
       <footer className="sticky bottom-0 flex flex-col gap-2 border-t-[length:var(--bw)] border-line bg-surface px-4 pt-3 pb-4">
-        <Link href="/app" className={buttonClass({ size: "lg", className: "btn--block" })}>
+        <Link href="/semaine" className={buttonClass({ size: "lg", className: "btn--block" })}>
           {t.cta}
           <Icon name="arrowRight" className="size-5" />
         </Link>

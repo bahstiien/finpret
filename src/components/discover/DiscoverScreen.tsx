@@ -173,7 +173,7 @@ export function DiscoverScreen({
             {fr.suggest.newButton}
           </Button>
           {canEdit && FEATURES.recipeImport && (
-            <Link href="/app/discover/import" className={buttonClass()}>
+            <Link href="/decouvrir/import" className={buttonClass()}>
               {t.importCta}
             </Link>
           )}
@@ -465,7 +465,7 @@ function RecipeCard({
         {canEdit && FEATURES.recipeImport && r.imported && (
           <>
             <Link
-              href={`/app/discover/import?edit=${r.id}`}
+              href={`/decouvrir/import?edit=${r.id}`}
               className={buttonClass({ variant: "outline", size: "sm" })}
             >
               {t.edit}

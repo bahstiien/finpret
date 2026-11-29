@@ -65,7 +65,7 @@ export async function notifyCanteenPublished(
         kind: "canteen_published",
         title: fr.subscription.canteenPublished.title,
         body: fr.subscription.canteenPublished.body,
-        url: "/app",
+        url: "/semaine",
         day: monday,
       };
       if (!(await deps.claim(s.user_id, "canteen_published", monday, payload))) continue;

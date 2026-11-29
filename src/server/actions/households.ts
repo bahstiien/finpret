@@ -44,7 +44,7 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
     return { ok: false, error: toUserMessage(e) };
   }
   await rememberOnDevice(householdId);
-  redirect("/app");
+  redirect("/semaine");
 }
 
 export async function switchHousehold(formData: FormData) {
@@ -194,5 +194,5 @@ export async function leaveHousehold(formData: FormData): Promise<ActionResult> 
     return { ok: false, error: toUserMessage(e) };
   }
   (await cookies()).delete(ACTIVE_HOUSEHOLD_COOKIE);
-  redirect("/app");
+  redirect("/semaine");
 }

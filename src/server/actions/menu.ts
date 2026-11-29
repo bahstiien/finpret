@@ -66,7 +66,7 @@ async function editWeek(
   edit: Edit,
   feature?: Feature,
 ): Promise<ActionResult<{ message: string }>> {
-  const { user, household } = await requireHousehold("/app");
+  const { user, household } = await requireHousehold("/semaine");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   if (!uuid.safeParse(weekId).success) return { ok: false, error: fr.errors.generic };
   // Offre gratuite ou payante (SPEC_JANVIER §4) : décidée côté serveur.
@@ -142,7 +142,7 @@ async function editWeek(
   if (feature === "menu.move") {
     await trackEvent("menu_move", { userId: user.id, householdId: household.id, props: { week: weekId } });
   }
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: res.message } };
 }
 
@@ -157,7 +157,7 @@ const slotLabel = (k: string) => {
 
 /** Événement `menu_removed` : un repas retiré de la semaine (étape « Ajuster un repas » de la prise en main). */
 async function trackRemoved(weekId: string) {
-  const { user, household } = await requireHousehold("/app");
+  const { user, household } = await requireHousehold("/semaine");
   await trackEvent("menu_removed", { userId: user.id, householdId: household.id, props: { week: weekId } });
 }
 
@@ -223,7 +223,7 @@ export async function moveAction(weekId: string, from: string, to: string) {
 
 /** Créneaux proposés dans la feuille « Déplacer » (même période ; ceux qui créent un conflit de pâtes sont refusés). */
 export async function moveTargetsAction(weekId: string, from: string) {
-  const { household } = await requireHousehold("/app");
+  const { household } = await requireHousehold("/semaine");
   if (!slotKey.safeParse(from).success) return { ok: false as const, error: fr.errors.generic };
   const ctx = await loadHouseholdContext(household.id);
   const row = ctx.weeks.find((w) => w.id === weekId);
@@ -357,7 +357,7 @@ export async function toggleGridSlot(weekId: string, d: number, m: "lunch" | "di
   if (!day.safeParse(d).success || !meal.safeParse(m).success) {
     return { ok: false as const, error: fr.errors.generic };
   }
-  const { household } = await requireHousehold("/app");
+  const { household } = await requireHousehold("/semaine");
   if (household.role === "viewer") return { ok: false as const, error: fr.errors.forbidden };
   const ctx = await loadHouseholdContext(household.id);
   const row = ctx.weeks.find((w) => w.id === weekId);
@@ -408,14 +408,14 @@ export async function toggleGridSlot(weekId: string, d: number, m: "lunch" | "di
   }
   if (on || inWeek) {
     if (on) await trackRemoved(weekId);
-    revalidatePath("/app", "layout");
+    revalidatePath("/semaine", "layout");
     return { ok: true as const, data: { message: on ? t.slotOff(slotLabel(k)) : t.slotOn(slotLabel(k)) } };
   }
   if (row.start_date <= todayIn(ctx.timezone)) return { ok: false as const, error: t.weekStarted };
   const res = await generateAndStore(household.id, row.start_date);
   if (!res.ok && res.reason === "locked") return { ok: false as const, error: t.locked };
   if (!res.ok) return { ok: false as const, error: fr.menu.impossible };
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true as const, data: { message: t.regenerated(slotLabel(k)) } };
 }
 
@@ -427,7 +427,7 @@ const feedbackActionSchema = z.enum(["redo", "refuse", "kids", "long"]);
  * Retoucher un signal actif le retire : c'est aussi le geste pour corriger un avis.
  */
 export async function feedbackAction(weekId: string | null, recipeId: string, action: FeedbackAction) {
-  const { household } = await requireHousehold("/app");
+  const { household } = await requireHousehold("/semaine");
   if (household.role === "viewer") return { ok: false as const, error: fr.errors.forbidden };
   if (!feedbackActionSchema.safeParse(action).success || !recipeId)
     return { ok: false as const, error: fr.errors.generic };
@@ -458,7 +458,7 @@ export async function feedbackAction(weekId: string | null, recipeId: string, ac
   } catch (e) {
     return { ok: false as const, error: toUserMessage(e) };
   }
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   const on = {
     redo: next.taste === 1,
     refuse: next.taste === -1,
@@ -488,14 +488,14 @@ export async function feedbackAction(weekId: string | null, recipeId: string, ac
 
 /** « Préparer la semaine suivante » (dès le jeudi) ou « Générer un nouveau menu ». */
 export async function prepareWeekAction(start: string) {
-  const { household } = await requireHousehold("/app");
+  const { household } = await requireHousehold("/semaine");
   if (household.role === "viewer") return { ok: false as const, error: fr.errors.forbidden };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return { ok: false as const, error: fr.errors.generic };
   const res = await generateAndStore(household.id, start);
   if (!res.ok && res.reason === "frozen") return { ok: false as const, error: t.frozen };
   if (!res.ok && res.reason === "locked") return { ok: false as const, error: t.locked };
   if (!res.ok) return { ok: false as const, error: fr.menu.impossible };
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return {
     ok: true as const,
     data: {

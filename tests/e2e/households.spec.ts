@@ -9,7 +9,7 @@ test.skip(!dbConfigured, "Postgres n'est pas configuré (DATABASE_URL, voir .env
 test.skip(({ isMobile }) => isMobile, "parcours joué sur le projet desktop");
 
 test("une page de l'application demande une connexion", async ({ page }) => {
-  await page.goto("/app/shopping");
+  await page.goto("/courses");
   await expect(page).toHaveURL(/\/login\?next=%2Fapp%2Fshopping$/);
 });
 
@@ -27,7 +27,7 @@ test("premier menu après l'onboarding (§5)", async ({ page }) => {
   await expect(recap).toContainText("10");
   await expect(recap).toContainText("prévus cette semaine");
   await page.getByRole("link", { name: "Ouvrir ma semaine" }).click();
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/semaine$/);
   await expect(page.getByTestId("week-title")).toContainText("Semaine du");
   await expect(page.getByTestId("summary-meals")).toHaveText("10");
   // Nouveau foyer : la checklist tient lieu de carte d'action (le bandeau de session revient après).
@@ -68,7 +68,7 @@ test("connexion par lien magique, invitation et adhésion ; le paramétrage rest
   await signInFromLoginPage(guest, guestEmail);
   await expect(guest).toHaveURL(new URL(link).pathname);
   await guest.getByRole("button", { name: "Rejoindre le foyer" }).click();
-  await expect(guest).toHaveURL(/\/app$/);
+  await expect(guest).toHaveURL(/\/semaine$/);
   await expect(guest.getByTestId("week-title")).toContainText("Semaine du");
   if (FEATURES.viewerRole) await expect(guest.getByRole("button", { name: /^Changer / })).toHaveCount(0); // lecture seule
   // Lecture seule : vue « Cette semaine », sans grille ni compteur ; sinon la semaine pas commencée s'organise.
@@ -108,7 +108,7 @@ test("un réglage s'enregistre tout seul et peut s'appliquer à la semaine prép
   await expect(page.getByText("Semaine recomposée avec tes nouveaux réglages.")).toBeVisible({
     timeout: 30_000,
   });
-  await page.goto("/app");
+  await page.goto("/semaine");
   await expect(page.getByTestId("summary-meals")).toHaveText("10");
 
   // L'export des données du foyer est disponible pour l'administrateur ; la semaine a été recomposée :

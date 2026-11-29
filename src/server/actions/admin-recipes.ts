@@ -145,6 +145,6 @@ export async function saveCatalogRecipe(
     ...(v.suggestion ? { suggestion: v.suggestion } : {}),
   });
   done("/admin/recettes", "/admin/bibliotheque");
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { id: row.id } };
 }

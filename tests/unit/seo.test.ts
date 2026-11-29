@@ -10,8 +10,8 @@ const blocked = (path: string) =>
 describe("robots.txt et sitemap", () => {
   it("bloque les espaces connectés, l'API et les invitations", () => {
     for (const p of [
-      "/app",
-      "/app/shopping",
+      "/semaine",
+      "/courses",
       "/asso",
       "/asso/menus",
       "/admin",
@@ -33,7 +33,7 @@ describe("robots.txt et sitemap", () => {
   it("publie le sitemap dans robots.txt", () => {
     expect(robots().sitemap).toBe("https://finpret.app/sitemap.xml");
   });
-  it("liste les pages publiques, sans /ecole, /app, /asso ni /admin", () => {
+  it("liste les pages publiques, sans /ecole, /semaine, /asso ni /admin", () => {
     const urls = sitemap().map((e) => e.url);
     expect(urls).toContain("https://finpret.app/associations");
     expect(urls).toContain("https://finpret.app/associations/comment-ca-marche");

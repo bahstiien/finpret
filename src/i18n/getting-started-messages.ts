@@ -40,7 +40,7 @@ export const messagesFr: Record<MessageKey, MessageCopy> = {
       "Tu avances à ton rythme, on t'aide au bon moment.",
     ],
     cta: "Voir mon menu",
-    url: "/app",
+    url: "/semaine",
     push: {
       title: "Ta semaine est prête",
       body: (v) => `${v.meals} repas, une liste, une session le ${v.sessionDay}.`,
@@ -53,7 +53,7 @@ export const messagesFr: Record<MessageKey, MessageCopy> = {
       "Si quelqu'un fait les courses avec toi, vous cochez chacun de votre côté et la liste se met à jour en direct.",
     ],
     cta: "Ouvrir ma liste",
-    url: "/app/shopping",
+    url: "/courses",
     push: { title: "Ta liste est prête", body: (v) => `${v.articles} articles, rangés par rayon.` },
   },
   session_eve: {
@@ -64,7 +64,7 @@ export const messagesFr: Record<MessageKey, MessageCopy> = {
       "Tout le détail est dans ta fiche de préparation.",
     ],
     cta: "Préparer ma session",
-    url: "/app?prep=1",
+    url: "/semaine?prep=1",
     push: {
       title: "Demain, ta première session",
       body: (v) => `${v.boxes} ${boxWord(v.boxes)}, ${v.duration}, fin vers ${v.end}.`,
@@ -89,7 +89,7 @@ export const messagesFr: Record<MessageKey, MessageCopy> = {
       "Chaque soir, le programme du jour te dit quoi servir et quoi sortir du congélateur pour le lendemain.",
     ],
     cta: "Voir ce soir",
-    url: "/app",
+    url: "/semaine",
     push: {
       title: "Bravo, ta première session est faite",
       body: () => "Ce soir, il suffit de réchauffer.",
@@ -102,7 +102,7 @@ export const messagesFr: Record<MessageKey, MessageCopy> = {
       "Pour la suivante, l'app compose les repas et la liste en quelques secondes, et tu ajustes ce que tu veux.",
     ],
     cta: "Préparer ma semaine 2",
-    url: "/app",
+    url: "/semaine",
     push: { title: "Ta semaine 2 t'attend", body: () => "Prépare-la en deux minutes." },
   },
 };

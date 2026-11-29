@@ -23,7 +23,7 @@ const t = fr.print;
 /** Vue imprimable (§8.6) : une page A4 portrait en noir et blanc, du dimanche de la session au dimanche suivant. */
 export default async function PrintPage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
   const params = await searchParams;
-  const { household } = await requireHousehold("/app/print");
+  const { household } = await requireHousehold("/imprimer");
   if (!(await householdCan(household.id, "print"))) return <UpgradeCard />;
   const ctx = await loadHouseholdContext(household.id);
   const { today, current, next } = currentAndNext(ctx);
@@ -33,7 +33,7 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
       <EmptyState
         icon="print"
         title={fr.gettingStarted.empty.print.title}
-        action={<LinkButton href="/app">{fr.gettingStarted.empty.print.action}</LinkButton>}
+        action={<LinkButton href="/semaine">{fr.gettingStarted.empty.print.action}</LinkButton>}
       >
         {fr.gettingStarted.empty.print.text}
       </EmptyState>
