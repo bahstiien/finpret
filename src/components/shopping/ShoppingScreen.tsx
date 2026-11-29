@@ -584,7 +584,7 @@ export function ShoppingScreen({
               icon="check"
               title={fr.gettingStarted.empty.shoppingAllChecked.title}
               action={
-                <LinkButton href="/app/session">{fr.gettingStarted.empty.shoppingAllChecked.action}</LinkButton>
+                <LinkButton href="/session">{fr.gettingStarted.empty.shoppingAllChecked.action}</LinkButton>
               }
             >
               {fr.gettingStarted.empty.shoppingAllChecked.text}
@@ -1018,7 +1018,7 @@ function ReviewPanel({
         {r.surplus.length > 0 && <li>{tp.reviewSurplus(r.surplus.length)}</li>}
       </ul>
       <p className="t-small muted">{tp.reviewNote}</p>
-      <LinkButton href="/app/session" size="lg" className="w-full">
+      <LinkButton href="/session" size="lg" className="w-full">
         {tp.reviewStart}
       </LinkButton>
     </div>

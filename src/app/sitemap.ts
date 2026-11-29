@@ -3,7 +3,7 @@ import { SITE_URL } from "@/i18n/associations";
 import { CONTENT_LASTMOD } from "@/seo/config";
 import { seoPaths } from "@/seo/paths";
 
-/** Pages publiques indexables. Les pages /ecole/[code], /app, /asso, /admin et /join n'y figurent pas (SPEC_JANVIER §8 bis). */
+/** Pages publiques indexables. Les pages /ecole/[code], /semaine, /asso, /admin et /join n'y figurent pas (SPEC_JANVIER §8 bis). */
 export const PUBLIC_PATHS = [
   "/",
   "/associations",

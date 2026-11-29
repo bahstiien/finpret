@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/i18n/associations";
+import { APP_PREFIXES } from "@/lib/redirect";
 
 /**
  * Les espaces connectés, l'API et les liens d'invitation ne sont pas faits pour être trouvés.
@@ -7,8 +8,7 @@ import { SITE_URL } from "@/i18n/associations";
  * `/asso/` et `/asso$`, qui ne visent que l'espace association.
  */
 export const DISALLOWED = [
-  "/app/",
-  "/app$",
+  ...APP_PREFIXES.flatMap((p) => [`${p}/`, `${p}$`]),
   "/asso/",
   "/asso$",
   "/admin/",

@@ -1,4 +1,4 @@
-/** Facture affichée dans /app/abonnement (extraite d'une facture Stripe). */
+/** Facture affichée dans /abonnement (extraite d'une facture Stripe). */
 export type InvoiceRow = {
   id: string;
   number: string;

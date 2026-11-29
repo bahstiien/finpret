@@ -27,7 +27,7 @@ const FROM = ["tile", "profile", "session"] as const;
  * puis les chiffres, le passeport des saveurs et les origines. Deux colonnes dès 900 px.
  */
 export default async function ProgressPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
-  const { user, household } = await requireHousehold("/app/progress");
+  const { user, household } = await requireHousehold("/progres");
   const [view, params, stats, ctx] = await Promise.all([
     loadProgressView(household.id, user.id),
     searchParams,

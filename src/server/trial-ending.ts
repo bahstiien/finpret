@@ -64,7 +64,7 @@ export async function runTrialEnding(
         kind: "trial_ending",
         title: fr.subscription.trialEnding.title,
         body: fr.subscription.trialEnding.body(days),
-        url: "/app/abonnement",
+        url: "/abonnement",
         day,
       };
       if (!(await deps.claim(userId, "trial_ending", day, payload))) continue;

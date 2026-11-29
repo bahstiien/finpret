@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: fr.nav.session };
 
 /** Onglet Session (§8.5) : la session de la semaine préparée (ou en cours), étape par étape. */
 export default async function SessionPage() {
-  const { user, household } = await requireHousehold("/app/session");
+  const { user, household } = await requireHousehold("/session");
   const ctx = await loadHouseholdContext(household.id);
   const { current, next } = currentAndNext(ctx);
   const week = next ?? current;
@@ -28,7 +28,7 @@ export default async function SessionPage() {
         <EmptyState
           icon="timer"
           title={fr.gettingStarted.empty.sessionNoWeek.title}
-          action={<LinkButton href="/app">{fr.gettingStarted.empty.sessionNoWeek.action}</LinkButton>}
+          action={<LinkButton href="/semaine">{fr.gettingStarted.empty.sessionNoWeek.action}</LinkButton>}
         >
           {fr.gettingStarted.empty.sessionNoWeek.text}
         </EmptyState>

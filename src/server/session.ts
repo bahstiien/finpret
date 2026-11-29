@@ -27,7 +27,7 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
   return session ? { id: session.user.id, email: session.user.email } : null;
 });
 
-export async function requireUser(next = "/app") {
+export async function requireUser(next = "/semaine") {
   const user = await getUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
   return user;
@@ -83,7 +83,7 @@ export const getActiveHousehold = cache(async (): Promise<HouseholdSummary | nul
 });
 
 /** Page de l'application : il faut une session et un foyer. */
-export async function requireHousehold(next = "/app") {
+export async function requireHousehold(next = "/semaine") {
   const user = await requireUser(next);
   const household = await getActiveHousehold();
   if (!household) redirect("/onboarding");

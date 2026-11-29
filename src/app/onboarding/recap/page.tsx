@@ -20,7 +20,7 @@ export default async function OnboardingRecapPage({
   const { week: start } = await searchParams;
   const ctx = await loadHouseholdContext(household.id);
   const week = ctx.weeks.find((w) => w.start_date === start) ?? ctx.weeks[0];
-  if (!week) redirect("/app");
+  if (!week) redirect("/semaine");
   const env = await engineEnvFor(ctx);
   const today = todayIn(ctx.timezone);
   const view = buildMenuView(ctx, env, week, portionModelFor(ctx, week.start_date), today);

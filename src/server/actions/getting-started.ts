@@ -13,7 +13,7 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 /** Les écritures passent par `withAdmin` : `onboarding_progress` et `tips_seen` n'ont aucun accès client en écriture. */
 async function context() {
-  return requireHousehold("/app");
+  return requireHousehold("/semaine");
 }
 
 const progress = (db: Db, householdId: string) =>
@@ -39,7 +39,7 @@ export async function dismissChecklistAction(): Promise<void> {
   const { user, household } = await context();
   await withAdmin((db) => progress(db, household.id).set({ dismissed_at: new Date().toISOString() }).execute());
   await trackEvent("onboarding_dismissed", { userId: user.id, householdId: household.id });
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
 }
 
 /** « Annuler » après le masquage, et « Relancer la checklist » depuis l'Aide. */
@@ -47,7 +47,7 @@ export async function restartChecklistAction(): Promise<void> {
   const { user, household } = await context();
   await withAdmin((db) => progress(db, household.id).set({ dismissed_at: null }).execute());
   await trackEvent("onboarding_restarted", { userId: user.id, householdId: household.id });
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
 }
 
 /** « Je cuisine seul·e » : valide l'étape facultative « Inviter » sans invitation. */
@@ -72,7 +72,7 @@ export async function chooseSoloAction(): Promise<void> {
     dedupeKey: "invite",
     props: { step: "invite", via: "solo" },
   });
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
 }
 
 /** Événement `tip_shown` : à l'affichage d'une bulle (compte pour la limite de 2 par jour). */
@@ -98,7 +98,7 @@ export async function setFirstSessionLevelAction(value: string): Promise<void> {
   if (!parsed.success) return;
   const { household } = await context();
   await withAdmin((db) => progress(db, household.id).set({ first_session_level: parsed.data }).execute());
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
 }
 
 /** Ouverture de la Sheet de préparation (événement d'indicateur). */
@@ -114,5 +114,5 @@ export async function dismissPrepTileAction(date: string): Promise<void> {
   const { user } = await context();
   await addSeen(user.id, `prep_tile:${parsed.data}`);
   // La Tile occupait la place de la checklist ou du bandeau de session : la page les réaffiche.
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
 }

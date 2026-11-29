@@ -18,6 +18,26 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"] },
+  // Anciennes adresses /app/* (liens d'e-mails déjà envoyés, PWA installées, favoris) : redirection permanente.
+  async redirects() {
+    const moved: [string, string][] = [
+      ["shopping", "courses"],
+      ["discover", "decouvrir"],
+      ["print", "imprimer"],
+      ["progress", "progres"],
+      ["session", "session"],
+      ["stock", "stock"],
+      ["abonnement", "abonnement"],
+    ];
+    return [
+      { source: "/app", destination: "/semaine", permanent: true },
+      ...moved.map(([from, to]) => ({
+        source: `/app/${from}/:path*`,
+        destination: `/${to}/:path*`,
+        permanent: true,
+      })),
+    ];
+  },
 };
 
 export default withSerwist(nextConfig);

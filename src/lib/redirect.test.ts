@@ -3,9 +3,9 @@ import { isProtectedPath, safeNext } from "./redirect";
 
 describe("safeNext", () => {
   it.each([
-    ["/app/shopping", "/app/shopping"],
+    ["/courses", "/courses"],
     ["/join/abc?x=1", "/join/abc?x=1"],
-    ["/app/../settings", "/settings"],
+    ["/semaine/../settings", "/settings"],
   ])("garde le chemin interne %s", (input, expected) => {
     expect(safeNext(input)).toBe(expected);
   });
@@ -19,12 +19,12 @@ describe("safeNext", () => {
     "javascript:alert(1)",
     "app",
   ])("refuse %s et revient au menu", (input) => {
-    expect(safeNext(input)).toBe("/app");
+    expect(safeNext(input)).toBe("/semaine");
   });
 });
 
 describe("isProtectedPath", () => {
-  it.each(["/app", "/app/stock", "/onboarding", "/settings/household"])("%s demande une session", (p) => {
+  it.each(["/semaine", "/stock", "/onboarding", "/settings/household"])("%s demande une session", (p) => {
     expect(isProtectedPath(p)).toBe(true);
   });
   it.each(["/", "/login", "/join/abc", "/auth/callback", "/application"])("%s est public", (p) => {

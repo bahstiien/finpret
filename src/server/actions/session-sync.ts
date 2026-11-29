@@ -51,7 +51,7 @@ export async function runSessionCommand(input: SessionCommand): Promise<void> {
  */
 export async function startSessionAction(weekId: string): Promise<void> {
   if (!week.safeParse(weekId).success) return;
-  const { household } = await requireHousehold("/app/session");
+  const { household } = await requireHousehold("/session");
   if (household.role === "viewer") return;
   const ctx = await loadHouseholdContext(household.id);
   const row = ctx.weeks.find((w) => w.id === weekId);
@@ -68,7 +68,7 @@ export async function startSessionAction(weekId: string): Promise<void> {
         .execute();
     }
   });
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
 }
 
 /** État de la session de cuisine d'une semaine, relu par l'écran de session (retour sur l'onglet). */

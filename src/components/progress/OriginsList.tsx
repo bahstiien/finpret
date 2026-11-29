@@ -61,7 +61,7 @@ export function OriginsList({ origins }: { origins: OriginItem[] }) {
           <p className="t-small">{t.originsEmpty}</p>
         </div>
       )}
-      <Link href="/app/discover" className="btn btn--primary btn--block">
+      <Link href="/decouvrir" className="btn btn--primary btn--block">
         <Icon name="search" />
         <span>{t.discoverOrigin}</span>
       </Link>

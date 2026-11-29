@@ -40,7 +40,7 @@ type Input = z.infer<typeof input>;
 
 async function write(raw: Input, type: "purchase" | "correction", okMessage: string): Promise<Result> {
   if (!FEATURES.realPurchases) return { ok: false, error: fr.errors.forbidden };
-  const { household, user } = await requireHousehold("/app/courses");
+  const { household, user } = await requireHousehold("/semaine/courses");
   // Lecture seule : consultation uniquement pour cette fonctionnalité.
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   if (!(await householdCan(household.id, "purchases"))) return { ok: false, error: fr.errors.upgrade };
@@ -78,7 +78,7 @@ async function write(raw: Input, type: "purchase" | "correction", okMessage: str
       householdId: household.id,
       props: { op: p.opKey },
     });
-    revalidatePath("/app", "layout");
+    revalidatePath("/semaine", "layout");
   }
   return { ok: true, data: { message: res.replayed ? t.replayed : okMessage, revision: res.revision } };
 }
@@ -120,7 +120,7 @@ export async function reportShoppingIssue(
   raw: z.infer<typeof issueInput>,
 ): Promise<ActionResult<{ message: string }>> {
   if (!FEATURES.realPurchases) return { ok: false, error: fr.errors.forbidden };
-  const { household, user } = await requireHousehold("/app/shopping");
+  const { household, user } = await requireHousehold("/courses");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   if (!(await householdCan(household.id, "purchases"))) return { ok: false, error: fr.errors.upgrade };
   const parsed = issueInput.safeParse(raw);
@@ -159,7 +159,7 @@ export async function reportShoppingIssue(
     householdId: household.id,
     props: { decision: p.decision },
   });
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: t.issueSaved } };
 }
 
@@ -169,7 +169,7 @@ export async function clearShoppingIssue(
   ingredient: string,
 ): Promise<ActionResult<{ message: string }>> {
   if (!FEATURES.realPurchases) return { ok: false, error: fr.errors.forbidden };
-  const { household } = await requireHousehold("/app/shopping");
+  const { household } = await requireHousehold("/courses");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   if (!z.uuid().safeParse(weekId).success || !ingredient) return { ok: false, error: fr.errors.generic };
   try {
@@ -184,7 +184,7 @@ export async function clearShoppingIssue(
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: t.issueCleared } };
 }
 
@@ -202,7 +202,7 @@ export async function markPreparation(
   raw: z.infer<typeof prepInput>,
 ): Promise<ActionResult<{ message: string }>> {
   if (!FEATURES.realPurchases) return { ok: false, error: fr.errors.forbidden };
-  const { household } = await requireHousehold("/app");
+  const { household } = await requireHousehold("/semaine");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   const parsed = prepInput.safeParse(raw);
   if (!parsed.success) return { ok: false, error: fr.errors.generic };
@@ -253,7 +253,7 @@ export async function markPreparation(
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: t.prepMarked } };
 }
 
@@ -267,7 +267,7 @@ export async function confirmCoverage(
   raw: z.infer<typeof coverageInput>,
 ): Promise<ActionResult<{ message: string }>> {
   if (!FEATURES.realPurchases) return { ok: false, error: fr.errors.forbidden };
-  const { household } = await requireHousehold("/app/shopping");
+  const { household } = await requireHousehold("/courses");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   if (!(await householdCan(household.id, "purchases"))) return { ok: false, error: fr.errors.upgrade };
   const parsed = coverageInput.safeParse(raw);
@@ -309,7 +309,7 @@ export async function confirmCoverage(
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/app", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: t.coverageConfirmed } };
 }
 
@@ -330,7 +330,7 @@ export async function transferPurchase(
   raw: z.infer<typeof transferInput>,
 ): Promise<ActionResult<{ message: string }>> {
   if (!FEATURES.realPurchases) return { ok: false, error: fr.errors.forbidden };
-  const { household } = await requireHousehold("/app/shopping");
+  const { household } = await requireHousehold("/courses");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   if (!(await householdCan(household.id, "purchases"))) return { ok: false, error: fr.errors.upgrade };
   const parsed = transferInput.safeParse(raw);
@@ -358,7 +358,7 @@ export async function transferPurchase(
   } catch (e) {
     return { ok: false, error: purchaseError(e as { code?: string; message?: string }) };
   }
-  if (!replayed) revalidatePath("/app", "layout");
+  if (!replayed) revalidatePath("/semaine", "layout");
   return { ok: true, data: { message: replayed ? t.replayed : t.transferred } };
 }
 
@@ -368,7 +368,7 @@ export async function transferPurchase(
  */
 export async function trackReviewCompleted(unresolved: number): Promise<void> {
   if (!FEATURES.realPurchases || !Number.isInteger(unresolved) || unresolved < 0 || unresolved > 1000) return;
-  const { household, user } = await requireHousehold("/app/shopping");
+  const { household, user } = await requireHousehold("/courses");
   await trackEvent("shopping_review_completed", {
     userId: user.id,
     householdId: household.id,

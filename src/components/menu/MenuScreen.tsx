@@ -207,7 +207,7 @@ export function MenuScreen({
           <p className="t-kicker">{t.sessionBanner.kicker}</p>
           <p className="t-2">{t.sessionBanner.title(dur(sessionMinutes))}</p>
         </div>
-        <LinkButton href="/app/session" size="lg">
+        <LinkButton href="/session" size="lg">
           {t.sessionBanner.go}
         </LinkButton>
       </Card>
@@ -234,17 +234,17 @@ export function MenuScreen({
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {weeks.hasNext && (
-            <LinkButton href="/app?week=next" variant="secondary" size="sm">
+            <LinkButton href="/semaine?week=next" variant="secondary" size="sm">
               {t.nextWeek}
             </LinkButton>
           )}
           {weeks.hasCurrent && (
-            <LinkButton href="/app" variant="outline" size="sm">
+            <LinkButton href="/semaine" variant="outline" size="sm">
               {t.currentWeek}
             </LinkButton>
           )}
           <MoreMenu
-            printHref={`/app/print?week=${view.start}`}
+            printHref={`/imprimer?week=${view.start}`}
             onRegenerate={
               editable
                 ? () => {

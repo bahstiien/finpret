@@ -59,7 +59,7 @@ export async function signInWithPassword(_prev: PasswordState, formData: FormDat
   if (!allow(`pwlogin:${email}`, 10, 900_000) || !allow(`pwlogin-ip:${ip}`, 30, 900_000))
     return { status: "error", message: fr.login.tooManyAttempts, fields };
 
-  const next = safeNext(parsed.data.next ?? "/app");
+  const next = safeNext(parsed.data.next ?? "/semaine");
   try {
     await auth().api.signInEmail({
       body: { email, password, rememberMe: remember === "on", callbackURL: next },
@@ -199,7 +199,7 @@ export async function signInWithEmail(_prev: LoginState, formData: FormData): Pr
   // 5 liens par heure et par adresse (SPEC_JANVIER §8) : freine l'envoi en rafale.
   if (!allow(`login:${parsed.data.email}`, 5, 3_600_000))
     return { status: "error", message: fr.login.tooMany };
-  const next = safeNext(parsed.data.next ?? "/app");
+  const next = safeNext(parsed.data.next ?? "/semaine");
   try {
     await auth().api.signInMagicLink({
       body: { email: parsed.data.email, callbackURL: next, errorCallbackURL: errorUrl(next) },
@@ -227,7 +227,7 @@ export async function signInWithProvider(formData: FormData) {
   });
   if (!parsed.success) redirect("/login?error=provider");
 
-  const next = safeNext(parsed.data.next ?? "/app");
+  const next = safeNext(parsed.data.next ?? "/semaine");
   const result = await auth()
     .api.signInSocial({
       body: { provider: parsed.data.provider, callbackURL: next, errorCallbackURL: errorUrl(next) },

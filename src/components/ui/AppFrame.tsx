@@ -1,7 +1,7 @@
 import { AppNav } from "./AppNav";
 
 /**
- * Cadre commun des pages connectées (/app et /settings) : barre latérale sombre fixe à partir de 900 px,
+ * Cadre commun des pages connectées (/semaine et /settings) : barre latérale sombre fixe à partir de 900 px,
  * barre flottante en bas sur mobile, contenu qui apparaît en douceur à chaque navigation.
  */
 export function AppFrame({

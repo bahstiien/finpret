@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: fr.nav.shopping };
 
 /** Onglet Courses (§8.3) : la liste de la semaine préparée (ou en cours), partagée en temps réel. */
 export default async function ShoppingPage() {
-  const { user, household } = await requireHousehold("/app/shopping");
+  const { user, household } = await requireHousehold("/courses");
   const ctx = await loadHouseholdContext(household.id);
   const { current, next } = currentAndNext(ctx);
   const week = next ?? current;
@@ -32,7 +32,7 @@ export default async function ShoppingPage() {
         <EmptyState
           icon="basket"
           title={fr.gettingStarted.empty.shoppingNoWeek.title}
-          action={<LinkButton href="/app">{fr.gettingStarted.empty.shoppingNoWeek.action}</LinkButton>}
+          action={<LinkButton href="/semaine">{fr.gettingStarted.empty.shoppingNoWeek.action}</LinkButton>}
         >
           {fr.gettingStarted.empty.shoppingNoWeek.text}
         </EmptyState>

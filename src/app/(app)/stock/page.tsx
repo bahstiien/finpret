@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: fr.nav.stock };
 
 /** Onglet Stock (§8.4) : réserve du congélateur et garde-manger. */
 export default async function StockPage() {
-  const { user, household } = await requireHousehold("/app/stock");
+  const { user, household } = await requireHousehold("/stock");
   if (!(await householdCan(household.id, "pantry"))) return <UpgradeCard />;
   const ctx = await loadHouseholdContext(household.id);
   const env = await engineEnvFor(ctx);

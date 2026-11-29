@@ -107,11 +107,11 @@ export function dueNotifications(
 
 /** Onglet ouvert au clic sur la notification (liens directs, §10). */
 export const NOTIFICATION_URL: Record<NotificationKind | "test", string> = {
-  dinner: "/app",
-  thaw: "/app",
-  shopping: "/app/shopping",
-  session: "/app/session",
-  test: "/app",
+  dinner: "/semaine",
+  thaw: "/semaine",
+  shopping: "/courses",
+  session: "/session",
+  test: "/semaine",
 };
 
 /**

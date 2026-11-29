@@ -16,13 +16,13 @@ async function signUp(page: Page, name: string) {
   // Session dans 3 jours : hors veille, la Tile « Demain, ta première session » ne réduit pas la checklist.
   // Les parcours de la veille règlent eux-mêmes le jour (setSessionDay).
   await setSessionDay(page, 3);
-  await page.goto("/app");
+  await page.goto("/semaine");
 }
 
 /** L'état est recalculé à chaque rendu de Menu : on recharge jusqu'à voir la progression attendue. */
 async function expectProgress(page: Page, text: string) {
   await expect(async () => {
-    await page.goto("/app");
+    await page.goto("/semaine");
     await expect(page.getByTestId("checklist-progress")).toHaveText(text, { timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
 }
@@ -47,18 +47,18 @@ test("nouveau foyer : checklist de « 1 sur 6 » à la réussite, puis dispariti
   await expectProgress(page, "2 sur 6");
 
   // Cocher une course.
-  await page.goto("/app/shopping");
+  await page.goto("/courses");
   // L'événement part en tâche de fond : on attend sa réponse avant de quitter la page (sinon la navigation l'annule).
-  const recorded = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/app/shopping"));
+  const recorded = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/courses"));
   await page.getByTestId("shopping-item").first().getByRole("checkbox").check();
   await recorded;
   await expectProgress(page, "3 sur 6");
 
   // Lancer puis terminer la session.
-  await page.goto("/app/session");
+  await page.goto("/session");
   // Première session : niveau « Débutant » présélectionné sur la carte de démarrage.
   await expect(page.getByTestId("first-session-level").getByRole("radio", { name: "Débutant" })).toBeChecked();
-  const started = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/app/session"));
+  const started = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/session"));
   await page.getByRole("button", { name: "Commencer ma session" }).click();
   await page.getByRole("button", { name: "Commencer", exact: true }).click();
   await started;
@@ -85,7 +85,7 @@ test("nouveau foyer : checklist de « 1 sur 6 » à la réussite, puis dispariti
 
   // Les cinq étapes obligatoires sont faites : message de réussite, puis la carte disparaît pour de bon.
   await expect(async () => {
-    await page.goto("/app");
+    await page.goto("/semaine");
     await expect(page.getByTestId("checklist-success")).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
   await expect(page.getByTestId("checklist-success")).toContainText("Bravo, ta première semaine est bouclée");
@@ -130,11 +130,11 @@ test("réduire et développer la carte au clavier", async ({ page }) => {
 
 test("bulle Courses : affichée une seule fois, mémorisée par compte", async ({ page }) => {
   await signUp(page, "pec-bulle");
-  await page.goto("/app/shopping");
+  await page.goto("/courses");
   const bubble = page.getByTestId("coachmark");
   await expect(bubble).toContainText("Ta liste est rangée par rayon");
   // La clé est mémorisée par une action serveur : on attend sa réponse avant de recharger.
-  const saved = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/app/shopping"));
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/courses"));
   await bubble.getByRole("button", { name: "Compris" }).click();
   await expect(bubble).toBeHidden();
   await saved;
@@ -144,7 +144,7 @@ test("bulle Courses : affichée une seule fois, mémorisée par compte", async (
 
 test("bulle : Échap la ferme", async ({ page }) => {
   await signUp(page, "pec-echap");
-  await page.goto("/app/discover");
+  await page.goto("/decouvrir");
   await expect(page.getByTestId("coachmark")).toBeVisible();
   // La bulle est dans le HTML serveur avant l'hydratation : on retente Échap jusqu'à ce que l'écouteur soit en place.
   await expect(async () => {
@@ -173,7 +173,7 @@ test("accessibilité : Menu avec checklist et bulle, en clair et en sombre", asy
 
 /** Règle le jour de session du foyer (0 = dimanche … 6 = samedi) : pas de manipulation d'horloge dans les tests. */
 async function setSessionDay(page: Page, offsetDays: number) {
-  await page.goto("/app");
+  await page.goto("/semaine");
   const cookies = await page.context().cookies();
   const household =
     cookies.find((c) => c.name === "active_household")?.value ??
@@ -196,7 +196,7 @@ test("la veille de la session : Tile et Sheet de préparation", async ({ page })
   test.setTimeout(240_000);
   await signUp(page, "pec-veille");
   const household = await setSessionDay(page, 1);
-  await page.goto("/app");
+  await page.goto("/semaine");
   const tile = page.getByTestId("prep-tile");
   await expect(tile).toContainText("Demain, ta première session");
   // Une seule carte d'action : la checklist s'efface tant que la Tile est affichée.
@@ -232,7 +232,7 @@ test("la veille de la session : Tile et Sheet de préparation", async ({ page })
 test("hors veille : pas de Tile", async ({ page }) => {
   await signUp(page, "pec-horsveille");
   await setSessionDay(page, 3);
-  await page.goto("/app");
+  await page.goto("/semaine");
   await expect(page.getByTestId("checklist")).toBeVisible();
   await expect(page.getByTestId("prep-tile")).toHaveCount(0);
 });
@@ -240,14 +240,14 @@ test("hors veille : pas de Tile", async ({ page }) => {
 test("le lien ?prep=1 ouvre la Sheet de préparation", async ({ page }) => {
   await signUp(page, "pec-lien");
   await setSessionDay(page, 1);
-  await page.goto("/app?prep=1");
+  await page.goto("/semaine?prep=1");
   await expect(page.getByRole("dialog", { name: "Demain, ta première session" })).toBeVisible();
 });
 
 test("accessibilité : Tile et Sheet de préparation, en clair et en sombre", async ({ page }) => {
   await signUp(page, "pec-axe2");
   await setSessionDay(page, 1);
-  await page.goto("/app?prep=1");
+  await page.goto("/semaine?prep=1");
   const sheet = page.getByRole("dialog", { name: "Demain, ta première session" });
   await expect(sheet).toBeVisible();
   for (const scheme of ["light", "dark"] as const) {
