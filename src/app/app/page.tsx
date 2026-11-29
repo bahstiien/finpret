@@ -16,7 +16,8 @@ import { FEATURES } from "@/lib/features";
 import { addDays, formatLong, timeIn } from "@/lib/dates";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { buildMenuView, canPrepareNext, flagOf } from "@/server/menu-view";
-import { householdCan } from "@/server/entitlements-load";
+import { householdCan, loadOffer, swapsUsed } from "@/server/entitlements-load";
+import { can, FREE_SWAPS_PER_WEEK } from "@/server/entitlements";
 import { firstSessionInfo, isFirstSessionFor, syncChecklist, tipForTab, tipsSeen } from "@/server/getting-started";
 import { schoolMenusFor } from "@/server/school-canteen";
 import { getProfile, getUser, requireHousehold, withSession } from "@/server/session";
@@ -219,6 +220,14 @@ export default async function MenuPage({
   // Une seule carte d'action : la Tile de la veille, sinon la checklist, sinon le bandeau de session.
   // La Tile reste montée même masquée : elle porte la Sheet ouverte par `?prep=1`.
   const tileVisible = !!prep && !prep.tileDismissed;
+  // Changements gratuits restants (offre gratuite) ; null : illimités.
+  const [offer, used] = canEdit && !row.frozen
+    ? await Promise.all([loadOffer(household.id), swapsUsed(household.id, row.id)])
+    : [null, 0];
+  const swapsLeft =
+    offer && !can(offer, "menu.swap", { used: FREE_SWAPS_PER_WEEK })
+      ? Math.max(0, FREE_SWAPS_PER_WEEK - used)
+      : null;
   const initialMode: MenuMode =
     params.vue === "organiser"
       ? "prep"
@@ -240,6 +249,7 @@ export default async function MenuPage({
         childFactor={pm.childFactor}
         canteen={canteen}
         initialMode={initialMode}
+        swapsLeft={swapsLeft}
         // Checklist réduite d'office (foyer de plus de 21 jours) : le bandeau de session reste visible.
         hideBanner={tileVisible || (!!checklistData && !checklistData.autoCollapsed)}
         topSlot={

@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { weekRecipeIds } from "@/engine/compose";
 import {
+  alternatives,
   moveSlot,
   moveTargets,
   replaceDish,
@@ -40,6 +42,8 @@ import { type HouseholdContext, loadHouseholdContext, portionModelFor } from "@/
 import { requireHousehold, withSession } from "@/server/session";
 import { syncShoppingItems } from "@/server/shopping";
 import { engineEnvFor, generateAndStore } from "@/server/weeks";
+import { flagOf } from "@/server/menu-view";
+import { recipePhoto, type RecipePhoto } from "@/seo/images";
 
 /**
  * Actions de l'écran Menu (§8.1, §8.7). Chacune relit la semaine, applique le moteur et enregistre le plan.
@@ -339,6 +343,101 @@ export async function replaceDishAction(
       message: `${t.replaced(shortOf(env, res.replaced), [shortOf(env, recipeId).toLowerCase()])}${warn ? ` ${warn}` : ""}`,
     };
   });
+}
+
+const dishKind = z.enum(["main", "soup", "simple"]);
+const recipeIdSchema = z.string().min(1).max(80);
+
+export type AlternativeOption = {
+  id: string;
+  name: string;
+  flag: ReturnType<typeof flagOf>;
+  photo: RecipePhoto | null;
+  kcal: number;
+  tags: string[];
+};
+
+/**
+ * « Autre idée » : 3 remplaçants possibles d'un plat (mêmes repas, réglages respectés), hors ceux déjà montrés.
+ * Lecture seule : regarder les idées ne consomme pas de changement.
+ */
+export async function dishAlternativesAction(
+  weekId: string,
+  kind: "main" | "soup" | "simple",
+  index: number,
+  seen: string[],
+) {
+  const { household } = await requireHousehold("/app");
+  const parsedSeen = z.array(recipeIdSchema).max(200).safeParse(seen);
+  if (!uuid.safeParse(weekId).success || !dishKind.safeParse(kind).success || !Number.isInteger(index) || !parsedSeen.success)
+    return { ok: false as const, error: fr.errors.generic };
+  const ctx = await loadHouseholdContext(household.id);
+  const row = ctx.weeks.find((w) => w.id === weekId);
+  if (!row) return { ok: false as const, error: t.weekGone };
+  const env = await engineEnvFor(ctx);
+  const ta = fr.sheets.alternatives.tags;
+  const ids = alternatives(env, row.plan, toMenuSettings(ctx.settings), kind, index).filter(
+    (id) => !parsedSeen.data.includes(id),
+  );
+  const options: AlternativeOption[] = ids.slice(0, 3).map((id) => {
+    const r = (env.mainById.get(id) ?? env.soupById.get(id) ?? env.simpleById.get(id))!;
+    const flags: [boolean, string][] = [
+      [env.ratings[id] === 1, ta.favorite],
+      [!!env.feedback[id]?.kids, ta.kids],
+      ["comfort" in r && !!r.comfort, ta.comfort],
+      ["p" in r && r.p === "veg", ta.veg],
+      ["freeze" in r && !!r.freeze, ta.freeze],
+    ];
+    const tags = flags.filter(([on]) => on).map(([, label]) => label);
+    return { id, name: r.s, flag: flagOf(r.o), photo: recipePhoto(id, r.s), kcal: r.m[0], tags: tags.slice(0, 2) };
+  });
+  return { ok: true as const, data: { options, more: ids.length > 3 } };
+}
+
+/** Choix d'une « Autre idée » : compte comme un changement (quota gratuit), et le plat choisi est gardé. */
+export async function pickAlternativeAction(
+  weekId: string,
+  kind: "main" | "soup" | "simple",
+  index: number,
+  recipeId: string,
+) {
+  if (!dishKind.safeParse(kind).success || !Number.isInteger(index) || !recipeIdSchema.safeParse(recipeId).success)
+    return { ok: false as const, error: fr.errors.generic };
+  return editWeek(
+    weekId,
+    ({ env, plan, ctx }) => {
+      // Le plan a pu changer depuis l'ouverture de la feuille : le plat doit toujours tenir sur place.
+      if (!alternatives(env, plan, toMenuSettings(ctx.settings), kind, index).includes(recipeId))
+        return { error: t.notAnAlternative };
+      const res = replaceDish(env, plan, kind, index, recipeId);
+      if (!res.ok) return { error: t.replaceFailed[res.reason] };
+      const kept = [...new Set([...(res.week.kept ?? []).filter((x) => x !== res.replaced), recipeId])];
+      return {
+        plan: { ...res.week, kept },
+        message: t.replaced(shortOf(env, res.replaced), [shortOf(env, recipeId).toLowerCase()]),
+      };
+    },
+    "menu.swap",
+  );
+}
+
+/** « Je garde » (ou l'annuler) pendant la revue du menu proposé. */
+export async function keepDishAction(weekId: string, recipeId: string, keep: boolean) {
+  if (!recipeIdSchema.safeParse(recipeId).success || typeof keep !== "boolean")
+    return { ok: false as const, error: fr.errors.generic };
+  return editWeek(weekId, ({ env, plan }) => {
+    if (!weekRecipeIds(plan).includes(recipeId)) return { error: t.unknownRecipe };
+    const rest = (plan.kept ?? []).filter((x) => x !== recipeId);
+    return {
+      plan: { ...plan, kept: keep ? [...rest, recipeId] : rest },
+      message: (keep ? t.kept : t.unkept)(shortOf(env, recipeId)),
+    };
+  });
+}
+
+/** « Valider mon menu » : fin de la revue ; les plats non touchés restent au menu. */
+export async function validateMenuAction(weekId: string) {
+  return editWeek(weekId, ({ plan }) => ({ plan: { ...plan, validated: true }, message: t.validated }));
 }
 
 /** Changer le goûter de la semaine. */

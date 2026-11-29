@@ -49,6 +49,10 @@ export type DishCard = {
   flag: Flag;
   photo: RecipePhoto | null;
   detail: string;
+  /** Repas couverts par le plat, ex. « Lun soir · Mar midi ». */
+  when: string;
+  /** Gardé pendant la revue du menu proposé. */
+  kept: boolean;
   doubled: boolean;
   canDouble: boolean;
   /** Mode « le jour même » : état, créneaux concernés et bascule possible ; null pour soupe, soir simple, réserve. */
@@ -83,6 +87,8 @@ export type GridCell = {
   /** Convives du créneau (« Qui est à table ? ») ; custom si modifiés pour cette semaine. */
   counts: { a: number; c: number };
   custom: boolean;
+  /** Plat du créneau dans `dishes` (même lettre dans la grille et la liste), null si aucun. */
+  dish: number | null;
 };
 
 export type MenuView = {
@@ -93,6 +99,8 @@ export type MenuView = {
   plannedMeals: number;
   grid: GridCell[];
   dishes: DishCard[];
+  /** « Valider mon menu » déjà fait pour cette semaine. */
+  validated: boolean;
   weekend: { key: string; day: number; meal: Meal; recipeId: string; name: string; flag: Flag }[];
   cake: { id: string; name: string; parts: string; day: number; steps: string[]; kid: string } | null;
   recipes: RecipeDetail[];
@@ -244,7 +252,15 @@ export function buildMenuView(
         const id = w.weekend?.[key];
         const r = id ? (env.mainById.get(id) ?? env.soupById.get(id) ?? env.simpleById.get(id)) : null;
         const g = guestsText(ctx, pm, w, day, meal);
-        grid.push({ day, meal, state: r ? "set" : "empty", name: r?.s ?? null, counts: g.counts, custom: g.custom });
+        grid.push({
+          day,
+          meal,
+          state: r ? "set" : "empty",
+          name: r?.s ?? null,
+          counts: g.counts,
+          custom: g.custom,
+          dish: null,
+        });
       } else {
         const s = map[key];
         const own = fresh.find((it) => it.d === day && it.m === meal);
@@ -256,6 +272,7 @@ export function buildMenuView(
           name: own ? own.r.s : (s?.r.s ?? null),
           counts: g.counts,
           custom: g.custom,
+          dish: null,
         });
       }
     }
@@ -265,7 +282,9 @@ export function buildMenuView(
   const so = activeSoup(env, w, pm);
   const rating = (id: string) => (env.ratings[id] ?? null) as 1 | -1 | null;
   const feedback = (id: string) => ({ rating: rating(id), kids: !!env.feedback[id]?.kids, long: !!env.feedback[id]?.long });
-  const dishes: DishCard[] = [
+  const slotText = (d: number, m: Meal) => `${fr.daysAbbr[d - 1]} ${fr.meals[m].toLowerCase()}`;
+  const keptIds = new Set(w.kept ?? []);
+  const dishes: Omit<DishCard, "kept">[] = [
     // Un plat dont tous les repas sont retirés ou passés au jour même n'est plus cuisiné pendant la session.
     ...mains.filter((x) => x.meals.length).map((x) => ({
       kind: "main" as const,
@@ -275,6 +294,7 @@ export function buildMenuView(
       photo: recipePhoto(x.r.id, x.r.s),
       flag: flagOf(x.r.o),
       detail: t.portions(fmtP(x.cookP), x.doubled),
+      when: x.meals.map((m) => slotText(m.day, m.meal)).join(" · "),
       doubled: x.doubled,
       canDouble: x.r.freeze && ctx.settings.equipment.freezer,
       fresh: { on: false, keys: x.meals.map((m) => `${m.day}-${m.meal}`), canToggle: true },
@@ -289,6 +309,7 @@ export function buildMenuView(
             photo: recipePhoto(so.r.id, so.r.s),
             flag: flagOf(so.r.o),
             detail: t.soup,
+            when: so.days.map((d) => slotText(d, "dinner")).join(" · "),
             doubled: false,
             canDouble: false,
             fresh: null,
@@ -303,6 +324,7 @@ export function buildMenuView(
       photo: recipePhoto(s.r.id, s.r.s),
       flag: flagOf(s.r.o),
       detail: t.simpleOn(fr.days[s.day - 1]!),
+      when: slotText(s.day, "dinner"),
       doubled: false,
       canDouble: false,
       fresh: null,
@@ -318,6 +340,7 @@ export function buildMenuView(
         photo: recipePhoto(r.id, r.s),
         flag: flagOf(r.o),
         detail: t.bankOn(`${fr.days[b.day - 1]} ${fr.meals[b.meal].toLowerCase()}`),
+        when: slotText(b.day, b.meal),
         doubled: false,
         canDouble: false,
         fresh: null,
@@ -331,11 +354,23 @@ export function buildMenuView(
       photo: recipePhoto(x.r.id, x.r.s),
       flag: flagOf(x.r.o),
       detail: t.freshOn(`${fr.days[x.d - 1]} ${fr.meals[x.m].toLowerCase()}`),
+      when: slotText(x.d, x.m),
       doubled: false,
       canDouble: false,
       fresh: { on: true, keys: [x.k], canToggle: canBatch(env, w, x.k, x.id) },
     })),
   ];
+  // Lettre commune à la grille et à la liste : la case pointe vers le plat qui l'occupe.
+  for (const c of grid) {
+    if (!c.name) continue;
+    const key = `${c.day}-${c.meal}`;
+    const own = fresh.find((it) => it.k === key);
+    const id = own ? own.id : map[key]?.r.id;
+    const i = dishes.findIndex((d) =>
+      own ? d.kind === "weekend" && d.fresh?.keys[0] === key : d.recipeId === id && d.kind !== "weekend",
+    );
+    c.dish = i >= 0 ? i : null;
+  }
 
   const recipes: RecipeDetail[] = [];
   const ingLines = (ing: Record<string, number>, sc: number) =>
@@ -459,7 +494,8 @@ export function buildMenuView(
     days,
     plannedMeals,
     grid,
-    dishes,
+    dishes: dishes.map((d) => ({ ...d, kept: keptIds.has(d.recipeId) })),
+    validated: !!w.validated,
     weekend: weekendItems(env, w).map((x) => ({
       key: x.k,
       day: x.d,

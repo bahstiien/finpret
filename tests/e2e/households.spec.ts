@@ -33,7 +33,8 @@ test("premier menu après l'onboarding (§5)", async ({ page }) => {
   // Nouveau foyer : la checklist tient lieu de carte d'action (le bandeau de session revient après).
   await expect(page.getByTestId("checklist")).toBeVisible();
   await expect(page.getByTestId("week-summary")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^Changer / }).first()).toBeVisible();
+  // Semaine pas encore commencée : revue du menu proposé (« Autre idée » à la place de « Changer »).
+  await expect(page.getByRole("button", { name: /^Autre idée pour / }).first()).toBeVisible();
   await expect(page.getByTestId("dishes").getByRole("listitem")).toHaveCount(5); // 4 plats et la soupe
 });
 

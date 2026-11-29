@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { Button } from "@/components/ui/Button";
+import { Button, LinkButton } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 import { ChipToggle } from "@/components/ui/Controls";
 import { Difficulty, Sticker } from "@/components/ui/Extras";
 import { Pill } from "@/components/ui/Pill";
@@ -12,8 +13,13 @@ import { Sheet } from "@/components/ui/Sheet";
 import { fmtP } from "@/engine/format";
 import { fr } from "@/i18n/fr";
 import {
+  type AlternativeOption,
+  dishAlternativesAction,
+  keepDishAction,
   moveAction,
   moveTargetsAction,
+  pickAlternativeAction,
+  replaceDishAction,
   setCakeAction,
   setGuestsAction,
   setWeekendAction,
@@ -351,6 +357,140 @@ export function RecipePickerSheet({
           </Button>
         )}
       </div>
+    </Sheet>
+  );
+}
+
+/**
+ * « Autre idée » : 3 plats qui tiennent sur les mêmes repas, choisis en connaissance de cause (au lieu d'un tirage
+ * aveugle). Regarder est gratuit ; remplacer compte comme un changement. Un toast permet d'annuler.
+ */
+export function AlternativesSheet({
+  weekId,
+  dish,
+  swapsLeft,
+  onClose,
+}: {
+  weekId: string;
+  dish: { kind: "main" | "soup" | "simple"; index: number; recipeId: string; name: string; when: string };
+  /** Changements gratuits restants ; null : illimités (abonnement). */
+  swapsLeft: number | null;
+  onClose: () => void;
+}) {
+  const ta = t.alternatives;
+  const toast = useToast();
+  const [options, setOptions] = useState<AlternativeOption[] | null>(null);
+  const [seen, setSeen] = useState<string[]>([]);
+  const [more, setMore] = useState(false);
+  const [error, setError] = useState<string>();
+  const [choice, setChoice] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const { run, pending: keeping } = useMenuAction();
+  // Seule la dernière demande compte : une réponse en retard n'efface ni les idées affichées ni le choix fait.
+  const latest = useRef(0);
+  const load = (exclude: string[]) => {
+    const req = ++latest.current;
+    setChoice(null);
+    dishAlternativesAction(weekId, dish.kind, dish.index, exclude).then((res) => {
+      if (req !== latest.current) return;
+      if (!res.ok) return setError(res.error);
+      setOptions(res.data.options);
+      setMore(res.data.more);
+      setSeen([...exclude, ...res.data.options.map((o) => o.id)]);
+    });
+  };
+  // Chargement initial seulement : les rechargements passent par « 3 autres idées ».
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => load([]), []);
+  const chosen = options?.find((o) => o.id === choice);
+  const blocked = swapsLeft === 0;
+  const confirm = () =>
+    start(async () => {
+      if (!chosen) return;
+      const res = await pickAlternativeAction(weekId, dish.kind, dish.index, chosen.id);
+      if (!res.ok) return toast(res.error, "error");
+      onClose();
+      // shortcut: l'annulation ne rend pas le changement consommé, à revoir si le quota gratuit gêne.
+      toast(res.data.message, "info", {
+        label: ta.undo,
+        onClick: () =>
+          replaceDishAction(weekId, dish.kind, dish.index, dish.recipeId).then((r) =>
+            toast(r.ok ? r.data.message : r.error, r.ok ? "info" : "error"),
+          ),
+      });
+    });
+  return (
+    <Sheet open onClose={onClose} title={ta.title(dish.name)}>
+      <p className="t-small">
+        {ta.lead} <span className="mono">{dish.when}</span>
+      </p>
+      {error && <FormMessage tone="error">{error}</FormMessage>}
+      {!options && !error && <p className="t-small muted">{t.loading}</p>}
+      {options && options.length === 0 && (
+        <p className="t-small muted">{seen.length ? ta.noMore : ta.empty}</p>
+      )}
+      {options && options.length > 0 && (
+        <fieldset className="flex flex-col gap-2" data-testid="alternatives">
+          <legend className="sr-only">{ta.legend}</legend>
+          {options.map((o) => (
+            <label
+              key={o.id}
+              className={`nb-sm flex min-h-16 cursor-pointer items-center gap-3 p-2 pr-3 ${choice === o.id ? "tone-banane" : "tone-surface hover:bg-chip"}`}
+            >
+              <input
+                type="radio"
+                name="alternative"
+                value={o.id}
+                checked={choice === o.id}
+                onChange={() => setChoice(o.id)}
+                className="size-5 shrink-0 accent-ink"
+              />
+              {o.photo && (
+                <RecipeImage photo={o.photo} sizes="64px" decorative className="nb-flat w-14 shrink-0" />
+              )}
+              <span className="flex min-w-0 flex-col gap-1">
+                <b className="t-ui">
+                  <Flag flag={o.flag} />
+                  {o.name}
+                </b>
+                <span className="t-small flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="mono">{o.kcal} kcal</span>
+                  {o.tags.map((x) => (
+                    <Pill key={x}>{x}</Pill>
+                  ))}
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {more && (
+          <Button type="button" variant="outline" size="sm" onClick={() => load(seen)}>
+            <Icon name="sparkle" className="size-5" />
+            {ta.more}
+          </Button>
+        )}
+        <LinkButton href="/app/discover" variant="outline" size="sm">
+          {ta.all}
+        </LinkButton>
+      </div>
+      {swapsLeft !== null && (
+        <p className="nb-sm tone-yellow t-small px-3 py-2" data-testid="swap-quota">
+          {ta.free} {ta.quota(swapsLeft)}
+        </p>
+      )}
+      <Button type="button" disabled={!chosen || pending || blocked} onClick={confirm}>
+        {chosen ? ta.confirm(chosen.name.toLowerCase()) : ta.choose}
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        disabled={keeping}
+        onClick={() => run(() => keepDishAction(weekId, dish.recipeId, true), onClose)}
+      >
+        {ta.keep}
+      </Button>
     </Sheet>
   );
 }

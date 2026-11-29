@@ -116,6 +116,9 @@ export type WeekPlan = {
   weekend?: Record<string, string>;
   guests?: Record<string, Guests>;
   locked?: string[];
+  /** Revue du menu proposé : recettes que le foyer a choisi de garder, et menu validé (« Valider mon menu »). */
+  kept?: string[];
+  validated?: boolean;
   pantryDone?: boolean;
   /** Repas de la réserve déjà décomptés du congélateur (clôture de la semaine). */
   bankConsumed?: boolean;
