@@ -1539,6 +1539,22 @@
    "pack": "15g (≈ 10 c.c.)",
    "packPrice": 1.5,
    "note": "estimation du 14/11/2026 à vérifier au drive"
+  },
+  "noisette": {
+   "p": 19.92,
+   "per": "kg",
+   "product": "Noisettes en poudre (marque distributeur)",
+   "pack": "125g",
+   "packPrice": 2.49,
+   "note": "estimation du 29/11/2026 à vérifier au drive (calée sur la poudre d'amande Couleurs Vives, 1,99 €)"
+  },
+  "ananas": {
+   "p": 1.65,
+   "per": "boite",
+   "product": "Ananas en tranches au sirop léger (marque distributeur)",
+   "pack": "565g",
+   "packPrice": 1.65,
+   "note": "estimation du 29/11/2026 à vérifier au drive"
   }
  }
 }
