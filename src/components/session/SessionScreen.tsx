@@ -250,7 +250,7 @@ export function SessionScreen({
         {/* Mode cuisine sur mobile : la ligne « Mon compte » est masquée pour gagner de la hauteur ; ce lien
             garde une sortie vers le menu (la barre d'onglets l'est déjà). */}
         {canEdit && (
-          <Link href="/app" aria-label={fr.nav.menu} className="iconbtn shrink-0 min-[900px]:hidden">
+          <Link href="/semaine" aria-label={fr.nav.menu} className="iconbtn shrink-0 min-[900px]:hidden">
             <Icon name="menu" />
           </Link>
         )}
