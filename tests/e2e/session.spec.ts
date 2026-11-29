@@ -17,8 +17,20 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
 
   await page.goto("/app/session");
   await expect(page.getByTestId("session-start")).toContainText("étapes");
-  await page.getByRole("button", { name: "Commencer la session" }).click();
+  await page.getByRole("button", { name: "Commencer ma session" }).click();
+  await page.getByRole("button", { name: "Commencer", exact: true }).click();
   const stepCard = page.getByTestId("session-step");
+  await expect(stepCard).toBeVisible();
+
+  // Session lancée : le menu de la semaine est figé, lisible mais sans boutons de modification.
+  await page.goto("/app");
+  await expect(page.getByTestId("week-board")).toBeVisible();
+  await expect(page.getByTestId("menu-mode")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Changer/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Plus d'actions" }).click();
+  await expect(page.getByRole("button", { name: "Générer un nouveau menu" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.goto("/app/session");
   await expect(stepCard).toBeVisible();
   const total = Number((await page.getByText(/^Étape 1 sur \d+$/).innerText()).split(" sur ")[1]);
   expect(total).toBeGreaterThan(6);
@@ -32,7 +44,8 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   for (let i = 1; i <= total; i++) {
     await expect(page.getByText(`Étape ${i} sur ${total}`)).toBeVisible();
     const boxes = stepCard.getByRole("checkbox");
-    for (let j = 0; j < (await boxes.count()); j++) await boxes.nth(j).check();
+    // Dernière étape laissée sans coches : « Session terminée » clôture quand même.
+    if (i < total) for (let j = 0; j < (await boxes.count()); j++) await boxes.nth(j).check();
     const next = page.getByRole("button", { name: /^Étape suivante/ });
     if (i < total) await expect(next).toHaveAttribute("data-ready", "true");
 
@@ -57,7 +70,10 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   expect(timerLaunched).toBe(true);
 
   // Dernière étape : ranger les restes au garde-manger.
-  await expect(page.getByRole("button", { name: "Session terminée" })).toBeDisabled();
+  const finish = page.getByRole("button", { name: "Session terminée" });
+  await expect(finish).toBeEnabled();
+  await finish.click();
+  await expect(finish).toBeDisabled();
   if (FEATURES.freezerAndLeftovers) {
     await page.getByRole("button", { name: "Mettre à jour le garde-manger" }).click();
     await expect(page.getByTestId("toast")).toContainText("Garde-manger mis à jour");

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { sql } from "kysely";
 import { z } from "zod";
 import { fr } from "@/i18n/fr";
 import { FEATURES } from "@/lib/features";
@@ -11,6 +12,7 @@ import { can } from "@/server/entitlements";
 import { sendHouseholdInvitation } from "@/server/emails";
 import { loadOffer } from "@/server/entitlements-load";
 import { type ActionResult, toUserMessage } from "@/server/errors";
+import { trackEvent } from "@/server/events";
 import { ACTIVE_HOUSEHOLD_COOKIE, getHouseholds, requireUser, withSession } from "@/server/session";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -67,7 +69,7 @@ const inviteSchema = z.object({
 export type InviteState = { error?: string; token?: string };
 
 export async function createInvitation(_prev: InviteState, formData: FormData): Promise<InviteState> {
-  await requireUser("/settings/household");
+  const user = await requireUser("/settings/household");
   const parsed = inviteSchema.safeParse({
     householdId: formData.get("householdId"),
     role: formData.get("role"),
@@ -79,8 +81,12 @@ export async function createInvitation(_prev: InviteState, formData: FormData): 
   let token: string;
   let householdName: string | undefined;
   try {
+    const offer = await loadOffer(householdId);
     // Comptes du foyer : 2 en gratuit, 8 en essai ou abonné (les invitations en attente comptent).
-    const used = await withSession(async (db) => {
+    // Comptage et création dans une transaction, sous un verrou du foyer : deux invitations envoyées en même temps
+    // ne peuvent pas passer toutes les deux sous la limite.
+    const created = await withSession(async (db) => {
+      await sql`select pg_advisory_xact_lock(hashtext(${`invitations:${householdId}`}))`.execute(db);
       const [members, pending] = await Promise.all([
         db
           .selectFrom("memberships")
@@ -95,12 +101,8 @@ export async function createInvitation(_prev: InviteState, formData: FormData): 
           .where("expires_at", ">", new Date().toISOString())
           .executeTakeFirstOrThrow(),
       ]);
-      return Number(members.n) + Number(pending.n);
-    });
-    if (!can(await loadOffer(householdId), "household.members", { used })) {
-      return { error: fr.errors.members_limit };
-    }
-    ({ token, householdName } = await withSession(async (db) => {
+      const used = Number(members.n) + Number(pending.n);
+      if (!can(offer, "household.members", { used })) return null;
       const row = await db
         .insertInto("invitations")
         .values({ household_id: householdId, role: parsed.data.role, email: parsed.data.email })
@@ -110,13 +112,16 @@ export async function createInvitation(_prev: InviteState, formData: FormData): 
         ? await db.selectFrom("households").select("name").where("id", "=", householdId).executeTakeFirst()
         : undefined;
       return { token: row.token, householdName: h?.name };
-    }));
+    });
+    if (!created) return { error: fr.errors.members_limit };
+    ({ token, householdName } = created);
   } catch (e) {
     return { error: toUserMessage(e) };
   }
   if (parsed.data.email) {
     await sendHouseholdInvitation(parsed.data.email, householdName ?? "ton foyer", token).catch(() => null);
   }
+  await trackEvent("invitation_sent", { userId: user.id, householdId: parsed.data.householdId });
   revalidatePath("/settings/household");
   return { token };
 }

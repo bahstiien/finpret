@@ -8,20 +8,23 @@ import {
   AssociationRejectedEmail,
   HouseholdInvitationEmail,
   ContactMessageEmail,
+  GettingStartedEmail,
   MagicLinkEmail,
   PasswordResetEmail,
   PaymentFailedEmail,
+  RenewalNoticeEmail,
   StatementEmail,
   TrialEndingEmail,
   VerifyEmail,
   WelcomeEmail,
 } from "@/emails/templates";
+import type { MessageKey } from "@/engine/getting-started-messages";
+import { type MessageVars, messagesFr } from "@/i18n/getting-started-messages";
 import { type Email, sendEmail, type SendResult } from "@/server/email";
 import type { StatementInput } from "@/server/payouts";
+import { formatCents } from "@/engine/payouts";
 
 const appUrl = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
-const euros = (cents: number) =>
-  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
 
 /** Jeton de désinscription : HMAC du compte, vérifiable sans stockage. */
 export function unsubscribeToken(
@@ -113,6 +116,33 @@ export async function sendWelcome(to: string, userId: string, name: string): Pro
   );
 }
 
+/** Message de la séquence de prise en main (SPEC_PRISE_EN_MAIN §4.5) : désinscription en un clic obligatoire. */
+export async function sendGettingStartedEmail(
+  to: string,
+  userId: string,
+  key: MessageKey,
+  vars: MessageVars,
+): Promise<SendResult> {
+  const copy = messagesFr[key];
+  const unsub = unsubscribeUrl(userId);
+  const abs = (path: string) => `${appUrl()}${path}`;
+  return sendEmail(
+    await build(
+      to,
+      copy.subject,
+      createElement(GettingStartedEmail, {
+        title: copy.subject,
+        paragraphs: copy.paragraphs(vars),
+        cta: copy.cta,
+        url: abs(copy.url),
+        secondary: copy.secondary && { label: copy.secondary.label, url: abs(copy.secondary.url) },
+        unsubscribeUrl: unsub,
+      }),
+      { unsubscribeUrl: unsub },
+    ),
+  );
+}
+
 export async function sendTrialEnding(to: string, userId: string, days: number): Promise<SendResult> {
   const unsub = unsubscribeUrl(userId);
   return sendEmail(
@@ -123,6 +153,21 @@ export async function sendTrialEnding(to: string, userId: string, days: number):
         : `Ton essai Fin Prêt se termine dans ${days} jours`,
       createElement(TrialEndingEmail, { days, url: `${appUrl()}/app/abonnement`, unsubscribeUrl: unsub }),
       { unsubscribeUrl: unsub },
+    ),
+  );
+}
+
+/** Reconduction de l'abonnement annuel (L215-1) : transactionnel, sans lien de désinscription. */
+export async function sendRenewalNotice(to: string, renewalDate: string, priceCents: number): Promise<SendResult> {
+  return sendEmail(
+    await build(
+      to,
+      `Ton abonnement Fin Prêt sera reconduit le ${renewalDate}`,
+      createElement(RenewalNoticeEmail, {
+        renewalDate,
+        price: formatCents(priceCents),
+        url: `${appUrl()}/settings/subscription`,
+      }),
     ),
   );
 }
@@ -181,7 +226,7 @@ export async function sendStatement(
       createElement(StatementEmail, {
         name: input.associationName,
         quarter: input.quarter,
-        amount: euros(input.amountCents),
+        amount: formatCents(input.amountCents),
         paid,
       }),
       pdf ? { attachments: [{ filename: `releve-${input.quarter}.pdf`, content: pdf }] } : {},

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { fr } from "@/i18n/fr";
 import { useSession } from "./SessionProvider";
@@ -11,6 +11,19 @@ const mmss = (seconds: number) => {
   const s = Math.max(0, Math.round(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
+
+// Contexte audio partagé : Safari iOS ne le laisse jouer que s'il a été créé ou repris pendant un geste de l'utilisateur.
+let audio: AudioContext | null = null;
+
+/** À appeler dans un clic (lancer un minuteur, +5 min) : débloque le son pour la sonnerie à venir. */
+export function unlockAudio() {
+  try {
+    audio ??= new AudioContext();
+    void audio.resume();
+  } catch {
+    // Audio indisponible : la pilule et la vibration suffisent.
+  }
+}
 
 /** Sonnerie courte (Web Audio), répétée tant qu'un minuteur prêt n'est pas validé. */
 function beep(ctx: AudioContext) {
@@ -32,7 +45,6 @@ function beep(ctx: AudioContext) {
 export function TimerBar() {
   const session = useSession();
   const [now, setNow] = useState(() => Date.now());
-  const audio = useRef<AudioContext | null>(null);
   const timers = (session?.row?.timers ?? []).filter((x) => !x.doneAt);
 
   useEffect(() => {
@@ -46,9 +58,8 @@ export function TimerBar() {
     if (!ready.length || !session) return;
     if (session.sound) {
       try {
-        audio.current ??= new AudioContext();
-        void audio.current.resume();
-        beep(audio.current);
+        unlockAudio();
+        if (audio) beep(audio);
       } catch {
         // Audio indisponible (navigateur sans interaction) : la pilule et la vibration suffisent.
       }
@@ -79,7 +90,10 @@ export function TimerBar() {
             {!isReady && <span className="mono font-bold">{mmss(left)}</span>}
             {session.canEdit && (
               <>
-                <button type="button" onClick={() => session.timerAction(x.id, "snooze")} className="btn btn--outline btn--sm !px-3">
+                <button type="button" onClick={() => {
+                    unlockAudio();
+                    void session.timerAction(x.id, "snooze");
+                  }} className="btn btn--outline btn--sm !px-3">
                   {t.snooze}
                 </button>
                 {isReady && (

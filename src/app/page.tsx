@@ -12,6 +12,7 @@ import {
   Pricing,
   SiteFooter,
   SiteHeader,
+  TopRecipes,
 } from "@/components/landing/Landing";
 import { JsonLd } from "@/components/associations/JsonLd";
 import { fr } from "@/i18n/fr";
@@ -46,8 +47,9 @@ export default function HomePage() {
         {t.skip}
       </a>
       <SiteHeader />
-      <main id="contenu">
+      <main id="contenu" className="lp-defer">
         <Hero />
+        <TopRecipes />
         <ExampleWeek />
         <Catalogue />
         <HowItWorks />

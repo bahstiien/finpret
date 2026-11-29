@@ -7,6 +7,8 @@
  */
 
 const hm = (minutes: number) => `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
+/** Personnes à table à un repas de l'exemple : 4 le soir (3,25 portions), 2 le midi (les enfants sont à la cantine). */
+export const atTable = (portions: number) => (portions > 2 ? 4 : 2);
 
 /** Exemple de semaine : sortie du moteur (graine 1, semaine du 1er mars 2027, réglages et équipement par défaut). */
 export const landingExample = {
@@ -17,14 +19,15 @@ export const landingExample = {
   portions: 26.25,
   /** Durée estimée par l'application (minutes) : niveau « à l'aise », puis niveau « débutant » (+20 % par étape). */
   sessionMinutes: 163,
-  beginnerMinutes: 184,
+  beginnerMinutes: 167,
   /** Fourchette des estimations sur 24 semaines générées pour ce foyer (4 dates × 6 graines). */
-  rangeMinutes: [123, 203],
+  rangeMinutes: [130, 232],
   boxes: 10,
   fridgeMeals: 7,
   freezerMeals: 3,
   recipesList: [
     {
+      id: "pates_saumon",
       name: "Pâtes saumon-poireaux",
       meals: [
         ["lundi soir", 3.25],
@@ -38,6 +41,7 @@ export const landingExample = {
       ],
     },
     {
+      id: "x2_hp_bolognaise_dinde_lentilles",
       name: "Bolognaise dinde-lentilles",
       meals: [
         ["mercredi soir", 3.25],
@@ -49,6 +53,7 @@ export const landingExample = {
       ],
     },
     {
+      id: "x2_an_agneau_confit_pommes_de_terre",
       name: "Agneau confit-pommes de terre",
       meals: [
         ["lundi midi", 2],
@@ -60,6 +65,7 @@ export const landingExample = {
       ],
     },
     {
+      id: "x_curry_pois_chiches_epinards",
       name: "Curry pois chiches-épinards",
       meals: [
         ["mercredi midi", 2],
@@ -71,6 +77,7 @@ export const landingExample = {
       ],
     },
     {
+      id: "veloute_choufleur",
       name: "Velouté chou-fleur",
       meals: [
         ["mardi soir", 3.25],
@@ -98,12 +105,11 @@ export const landingExample = {
         "Épinards frais : 1 sachet de 500 g",
         "Gingembre frais : 1",
         "Chou-fleur : 1,3 kg",
-        "Fruits rouges (frais ou surgelés) : 150 g",
       ],
     },
     {
       aisle: "Crèmerie et œufs",
-      items: ["Fromage blanc : 1 pot de 500 g", "Parmesan râpé : 100 g", "Œufs : 2"],
+      items: ["Fromage blanc : 1 pot de 500 g", "Parmesan râpé : 100 g", "Œufs : 1"],
     },
     {
       aisle: "Épicerie",
@@ -113,6 +119,7 @@ export const landingExample = {
         "Tomates concassées : 4 boîtes de 400 g",
         "Pois chiches : 5 boîtes de 400 g",
         "Lait de coco light : 1 boîte de 200 ml",
+        "Noix : 60 g",
       ],
     },
     { aisle: "Boulangerie", items: ["Pain complet (tranches) : 13"] },
@@ -149,16 +156,14 @@ export const landingV2 = {
     sticker: "Application de batch cooking pour les familles",
     titlePlain: "Des soirées libérées,",
     titleMark: "moins de décisions autour des repas.",
-    lead: "Fin Prêt organise les repas autour de la vraie semaine de ta famille : qui est à table à chaque repas, les repas à ne pas prévoir, le régime, l'équipement.",
-    method:
-      "La méthode, c'est le batch cooking : tu prépares plusieurs repas en une session, par exemple le dimanche. Ensuite, il reste à réchauffer, à assembler ou à décongeler.",
+    lead: "Le menu, les courses et le déroulé de ta session de batch cooking, préparés pour ta famille. En semaine, il ne reste qu'à réchauffer.",
     cta: "Préparer ma semaine",
     secondary: "Voir un exemple de semaine",
     menuCard: {
       kicker: "Menu · mercredi soir",
       title: "Bolognaise dinde-lentilles",
       note: "Réchauffer au micro-ondes",
-      portions: "3,25 portions",
+      people: `${atTable(ex.recipesList[1]!.meals[0]![1])} à table`,
     },
     sessionCard: {
       kicker: "Cette semaine d'exemple",
@@ -191,9 +196,9 @@ export const landingV2 = {
         hint: "4 plats et 1 soupe : une recette couvre en général 2 repas",
       },
       {
-        n: "26,25",
-        label: "portions",
-        hint: "1 portion = 1 adulte ; un enfant de 7 ans compte 0,75, de 4 ans 0,5",
+        n: hm(ex.sessionMinutes),
+        label: "de préparation",
+        hint: "une seule session dans la semaine, durée estimée par l'application",
       },
       {
         n: String(shoppingCount),
@@ -204,32 +209,36 @@ export const landingV2 = {
     recipesTitle: "Les repas, recette par recette",
     recipesLead:
       "Chaque boîte porte le jour et le repas. Au moment de manger, il reste un geste court, selon la recette.",
-    portionsLabel: "portions",
+    mealsCount: (n: number) => `${n} repas`,
+    atTable: (n: number) => `${n} à table`,
     mealsLabel: "Repas couverts",
     gesturesLabel: "Le jour J",
     soupTag: "Soupe",
-    shoppingTitle: "La liste de courses",
-    shoppingSummary: `Voir les ${shoppingCount} articles par rayon`,
-    shoppingNote:
-      "Comprend aussi le goûter de la semaine (des pancakes aux fruits rouges), qui ne fait pas partie des 10 repas.",
-    sessionTitle: "Aperçu de la session de préparation",
-    sessionUnit: "min",
-    sessionLead: `Dans cet exemple, l'application estime la session à ${hm(ex.sessionMinutes)} (${hm(ex.beginnerMinutes)} au niveau débutant).`,
-    methodTitle: "Comment lire cet exemple",
-    method: [
-      "« 10 repas » désigne les occasions de repas du foyer : 5 déjeuners et 5 dîners, du lundi au vendredi. Ce ne sont pas 10 recettes ni 10 portions.",
-      "Les portions comptent les personnes présentes à chaque repas : ici, les enfants ne mangent pas à la maison le midi.",
-      `La durée est une estimation calculée à partir des durées indiquées dans les recettes, de ton équipement et de ton niveau : 5 min de mise en place, 25 min de refroidissement, 15 min de portionnage et 10 min de rangement, durées fixes. La vaisselle est proposée pendant le refroidissement ; le rangement de la cuisine après la session n'est pas compté.`,
-      `Ce n'est pas une durée mesurée en cuisine. Sur 24 semaines générées pour ce foyer, l'estimation va de ${hm(ex.rangeMinutes[0])} à ${hm(ex.rangeMinutes[1])}. Le jour de la session se choisit dans les réglages : le dimanche n'est qu'un exemple.`,
-    ],
-    cta: "Préparer ma semaine",
+  },
+  top: {
+    sticker: "Notre top 5 gourmand",
+    title: "Ça, c'est ta semaine.",
+    lead: "Des plats réconfort qui se préparent le dimanche, se gardent au frigo et se congèlent. Tu n'as plus qu'à réchauffer.",
+    /** Recettes du seed mises en avant (identifiants). */
+    ids: ["lasagnes_bolo", "mac_cheese", "pr_pulled_pork", "enchiladas", "gratin_gnocchis"],
+    label: "Cinq recettes du catalogue",
+    stamp: "Top 5",
+    slide: (i: number, n: number) => `${i} sur ${n}`,
+    pick: (name: string) => `Afficher : ${name}`,
+    see: "Voir la recette",
+    prev: "Recette précédente",
+    next: "Recette suivante",
+    active: (n: number) => `${n} min de travail le dimanche`,
+    fridge: (d: number) => `${d} jours au frigo`,
+    freeze: "Se congèle",
+    all: (n: number) => `Voir les ${n} recettes`,
   },
   catalogue: {
     label: "Le catalogue",
     items: [
-      { n: "521", label: "recettes de repas" },
-      { n: "150", label: "goûters" },
-      { n: "35", label: "petits-déjeuners" },
+      { n: "800+", label: "recettes de repas" },
+      { n: "100+", label: "goûters" },
+      { n: "30+", label: "petits-déjeuners" },
     ],
     season: "De saison, toute l'année",
   },
@@ -289,7 +298,7 @@ export const landingV2 = {
       {
         tone: "progres",
         icon: "sparkle",
-        title: "Nos progrès",
+        title: "Progrès",
         text: "Une série de semaines, un passeport de recettes sur la carte du monde.",
       },
       {
@@ -359,6 +368,7 @@ export const landingV2 = {
   },
   faq: {
     title: "Questions",
+    more: "Toutes les questions fréquentes",
     items: [
       {
         q: "Qu'est-ce que le batch cooking ?",
@@ -419,6 +429,7 @@ export const landingV2 = {
       { href: "/recettes", label: "Recettes" },
       { href: "/menus", label: "Menus de la semaine" },
       { href: "/batch-cooking", label: "Guides batch cooking" },
+      { href: "/faq", label: "Questions fréquentes" },
     ],
     legalLinks: [
       { href: "/cgu", label: "CGU" },

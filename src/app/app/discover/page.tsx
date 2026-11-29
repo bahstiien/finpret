@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { DiscoverScreen, type DiscoverRecipe, type PlannedDish } from "@/components/discover/DiscoverScreen";
+import { TipBubble } from "@/components/getting-started/TipBubble";
+import { tipForTab } from "@/server/getting-started";
+
 import { ALLERGENS } from "@/engine/catalog/allergens";
 import type { Protein } from "@/engine/catalog/schema";
 import { allIngredientKeys, breakfastId, dietTags, recipeAllergens } from "@/engine/catalog/derive";
@@ -15,6 +18,7 @@ import { loadHouseholdContext } from "@/server/household-context";
 import { flagOf } from "@/server/menu-view";
 import { requireHousehold, withSession } from "@/server/session";
 import { currentAndNext } from "@/server/weeks";
+import { recipePhoto } from "@/seo/images";
 
 export const metadata: Metadata = { title: fr.nav.discover };
 
@@ -25,7 +29,7 @@ export default async function DiscoverPage({
   searchParams: Promise<{ open?: string; plan?: string; origin?: string }>;
 }) {
   const params = await searchParams;
-  const { household } = await requireHousehold("/app/discover");
+  const { user, household } = await requireHousehold("/app/discover");
   const ctx = await loadHouseholdContext(household.id);
   const { lib: full, imported } = await loadLibrary(household.id);
   // Les recettes supprimées par le foyer ne sont plus proposées.
@@ -37,6 +41,7 @@ export default async function DiscoverPage({
     simples: full.simples.filter((r) => !retired.has(r.id)),
     cakes: full.cakes.filter((r) => !retired.has(r.id)),
   };
+  const tip = await tipForTab("discover", { userId: user.id, householdId: household.id, timezone: ctx.timezone });
   const { current, next, today } = currentAndNext(ctx);
   const week = next ?? current;
   const month = monthOf(week?.start_date ?? today);
@@ -93,6 +98,7 @@ export default async function DiscoverPage({
     kind,
     name: r.n,
     short: r.s,
+    photo: recipePhoto(r.id, r.n),
     description: "d" in r ? r.d : null,
     flag: flagOf(r.o),
     region: originOf(r.o)?.region ?? null,
@@ -113,6 +119,7 @@ export default async function DiscoverPage({
     kind: "cake",
     name: c.n,
     short: c.n,
+    photo: recipePhoto(c.id, c.n),
     description: `${c.tm} · ${c.parts}. ${c.kid}`,
     flag: null,
     region: null,
@@ -188,10 +195,12 @@ export default async function DiscoverPage({
   return (
     <DiscoverScreen
       dishes={dishes}
+      tip={tip && <TipBubble key="tip" tip={tip} />}
       recipes={[...recipes, ...cakes]}
       breakfasts={breakfasts}
       regions={[...new Set(recipes.map((r) => r.region).filter((x): x is string => !!x))]}
-      week={week && household.role !== "viewer" ? { id: week.id, start: week.start_date } : null}
+      // Semaine figée (session lancée) : plus de « Mettre au menu ».
+      week={week && !week.frozen && household.role !== "viewer" ? { id: week.id, start: week.start_date } : null}
       canEdit={household.role !== "viewer"}
       openId={params.open ?? null}
       openPlan={params.plan === "1"}

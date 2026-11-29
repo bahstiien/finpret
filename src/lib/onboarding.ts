@@ -1,7 +1,11 @@
 import { z } from "zod";
+import { GOALS } from "@/engine/onboarding";
 import { dietSchema, equipmentSchema, sessionSchema, slotKeySchema } from "./settings";
 
-/** Données de l'onboarding en 5 étapes (§5). Chaque étape a des défauts sensés et peut être passée. */
+/**
+ * Données de l'onboarding (§5, refonte « Montrer la semaine avant de tout demander ») : foyer, envies, restrictions,
+ * rythme. Seul le foyer est obligatoire ; le reste a des défauts sensés. L'équipement garde la cuisine standard.
+ */
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -25,7 +29,10 @@ export const onboardingSchema = z.object({
       .object({ enabled: z.boolean(), from: isoDate.nullable() })
       .default({ enabled: false, from: null }),
   }),
-  diet: dietSchema.pick({ diet: true, allergens: true, refused: true }),
+  diet: dietSchema.pick({ diet: true, allergens: true, refused: true }).extend({
+    /** Objectifs cumulables avec l'alimentation : « sportif », « économique ». */
+    goals: z.array(z.enum(GOALS)).max(GOALS.length).default([]),
+  }),
   rhythm: z.object({
     /** Créneaux décochés de la grille 5 × 2. */
     skip: z.array(slotKeySchema).default([]),
@@ -50,22 +57,23 @@ export const onboardingSchema = z.object({
 });
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
-export type OnboardingMember = z.infer<typeof onboardingMemberSchema>;
 
-/** Valeurs de départ : 2 adultes, omnivore, tout couvert, dimanche 14 h pendant 3 h, équipement courant. */
+/** Valeurs de départ : 1 adulte (le compte), équilibré, tout couvert, dimanche 14 h pendant 3 h, cuisine standard. */
 export function onboardingDefaults(displayName: string): OnboardingInput {
   return {
     household: {
       name: "",
       members: [
         { name: displayName, kind: "adult", birthdate: null, schoolId: null, canteenDays: [1, 2, 4, 5] },
-        { name: "", kind: "adult", birthdate: null, schoolId: null, canteenDays: [1, 2, 4, 5] },
       ],
       alternating: { enabled: false, from: null },
     },
-    diet: { diet: "omnivore", allergens: [], refused: [] },
+    diet: { diet: "omnivore", allergens: [], refused: [], goals: [] },
     rhythm: { skip: [], weekend: false, absences: [], session: { day: 0, time: "14:00", maxMinutes: 180 } },
     equipment: equipmentSchema.parse({}),
     habits: { shoppingDay: 6, dinnerTime: "17:30", thawTime: "20:30", store: "" },
   };
 }
+
+export { absencesFrom, plannedMeals, SESSION_MOMENTS, skipFromAnswers } from "./onboarding-answers";
+export type { MealAnswer, SessionMoment } from "./onboarding-answers";

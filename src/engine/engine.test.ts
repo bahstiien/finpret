@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 import { LIB } from "../../tests/legacy/fixtures";
 import { recipeAllergens } from "./catalog/derive";
 import { addsPastaClash, generateWeek, pastaClash, pastaCount } from "./compose";
-import { moveSlot, moveTargets, replaceDish, setGuests, swap, toggleMeal } from "./edit";
+import {
+  canBatch,
+  moveSlot,
+  moveTargets,
+  replaceDish,
+  setFresh,
+  setGuests,
+  setWeekend,
+  swap,
+  toggleMeal,
+} from "./edit";
 import { createEnv } from "./env";
 import { fill, fmtQ, packBuy, shopQ, snapNum } from "./format";
 import { dailyAverages } from "./nutrition";
@@ -10,8 +20,9 @@ import { ageOn, householdPortions, legacyPortions, mealPd, portionForAge } from 
 import { applyPantryChanges, needs, pantryAfterWeek, totals } from "./quantities";
 import { seededRandom } from "./random";
 import { resolve } from "./season";
-import { buildSession } from "./session";
+import { buildSession, shortAction } from "./session";
 import { DEFAULT_EQUIPMENT, DEFAULT_MENU_SETTINGS, type MenuSettings, type WeekPlan } from "./types";
+import { slotMap, weekendItems } from "./week";
 
 const env = (seed = 1, extra: Partial<Parameters<typeof createEnv>[0]> = {}) =>
   createEnv({ lib: LIB, random: seededRandom(seed), ...extra });
@@ -281,9 +292,46 @@ describe("garde-manger, totaux et session", () => {
       equipment: { ...DEFAULT_EQUIPMENT, ovenRacks: 1, burners: 2 },
     });
     expect(beginner.total).toBeGreaterThan(base.total);
+    // Le niveau débutant n'allonge pas les cuissons : mêmes minuteurs.
+    const timers = (s: typeof base) => s.steps.flatMap((x) => (x.timer ? [x.timer.minutes] : [])).sort();
+    expect(timers(beginner)).toEqual(timers(base));
     expect(oneRack.total).toBeGreaterThanOrEqual(base.total);
     expect(base.steps[1]!.name).toBe("Ingrédients de la session");
     expect(base.steps.at(-1)!.name).toBe("Frigo et congélateur");
+  });
+
+  it("action courte d'une étape : la cuisson minutée, sinon le premier geste", () => {
+    expect(
+      shortAction([
+        "Dore le poulet dans 1 c.s. d'huile, ajoute poireaux et pommes de terre. Mijote 25 min, ajoute 200 ml de crème.",
+      ]),
+    ).toBe("Mijote 25 min");
+    expect(shortAction(["Fais fondre l'échalote 3 min.", "Ajoute la crème, puis le saumon. Cuis 5 min à feu doux."])).toBe(
+      "Cuis 5 min à feu doux",
+    );
+    expect(shortAction(["Cuis 250 g de riz à l'eau salée."])).toBe("Cuis 250 g de riz à l'eau salée");
+    expect(shortAction(["Émince 650 g d'échine finement et laisse mariner avec la sauce soja et le miel"])).toHaveLength(48);
+  });
+
+  it("chaque étape de plat rappelle la recette et les ingrédients à utiliser", () => {
+    const { e, week } = generate(6);
+    const pm = legacyPortions();
+    const s = buildSession({
+      env: e,
+      week,
+      pm,
+      pantry: {},
+      totals: totals(e, week, pm, true),
+      equipment: DEFAULT_EQUIPMENT,
+    });
+    const dish = s.steps.filter((x) => x.recipe);
+    expect(dish.length).toBeGreaterThan(0);
+    for (const x of dish) {
+      expect(x.recipe!.part).toBeGreaterThanOrEqual(1);
+      expect(x.recipe!.part).toBeLessThanOrEqual(x.recipe!.parts);
+    }
+    expect(dish.filter((x) => x.ingredients?.length).length).toBeGreaterThan(dish.length / 2);
+    expect(dish.some((x) => x.ingredients?.some((i) => i.again))).toBe(true);
   });
 
   it("une semaine sans rien à cuisiner donne une session vide", () => {
@@ -325,5 +373,62 @@ describe("remplacer un plat prévu par une recette choisie (Découvrir)", () => 
     expect(replaceDish(e, week, "main", 0, used[1]!)).toEqual({ ok: false, reason: "already_planned" });
     expect(replaceDish(e, week, "main", 99, pick.id)).toEqual({ ok: false, reason: "unknown_dish" });
     expect(replaceDish(e, week, "soup", 0, pick.id).ok).toBe(false);
+  });
+});
+
+describe("recette choisie sur un créneau de semaine", () => {
+  const setup = () => {
+    const { e, week } = generate(3);
+    const map = slotMap(e, week);
+    const key = Object.keys(map).find((k) => Number(k.split("-")[0]) <= 5)!;
+    const [ds, meal] = key.split("-") as [string, "lunch" | "dinner"];
+    const used = new Set(Object.values(map).map((s) => s.r.id));
+    return { e, week, key, day: Number(ds), meal, used };
+  };
+
+  it("un soir simple refuse un créneau occupé, se cuisine le jour même sur un créneau retiré, puis le batch reprend la main", () => {
+    const { e, week, key, day, meal, used } = setup();
+    const pick = [...e.simpleById.keys()].find((id) => !used.has(id))!;
+
+    expect(setWeekend(e, week, key, pick).busy).toBe(true);
+
+    const removed = toggleMeal(week, day, meal);
+    const res = setWeekend(e, removed, key, pick);
+    expect(res.busy).toBe(false);
+    expect(weekendItems(e, res.week).map((x) => [x.k, x.id])).toContainEqual([key, pick]);
+
+    // Le plat du batch remis sur ce créneau : la recette choisie n'est plus comptée (pas de double repas).
+    const restored = toggleMeal(res.week, day, meal);
+    expect(weekendItems(e, restored).some((x) => x.k === key)).toBe(false);
+  });
+
+  it("un plat rejoint le batch par défaut, et bascule vers le jour même puis revient", () => {
+    const { e, week, key, day, meal, used } = setup();
+    const removed = toggleMeal(week, day, meal);
+    const pick = [...e.mainById.keys()].find((id) => !used.has(id) && canBatch(e, removed, key, id))!;
+
+    const batch = setWeekend(e, removed, key, pick).week;
+    expect(slotMap(e, batch)[key]!.r.id).toBe(pick);
+    expect(batch.removed).not.toContain(key);
+    expect(batch.groups).toHaveLength(week.groups.length + 1);
+    expect(weekendItems(e, batch).some((x) => x.k === key)).toBe(false);
+    // Le plat d'origine a cédé son créneau : chaque repas reste servi une seule fois.
+    expect(batch.groups.filter((g) => g.meals.some((m) => `${m.day}-${m.meal}` === key))).toHaveLength(1);
+
+    const fresh = setFresh(e, batch, [key], true);
+    expect(weekendItems(e, fresh).map((x) => [x.k, x.id])).toContainEqual([key, pick]);
+    expect(fresh.removed).toContain(key);
+
+    const back = setFresh(e, fresh, [key], false);
+    expect(back.groups).toEqual(batch.groups);
+    expect(back.removed).not.toContain(key);
+    expect(weekendItems(e, back).some((x) => x.k === key)).toBe(false);
+  });
+
+  it("un plat qui ne tient pas jusqu'au jour prévu reste cuisiné le jour même", () => {
+    const { e, week } = generate(3);
+    const r = [...e.mainById.values()].find((x) => !x.freeze && x.fridge < 5);
+    if (!r) return;
+    expect(canBatch(e, week, "5-dinner", r.id)).toBe(false);
   });
 });

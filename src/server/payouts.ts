@@ -1,5 +1,6 @@
 import "server-only";
-import { decidePayout, previousQuarter, quarterBounds } from "@/engine/payouts";
+import { sql } from "kysely";
+import { decidePayout, quarterBounds } from "@/engine/payouts";
 import type { Db } from "@/server/db";
 
 export type ClosingDeps = {
@@ -44,7 +45,8 @@ export async function closeQuarter(db: Db, quarter: string, deps: ClosingDeps): 
     .selectFrom("payout_lines")
     .select(["id", "association_id", "kind", "amount_cents", "created_at"])
     .where("payout_id", "is", null)
-    .where("created_at", "<", end)
+    // Fin du trimestre à minuit heure de Paris, pas en UTC (la base tourne en UTC, voir db.ts).
+    .where("created_at", "<", sql<string>`(${end}::date)::timestamp at time zone 'Europe/Paris'`)
     .execute();
   const byAssociation = new Map<string, Line[]>();
   for (const l of lines)
@@ -114,6 +116,3 @@ export async function closeQuarter(db: Db, quarter: string, deps: ClosingDeps): 
   }
   return summary;
 }
-
-/** Trimestre à clôturer à la date `now` : celui qui vient de s'achever. */
-export const quarterToClose = (nowIso: string) => previousQuarter(nowIso);

@@ -29,6 +29,12 @@ export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
 export type Numeric = ColumnType<number, number | string, number | string>;
 
+export interface AccountTags {
+  created_at: Generated<string>;
+  tag: string;
+  user_id: string;
+}
+
 export interface Achievements {
   achieved_at: Generated<string>;
   household_id: string;
@@ -85,6 +91,23 @@ export interface Admins {
   user_id: string;
 }
 
+export interface AdminTasks {
+  category: "dev" | "marketing" | "social";
+  contact_message_id: number | null;
+  created_at: Generated<string>;
+  created_by: string | null;
+  details: string | null;
+  done_at: string | null;
+  due_on: string | null;
+  id: Generated<number>;
+  notion_page_id: string | null;
+  notion_url: string | null;
+  priority: Generated<"low" | "normal" | "high">;
+  status: Generated<"todo" | "doing" | "done">;
+  synced_at: string | null;
+  title: string;
+}
+
 export interface Aisles {
   key: string;
   label: string;
@@ -118,7 +141,10 @@ export interface AssociationLeads {
   families_estimate: number | null;
   id: Generated<string>;
   name: string;
+  note: string | null;
   school: string | null;
+  stage: Generated<"to_contact" | "contacted" | "presented" | "kit_sent" | "partner" | "lost">;
+  stage_changed_at: string | null;
 }
 
 export interface AssociationMembers {
@@ -227,6 +253,22 @@ export interface CanteenNotifications {
   sent_at: Generated<string>;
 }
 
+export interface ContactMessages {
+  association: string | null;
+  audience: "famille" | "asso";
+  created_at: Generated<string>;
+  email: string;
+  handled_at: string | null;
+  handled_by: string | null;
+  id: Generated<number>;
+  message: string;
+  name: string;
+  note: string | null;
+  school: string | null;
+  status: Generated<"new" | "in_progress" | "done" | "spam">;
+  subject: string;
+}
+
 export interface CoverageConfirmations {
   author: Generated<string | null>;
   confirmed_need: Numeric;
@@ -285,6 +327,19 @@ export interface HouseholdSettings {
   shopping: Json;
   updated_at: Generated<string>;
   version: Generated<number>;
+}
+
+export interface IngredientPrices {
+  ingredient_key: string;
+  note: string | null;
+  observed_at: string;
+  pack: string | null;
+  pack_price: Numeric | null;
+  per: "kg" | "l" | "pc" | "boite" | "cs" | "cc";
+  price: Numeric;
+  product: string;
+  source: string | null;
+  store: string;
 }
 
 export interface Ingredients {
@@ -350,6 +405,15 @@ export interface NotificationLog {
   user_id: string;
 }
 
+export interface OnboardingProgress {
+  completed_at: string | null;
+  created_at: Generated<string>;
+  dismissed_at: string | null;
+  first_session_level: "beginner" | "confident" | null;
+  household_id: string;
+  steps: Generated<Json>;
+}
+
 export interface Packs {
   ingredient_key: string;
   label: string;
@@ -362,6 +426,16 @@ export interface Pantry {
   ingredient_key: string;
   qty: Numeric | null;
   updated_at: Generated<string>;
+  use_by: string | null;
+}
+
+export interface PantrySaves {
+  household_id: string;
+  ingredient_key: string;
+  qty: Numeric | null;
+  saved_on: string;
+  urgent: Generated<boolean>;
+  week_id: string;
 }
 
 export interface PayoutLines {
@@ -466,6 +540,7 @@ export interface Recipes {
   created_at: Generated<string>;
   data: Json;
   diet_tags: Generated<string[] | null>;
+  edited_in_admin_at: string | null;
   household_id: string | null;
   id: string;
   imported_by: string | null;
@@ -478,6 +553,24 @@ export interface Recipes {
   source_name: string | null;
   source_url: string | null;
   status: Generated<"draft" | "validated">;
+}
+
+export interface RecipeSuggestions {
+  applied_recipe_id: string | null;
+  created_at: Generated<string>;
+  handled_at: string | null;
+  handled_by: string | null;
+  household_id: string | null;
+  id: Generated<number>;
+  kind: "edit" | "new";
+  message: string;
+  note: string | null;
+  recipe_id: string | null;
+  recipe_kind: "main" | "soup" | "simple" | "cake" | null;
+  source_url: string | null;
+  status: Generated<"new" | "accepted" | "rejected">;
+  title: string;
+  user_id: string | null;
 }
 
 export interface SchoolMenus {
@@ -561,6 +654,7 @@ export interface StripeEvents {
 }
 
 export interface Subscriptions {
+  cancel_at_period_end: Generated<boolean>;
   current_period_end: string | null;
   household_id: string;
   plan: Generated<"trial" | "monthly" | "yearly" | "free">;
@@ -573,11 +667,15 @@ export interface Subscriptions {
 
 export interface UserSettings {
   notifications: Generated<Json>;
+  terms_accepted_at: string | null;
+  terms_version: string | null;
+  tips_seen: Generated<string[]>;
   user_id: string;
 }
 
 export interface Weeks {
   created_at: Generated<string>;
+  frozen: Json | null;
   household_id: string;
   id: Generated<string>;
   pantry_done: Generated<boolean>;
@@ -589,11 +687,13 @@ export interface Weeks {
 }
 
 export interface DB {
+  account_tags: AccountTags;
   achievements: Achievements;
   adaptation_events: AdaptationEvents;
   adaptation_previews: AdaptationPreviews;
   admin_audit: AdminAudit;
   admin_notes: AdminNotes;
+  admin_tasks: AdminTasks;
   admins: Admins;
   aisles: Aisles;
   association_invitations: AssociationInvitations;
@@ -609,12 +709,14 @@ export interface DB {
   "auth.verifications": AuthVerifications;
   canteen_menus: CanteenMenus;
   canteen_notifications: CanteenNotifications;
+  contact_messages: ContactMessages;
   coverage_confirmations: CoverageConfirmations;
   events: Events;
   freezer: Freezer;
   household_ingredients: HouseholdIngredients;
   household_settings: HouseholdSettings;
   households: Households;
+  ingredient_prices: IngredientPrices;
   ingredient_synonyms: IngredientSynonyms;
   ingredients: Ingredients;
   invitations: Invitations;
@@ -622,8 +724,10 @@ export interface DB {
   members: Members;
   memberships: Memberships;
   notification_log: NotificationLog;
+  onboarding_progress: OnboardingProgress;
   packs: Packs;
   pantry: Pantry;
+  pantry_saves: PantrySaves;
   payout_lines: PayoutLines;
   payouts: Payouts;
   preparation_states: PreparationStates;
@@ -634,6 +738,7 @@ export interface DB {
   ratings: Ratings;
   recipe_cooks: RecipeCooks;
   recipe_imports: RecipeImports;
+  recipe_suggestions: RecipeSuggestions;
   recipes: Recipes;
   school_menus: SchoolMenus;
   schools: Schools;

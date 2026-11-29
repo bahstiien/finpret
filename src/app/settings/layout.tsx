@@ -1,16 +1,14 @@
-import Link from "next/link";
-import { SettingsNav } from "@/components/settings/SettingsNav";
+import { SettingsShell } from "@/components/settings/SettingsNav";
 import { AppFrame } from "@/components/ui/AppFrame";
 import { fr } from "@/i18n/fr";
-import { ADMIN_SECTIONS, MEMBER_SECTIONS } from "@/lib/settings-sections";
+import { groupsFor } from "@/lib/settings-sections";
 import { loadHouseholdContext } from "@/server/household-context";
 import { requireHousehold, withSession } from "@/server/session";
 import { currentAndNext } from "@/server/weeks";
 import { PageHeader } from "@/components/ui/Layout";
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
-  const { household } = await requireHousehold("/settings");
-  const sections = household.role === "admin" ? ADMIN_SECTIONS : MEMBER_SECTIONS;
+  const { user, household } = await requireHousehold("/settings");
   const ctx = await loadHouseholdContext(household.id);
   const { current, next } = currentAndNext(ctx);
   const week = next ?? current;
@@ -27,13 +25,9 @@ export default async function SettingsLayout({ children }: { children: React.Rea
     left = Number(n);
   }
   return (
-    <AppFrame shoppingLeft={left}>
-      <Link href="/app" className="lnk t-ui inline-flex min-h-11 items-center self-start text-sm min-[900px]:hidden">
-        ← {fr.settings.back}
-      </Link>
+    <AppFrame shoppingLeft={left} userName={ctx.members.find((m) => m.userId === user.id)?.name || user.email}>
       <PageHeader title={fr.settings.title} />
-      <SettingsNav sections={[...sections]} />
-      <div className="flex max-w-3xl flex-col gap-4">{children}</div>
+      <SettingsShell groups={groupsFor(household.role)}>{children}</SettingsShell>
     </AppFrame>
   );
 }

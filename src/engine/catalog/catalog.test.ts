@@ -26,10 +26,10 @@ describe("validité du seed (§7.6)", () => {
   });
 
   it("contient les volumes annoncés", () => {
-    expect(Object.keys(seed!.ingredients)).toHaveLength(158);
-    expect(seed!.mains.length + seed!.soups.length + seed!.simples.length).toBe(522);
-    expect(seed!.cakes).toHaveLength(150);
-    expect(seed!.breakfasts).toHaveLength(35);
+    expect(Object.keys(seed!.ingredients)).toHaveLength(203);
+    expect(seed!.mains.length + seed!.soups.length + seed!.simples.length).toBe(850);
+    expect(seed!.cakes).toHaveLength(170);
+    expect(seed!.breakfasts).toHaveLength(39);
   });
 
   it("donne une entrée d'allergènes à chaque ingrédient, avec des allergènes réglementaires", () => {
@@ -43,11 +43,11 @@ describe("validité du seed (§7.6)", () => {
 describe("lignes du catalogue", () => {
   it("produit une ligne par recette, avec des identifiants uniques", () => {
     const counts = Object.groupBy(rows!.recipes, (r) => r.kind);
-    expect(counts.main).toHaveLength(408);
-    expect(counts.soup).toHaveLength(34);
-    expect(counts.simple).toHaveLength(80);
-    expect(counts.cake).toHaveLength(150);
-    expect(counts.breakfast).toHaveLength(35);
+    expect(counts.main).toHaveLength(542);
+    expect(counts.soup).toHaveLength(59);
+    expect(counts.simple).toHaveLength(249);
+    expect(counts.cake).toHaveLength(170);
+    expect(counts.breakfast).toHaveLength(39);
     expect(new Set(rows!.recipes.map((r) => r.id)).size).toBe(rows!.recipes.length);
   });
 

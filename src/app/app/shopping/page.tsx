@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { TipBubble } from "@/components/getting-started/TipBubble";
+import { tipForTab } from "@/server/getting-started";
 import { ShoppingScreen } from "@/components/shopping/ShoppingScreen";
+import { LinkButton } from "@/components/ui/Button";
 import { fr } from "@/i18n/fr";
 import { formatShort } from "@/lib/dates";
 import { FEATURES } from "@/lib/features";
 import { loadHouseholdContext } from "@/server/household-context";
 import { portionModelFor } from "@/server/household-context";
+import { habitsFrom } from "@/engine/extras";
 import { listOccurrences } from "@/engine/occurrences";
 import { loadLockState, lockedFor, pantryForWeek } from "@/server/allocations";
 import { loadPurchaseView } from "@/server/purchases-view";
@@ -25,8 +29,12 @@ export default async function ShoppingPage() {
     return (
       <>
         <PageHeader title={fr.nav.shopping} />
-        <EmptyState icon="basket" title={fr.nav.shopping}>
-          {fr.shopping.noWeek}
+        <EmptyState
+          icon="basket"
+          title={fr.gettingStarted.empty.shoppingNoWeek.title}
+          action={<LinkButton href="/app">{fr.gettingStarted.empty.shoppingNoWeek.action}</LinkButton>}
+        >
+          {fr.gettingStarted.empty.shoppingNoWeek.text}
         </EmptyState>
       </>
     );
@@ -68,9 +76,10 @@ export default async function ShoppingPage() {
         .execute(),
       history: await db
         .selectFrom("shopping_items")
-        .select("label")
+        .select(["label", "aisle"])
         .where("household_id", "=", household.id)
         .where("source", "=", "manual")
+        .orderBy("created_at", "desc")
         .limit(500)
         .execute(),
       profiles: ids.length
@@ -87,18 +96,13 @@ export default async function ShoppingPage() {
     const member = ctx.members.find((m) => m.userId === p.user_id);
     names[p.user_id] = member?.name ?? p.display_name ?? "";
   }
-  const counts = new Map<string, number>();
-  for (const h of history) if (h.label) counts.set(h.label, (counts.get(h.label) ?? 0) + 1);
-  const frequent = [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 10)
-    .map(([label]) => label);
+  // Habitudes du foyer : ses ajouts à la main, rangés là où il les a mis en dernier.
+  const habits = habitsFrom(history).slice(0, 60);
 
+  const tip = await tipForTab("shopping", { userId: user.id, householdId: household.id, timezone: ctx.timezone });
   const allAisles = aisles.filter((a) => a.key !== "base");
-  const order = [
-    ...ctx.settings.shopping.aisleOrder.filter((k) => allAisles.some((a) => a.key === k)),
-    ...allAisles.map((a) => a.key).filter((k) => !ctx.settings.shopping.aisleOrder.includes(k)),
-  ];
+  // Rayons dans l'ordre du catalogue (plus de réglage « Ordre des rayons »).
+  const order = allAisles.map((a) => a.key);
   const labels = Object.fromEntries(
     items
       .filter((i) => i.ingredient_key)
@@ -174,6 +178,7 @@ export default async function ShoppingPage() {
 
   return (
     <ShoppingScreen
+      tip={tip && <TipBubble key="tip" tip={tip} />}
       preparations={preparations}
       transfers={transfers}
       otherWeeks={otherWeeks}
@@ -194,7 +199,7 @@ export default async function ShoppingPage() {
           .filter((k) => !baseUsed.some((b) => b.key === k))
           .map((k) => ({ key: k, label: env.lib.ingredients[k]?.l ?? k, qty: "", aisle: "epicerie" })),
       ]}
-      frequent={frequent}
+      habits={habits}
       exportFormat={ctx.settings.shopping.exportFormat}
     />
   );

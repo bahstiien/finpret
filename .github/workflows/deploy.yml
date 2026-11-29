@@ -27,6 +27,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm tokens:check
+      - run: pnpm icons:check
       - run: pnpm lint --max-warnings 0
       - run: pnpm typecheck
       - run: pnpm test
@@ -38,10 +39,17 @@ jobs:
     permissions:
       contents: read
       packages: write
+      actions: read
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # historique complet pour le changelog
+      - name: Changelog des déploiements (/admin/changelog)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/changelog.mjs
       - name: Étiquette de l'image
         id: tag
         run: |
@@ -127,6 +135,10 @@ jobs:
             echo "état de l'app : $STATUS"
             if [ "$STATUS" = "healthy" ]; then
               docker image prune -f >/dev/null
+              # Catalogue global (ingrédients, prix, recettes) aligné sur seed/*.json de cette version, en une
+              # transaction ; les recettes des foyers ne sont jamais touchées. Un échec laisse l'ancien catalogue
+              # et l'app en place, mais fait échouer le déploiement pour qu'il se voie.
+              docker compose run --rm --no-deps migrate node scripts/seed.mjs || { echo "Import du catalogue en échec."; exit 1; }
               echo "Déploiement de $NEW réussi."
               exit 0
             fi

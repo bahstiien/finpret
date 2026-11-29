@@ -517,6 +517,44 @@ export function TrialEndingEmail({
   );
 }
 
+/**
+ * Information de reconduction de l'abonnement annuel (art. L215-1 du Code de la consommation) : date de
+ * reconduction, prix, faculté de ne pas reconduire et lien vers la résiliation. E-mail transactionnel, toujours envoyé.
+ */
+export function RenewalNoticeEmail({
+  renewalDate,
+  price,
+  url,
+}: {
+  /** Date de reconduction en toutes lettres (« 4 janvier 2028 »). */
+  renewalDate: string;
+  /** Prix de la prochaine année (« 49,99 € »). */
+  price: string;
+  url: string;
+}) {
+  return (
+    <Layout
+      preview={`Ton abonnement annuel sera reconduit le ${renewalDate}`}
+      badge="ABONNEMENT ANNUEL"
+      title="Ton abonnement se renouvelle bientôt"
+    >
+      <Text style={p}>
+        Ton abonnement annuel Fin Prêt sera reconduit automatiquement le <strong>{renewalDate}</strong>, pour un an,
+        au prix de <strong>{price}</strong> (TVA non applicable, art. 293 B du CGI).
+      </Text>
+      <Note title="Tu peux ne pas le reconduire">
+        Il suffit de résilier avant le {renewalDate} depuis Réglages › Abonnement. Ton accès complet reste ouvert
+        jusqu&apos;à cette date, puis ton foyer repasse à l&apos;accès gratuit, sans perdre ses données.
+      </Note>
+      <Cta href={url}>Gérer mon abonnement</Cta>
+      <Text style={{ ...p, margin: "24px 0 0" }}>
+        Tu reçois cet e-mail parce que la loi nous demande de te prévenir avant chaque reconduction (article L215-1 du
+        Code de la consommation).
+      </Text>
+    </Layout>
+  );
+}
+
 export function PaymentFailedEmail({ url }: { url: string }) {
   return (
     <Layout preview="Ton paiement n'a pas abouti" badge="PAIEMENT" title="Ton paiement n'a pas abouti">
@@ -589,6 +627,52 @@ export function StatementEmail({
           : `Le reversement de ${amount} pour ${name} est prêt ; le virement suivra sous quelques jours.`}{" "}
         Le relevé détaillé est joint à cet e-mail.
       </Text>
+    </Layout>
+  );
+}
+
+/**
+ * Gabarit des 6 messages de la prise en main (SPEC_PRISE_EN_MAIN §4.5) : un titre, un corps court, un bouton, et un
+ * second lien discret pour « On décale ta session ? ». Les textes viennent de `src/i18n/getting-started-messages.ts`.
+ * Non transactionnels : le lien de désinscription en un clic est obligatoire.
+ */
+export function GettingStartedEmail({
+  title,
+  paragraphs,
+  cta,
+  url,
+  secondary,
+  unsubscribeUrl,
+}: {
+  title: string;
+  paragraphs: string[];
+  cta: string;
+  /** URL absolue du bouton. */
+  url: string;
+  secondary?: { label: string; url: string };
+  unsubscribeUrl: string;
+}) {
+  return (
+    <Layout
+      preview={paragraphs[0] ?? title}
+      badge="TA PREMIÈRE SEMAINE"
+      title={title}
+      unsubscribeUrl={unsubscribeUrl}
+      reason="Tu reçois cet e-mail car tu viens de commencer avec Fin Prêt."
+    >
+      {paragraphs.map((text, i) => (
+        <Text key={i} style={p}>
+          {text}
+        </Text>
+      ))}
+      <Cta href={url}>{cta}</Cta>
+      {secondary && (
+        <Text style={small}>
+          <Link href={secondary.url} style={{ color: VIOLET, fontWeight: 700 }}>
+            {secondary.label}
+          </Link>
+        </Text>
+      )}
     </Layout>
   );
 }

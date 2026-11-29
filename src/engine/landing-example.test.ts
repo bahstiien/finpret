@@ -6,7 +6,7 @@ import { rawSeed } from "@/engine/catalog/seed-files";
 import { validateSeed } from "@/engine/catalog/validate";
 import { generateWeek } from "./compose";
 import { createEnv } from "./env";
-import { householdPortions, mealPd } from "./portions";
+import { householdPortions, mealPd, portionForAge } from "./portions";
 import { totals } from "./quantities";
 import { seededRandom } from "./random";
 import { buildSession } from "./session";
@@ -22,6 +22,20 @@ import { isRemoved, mealLabel } from "./week";
 
 const { seed } = validateSeed(rawSeed);
 const lib = libraryFromSeed(seed!);
+// L'exemple de semaine (recettes, courses, étapes) a été rédigé avec le catalogue d'avant l'import du 14/11/2026 :
+// il est généré sans les recettes x3_ et x4_ (ajout du 22/11/2026), pour ne pas réécrire la landing à chaque ajout. Les chiffres annoncés
+// (effectifs du catalogue, fourchette de durée) utilisent, eux, le catalogue complet.
+const notImported = <T extends { id: string }>(list: T[]) =>
+  list.filter((r) => !r.id.startsWith("x3_") && !r.id.startsWith("x4_"));
+const exampleLib = libraryFromSeed(
+  validateSeed({
+    ...rawSeed,
+    mains: notImported(rawSeed.mains),
+    soups: notImported(rawSeed.soups),
+    simples: notImported(rawSeed.simples),
+    cakes: notImported(rawSeed.cakes),
+  }).seed!,
+);
 
 // Foyer de l'exemple : 2 adultes, 2 enfants (7 et 4 ans le 1er mars 2027), enfants à la cantine le midi en semaine.
 const members = [
@@ -52,8 +66,8 @@ const equipment: Equipment = {
   freezer: true,
 };
 
-function weekFor(start: string, seed: number, level?: "beginner" | "confident") {
-  const env = createEnv({ lib, pantry: {}, ratings: {}, random: seededRandom(seed) });
+function weekFor(start: string, seed: number, level?: "beginner" | "confident", catalog = exampleLib) {
+  const env = createEnv({ lib: catalog, pantry: {}, ratings: {}, random: seededRandom(seed) });
   const pm = householdPortions({ members, presence, weekStart: start });
   const result = generateWeek({
     env,
@@ -74,13 +88,15 @@ const plain = (s: string) => s.replace(/[  ]/g, " ");
 const example = weekFor(landingExample.weekStart, 1);
 
 describe("landing : catalogue", () => {
-  it("annonce les vrais effectifs du catalogue", () => {
+  it("annonce les vrais effectifs du catalogue, en comptes ronds", () => {
     const [recipes, snacks, breakfasts] = landingV2.catalogue.items;
+    // Compte rond par défaut : à la centaine au-delà de 100, sinon à la dizaine (521 → « 500+ »).
+    const round = (n: number) => `${n - (n % (n >= 100 ? 100 : 10))}+`;
     // Recettes distinctes par nom (le seed contient un doublon exact), comme le catalogue public.
     const kinds = (...k: string[]) => RECIPES.filter((r) => k.includes(r.kind)).length;
-    expect(Number(recipes.n)).toBe(kinds("plat", "soupe", "simple"));
-    expect(Number(snacks.n)).toBe(kinds("gouter"));
-    expect(Number(breakfasts.n)).toBe(seed!.breakfasts.length);
+    expect(recipes.n).toBe(round(kinds("plat", "soupe", "simple")));
+    expect(snacks.n).toBe(round(kinds("gouter")));
+    expect(breakfasts.n).toBe(round(seed!.breakfasts.length));
   });
 });
 
@@ -119,6 +135,10 @@ describe("landing : exemple de semaine", () => {
     expect(rows).toEqual(landingExample.recipesList.map((r) => ({ name: r.name, meals: r.meals })));
     const portions = rows.flatMap((r) => r.meals).reduce((sum, [, p]) => sum + (p as number), 0);
     expect(portions).toBe(landingExample.portions);
+    // La landing affiche des personnes à table, pas des portions : 4 le soir (2 adultes + 0,75 + 0,5), 2 le midi.
+    const pd = (ages: number[]) => 2 + ages.reduce((sum, a) => sum + portionForAge(a), 0);
+    for (const [, p] of rows.flatMap((r) => r.meals)) expect([pd([]), pd([7, 4])]).toContain(p);
+    expect(landingV2.hero.menuCard.people).toMatch(/^4\sà table$/); // mercredi soir : toute la famille
   });
 
   it("gestes du jour J : décongélation et plats décrits par les recettes", () => {
@@ -173,7 +193,7 @@ describe("landing : exemple de semaine", () => {
 
   it("fourchette annoncée : estimations de 24 semaines générées pour ce foyer", () => {
     const totalsList = ["2027-03-01", "2027-06-07", "2027-10-04", "2027-01-04"].flatMap((start) =>
-      [1, 2, 3, 4, 5, 6].map((n) => weekFor(start, n).session.total),
+      [1, 2, 3, 4, 5, 6].map((n) => weekFor(start, n, undefined, lib).session.total),
     );
     expect([Math.min(...totalsList), Math.max(...totalsList)]).toEqual([...landingExample.rangeMinutes]);
   });

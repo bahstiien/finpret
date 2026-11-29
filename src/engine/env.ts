@@ -1,5 +1,6 @@
 import type { Cake, Main, Protein, Simple, Soup } from "./catalog/schema";
 import { allIngredientKeys, dietTags, recipeAllergens } from "./catalog/derive";
+import { economyBonus } from "./cost";
 import type { DietRules, Feedback, Library, Pantry, Ratings } from "./types";
 
 /**
@@ -9,6 +10,8 @@ import type { DietRules, Feedback, Library, Pantry, Ratings } from "./types";
 export type Env = {
   lib: Library;
   pantry: Pantry;
+  /** Bonus anti-gaspi par ingrédient à date courte du garde-manger (`urgencyBonus`). */
+  urgency: Record<string, number>;
   ratings: Ratings;
   /** Retours « aimé par les enfants » / « trop long » : simples pondérations du tirage, jamais des filtres. */
   feedback: Feedback;
@@ -45,6 +48,7 @@ export function dietAllows(
 export function createEnv(options: {
   lib: Library;
   pantry?: Pantry;
+  urgency?: Record<string, number>;
   ratings?: Ratings;
   feedback?: Feedback;
   random: () => number;
@@ -68,6 +72,12 @@ export function createEnv(options: {
     ),
   };
   // Recettes supprimées par le foyer : retirées du tirage, mais encore lisibles par les semaines qui les contiennent.
+  // Objectif économique : les plats les moins chers par portion passent plus souvent au tirage.
+  const bonus = { ...options.bonus };
+  if (options.diet?.economical) {
+    const cheap = economyBonus(options.lib, [...filtered.mains, ...filtered.soups, ...filtered.simples]);
+    for (const [id, b] of Object.entries(cheap)) bonus[id] = (bonus[id] ?? 0) + b;
+  }
   const retired = new Set(options.lib.retired ?? []);
   const active = <R extends { id: string }>(list: R[]) =>
     retired.size ? list.filter((r) => !retired.has(r.id)) : list;
@@ -81,12 +91,13 @@ export function createEnv(options: {
   return {
     lib,
     pantry: options.pantry ?? {},
+    urgency: options.urgency ?? {},
     ratings: options.ratings ?? {},
     feedback: options.feedback ?? {},
     random: options.random,
     ignoreDislike: false,
     diet: options.diet ?? null,
-    bonus: options.bonus ?? {},
+    bonus,
     mainById: new Map(filtered.mains.map((r) => [r.id, r])),
     soupById: new Map(filtered.soups.map((r) => [r.id, r])),
     simpleById: new Map(filtered.simples.map((r) => [r.id, r])),
@@ -104,7 +115,6 @@ export function effectiveSettings<S extends { proteinCaps: Record<string, number
 }
 
 export const allowed = (env: Env, r: { id: string }) => env.ignoreDislike || env.ratings[r.id] !== -1;
-export const isFav = (env: Env, r: { id: string } | undefined | null) => !!r && env.ratings[r.id] === 1;
 /** Recette du monde : origine autre que la France. */
 export const isWorld = (r: { o?: string | null } | null | undefined) => !!r && !!r.o && r.o !== "fr";
 

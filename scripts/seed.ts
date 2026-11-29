@@ -21,6 +21,7 @@ const summary = Object.entries({
   rayons: rows.aisles.length,
   ingrédients: rows.ingredients.length,
   contenants: rows.packs.length,
+  prix: rows.prices.length,
   recettes: rows.recipes.length,
 })
   .map(([k, v]) => `${v} ${k}`)
@@ -68,6 +69,22 @@ try {
     rows.packs.map((p) => p.ingredient_key),
   ]);
 
+  await client.query(
+    `insert into public.ingredient_prices
+       (ingredient_key, price, per, product, pack, pack_price, note, source, store, observed_at)
+     select ingredient_key, price, per, product, pack, pack_price, note, source, store, observed_at
+     from jsonb_to_recordset($1::jsonb)
+       as x(ingredient_key text, price numeric, per text, product text, pack text, pack_price numeric,
+            note text, source text, store text, observed_at date)
+     on conflict (ingredient_key) do update set price = excluded.price, per = excluded.per,
+       product = excluded.product, pack = excluded.pack, pack_price = excluded.pack_price, note = excluded.note,
+       source = excluded.source, store = excluded.store, observed_at = excluded.observed_at`,
+    [JSON.stringify(rows.prices)],
+  );
+  await client.query(`delete from public.ingredient_prices where not (ingredient_key = any($1::text[]))`, [
+    rows.prices.map((p) => p.ingredient_key),
+  ]);
+
   // Une recette privée portant le même identifiant ne doit jamais être écrasée.
   const { rows: clashes } = await client.query<{ id: string }>(
     `select id from public.recipes where household_id is not null and id = any($1::text[])`,
@@ -84,13 +101,26 @@ try {
      on conflict (id) do update set kind = excluded.kind, data = excluded.data, origin = excluded.origin,
        protein = excluded.protein, months = excluded.months, diet_tags = excluded.diet_tags,
        allergens = excluded.allergens, is_active = true
-     where public.recipes.household_id is null`,
+     where public.recipes.household_id is null and public.recipes.edited_in_admin_at is null`,
     [JSON.stringify(rows.recipes)],
+  );
+  // Recette modifiée depuis le back-office (suggestions) : conservée telle quelle. Elle redevient gérée par le seed
+  // dès que seed/*.json contient exactement la même version.
+  const { rows: kept } = await client.query<{ id: string }>(
+    `with seeded as (select id, data from jsonb_to_recordset($1::jsonb) as x(id text, data jsonb))
+     update public.recipes r set edited_in_admin_at = null
+     from seeded where r.id = seeded.id and r.household_id is null and r.edited_in_admin_at is not null
+       and r.data = seeded.data
+     returning r.id`,
+    [JSON.stringify(rows.recipes)],
+  );
+  const { rows: adminOnly } = await client.query<{ id: string }>(
+    `select id from public.recipes where household_id is null and edited_in_admin_at is not null`,
   );
   // Retirée du seed : désactivée plutôt que supprimée (elle peut figurer dans l'historique des semaines).
   const { rowCount: retired } = await client.query(
     `update public.recipes set is_active = false
-     where household_id is null and is_active and not (id = any($1::text[]))`,
+     where household_id is null and is_active and edited_in_admin_at is null and not (id = any($1::text[]))`,
     [rows.recipes.map((r) => r.id)],
   );
 
@@ -98,6 +128,12 @@ try {
   console.log(
     `Catalogue importé : ${summary}.${retired ? ` ${retired} recette(s) retirée(s) du seed désactivée(s).` : ""}`,
   );
+  if (kept.length)
+    console.log(`Reportées dans le seed, de nouveau gérées par lui : ${kept.map((r) => r.id)}.`);
+  if (adminOnly.length)
+    console.log(
+      `Modifiées dans le back-office, conservées (à reporter dans seed/*.json) : ${adminOnly.map((r) => r.id)}.`,
+    );
 } catch (error) {
   await client.query("rollback").catch(() => {});
   console.error(`Import annulé : ${(error as Error).message}`);

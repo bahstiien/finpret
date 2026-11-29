@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { CAKE_TYPES } from "./cake-types";
 
 /** Schémas des fichiers `seed/*.json` (format décrit dans seed/README.md). Stricts : un champ inconnu est une erreur. */
 
 export const UNITS = ["g", "ml", "pc", "boite", "cs", "cc"] as const;
 export const PROTEINS = ["volaille", "boeuf", "porc", "poisson", "veg"] as const;
 export const COOK_MODES = ["feu", "four", "airfryer", "micro", "blender", "mixeur", "robot", "plan"] as const;
-export const CAKE_TYPES = ["gateau", "brioche", "biscuit", "crepe"] as const;
+export { CAKE_TYPES };
 
 export type Unit = (typeof UNITS)[number];
 export type Protein = (typeof PROTEINS)[number];
@@ -143,13 +144,42 @@ export const breakfastSchema = z
   })
   .strict();
 
+/** Prix de référence d'un ingrédient : euros par `per` (kg pour un ingrédient en g, l pour ml, sinon son unité). */
+export const priceSchema = z
+  .object({
+    p: z.number().positive(),
+    per: z.enum(["kg", "l", "pc", "boite", "cs", "cc"]),
+    product: z.string().min(1),
+    pack: z.string().min(1),
+    packPrice: z.number().positive(),
+    note: z.string().min(1).optional(),
+    /** Estimation hors drive de référence : URL de la source (affichée seulement dans les CGV). */
+    source: z.string().url().optional(),
+  })
+  .strict();
+
+export const pricesSchema = z
+  .object({
+    _meta: z
+      .object({
+        store: z.string().min(1),
+        storeId: z.string().min(1),
+        observedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        policy: z.string().min(1),
+        units: z.string().min(1),
+      })
+      .strict(),
+    prices: z.record(z.string(), priceSchema),
+  })
+  .strict();
+
 export type Ingredient = z.infer<typeof ingredientSchema>;
+export type Price = z.infer<typeof priceSchema>;
 export type Pack = z.infer<typeof packSchema>;
 export type Main = z.infer<typeof mainSchema>;
 export type Soup = z.infer<typeof soupSchema>;
 export type Simple = z.infer<typeof simpleSchema>;
 export type Cake = z.infer<typeof cakeSchema>;
-export type Breakfast = z.infer<typeof breakfastSchema>;
 
 export const seedSchema = z.object({
   ingredients: z.record(z.string(), ingredientSchema),
@@ -161,6 +191,7 @@ export const seedSchema = z.object({
   simples: z.array(simpleSchema),
   cakes: z.array(cakeSchema),
   breakfasts: z.array(breakfastSchema),
+  prices: pricesSchema,
 });
 
 export type Seed = z.infer<typeof seedSchema>;

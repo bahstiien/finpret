@@ -18,6 +18,15 @@ Exportées depuis le prototype (`reference/menu-legacy.html`), utilisé en condi
 ## packs.json — contenants standard du commerce
 `{ [ingrédient]: { s: [tailles], l: "barquette", tol?: 0.2 } }`. Voir SPEC §7.4.
 
+## prices.json — prix de référence des ingrédients
+`{ _meta: { store, storeId, observedAt, policy, units }, prices: { [ingrédient]: Price | null } }`, relevé sur un drive Leclerc.
+| Champ | Sens |
+|---|---|
+| `p`, `per` | Prix en euros par `per` : `kg` (ingrédient en `g`), `l` (en `ml`), sinon l'unité de l'ingrédient (`pc`, `boite`, `cs`, `cc`) |
+| `product`, `pack`, `packPrice` | Produit retenu, contenance et prix du paquet, pour vérification |
+| `note` | Hypothèse de conversion (poids d'une pièce, grammes par cuillère) ou écart à la marque distributeur |
+| `source` | Présent seulement si l'ingrédient était introuvable au drive : URL de l'estimation web (autre enseigne, cotation RNM) |
+
 ## notSeasonal.json
 Ingrédients du rayon légumes **non soumis** à la saisonnalité (citron, banane, pomme…).
 
@@ -51,3 +60,6 @@ Les textes contiennent des **placeholders** `{clé}` remplacés par la quantité
 `{ id, n, t (gateau | brioche | biscuit | crepe), tm (durée), parts, months?, m, kid, ing, steps }`
 ## breakfasts.json — petits-déjeuners
 `{ n, d, t (sucre | sale), m: [kcal, protéines] }` (pas d'`id` : en générer un à l'import)
+
+## Recettes modifiées depuis le back-office
+Les suggestions des utilisateurs (Découvrir → « Suggérer une modification » / « Proposer une recette ») s'appliquent au catalogue dans `/admin/recettes`. Une recette enregistrée là porte `recipes.edited_in_admin_at` : `pnpm seed` ne l'écrase pas et ne la désactive pas. Pour la reprendre dans le seed, coller la ligne JSON affichée par l'éditeur (« Reporter dans seed/… ») dans le fichier du type ; au `pnpm seed` suivant, la recette identique redevient gérée par le seed. Tant qu'elle n'y est pas, elle est absente des pages publiques (SEO), qui lisent `seed/*.json`.

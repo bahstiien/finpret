@@ -1,6 +1,6 @@
 "use client";
 
-import { PageHeader } from "@/components/ui/Layout";
+import { EmptyState, PageHeader } from "@/components/ui/Layout";
 import { useState } from "react";
 import { Flag } from "@/components/menu/Flag";
 import { useMenuAction } from "@/components/menu/useMenuAction";
@@ -15,6 +15,7 @@ import {
   adjustFreezer,
   bankDoublesAction,
   setPantry,
+  setPantryUseBy,
   updatePantryAfterSession,
 } from "@/server/actions/stock";
 import type { Flag as FlagData } from "@/server/menu-view";
@@ -40,6 +41,10 @@ type PantryRow = {
   display: string;
   usedText: string | null;
   missingText: string | null;
+  /** Date limite (AAAA-MM-JJ) et jours restants quand elle est courte. */
+  useBy: string | null;
+  useByText: string | null;
+  daysLeft: number | null;
 };
 
 const round = (unit: string, value: number) =>
@@ -53,7 +58,10 @@ export function StockScreen({
   ingredients,
   freezable,
   week,
+  tip,
 }: {
+  /** Bulle de la prise en main, ancrée sous le titre du garde-manger. */
+  tip?: React.ReactNode;
   canEdit: boolean;
   freezer: FreezerRow[];
   pantry: PantryRow[];
@@ -67,6 +75,7 @@ export function StockScreen({
   return (
     <>
       <PageHeader title={fr.nav.stock} />
+      {tip}
 
       {FEATURES.freezerAndLeftovers && week && canEdit && (!week.pantryDone || week.doublesToBank) && (
         <Card tone="banane" padding="cozy" className="flex flex-col gap-3">
@@ -184,7 +193,21 @@ export function StockScreen({
 
       <Card padding="cozy" className="flex flex-col gap-3" data-testid="pantry">
         <h2 className="t-2">{t.pantry}</h2>
-        {pantry.length === 0 && <p className="text-sm text-muted">{t.pantryEmpty}</p>}
+        {pantry.length === 0 && (
+          <EmptyState
+            icon="pot"
+            title={fr.gettingStarted.empty.pantry.title}
+            action={
+              canEdit ? (
+                <Button type="button" onClick={() => document.getElementById("refused-search")?.focus()}>
+                  {fr.gettingStarted.empty.pantry.action}
+                </Button>
+              ) : undefined
+            }
+          >
+            {fr.gettingStarted.empty.pantry.text}
+          </EmptyState>
+        )}
         <ul className="flex flex-col">
           {pantry.map((p) => (
             <li
@@ -202,6 +225,36 @@ export function StockScreen({
                   >
                     {p.missingText ? t.usesMissing(p.usedText, p.missingText) : t.usesOk(p.usedText)}
                   </p>
+                )}
+                {p.daysLeft !== null && (
+                  <p
+                    className="tone-peach nb-flat mt-1 inline-block px-2 py-0.5 text-sm font-bold"
+                    data-testid={`use-by-${p.key}`}
+                  >
+                    {p.daysLeft < 0 ? t.useByPast : t.useBySoon(p.daysLeft)}
+                  </p>
+                )}
+                {canEdit ? (
+                  <label className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+                    {t.useByShort}
+                    <input
+                      type="date"
+                      className="input w-auto"
+                      aria-label={t.useBy(p.label)}
+                      defaultValue={p.useBy ?? ""}
+                      disabled={pending}
+                      onChange={(e) => {
+                        const value = e.target.value || null;
+                        if (value !== p.useBy) run(() => setPantryUseBy(p.key, value));
+                      }}
+                    />
+                  </label>
+                ) : (
+                  p.useByText && (
+                    <p className="mono mt-1 text-sm text-muted">
+                      {t.useByShort} {p.useByText}
+                    </p>
+                  )
                 )}
               </div>
               {canEdit && (

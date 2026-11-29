@@ -1,12 +1,15 @@
 import { z } from "zod";
 import { ALLERGENS } from "@/engine/catalog/allergens";
 import { CAKE_TYPES } from "@/engine/catalog/schema";
+import { DIETS, SESSION_LEVELS } from "./settings-options";
 import { DEFAULT_MENU_SETTINGS, type DietRules, type Equipment, type MenuSettings } from "@/engine/types";
 
 /**
  * Réglages du foyer (§5, §6) : schémas Zod des colonnes JSON de household_settings, avec les défauts
  * de l'onboarding. Partagés par les formulaires, les actions serveur et la génération.
  */
+
+export { DIETS, SESSION_LEVELS };
 
 export const SETTINGS_VERSION = 1;
 
@@ -16,7 +19,6 @@ export const ALLERGEN_KEYS = Object.keys(ALLERGENS) as [
   keyof typeof ALLERGENS,
   ...(keyof typeof ALLERGENS)[],
 ];
-export const DIETS = ["omnivore", "flexitarien", "vegetarien", "pescetarien"] as const;
 export const slotKeySchema = z.string().regex(/^[1-7]-(lunch|dinner)$/);
 
 export const dietSchema = z.object({
@@ -26,6 +28,11 @@ export const dietSchema = z.object({
   /** Objectifs (§6 Alimentation). */
   minVeg: int(0, 5).default(0),
   minProtein: int(0, 60).default(0),
+  /**
+   * Objectif « économique » de l'onboarding : les plats les moins chers passent en priorité. Plus de réglage dédié :
+   * le budget de la section Menu le remplace, et l'enregistrer efface ce drapeau.
+   */
+  economical: z.boolean().default(false),
 });
 
 export const menuSchema = z.object({
@@ -45,10 +52,14 @@ export const menuSchema = z.object({
   comfort: z.union([z.literal(0), z.literal(0.5), z.literal(1), z.literal(2)]).default(1),
   bankUse: int(0, 4).default(2),
   noRepeatWeeks: int(2, 6).default(3),
+  /** Budget maximal par semaine pour la génération du menu, en euros ; 0 = sans limite. */
+  budget: int(0, 2000).default(0),
   /** Créneaux décochés de la grille « Repas à prévoir », mémorisés pour les semaines suivantes. */
   skip: z.array(slotKeySchema).default([]),
   /** Week-end proposé dans la grille (option de l'onboarding). */
   weekend: z.boolean().default(false),
+  /** Repas du week-end cuisinés pendant la session de batch cooking (plats congelés ou au frigo). */
+  weekendBatch: z.boolean().default(false),
   cake: z
     .object({
       enabled: z.boolean(),
@@ -58,7 +69,6 @@ export const menuSchema = z.object({
     .default({ enabled: true, day: 3, types: [...CAKE_TYPES] }),
 });
 
-export const SESSION_LEVELS = ["beginner", "confident"] as const;
 export const sessionSchema = z.object({
   /** 0 = dimanche … 6 = samedi (jour de la session, la veille du lundi par défaut). */
   day: int(0, 6).default(0),
@@ -187,6 +197,8 @@ export function toMenuSettings(s: HouseholdSettings): MenuSettings {
     skip: s.menu.skip,
     cake: s.menu.cake.enabled,
     minVeg: s.diet.minVeg,
+    budget: s.menu.budget,
+    weekendBatch: s.menu.weekendBatch,
   };
 }
 
@@ -196,6 +208,8 @@ export function toDietRules(s: HouseholdSettings): DietRules {
     allergens: s.diet.allergens,
     refused: s.diet.refused,
     minProtein: s.diet.minProtein,
+    // Un budget fixé fait aussi passer les plats les moins chers en priorité (ancien objectif « économique »).
+    economical: s.diet.economical || s.menu.budget > 0,
   };
 }
 

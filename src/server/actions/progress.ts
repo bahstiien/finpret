@@ -1,12 +1,15 @@
 "use server";
 
+import { sql } from "kysely";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { FriseWeek } from "@/engine/progress-view";
 import { fr } from "@/i18n/fr";
+import { recordPantrySaves } from "@/server/antigaspi";
 import { withAdmin } from "@/server/db";
 import { type ActionResult } from "@/server/errors";
 import { trackEvent } from "@/server/events";
+import { type FirstRecap, isFirstSessionWeek, loadFirstRecap } from "@/server/first-session-recap";
 import { cancelPause, finishSession, planPause } from "@/server/progress";
 import { createProgressStore } from "@/server/progress-store";
 import { loadProgressView } from "@/server/progress-view";
@@ -24,9 +27,11 @@ export type SessionDoneResult = {
   frise?: FriseWeek[];
   /** Tampons obtenus et pas encore célébrés. */
   stamps?: { kind: "country" | "season"; key: string; label: string }[];
+  /** Première session du foyer : récapitulatif (SPEC_PRISE_EN_MAIN §4.4.5), sinon null. */
+  recap: FirstRecap | null;
 };
 
-const NOTHING: SessionDoneResult = { visible: false, current: 0 };
+const NOTHING: SessionDoneResult = { visible: false, current: 0, recap: null };
 
 /**
  * Fin de session : `done_at`, recettes cuisinées, tampons, série (SPEC_PROGRES §3, §4). La semaine doit appartenir au
@@ -48,12 +53,26 @@ export async function finishSessionAction(weekId: string): Promise<SessionDoneRe
   if (!data) return NOTHING;
   await trackEvent("session_done", { userId: user.id, householdId: household.id, dedupeKey: weekId });
   await finishSession(createProgressStore(), { householdId: household.id, weekId });
+  // Anti-gaspi : un échec ici ne doit pas empêcher de célébrer la session.
+  try {
+    await recordPantrySaves(household.id, weekId);
+  } catch (error) {
+    console.error("Anti-gaspi :", error instanceof Error ? error.message : error);
+  }
   const view = await loadProgressView(household.id, user.id, { passport: false });
+  // Le récapitulatif de la première session ne doit jamais empêcher d'afficher la fin de session.
+  let recap: FirstRecap | null = null;
+  try {
+    if (await isFirstSessionWeek(household.id, weekId)) recap = await loadFirstRecap(household.id, weekId);
+  } catch (error) {
+    console.error("récapitulatif de première session :", error);
+  }
   return {
     visible: view.visible,
     current: view.streak.current,
     frise: view.streak.frise.slice(-8),
     stamps: view.pending.flatMap((a) => (a.kind === "streak" ? [] : [{ kind: a.kind, key: a.key, label: a.label }])),
+    recap,
   };
 }
 
@@ -69,7 +88,20 @@ export async function planPauseAction(weekStart: string): Promise<ActionResult> 
   if (!monday.safeParse(weekStart).success) return { ok: false, error: fr.errors.generic };
   const { household } = await requireHousehold("/app/progress");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
-  const r = await planPause(createProgressStore(), { householdId: household.id, weekStart });
+  // Comptage des jetons et écriture dans une transaction, sous un verrou du foyer : deux pauses demandées en même
+  // temps (deux onglets) ne prennent pas toutes les deux le dernier jeton du trimestre.
+  const events: Parameters<ReturnType<typeof createProgressStore>["track"]>[] = [];
+  const r = await withAdmin(async (db) => {
+    await sql`select pg_advisory_xact_lock(hashtext(${`pause:${household.id}`}))`.execute(db);
+    // Événements enregistrés après validation, hors de la transaction (trackEvent ouvre la sienne).
+    const store = {
+      ...createProgressStore(db),
+      track: async (...args: (typeof events)[number]) => void events.push(args),
+    };
+    return planPause(store, { householdId: household.id, weekStart });
+  });
+  const base = createProgressStore();
+  for (const args of events) await base.track(...args);
   revalidatePath("/app/progress");
   return r.ok ? { ok: true, data: undefined } : { ok: false, error: PAUSE_ERRORS[r.reason] };
 }

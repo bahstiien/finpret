@@ -19,16 +19,22 @@ import { deleteImportedRecipe } from "@/server/actions/imports";
 import { replaceDishAction, setCakeAction, setWeekendAction } from "@/server/actions/menu";
 import type { Flag as FlagData } from "@/server/menu-view";
 import { buttonClass } from "@/components/ui/Button";
-import { PageHeader } from "@/components/ui/Layout";
+import { EmptyState, PageHeader } from "@/components/ui/Layout";
 import { Card } from "@/components/ui/Card";
+import { RecipeImage } from "@/components/ui/RecipeImage";
+import type { RecipePhoto } from "@/seo/images";
+import { SuggestSheet } from "./SuggestSheet";
 
 const t = fr.discover;
+const empty = fr.gettingStarted.empty;
 
 export type DiscoverRecipe = {
   id: string;
   kind: "main" | "soup" | "simple" | "cake";
   name: string;
   short: string;
+  /** Photo du plat (recettes du catalogue illustrées) ; null pour les imports et les recettes sans visuel. */
+  photo: RecipePhoto | null;
   description: string | null;
   flag: FlagData;
   region: string | null;
@@ -93,8 +99,11 @@ export function DiscoverScreen({
   openId,
   openPlan,
   initialOrigin,
+  tip,
 }: {
   dishes: PlannedDish[];
+  /** Bulle de la prise en main, ancrée sous le titre. */
+  tip?: React.ReactNode;
   recipes: DiscoverRecipe[];
   breakfasts: Breakfast[];
   regions: string[];
@@ -120,6 +129,9 @@ export function DiscoverScreen({
   const [target, setTarget] = useState<DiscoverRecipe | null>(
     openPlan && week ? (recipes.find((r) => r.id === openId && !r.excluded) ?? null) : null,
   );
+
+  // Suggestion à l'équipe : `null` = nouvelle recette, une recette = correction de celle-ci.
+  const [suggest, setSuggest] = useState<{ id: string; name: string } | null | undefined>(undefined);
 
   useEffect(() => {
     if (openId)
@@ -156,12 +168,18 @@ export function DiscoverScreen({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageHeader title={fr.nav.discover} />
-        {canEdit && FEATURES.recipeImport && (
-          <Link href="/app/discover/import" className={buttonClass()}>
-            {t.importCta}
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => setSuggest(null)}>
+            {fr.suggest.newButton}
+          </Button>
+          {canEdit && FEATURES.recipeImport && (
+            <Link href="/app/discover/import" className={buttonClass()}>
+              {t.importCta}
+            </Link>
+          )}
+        </div>
       </div>
+      {tip}
       <div role="tablist" aria-label={t.segments} className="seg self-start">
         {(["recipes", "breakfasts"] as const).map((s) => (
           <button
@@ -271,6 +289,7 @@ export function DiscoverScreen({
                       canEdit={canEdit}
                       open={r.id === openId}
                       onPlan={() => setTarget(r)}
+                      onSuggest={() => setSuggest({ id: r.id, name: r.short })}
                     />
                   ))}
                 </ul>
@@ -283,6 +302,32 @@ export function DiscoverScreen({
           <p className="t-small muted mono" aria-live="polite">
             {t.count(shown.length)}
           </p>
+          {list.length === 0 && (
+            <EmptyState
+              icon={favorites && !query.trim() ? "sparkle" : "search"}
+              title={(favorites && !query.trim() ? empty.discoverNoFavorite : empty.discoverNoResult).title}
+              action={
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setRegion("");
+                    setOrigin("");
+                    setKind("");
+                    setSeasonal(false);
+                    setFavorites(false);
+                    setVegetarian(false);
+                    setShowAll(false);
+                    setMine(false);
+                  }}
+                >
+                  {(favorites && !query.trim() ? empty.discoverNoFavorite : empty.discoverNoResult).action}
+                </Button>
+              }
+            >
+              {(favorites && !query.trim() ? empty.discoverNoFavorite : empty.discoverNoResult).text}
+            </EmptyState>
+          )}
           <ul className="grid gap-3 min-[900px]:grid-cols-2" data-testid="discover-list">
             {shown.map((r) => (
               <RecipeCard
@@ -292,6 +337,7 @@ export function DiscoverScreen({
                 canEdit={canEdit}
                 open={r.id === openId}
                 onPlan={() => setTarget(r)}
+                onSuggest={() => setSuggest({ id: r.id, name: r.short })}
               />
             ))}
           </ul>
@@ -311,6 +357,7 @@ export function DiscoverScreen({
       {target && week && (
         <PlanSheet recipe={target} week={week} dishes={dishes} onClose={() => setTarget(null)} />
       )}
+      {suggest !== undefined && <SuggestSheet recipe={suggest} onClose={() => setSuggest(undefined)} />}
     </>
   );
 }
@@ -321,12 +368,14 @@ function RecipeCard({
   canEdit,
   open,
   onPlan,
+  onSuggest,
 }: {
   recipe: DiscoverRecipe;
   canPlan: boolean;
   canEdit: boolean;
   open: boolean;
   onPlan: () => void;
+  onSuggest: () => void;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -344,6 +393,14 @@ function RecipeCard({
       className={`card flex flex-col gap-3 ${r.excluded ? "tone-peach" : ""}`}
       data-testid={`recipe-${r.id}`}
     >
+      {r.photo && (
+        <RecipeImage
+          photo={r.photo}
+          sizes="(min-width: 900px) 45vw, 100vw"
+          decorative
+          className={`card-photo aspect-[16/10] ${r.excluded ? "opacity-60 grayscale" : ""}`}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <span className="t-kicker">{t.kinds[r.kind]}</span>
         {r.seasonal && <span className="pill tone-green">{t.inSeason}</span>}
@@ -391,6 +448,11 @@ function RecipeCard({
           {r.allergens.length > 0 && <p className="t-small muted">{t.allergens(r.allergens.join(", "))}</p>}
           {r.unverifiedAllergens && (
             <p className="callout tone-warning text-sm font-bold">{t.unverifiedAllergens}</p>
+          )}
+          {!r.imported && (
+            <Button type="button" variant="ghost" size="sm" className="self-start" onClick={onSuggest}>
+              {fr.suggest.editButton}
+            </Button>
           )}
         </div>
       </details>

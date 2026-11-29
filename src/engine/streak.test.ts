@@ -4,7 +4,7 @@ import {
   closeWeek,
   computeStreak,
   isInSessionWindow,
-  quarterOf,
+  quarterIndex,
   type StreakWeek,
 } from "./streak";
 
@@ -74,6 +74,12 @@ describe("streak", () => {
     ).toBe("done");
   });
 
+  it("une pause planifiée à venir dans le trimestre prend son jeton dès qu'elle est posée", () => {
+    const upcoming = [week("2027-03-22", "paused"), week("2027-04-05", "paused")];
+    expect(computeStreak([], cur({ weekStart: "2027-03-15" }), [], upcoming).pausesLeftThisQuarter).toBe(1);
+    expect(computeStreak([], cur({ weekStart: "2027-03-15" }), [], []).pausesLeftThisQuarter).toBe(2);
+  });
+
   it("une semaine sans plat à préparer est neutre", () => {
     expect(
       closeWeek({ sessionDoneInWindow: false, hasBatch: false, plannedPause: false, pausesUsedInQuarter: 0 })
@@ -88,7 +94,7 @@ describe("streak", () => {
     const h = [week("2027-03-01", "paused"), week("2027-03-15", "paused")];
     expect(computeStreak(h, cur({ weekStart: "2027-03-22" }), []).pausesLeftThisQuarter).toBe(0);
     expect(computeStreak(h, cur({ weekStart: "2027-04-05" }), []).pausesLeftThisQuarter).toBe(2);
-    expect(quarterOf("2027-04-05")).toBe(quarterOf("2027-06-28"));
+    expect(quarterIndex("2027-04-05")).toBe(quarterIndex("2027-06-28"));
   });
 
   it("un palier déjà célébré n'est pas recélébré", () => {

@@ -24213,5 +24213,7761 @@
   "box": "riz et curry",
   "jj": "Réchauffe 2 min au micro-ondes.",
   "o": "in"
+ },
+ {
+  "id": "x3_gratin_choufleur_lentilles",
+  "n": "Gratin de chou-fleur et lentilles vertes à l'emmental",
+  "s": "Gratin chou-fleur-lentilles",
+  "d": "Lentilles et chou-fleur sous une béchamel moutardée, gratinés à l'emmental.",
+  "o": "fr",
+  "p": "veg",
+  "grp": "gratin",
+  "comfort": true,
+  "oven": true,
+  "fridge": 3,
+  "freeze": true,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   500,
+   32,
+   55,
+   12
+  ],
+  "diff": 2,
+  "ing": {
+   "choufleur": 800,
+   "lentillesvertes": 300,
+   "lait": 400,
+   "farine": 30,
+   "beurre": 15,
+   "moutarde": 1,
+   "emmental": 80
+  },
+  "prepMin": 5,
+  "prep": [
+   "Détaille {choufleur} de chou-fleur en petits bouquets."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 25,
+    "a": [
+     "Cuis {lentillesvertes} de lentilles 25 min dans 3 fois leur volume d'eau, sale en fin de cuisson et égoutte."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 8,
+    "wait": false,
+    "a": [
+     "Dans une autre casserole, cuis le chou-fleur 8 min à l'eau salée : il doit rester un peu ferme. Égoutte."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Béchamel : fais fondre {beurre} de beurre, ajoute {farine} de farine, puis {lait} de lait en fouettant jusqu'à ce que ça nappe. Hors du feu, ajoute {moutarde} de moutarde, sel et poivre."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 15,
+    "a": [
+     "Mélange lentilles et chou-fleur dans un plat, nappe de béchamel et couvre de {emmental} d'emmental. Gratine 15 min à 200 °C."
+    ]
+   }
+  ],
+  "box": "gratin en parts",
+  "jj": "Réchauffe au four ou au micro-ondes."
+ },
+ {
+  "id": "x3_salade_quinoa_petitspois_oeufs",
+  "n": "Salade tiède de quinoa, petits pois, œufs et sauce skyr-citron",
+  "s": "Salade quinoa-petits pois",
+  "d": "Quinoa et petits pois, œufs durs et sauce skyr au citron, à manger tiède ou froid.",
+  "o": "fr",
+  "p": "veg",
+  "oven": false,
+  "fridge": 3,
+  "freeze": false,
+  "months": [
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "m": [
+   560,
+   33,
+   60,
+   18
+  ],
+  "diff": 1,
+  "ing": {
+   "quinoa": 280,
+   "petitspois": 400,
+   "oeufs": 8,
+   "skyr": 200,
+   "citron": 1,
+   "moutarde": 1,
+   "huile": 1,
+   "tomatescerises": 250
+  },
+  "prepMin": 2,
+  "prep": [
+   "Rince {quinoa} de quinoa."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 15,
+    "a": [
+     "Cuis le quinoa 12 à 15 min à l'eau salée, ajoute {petitspois} de petits pois pour les 5 dernières minutes. Égoutte et laisse tiédir."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 9,
+    "wait": false,
+    "a": [
+     "Cuis {oeufs} 9 min, refroidis-les et écale-les."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 3,
+    "passive": 0,
+    "a": [
+     "Sauce : {skyr} de skyr, le jus de {citron}, {moutarde} de moutarde, {huile} d'huile, sel et poivre. Verse dans un petit pot."
+    ]
+   }
+  ],
+  "box": "quinoa et petits pois en boîtes, œufs entiers, sauce à part",
+  "jj": "Coupe les œufs en quartiers, ajoute {tomatescerises} de tomates cerises coupées en deux et la sauce."
+ },
+ {
+  "id": "x3_courgettes_farcies_boulgour_feta",
+  "n": "Courgettes farcies au boulgour, pois chiches et feta, salsa aux pignons",
+  "s": "Courgettes farcies boulgour",
+  "d": "Courgettes garnies de boulgour à la tomate et aux pois chiches, gratinées à la feta, avec une salsa citronnée aux pignons.",
+  "o": "tr",
+  "p": "veg",
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   560,
+   22,
+   62,
+   24
+  ],
+  "diff": 2,
+  "ing": {
+   "courgette": 4,
+   "boulgour": 180,
+   "poischiches": 1,
+   "feta": 150,
+   "tomatefraiche": 2,
+   "oignon": 1,
+   "ail": 1,
+   "cumin": 1,
+   "pignons": 40,
+   "citron": 1,
+   "persil": 1,
+   "huile": 2
+  },
+  "prepMin": 15,
+  "prep": [
+   "Coupe {courgette} en deux dans la longueur et creuse-les à la cuillère en gardant 1 cm de bord. Hache la chair, {oignon} et 1 gousse d'ail. Coupe {tomatefraiche} en dés."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 10,
+    "a": [
+     "Cuis {boulgour} de boulgour 10 min à l'eau salée, égoutte."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Fais revenir l'oignon et la chair de courgette 5 min dans 1 c.s. d'huile. Ajoute l'ail, les tomates et {cumin} de cumin, cuis 5 min.",
+     "Mélange avec le boulgour et {poischiches} de pois chiches égouttés."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 5,
+    "passive": 25,
+    "a": [
+     "Préchauffe à 190 °C. Remplis les courgettes, émiette {feta} de feta dessus et enfourne 25 min."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 4,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Fais dorer {pignons} de pignons à sec 3 min. Mélange-les avec {persil} ciselé, le jus de {citron} et 1 c.s. d'huile : c'est la salsa. Mets-la en pot."
+    ]
+   }
+  ],
+  "box": "courgettes farcies, salsa à part",
+  "jj": "Réchauffe 15 min au four à 180 °C ou 3 min au micro-ondes, parsème de salsa aux pignons."
+ },
+ {
+  "id": "x3_aubergines_anchois_lentilles",
+  "n": "Aubergines rôties à l'anchois et à l'origan, lentilles vertes et œufs mollets",
+  "s": "Aubergines anchois-lentilles",
+  "d": "Aubergines fondantes nappées d'un hachis ail-anchois-origan, sur des lentilles au citron.",
+  "o": "it",
+  "p": "poisson",
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   520,
+   30,
+   45,
+   24
+  ],
+  "diff": 2,
+  "ing": {
+   "aubergine": 3,
+   "anchois": 50,
+   "ail": 2,
+   "origan": 1,
+   "huile": 4,
+   "citron": 1,
+   "lentillesvertes": 250,
+   "oeufs": 4,
+   "persil": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {aubergine} en deux dans la longueur et quadrille la chair au couteau. Hache finement {anchois} d'anchois avec 2 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 30,
+    "a": [
+     "Préchauffe à 210 °C. Badigeonne les aubergines de 3 c.s. d'huile, sale peu et enfourne 30 min, face coupée vers le haut."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 20,
+    "wait": false,
+    "a": [
+     "Cuis {lentillesvertes} de lentilles vertes 20 min, égoutte et assaisonne du jus d'½ citron et d'1 c.s. d'huile."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 3,
+    "passive": 0,
+    "a": [
+     "Mélange le hachis anchois-ail avec {origan} d'origan et le jus du reste de {citron}. Étale-le sur les aubergines encore chaudes."
+    ]
+   }
+  ],
+  "box": "aubergines et lentilles ensemble",
+  "jj": "Cuis {oeufs} 6 min. Réchauffe aubergines et lentilles 3 min au micro-ondes, ajoute les œufs coupés en deux et {persil} ciselé."
+ },
+ {
+  "id": "x3_aubergines_yaourt_curry_riz",
+  "n": "Aubergines rôties au yaourt au curry, pois chiches et riz",
+  "s": "Aubergines yaourt-curry",
+  "d": "Aubergines rôties bien dorées, oignons et amandes au curry, yaourt au citron vert et grenade.",
+  "o": "in",
+  "p": "veg",
+  "months": [
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   600,
+   20,
+   82,
+   22
+  ],
+  "diff": 1,
+  "ing": {
+   "aubergine": 3,
+   "huile": 5,
+   "poischiches": 2,
+   "oignon": 1,
+   "amandesentieres": 30,
+   "curry": 2,
+   "cumin": 1,
+   "yaourt": 2,
+   "curcuma": 0.5,
+   "citronvert": 1,
+   "grenade": 1,
+   "riz": 240
+  },
+  "prepMin": 10,
+  "prep": [
+   "Pèle {aubergine} une bande sur deux et coupe-les en rondelles de 2 cm. Émince {oignon}."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 5,
+    "passive": 40,
+    "a": [
+     "Préchauffe à 220 °C. Mélange les aubergines avec 4 c.s. d'huile et du sel, étale-les sur 2 plaques et rôtis 40 min en les retournant à mi-cuisson.",
+     "Ajoute {poischiches} de pois chiches égouttés sur les plaques pour les 15 dernières minutes."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Fais dorer l'oignon 8 min dans 1 c.s. d'huile, ajoute {amandesentieres} d'amandes, 1 c.s. de curry et {cumin} de cumin, 2 min."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 3,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Sauce : mélange {yaourt} de yaourt, 1 c.s. de curry, {curcuma} de curcuma, le zeste et le jus de {citronvert}. Égrène {grenade}."
+    ]
+   }
+  ],
+  "box": "aubergines et pois chiches, oignons aux amandes, sauce et grenade à part",
+  "jj": "Cuis {riz} de riz. Réchauffe aubergines et pois chiches, garnis d'oignons aux amandes, de sauce au yaourt et de grenade."
+ },
+ {
+  "id": "x3_salade_choufleur_lentilles_grenade",
+  "n": "Salade de chou-fleur rôti, lentilles, grenade et pistaches",
+  "s": "Salade chou-fleur-grenade",
+  "d": "Chou-fleur rôti au paprika et chou-fleur cru râpé, lentilles, herbes, grenade, pistaches et feta.",
+  "o": "il",
+  "p": "veg",
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3
+  ],
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   560,
+   26,
+   52,
+   28
+  ],
+  "diff": 2,
+  "ing": {
+   "choufleur": 900,
+   "oignon": 1,
+   "huile": 5,
+   "paprika": 1,
+   "ail": 1,
+   "lentillesvertes": 200,
+   "cumin": 1,
+   "citron": 1,
+   "persil": 1,
+   "menthe": 1,
+   "grenade": 1,
+   "pistaches": 40,
+   "feta": 150
+  },
+  "prepMin": 10,
+  "prep": [
+   "Râpe un tiers de {choufleur} de chou-fleur et détaille le reste en bouquets. Émince {oignon}. Égrène {grenade}."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 25,
+    "a": [
+     "Préchauffe à 200 °C. Mélange les bouquets et l'oignon avec 2 c.s. d'huile, {paprika} de paprika, 1 gousse d'ail râpée et du sel. Rôtis 25 min, laisse tiédir."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 20,
+    "wait": false,
+    "a": [
+     "Cuis {lentillesvertes} de lentilles vertes 20 min, égoutte."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 5,
+    "passive": 0,
+    "a": [
+     "Mélange lentilles, chou-fleur rôti et cru, 3 c.s. d'huile, {cumin} de cumin, le jus de {citron}, {persil} et {menthe} ciselés, la grenade et {pistaches} de pistaches concassées."
+    ]
+   }
+  ],
+  "box": "salade en boîte, feta à part",
+  "jj": "Sors la salade 20 min avant et ajoute {feta} de feta émiettée."
+ },
+ {
+  "id": "x3_gratin_choufleur_poisson_moutarde",
+  "n": "Gratin de chou-fleur et poisson blanc à la moutarde, pommes de terre",
+  "s": "Gratin chou-fleur-poisson",
+  "d": "Chou-fleur, pommes de terre et poisson nappés d'une sauce crème-moutarde, gratinés à l'emmental.",
+  "o": "fr",
+  "p": "poisson",
+  "grp": "gratin",
+  "comfort": true,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3
+  ],
+  "fridge": 2,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   560,
+   40,
+   38,
+   26
+  ],
+  "diff": 2,
+  "ing": {
+   "choufleur": 800,
+   "pommedeterre": 500,
+   "poissonblanc": 500,
+   "beurre": 15,
+   "farine": 20,
+   "lait": 250,
+   "creme": 150,
+   "moutarde": 2,
+   "emmental": 100
+  },
+  "prepMin": 10,
+  "prep": [
+   "Détaille {choufleur} de chou-fleur en bouquets. Pèle {pommedeterre} de pommes de terre et coupe-les en rondelles de 5 mm. Coupe {poissonblanc} de poisson en gros cubes."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 8,
+    "a": [
+     "Cuis chou-fleur et pommes de terre 8 min à l'eau bouillante salée, égoutte bien."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Sauce : fais fondre {beurre} de beurre, ajoute {farine} de farine puis {lait} de lait en fouettant. Quand ça épaissit, ajoute {creme} de crème et {moutarde} de moutarde."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 25,
+    "a": [
+     "Préchauffe à 200 °C. Mets légumes et poisson dans un plat, nappe de sauce, couvre de {emmental} d'emmental et gratine 25 min."
+    ]
+   }
+  ],
+  "box": "gratin en parts",
+  "jj": "Réchauffe 15 min au four à 180 °C ou 3 min au micro-ondes, sers avec une salade."
+ },
+ {
+  "id": "x3_poischiches_blettes_yaourt_boulgour",
+  "n": "Pois chiches et blettes au cumin, yaourt à l'ail et boulgour",
+  "s": "Pois chiches-blettes",
+  "d": "Pois chiches mijotés avec les blettes, l'oignon et le cumin, servis avec un yaourt bien froid.",
+  "o": "lb",
+  "p": "veg",
+  "months": [
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "fridge": 4,
+  "freeze": false,
+  "oven": false,
+  "m": [
+   580,
+   24,
+   80,
+   18
+  ],
+  "diff": 1,
+  "ing": {
+   "poischiches": 2,
+   "blette": 500,
+   "oignon": 1,
+   "huile": 3,
+   "cumin": 2,
+   "ail": 1,
+   "yaourt": 2,
+   "citron": 0.5,
+   "boulgour": 240
+  },
+  "prepMin": 8,
+  "prep": [
+   "Émince {oignon}. Sépare les côtes des feuilles de {blette} de blettes : émince les côtes, coupe grossièrement les feuilles."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 10,
+    "a": [
+     "Fais suer l'oignon 4 min dans 2 c.s. d'huile, ajoute les côtes 5 min.",
+     "Ajoute {poischiches} de pois chiches égouttés, les feuilles, {cumin} de cumin et un fond d'eau. Couvre et cuis 10 min."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 2,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Mélange {yaourt} de yaourt avec 1 gousse d'ail râpée et le jus de {citron}. Mets en pot."
+    ]
+   }
+  ],
+  "box": "pois chiches et blettes, yaourt à part",
+  "jj": "Cuis {boulgour} de boulgour 10 min. Réchauffe les pois chiches, arrose d'1 c.s. d'huile et sers avec le yaourt froid."
+ },
+ {
+  "id": "x3_tofu_haricotsverts_chraimeh",
+  "n": "Tofu et haricots verts sauce chraimeh, semoule",
+  "s": "Tofu chraimeh",
+  "d": "Tofu doré et haricots verts dans une sauce tomate relevée au paprika, au cumin et à l'ail.",
+  "o": "il",
+  "p": "veg",
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "fridge": 4,
+  "freeze": false,
+  "oven": false,
+  "m": [
+   540,
+   28,
+   62,
+   19
+  ],
+  "diff": 2,
+  "ing": {
+   "tofu": 400,
+   "haricotsverts": 400,
+   "passata": 300,
+   "ail": 3,
+   "paprika": 2,
+   "cumin": 1,
+   "piment": 0.5,
+   "huile": 3,
+   "citron": 0.5,
+   "semoule": 240,
+   "coriandre": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {tofu} de tofu en cubes et éponge-les. Équeute {haricotsverts} de haricots verts. Hache 3 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 7,
+    "a": [
+     "Cuis les haricots 7 min à l'eau bouillante salée, égoutte."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Dore le tofu 6 min dans 2 c.s. d'huile, réserve."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 4,
+    "passive": 8,
+    "a": [
+     "Dans la même poêle, fais revenir l'ail 30 s dans 1 c.s. d'huile avec {paprika} de paprika, {cumin} de cumin et {piment} de piment. Ajoute {passata} de passata et un verre d'eau, mijote 8 min.",
+     "Remets le tofu et les haricots 2 min, arrose du jus de {citron}."
+    ]
+   }
+  ],
+  "box": "tofu et haricots en sauce",
+  "jj": "Verse de l'eau bouillante salée sur {semoule} de semoule, couvre 5 min. Réchauffe le tofu et parsème de {coriandre} ciselée."
+ },
+ {
+  "id": "x3_salade_deux_haricots_quinoa_feta",
+  "n": "Salade de haricots verts et blancs au citron vert, quinoa et feta",
+  "s": "Salade deux haricots",
+  "d": "Haricots verts croquants, haricots blancs, quinoa et feta, échalote et coriandre, vinaigrette au citron vert.",
+  "o": "mx",
+  "p": "veg",
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "m": [
+   540,
+   25,
+   55,
+   24
+  ],
+  "diff": 1,
+  "ing": {
+   "haricotsverts": 400,
+   "haricotsblancs": 1,
+   "quinoa": 200,
+   "echalote": 1,
+   "citronvert": 2,
+   "huile": 3,
+   "coriandre": 1,
+   "feta": 150
+  },
+  "prepMin": 8,
+  "prep": [
+   "Équeute {haricotsverts} de haricots verts. Émince finement {echalote}. Rince {haricotsblancs} de haricots blancs."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 12,
+    "a": [
+     "Cuis {quinoa} de quinoa 12 min, égoutte et laisse tiédir."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 7,
+    "wait": false,
+    "a": [
+     "Cuis les haricots verts 7 min, rafraîchis-les à l'eau froide."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 4,
+    "passive": 0,
+    "a": [
+     "Mélange quinoa, haricots, échalote, le zeste et le jus de {citronvert}, 3 c.s. d'huile et {coriandre} ciselée."
+    ]
+   }
+  ],
+  "box": "salade en boîte, feta à part",
+  "jj": "Sors la salade 15 min avant et émiette {feta} de feta dessus."
+ },
+ {
+  "id": "x3_carottes_harissa_lentilles_semoule",
+  "n": "Carottes rôties à la harissa, lentilles et semoule, yaourt à la cannelle",
+  "s": "Carottes harissa-lentilles",
+  "d": "Carottes rôties harissa-miel et carottes crues au yaourt cannelle, sur des lentilles, avec de la grenade.",
+  "o": "ma",
+  "p": "veg",
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fridge": 4,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   580,
+   26,
+   88,
+   14
+  ],
+  "diff": 1,
+  "ing": {
+   "carotte": 8,
+   "harissa": 2,
+   "miel": 2,
+   "huile": 3,
+   "lentillesvertes": 250,
+   "citron": 1,
+   "yaourt": 2,
+   "cannelle": 0.5,
+   "grenade": 1,
+   "semoule": 160
+  },
+  "prepMin": 10,
+  "prep": [
+   "Pèle {carotte} : coupe les trois quarts en bâtonnets et râpe le reste. Égrène {grenade}."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 30,
+    "a": [
+     "Préchauffe à 200 °C. Mélange les bâtonnets avec 2 c.s. d'huile, {harissa} de harissa et 1 c.s. de miel. Rôtis 30 min en remuant une fois."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 20,
+    "wait": false,
+    "a": [
+     "Cuis {lentillesvertes} de lentilles vertes 20 min, égoutte et assaisonne d'1 c.s. d'huile et du jus d'½ citron."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 3,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Mélange {yaourt} de yaourt, {cannelle} de cannelle, 1 c.s. de miel et le reste du jus de {citron}, puis les carottes râpées. Mets en pot."
+    ]
+   }
+  ],
+  "box": "carottes rôties et lentilles, yaourt et grenade à part",
+  "jj": "Verse de l'eau bouillante salée sur {semoule} de semoule, couvre 5 min. Réchauffe carottes et lentilles, ajoute le yaourt froid et la grenade."
+ },
+ {
+  "id": "x3_butternut_salsa_mais_haricotsnoirs",
+  "n": "Butternut rôtie, salsa maïs-citron vert, haricots noirs, feta et riz",
+  "s": "Butternut salsa maïs",
+  "d": "Cubes de butternut rôtis, haricots noirs au cumin, salsa de maïs et tomate au citron vert, feta émiettée.",
+  "o": "mx",
+  "p": "veg",
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2
+  ],
+  "fridge": 4,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   600,
+   22,
+   90,
+   17
+  ],
+  "diff": 1,
+  "ing": {
+   "butternut": 900,
+   "huile": 3,
+   "paprika": 1,
+   "haricotsnoirs": 1,
+   "cumin": 1,
+   "mais": 1,
+   "tomatefraiche": 1,
+   "citronvert": 1,
+   "coriandre": 1,
+   "feta": 120,
+   "riz": 240
+  },
+  "prepMin": 10,
+  "prep": [
+   "Pèle {butternut} de butternut et coupe-la en cubes de 2 cm. Coupe {tomatefraiche} en petits dés."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 30,
+    "a": [
+     "Préchauffe à 210 °C. Mélange la butternut avec 2 c.s. d'huile, {paprika} de paprika et du sel, rôtis 30 min."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 5,
+    "wait": false,
+    "a": [
+     "Chauffe {haricotsnoirs} de haricots noirs égouttés 5 min avec 1 c.s. d'huile et {cumin} de cumin."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 3,
+    "passive": 0,
+    "a": [
+     "Salsa : mélange {mais} de maïs égoutté, la tomate, le zeste et le jus de {citronvert} et {coriandre} ciselée. Mets en pot."
+    ]
+   }
+  ],
+  "box": "butternut et haricots noirs, salsa à part",
+  "jj": "Cuis {riz} de riz. Réchauffe butternut et haricots, ajoute la salsa froide et {feta} de feta émiettée."
+ },
+ {
+  "id": "x3_celerirave_roti_cuisses_poulet",
+  "n": "Céleri-rave rôti entier, cuisses de poulet, pommes de terre et huile de coriandre",
+  "s": "Céleri-rave rôti et poulet",
+  "d": "Céleri-rave cuit entier en papillote jusqu'à devenir fondant, cuisses de poulet rôties et huile coriandre-citron.",
+  "o": "fr",
+  "p": "volaille",
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3
+  ],
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   620,
+   40,
+   40,
+   32
+  ],
+  "diff": 2,
+  "ing": {
+   "celerirave": 1000,
+   "cuisse": 4,
+   "pommedeterre": 600,
+   "huile": 5,
+   "cumin": 1,
+   "ail": 2,
+   "coriandre": 1,
+   "citron": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Brosse {celerirave} de céleri-rave sous l'eau et pique-le à la fourchette. Coupe {pommedeterre} de pommes de terre en quartiers."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 5,
+    "passive": 80,
+    "a": [
+     "Préchauffe à 190 °C. Frotte le céleri avec 1 c.s. d'huile, {cumin} de cumin et du sel, enveloppe-le de papier cuisson puis d'aluminium et enfourne 1 h 20."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 45,
+    "wait": false,
+    "a": [
+     "Au bout de 35 min, glisse dans le four une plaque avec {cuisse}, les pommes de terre, 2 gousses d'ail écrasées et 2 c.s. d'huile. Rôtis 45 min."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 3,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Huile de coriandre : hache finement {coriandre} et mélange avec le jus de {citron} et 2 c.s. d'huile. Mets en pot."
+    ]
+   }
+  ],
+  "box": "céleri en tranches épaisses, poulet et pommes de terre, huile à part",
+  "jj": "Réchauffe 15 min au four à 180 °C et nappe le céleri d'huile de coriandre."
+ },
+ {
+  "id": "x3_pdt_couches_harissa_poischiches",
+  "n": "Pommes de terre croustillantes en couches, harissa, ail confit et pois chiches",
+  "s": "Pommes de terre en couches harissa",
+  "d": "Fines tranches de pommes de terre serrées et dorées à la harissa, gousses d'ail confites, pois chiches rôtis et sauce yaourt.",
+  "o": null,
+  "p": "veg",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "comfort": true,
+  "m": [
+   525,
+   17,
+   66,
+   21
+  ],
+  "diff": 2,
+  "ing": {
+   "pommedeterre": 1000,
+   "poischiches": 2,
+   "harissa": 2,
+   "ail": 8,
+   "beurre": 30,
+   "huile": 3,
+   "herbes": 1,
+   "yaourt": 3,
+   "citron": 1
+  },
+  "prepMin": 15,
+  "prep": [
+   "Tranche {pommedeterre} de pommes de terre en rondelles de 3 mm, à la mandoline si tu en as une. Mélange-les avec {beurre} de beurre fondu, 2 c.s. d'huile, {harissa} de harissa et {herbes} d'herbes.",
+   "Égoutte {poischiches} de pois chiches et enrobe-les de 1 c.s. d'huile."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 8,
+    "passive": 50,
+    "a": [
+     "Range les tranches debout, bien serrées, dans un grand plat. Glisse {ail} d'ail en chemise entre les rangées. Enfourne 50 min à 200 °C.",
+     "À mi-cuisson, répartis les pois chiches sur les bords du plat."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 3,
+    "passive": 0,
+    "a": [
+     "Sauce : {yaourt} de yaourt, le jus de {citron}, sel. Presse 2 gousses d'ail confites dedans."
+    ]
+   }
+  ],
+  "box": "pommes de terre et pois chiches, sauce à part",
+  "jj": "Réchauffe 10 min au four à 200 °C pour retrouver le croustillant (ou 2 min au micro-ondes), sers avec la sauce froide."
+ },
+ {
+  "id": "x3_pdt_four_tonnato_oeufs",
+  "n": "Pommes de terre au four, œufs durs et sauce tonnato, haricots verts",
+  "s": "Pommes de terre tonnato",
+  "d": "Grosses pommes de terre rôties entières, œufs durs, sauce au thon et aux câpres, haricots verts.",
+  "o": "it",
+  "p": "poisson",
+  "fridge": 2,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   525,
+   36,
+   58,
+   16
+  ],
+  "diff": 2,
+  "ing": {
+   "pommedeterre": 1200,
+   "oeufs": 6,
+   "thon": 2,
+   "skyr": 150,
+   "capres": 20,
+   "citron": 1,
+   "haricotsverts": 400,
+   "huile": 2
+  },
+  "prepMin": 5,
+  "prep": [
+   "Lave {pommedeterre} de grosses pommes de terre et pique-les à la fourchette."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 50,
+    "a": [
+     "Enfourne les pommes de terre entières 50 min à 200 °C."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 10,
+    "wait": false,
+    "a": [
+     "Cuis {oeufs} 9 min, passe-les sous l'eau froide et écale-les."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 8,
+    "wait": false,
+    "a": [
+     "Cuis {haricotsverts} de haricots verts 8 min à l'eau salée, égoutte, assaisonne de 1 c.s. d'huile."
+    ]
+   },
+   {
+    "mode": "mixeur",
+    "active": 4,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Sauce tonnato : mixe {thon} de thon égoutté, {skyr} de skyr, {capres} de câpres, le jus de {citron} et 1 c.s. d'huile jusqu'à ce que ce soit lisse."
+    ]
+   }
+  ],
+  "box": "pommes de terre, œufs et haricots verts ; sauce à part",
+  "jj": "Réchauffe pommes de terre et haricots 3 min au micro-ondes. Ouvre les pommes de terre, garnis de quartiers d'œuf et nappe de sauce froide."
+ },
+ {
+  "id": "x3_pdt_farcies_harissa_lentilles",
+  "n": "Pommes de terre farcies harissa-lentilles, salade croquante au yaourt",
+  "s": "Pommes de terre farcies harissa",
+  "d": "Peaux de pommes de terre croustillantes à la harissa, garnies de lentilles et de feta, crudités au yaourt.",
+  "o": null,
+  "p": "veg",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "m": [
+   590,
+   25,
+   82,
+   15
+  ],
+  "diff": 2,
+  "ing": {
+   "pommedeterre": 1200,
+   "lentillesvertes": 200,
+   "feta": 120,
+   "oignon": 1,
+   "cumin": 1,
+   "harissa": 2,
+   "huile": 2,
+   "carotte": 2,
+   "concombre": 1,
+   "yaourt": 2
+  },
+  "prepMin": 8,
+  "prep": [
+   "Lave {pommedeterre} de grosses pommes de terre. Émince {oignon}. Râpe {carotte}."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 50,
+    "a": [
+     "Enfourne les pommes de terre entières 50 min à 200 °C."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 5,
+    "passive": 25,
+    "wait": false,
+    "a": [
+     "Cuis {lentillesvertes} de lentilles vertes 25 min à l'eau, égoutte. Fais revenir l'oignon dans 1 c.s. d'huile avec {cumin} de cumin, ajoute les lentilles."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 10,
+    "passive": 12,
+    "a": [
+     "Coupe les pommes de terre en deux et creuse-les en laissant 1 cm de chair. Écrase la chair avec les lentilles et {feta} de feta, regarnis les peaux.",
+     "Badigeonne les bords de {harissa} de harissa mêlée à 1 c.s. d'huile. Enfourne 12 min à 220 °C."
+    ]
+   }
+  ],
+  "box": "pommes de terre farcies ; carottes râpées à part",
+  "jj": "Réchauffe 10 min au four ou 3 min au micro-ondes. Râpe {concombre}, mélange-le aux carottes avec {yaourt} de yaourt et sers à côté."
+ },
+ {
+  "id": "x3_gratin_pdt_artichauts_poulet",
+  "n": "Gratin de pommes de terre et d'artichauts au poulet",
+  "s": "Gratin pommes de terre-artichauts",
+  "d": "Pommes de terre fondantes, cœurs d'artichauts et poulet sous une crème à l'ail gratinée.",
+  "o": "fr",
+  "p": "volaille",
+  "grp": "gratin",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "m": [
+   575,
+   44,
+   47,
+   22
+  ],
+  "diff": 2,
+  "ing": {
+   "pommedeterre": 900,
+   "coeursartichaut": 400,
+   "poulet": 500,
+   "creme": 250,
+   "ail": 1,
+   "emmental": 100,
+   "beurre": 15,
+   "herbes": 1,
+   "salade": 1
+  },
+  "prepMin": 15,
+  "prep": [
+   "Tranche finement {pommedeterre} de pommes de terre. Coupe {coeursartichaut} de cœurs d'artichauts en quartiers et {poulet} de poulet en dés. Râpe {ail} d'ail dans {creme} de crème."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 0,
+    "a": [
+     "Saisis le poulet 4 min dans une poêle bien chaude avec {herbes} d'herbes, sel et poivre."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 8,
+    "passive": 50,
+    "a": [
+     "Beurre un plat avec {beurre} de beurre. Alterne pommes de terre, artichauts et poulet, verse la crème à l'ail et couvre d'{emmental} d'emmental râpé.",
+     "Couvre d'aluminium et enfourne 35 min à 190 °C, puis découvre 15 min pour gratiner."
+    ]
+   }
+  ],
+  "box": "gratin en parts",
+  "jj": "Réchauffe 3 min au micro-ondes ou 15 min au four à 180 °C. Sers avec {salade}."
+ },
+ {
+  "id": "x3_aubergines_teriyaki_tofu_riz",
+  "n": "Aubergines laquées teriyaki, tofu doré et riz",
+  "s": "Aubergines teriyaki",
+  "d": "Demi-aubergines fondantes laquées soja-miel, cubes de tofu caramélisés, riz et sésame.",
+  "o": "jp",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "m": [
+   570,
+   21,
+   73,
+   20
+  ],
+  "diff": 2,
+  "ing": {
+   "aubergine": 3,
+   "tofu": 400,
+   "riz": 250,
+   "soja": 5,
+   "miel": 2,
+   "gingembre": 1,
+   "ail": 1,
+   "huile": 3,
+   "sesame": 1,
+   "cebette": 2
+  },
+  "prepMin": 10,
+  "prep": [
+   "Coupe {aubergine} en deux dans la longueur et quadrille la chair au couteau. Coupe {tofu} de tofu en cubes, sèche-les dans un torchon.",
+   "Sauce teriyaki : {soja} de sauce soja, {miel} de miel, {gingembre} râpé et {ail} d'ail râpée."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 28,
+    "a": [
+     "Badigeonne les aubergines de 2 c.s. d'huile, enfourne 20 min à 210 °C. Nappe-les de la moitié de la sauce et remets 8 min."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 12,
+    "wait": false,
+    "a": [
+     "Cuis {riz} de riz à l'eau salée."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Dore le tofu 7 min dans 1 c.s. d'huile, verse le reste de la sauce et laisse laquer 1 min."
+    ]
+   }
+  ],
+  "box": "aubergines et tofu, riz à part",
+  "jj": "Réchauffe 2 min au micro-ondes, parsème de {sesame} de sésame et de {cebette} émincées."
+ },
+ {
+  "id": "x3_salade_carottes_roties_poulet",
+  "n": "Salade de carottes rôties au miel, poulet, boulgour, roquette et noix",
+  "s": "Salade carottes rôties-poulet",
+  "d": "Carottes rôties au cumin, poulet doré, boulgour, roquette et noix, sauce citron-miel.",
+  "o": null,
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   610,
+   40,
+   62,
+   21
+  ],
+  "diff": 1,
+  "ing": {
+   "carotte": 8,
+   "cumin": 1,
+   "huile": 3,
+   "poulet": 500,
+   "boulgour": 240,
+   "citron": 1,
+   "miel": 1,
+   "noix": 50,
+   "roquette": 100
+  },
+  "prepMin": 10,
+  "prep": [
+   "Coupe {carotte} en bâtonnets et {poulet} de poulet en lamelles."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 25,
+    "a": [
+     "Mélange les carottes avec 2 c.s. d'huile et {cumin} de cumin, enfourne 25 min à 210 °C."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 12,
+    "wait": false,
+    "a": [
+     "Cuis {boulgour} de boulgour 12 min à l'eau salée, égoutte."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Dore le poulet 7 min dans 1 c.s. d'huile, sale et poivre."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 3,
+    "passive": 0,
+    "a": [
+     "Sauce : le jus de {citron}, {miel} de miel, sel. Concasse {noix} de noix."
+    ]
+   }
+  ],
+  "box": "boulgour, carottes et poulet ensemble ; noix et sauce à part",
+  "jj": "Se mange tiède ou froid : ajoute {roquette} de roquette, les noix et la sauce au dernier moment."
+ },
+ {
+  "id": "x3_tourte_aubergine_accordeon",
+  "n": "Tourte d'aubergines en accordéon, ricotta, tomate et mozzarella",
+  "s": "Tourte d'aubergines en accordéon",
+  "d": "Aubergines entaillées en éventail sur une pâte feuilletée, crème de ricotta, tomate et mozzarella fondante.",
+  "o": null,
+  "p": "veg",
+  "grp": "tarte",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "m": [
+   655,
+   28,
+   42,
+   40
+  ],
+  "diff": 3,
+  "ing": {
+   "aubergine": 3,
+   "huile": 2,
+   "patefeuilletee": 1,
+   "ricotta": 250,
+   "oeufs": 2,
+   "passata": 300,
+   "mozzarella": 250,
+   "origan": 1,
+   "salade": 1
+  },
+  "prepMin": 15,
+  "prep": [
+   "Coupe {aubergine} en deux dans la longueur. Pose-les face coupée en bas et entaille-les tous les 5 mm sans aller jusqu'au bout, en accordéon.",
+   "Mélange {ricotta} de ricotta avec {oeufs}, sel et poivre. Tranche {mozzarella} de mozzarella."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 20,
+    "a": [
+     "Badigeonne les aubergines de {huile} d'huile, précuis-les 20 min à 190 °C."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 8,
+    "passive": 30,
+    "a": [
+     "Étale {patefeuilletee} dans un moule. Garnis de ricotta, puis de {passata} de passata. Pose les aubergines, glisse la mozzarella dans les entailles, parsème d'{origan} d'origan. Enfourne 30 min à 190 °C."
+    ]
+   }
+  ],
+  "box": "parts de tourte",
+  "jj": "Réchauffe 10 min au four à 180 °C, sers avec {salade}."
+ },
+ {
+  "id": "x3_ragout_lentilles_aubergines",
+  "n": "Ragoût de lentilles vertes aux aubergines, yaourt citronné et pain grillé",
+  "s": "Ragoût lentilles-aubergines",
+  "d": "Lentilles mijotées au vin blanc avec aubergines et tomates cerises saisies, servies avec un yaourt au citron pimenté.",
+  "o": null,
+  "p": "veg",
+  "fridge": 4,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "m": [
+   580,
+   27,
+   68,
+   15
+  ],
+  "ing": {
+   "lentillesvertes": 280,
+   "aubergine": 2,
+   "tomatescerises": 250,
+   "oignon": 1,
+   "ail": 3,
+   "herbes": 1,
+   "vinblanc": 80,
+   "bouillon": 1,
+   "huile": 3,
+   "yaourt": 2,
+   "citron": 1,
+   "origan": 1,
+   "piment": 0.5,
+   "pain": 8
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {aubergine} en cubes de 2 cm. Émince {oignon}, hache {ail} d'ail. Rince {lentillesvertes} de lentilles."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 0,
+    "a": [
+     "Dans une sauteuse, fais fondre l'oignon et l'ail 8 min dans 1 c.s. d'huile avec {herbes} d'herbes. Réserve-les dans un bol."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 0,
+    "a": [
+     "Ajoute 2 c.s. d'huile dans la sauteuse et fais dorer les aubergines et {tomatescerises} de tomates cerises 10 min à feu vif."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 35,
+    "a": [
+     "Remets l'oignon, ajoute les lentilles, {vinblanc} de vin blanc, {bouillon} émietté et 1 l d'eau. Couvre et mijote 35 min, jusqu'à ce que les lentilles soient tendres. Sale en fin de cuisson."
+    ]
+   }
+  ],
+  "box": "ragoût en boîtes, sauce yaourt à part",
+  "jj": "Réchauffe le ragoût avec un fond d'eau. Mélange {yaourt} de yaourt avec le zeste et le jus de {citron}, {origan} d'origan et {piment} de piment. Sers avec une cuillerée de sauce et {pain} grillées."
+ },
+ {
+  "id": "x3_boulgour_aubergines_oeufs",
+  "n": "Boulgour aux aubergines rôties et tomates, œufs durs et yaourt citronné",
+  "s": "Boulgour aubergines-œufs",
+  "d": "Aubergines rôties au cumin mêlées au boulgour et aux tomates fraîches, œufs durs et sauce yaourt à l'ail et au citron.",
+  "o": "tr",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "m": [
+   540,
+   24,
+   54,
+   22
+  ],
+  "ing": {
+   "boulgour": 240,
+   "aubergine": 2,
+   "tomatefraiche": 4,
+   "oeufs": 8,
+   "yaourt": 3,
+   "citron": 1,
+   "huile": 3,
+   "cumin": 1,
+   "persil": 1,
+   "ail": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {aubergine} en cubes et {tomatefraiche} en dés. Hache {persil} de persil."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 25,
+    "a": [
+     "Mélange les aubergines avec 2 c.s. d'huile, {cumin} de cumin et du sel. Enfourne 25 min à 210 °C en remuant à mi-cuisson."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 10,
+    "wait": false,
+    "a": [
+     "Cuis {oeufs} 10 min dans l'eau bouillante, refroidis-les sous l'eau froide et écale-les."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 10,
+    "wait": false,
+    "a": [
+     "Cuis {boulgour} de boulgour 10 min dans 2 fois son volume d'eau salée, égoutte."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 3,
+    "passive": 0,
+    "a": [
+     "Mélange boulgour, aubergines, tomates, persil et 1 c.s. d'huile. Rectifie le sel."
+    ]
+   }
+  ],
+  "box": "boulgour aux légumes, œufs entiers, yaourt à part",
+  "jj": "Mélange {yaourt} de yaourt avec le zeste et le jus de {citron} et {ail} d'ail râpée. Sers le boulgour tiède ou froid, les œufs coupés en deux et la sauce."
+ },
+ {
+  "id": "x3_boulgour_champignons_lentilles_feta",
+  "n": "Boulgour aux champignons, lentilles vertes et feta",
+  "s": "Boulgour champignons-feta",
+  "d": "Champignons poêlés au cumin, boulgour et lentilles, citron, persil et feta émiettée.",
+  "o": null,
+  "p": "veg",
+  "fridge": 4,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   540,
+   25,
+   62,
+   19
+  ],
+  "ing": {
+   "boulgour": 200,
+   "lentillesvertes": 150,
+   "champignons": 500,
+   "oignon": 2,
+   "feta": 150,
+   "persil": 1,
+   "huile": 3,
+   "cumin": 1,
+   "citron": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Émince {champignons} de champignons et {oignon}. Hache {persil} de persil. Rince {lentillesvertes} de lentilles."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 25,
+    "a": [
+     "Cuis les lentilles 25 min dans un grand volume d'eau non salée. Sale en fin de cuisson et égoutte."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 10,
+    "wait": false,
+    "a": [
+     "Cuis {boulgour} de boulgour 10 min dans 2 fois son volume d'eau salée."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 12,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Fais revenir oignons et champignons dans 2 c.s. d'huile avec {cumin} de cumin, 10 min à feu vif, jusqu'à ce que leur eau soit évaporée."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 3,
+    "passive": 0,
+    "a": [
+     "Mélange lentilles, boulgour et champignons. Arrose du jus de {citron} et de 1 c.s. d'huile, ajoute le persil."
+    ]
+   }
+  ],
+  "box": "boulgour aux lentilles, feta à part",
+  "jj": "Réchauffe 2 min au micro-ondes et émiette {feta} de feta par-dessus."
+ },
+ {
+  "id": "x3_gnocchis_romaine",
+  "n": "Gnocchis à la romaine gratinés, sauce tomate et épinards",
+  "s": "Gnocchis à la romaine",
+  "d": "Palets de semoule au lait et au parmesan, gratinés sur une sauce tomate à l'origan.",
+  "o": "it",
+  "p": "veg",
+  "grp": "gratin",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 3,
+  "m": [
+   550,
+   27,
+   54,
+   23
+  ],
+  "ing": {
+   "semoule": 200,
+   "lait": 750,
+   "beurre": 40,
+   "oeufs": 2,
+   "parmesan": 80,
+   "passata": 500,
+   "ail": 1,
+   "origan": 1,
+   "huile": 1,
+   "epinards": 400
+  },
+  "prepMin": 3,
+  "prep": [
+   "Hache {ail} d'ail. Huile une plaque et beurre un plat à gratin."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 0,
+    "a": [
+     "Porte {lait} de lait à frémissement avec la moitié du beurre ({beurre} au total) et du sel. Verse {semoule} de semoule en pluie en fouettant, cuis 5 min en remuant jusqu'à ce que ce soit très épais."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 4,
+    "passive": 20,
+    "a": [
+     "Hors du feu, ajoute {oeufs} battus et la moitié du parmesan ({parmesan} au total). Étale sur 1,5 cm d'épaisseur sur la plaque et laisse prendre 20 min."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 15,
+    "wait": false,
+    "a": [
+     "Mijote {passata} de passata avec l'ail, {origan} d'origan et {huile} d'huile, 15 min."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 5,
+    "passive": 20,
+    "a": [
+     "Verse la sauce dans le plat. Découpe des disques de semoule avec un verre et range-les en écailles dessus. Parsème du reste de beurre en parcelles et du reste de parmesan. Enfourne 20 min à 210 °C, jusqu'à ce que le dessus dore."
+    ]
+   }
+  ],
+  "box": "gratin dans son plat ou en parts",
+  "jj": "Réchauffe 15 min au four à 180 °C. Fais tomber {epinards} d'épinards 3 min à la poêle avec un peu de sel et sers à côté."
+ },
+ {
+  "id": "x3_risotto_safran_poulet",
+  "n": "Risotto au safran, poulet et petits pois",
+  "s": "Risotto safran-poulet",
+  "d": "Risotto doré au safran, dés de poulet et petits pois, fini au beurre et au parmesan.",
+  "o": "it",
+  "p": "volaille",
+  "grp": "risotto",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 2,
+  "m": [
+   570,
+   36,
+   66,
+   16
+  ],
+  "ing": {
+   "rizrond": 300,
+   "poulet": 400,
+   "petitspois": 250,
+   "echalote": 2,
+   "safran": 1,
+   "bouillon": 2,
+   "parmesan": 50,
+   "beurre": 20,
+   "huile": 2
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {poulet} de poulet en dés. Cisèle {echalote}. Prépare 1,1 l de bouillon chaud avec {bouillon} et délaye {safran} de safran dedans."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 0,
+    "a": [
+     "Dore le poulet 5 min dans 1 c.s. d'huile. Réserve."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 22,
+    "passive": 0,
+    "a": [
+     "Dans la même cocotte, 1 c.s. d'huile, fais fondre les échalotes 3 min. Ajoute {rizrond} de riz et nacre-le 2 min. Verse le bouillon safrané louche par louche pendant 18 min en remuant.",
+     "Ajoute {petitspois} de petits pois et le poulet 4 min avant la fin. Hors du feu, incorpore {beurre} de beurre et {parmesan} de parmesan, couvre 2 min."
+    ]
+   }
+  ],
+  "box": "risotto en parts",
+  "jj": "Réchauffe à la poêle avec un fond de bouillon ou d'eau pour le rendre de nouveau crémeux."
+ },
+ {
+  "id": "x3_orzo_crevettes_feta",
+  "n": "Orzo aux crevettes, tomates cerises, épinards et feta citronnée",
+  "s": "Orzo crevettes-feta",
+  "d": "Petites pâtes cuites comme un risotto avec les tomates, crevettes et épinards, feta marinée au citron et à l'origan.",
+  "o": "gr",
+  "p": "poisson",
+  "pasta": true,
+  "fridge": 2,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "m": [
+   530,
+   34,
+   58,
+   16
+  ],
+  "ing": {
+   "vermicelles": 300,
+   "crevettes": 400,
+   "tomatescerises": 300,
+   "epinards": 150,
+   "feta": 150,
+   "bouillon": 1,
+   "huile": 2,
+   "citron": 1,
+   "ail": 2,
+   "origan": 1
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {tomatescerises} de tomates cerises en deux, hache {ail} d'ail. Prépare 600 ml de bouillon chaud avec {bouillon}.",
+   "Émiette {feta} de feta et arrose-la du zeste et du jus de {citron} et de {origan} d'origan."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 15,
+    "passive": 0,
+    "a": [
+     "Fais revenir l'ail et les tomates 5 min dans {huile} d'huile. Ajoute {vermicelles} d'orzo, puis le bouillon. Cuis 10 min en remuant, ajoute un peu d'eau si besoin.",
+     "Ajoute {crevettes} de crevettes et {epinards} d'épinards, cuis 4 min jusqu'à ce que les crevettes soient roses."
+    ]
+   }
+  ],
+  "box": "orzo et crevettes, feta citronnée à part",
+  "jj": "Réchauffe 2 min au micro-ondes avec un trait d'eau, parsème de feta citronnée."
+ },
+ {
+  "id": "x3_boulettes_agneau_feta",
+  "n": "Boulettes d'agneau à la feta, pommes de terre rôties à l'origan et tzatziki",
+  "s": "Boulettes agneau-feta",
+  "d": "Boulettes d'agneau au cumin et à la feta cuites sur la plaque des pommes de terre, sauce yaourt-concombre.",
+  "o": "gr",
+  "p": "boeuf",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 2,
+  "m": [
+   650,
+   32,
+   45,
+   36
+  ],
+  "ing": {
+   "agneau": 450,
+   "feta": 100,
+   "oignon": 1,
+   "oeufs": 1,
+   "chapelure": 40,
+   "cumin": 1,
+   "pommedeterre": 800,
+   "origan": 2,
+   "huile": 2,
+   "yaourt": 2,
+   "concombre": 1,
+   "ail": 1,
+   "citron": 1
+  },
+  "prepMin": 15,
+  "prep": [
+   "Mixe {agneau} d'agneau (ou demande-le haché au boucher). Mélange-le avec {feta} de feta émiettée, {oignon} râpé, {oeufs}, {chapelure} de chapelure, {cumin} de cumin, sel et poivre. Forme 16 boulettes.",
+   "Coupe {pommedeterre} de pommes de terre en quartiers."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 40,
+    "a": [
+     "Mélange les pommes de terre avec {huile} d'huile, {origan} d'origan et du sel sur une plaque. Enfourne 20 min à 210 °C.",
+     "Ajoute les boulettes sur la plaque et enfourne 20 min de plus en les retournant à mi-cuisson."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 5,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Râpe {concombre} et presse-le. Mélange avec {yaourt} de yaourt, {ail} d'ail râpée et le jus de {citron}."
+    ]
+   }
+  ],
+  "box": "boulettes et pommes de terre, tzatziki à part",
+  "jj": "Réchauffe 10 min au four à 180 °C ou 3 min au micro-ondes, sers avec le tzatziki bien froid."
+ },
+ {
+  "id": "x3_hachis_boeuf_haricots_blancs",
+  "n": "Hachis de bœuf épicé, purée de haricots blancs et pommes de terre",
+  "s": "Hachis épicé, purée de haricots",
+  "d": "Bœuf haché au paprika et au cumin sous une purée moitié haricots blancs, moitié pommes de terre.",
+  "o": null,
+  "p": "boeuf",
+  "grp": "parmentier",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 2,
+  "m": [
+   500,
+   40,
+   47,
+   13
+  ],
+  "ing": {
+   "boeuf": 500,
+   "oignon": 1,
+   "carotte": 2,
+   "ail": 2,
+   "tomates": 1,
+   "paprika": 2,
+   "cumin": 1,
+   "haricotsblancs": 2,
+   "pommedeterre": 500,
+   "lait": 150,
+   "huile": 1,
+   "parmesan": 30
+  },
+  "prepMin": 10,
+  "prep": [
+   "Émince {oignon}, râpe {carotte}, hache {ail} d'ail. Épluche {pommedeterre} de pommes de terre et coupe-les en morceaux. Rince et égoutte {haricotsblancs} de haricots blancs."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 20,
+    "a": [
+     "Cuis les pommes de terre 20 min à l'eau salée. Ajoute les haricots les 3 dernières minutes."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 10,
+    "wait": false,
+    "a": [
+     "Fais revenir oignon, carottes et ail 3 min dans {huile} d'huile. Ajoute {boeuf} de bœuf haché, {paprika} de paprika et {cumin} de cumin, dore 5 min. Verse {tomates} de tomates concassées et mijote 10 min."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 4,
+    "passive": 0,
+    "a": [
+     "Égoutte pommes de terre et haricots, écrase-les avec {lait} de lait chaud, sel et poivre."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 20,
+    "a": [
+     "Étale la viande dans un plat, couvre de purée, parsème de {parmesan} de parmesan. Enfourne 20 min à 200 °C."
+    ]
+   }
+  ],
+  "box": "hachis dans son plat ou en parts",
+  "jj": "Réchauffe 15 min au four à 180 °C ou 3 min au micro-ondes."
+ },
+ {
+  "id": "x3_poulet_farce_pain_raisins",
+  "n": "Poulet rôti et sa farce au pain, cumin et raisins secs, haricots verts",
+  "s": "Poulet rôti et sa farce",
+  "d": "Cuisses rôties, farce dorée au pain, à l'oignon fondu, aux raisins secs et au cumin, haricots verts.",
+  "o": "gb",
+  "p": "volaille",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 2,
+  "m": [
+   640,
+   42,
+   55,
+   27
+  ],
+  "ing": {
+   "cuisse": 4,
+   "baguette": 1,
+   "raisinssecs": 60,
+   "oignon": 1,
+   "cumin": 1,
+   "beurre": 30,
+   "bouillon": 1,
+   "oeufs": 1,
+   "persil": 1,
+   "haricotsverts": 500,
+   "huile": 1
+  },
+  "prepMin": 10,
+  "prep": [
+   "Coupe {baguette} rassise en petits cubes. Émince {oignon}, hache {persil} de persil. Équeute {haricotsverts} de haricots verts."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 45,
+    "a": [
+     "Frotte {cuisse} avec {huile} d'huile, sel et poivre. Enfourne 45 min à 200 °C."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Fais fondre l'oignon 5 min dans {beurre} de beurre avec {cumin} de cumin. Mélange avec le pain, {raisinssecs} de raisins secs, le persil, {oeufs} battu et 150 ml de bouillon chaud préparé avec {bouillon}."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 2,
+    "passive": 30,
+    "wait": false,
+    "a": [
+     "Tasse la farce dans un petit plat beurré et enfourne-la à côté du poulet pour les 30 dernières minutes, jusqu'à ce qu'elle dore."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 8,
+    "wait": false,
+    "a": [
+     "Cuis les haricots verts 8 min à l'eau bouillante salée, égoutte."
+    ]
+   }
+  ],
+  "box": "poulet, farce et haricots ensemble",
+  "jj": "Réchauffe 12 min au four à 180 °C pour garder la farce croustillante, ou 3 min au micro-ondes."
+ },
+ {
+  "id": "x3_boulettes_boeuf_citron_celeri",
+  "n": "Boulettes de bœuf au citron, céleri-rave et pommes de terre mijotés",
+  "s": "Boulettes bœuf-citron, céleri",
+  "d": "Boulettes au zeste de citron mijotées dans un bouillon avec céleri-rave et pommes de terre, finies au jus de citron et au persil.",
+  "o": null,
+  "p": "boeuf",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 2,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3
+  ],
+  "m": [
+   490,
+   34,
+   48,
+   15
+  ],
+  "ing": {
+   "boeuf": 500,
+   "oeufs": 1,
+   "chapelure": 40,
+   "citron": 2,
+   "persil": 1,
+   "celerirave": 500,
+   "pommedeterre": 700,
+   "oignon": 1,
+   "ail": 1,
+   "bouillon": 1,
+   "huile": 2
+  },
+  "prepMin": 15,
+  "prep": [
+   "Mélange {boeuf} de bœuf haché, {oeufs}, {chapelure} de chapelure, le zeste de {citron}, la moitié de {persil} de persil haché, sel et poivre. Forme 16 boulettes.",
+   "Épluche {celerirave} de céleri-rave et {pommedeterre} de pommes de terre, coupe-les en cubes de 2 cm. Émince {oignon}, hache {ail} d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 0,
+    "a": [
+     "Dore les boulettes 5 min dans {huile} d'huile dans une cocotte. Réserve."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 25,
+    "a": [
+     "Fais revenir oignon et ail 2 min, ajoute céleri, pommes de terre, {bouillon} émietté et 400 ml d'eau. Remets les boulettes, couvre et mijote 25 min.",
+     "Hors du feu, arrose du jus des citrons et ajoute le reste du persil."
+    ]
+   }
+  ],
+  "box": "boulettes, légumes et bouillon ensemble",
+  "jj": "Réchauffe 3 min au micro-ondes ou à couvert dans une casserole."
+ },
+ {
+  "id": "x3_boulettes_ricotta_origan",
+  "n": "Boulettes de ricotta à l'origan au four, sauce tomate et pâtes",
+  "s": "Boulettes de ricotta",
+  "d": "Boulettes moelleuses ricotta-parmesan cuites au four dans la sauce tomate, servies sur des pâtes.",
+  "o": "it",
+  "p": "veg",
+  "pasta": true,
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 2,
+  "m": [
+   620,
+   29,
+   66,
+   24
+  ],
+  "ing": {
+   "ricotta": 400,
+   "oeufs": 2,
+   "farine": 90,
+   "parmesan": 50,
+   "origan": 2,
+   "passata": 600,
+   "ail": 2,
+   "huile": 2,
+   "patescompletes": 240,
+   "basilic": 1
+  },
+  "prepMin": 12,
+  "prep": [
+   "Égoutte {ricotta} de ricotta. Mélange-la avec {oeufs}, {farine} de farine, {parmesan} de parmesan, {origan} d'origan, sel et poivre. Forme 16 boulettes avec les mains farinées.",
+   "Hache {ail} d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 25,
+    "a": [
+     "Verse {passata} de passata dans un plat avec l'ail, {huile} d'huile et du sel. Dépose les boulettes dessus. Enfourne 25 min à 190 °C, jusqu'à ce qu'elles soient prises et dorées."
+    ]
+   }
+  ],
+  "box": "boulettes et sauce, pâtes à part",
+  "jj": "Cuis {patescompletes} de pâtes. Réchauffe boulettes et sauce 3 min au micro-ondes et sers sur les pâtes avec le basilic ({basilic})."
+ },
+ {
+  "id": "x3_poulet_marbella",
+  "n": "Poulet Marbella aux pruneaux, olives et câpres, riz",
+  "s": "Poulet Marbella",
+  "d": "Cuisses marinées au vinaigre, miel, ail et origan, rôties avec pruneaux, olives et câpres.",
+  "o": "us",
+  "p": "volaille",
+  "fridge": 4,
+  "freeze": true,
+  "oven": true,
+  "diff": 2,
+  "m": [
+   690,
+   40,
+   75,
+   25
+  ],
+  "ing": {
+   "cuisse": 4,
+   "olives": 100,
+   "pruneaux": 120,
+   "capres": 30,
+   "ail": 4,
+   "vinaigre": 3,
+   "miel": 2,
+   "huile": 1,
+   "origan": 2,
+   "riz": 200,
+   "haricotsverts": 400
+  },
+  "prepMin": 8,
+  "prep": [
+   "Écrase {ail} d'ail. Mélange {vinaigre} de vinaigre, {miel} de miel, {huile} d'huile, {origan} d'origan, sel et poivre. Enrobe {cuisse} de ce mélange avec {pruneaux} de pruneaux, {olives} d'olives, {capres} de câpres et l'ail. Laisse mariner le temps de préchauffer le four."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 50,
+    "a": [
+     "Étale le tout dans un plat, peau vers le haut. Enfourne 50 min à 190 °C en arrosant à mi-cuisson."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 8,
+    "wait": false,
+    "a": [
+     "Cuis {haricotsverts} de haricots verts 8 min à l'eau bouillante salée."
+    ]
+   }
+  ],
+  "box": "poulet et sauce avec les haricots, riz à part",
+  "jj": "Cuis {riz} de riz. Réchauffe le poulet et les haricots 3 min au micro-ondes."
+ },
+ {
+  "id": "x3_porc_gingembre_aubergines",
+  "n": "Porc sauté au gingembre, aubergines et cébettes, riz",
+  "s": "Porc gingembre-aubergines",
+  "d": "Lanières d'échine dorées, aubergines fondantes au gingembre, sauce soja-miel et vert de cébette.",
+  "o": "cn",
+  "p": "porc",
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 2,
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "m": [
+   590,
+   28,
+   56,
+   26
+  ],
+  "ing": {
+   "echine": 500,
+   "aubergine": 2,
+   "cebette": 4,
+   "gingembre": 1,
+   "ail": 2,
+   "soja": 4,
+   "miel": 1,
+   "huile": 2,
+   "riz": 240
+  },
+  "prepMin": 10,
+  "prep": [
+   "Coupe {echine} d'échine en fines lanières et {aubergine} en petits cubes. Émince {cebette} en séparant le blanc du vert. Râpe {gingembre}, hache {ail} d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 18,
+    "passive": 10,
+    "a": [
+     "Dore le porc 6 min à feu vif dans 1 c.s. d'huile, en 2 fois. Réserve.",
+     "Ajoute 1 c.s. d'huile, les aubergines, le blanc des cébettes, le gingembre et l'ail. Verse 80 ml d'eau, couvre et cuis 10 min.",
+     "Remets le porc, ajoute {soja} de sauce soja et {miel} de miel, cuis 4 min à découvert. Parsème du vert des cébettes."
+    ]
+   }
+  ],
+  "box": "porc et aubergines, riz à part",
+  "jj": "Cuis {riz} de riz. Réchauffe le porc 2 min à la poêle ou au micro-ondes."
+ },
+ {
+  "id": "x3_saucisses_pommes_roties",
+  "n": "Saucisses fumées rôties aux pommes, oignons rouges et pommes de terre",
+  "s": "Saucisses aux pommes rôties",
+  "d": "Une seule plaque : saucisses, pommes et pommes de terre laquées moutarde-miel.",
+  "o": "gb",
+  "p": "porc",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   710,
+   21,
+   56,
+   41
+  ],
+  "ing": {
+   "saucisse": 4,
+   "pomme": 3,
+   "oignon": 2,
+   "pommedeterre": 800,
+   "moutarde": 2,
+   "miel": 1,
+   "huile": 2,
+   "herbes": 1,
+   "salade": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {pommedeterre} de pommes de terre, {pomme} et {oignon} en quartiers. Pique {saucisse} avec une fourchette."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 40,
+    "a": [
+     "Sur une plaque, mélange pommes de terre et oignons avec {huile} d'huile, {herbes} d'herbes et du sel. Enfourne 15 min à 200 °C.",
+     "Ajoute saucisses et pommes, nappe le tout de {moutarde} de moutarde mélangée à {miel} de miel et 3 c.s. d'eau. Enfourne 25 min de plus en retournant à mi-cuisson."
+    ]
+   }
+  ],
+  "box": "plaque complète en boîtes",
+  "jj": "Réchauffe 10 min au four à 180 °C ou 3 min au micro-ondes. Sers avec {salade}."
+ },
+ {
+  "id": "x3_poulet_pesto_feuillete",
+  "n": "Poulet au pesto et à la mozzarella en croûte feuilletée, haricots verts",
+  "s": "Poulet pesto en croûte",
+  "d": "Filets de poulet saisis, pesto et mozzarella enfermés dans la pâte feuilletée, haricots verts et tomates rôties.",
+  "o": "gb",
+  "p": "volaille",
+  "grp": "tarte",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 2,
+  "m": [
+   630,
+   42,
+   30,
+   35
+  ],
+  "ing": {
+   "poulet": 520,
+   "patefeuilletee": 1,
+   "pesto": 0.5,
+   "mozzarella": 125,
+   "oeufs": 1,
+   "huile": 1,
+   "haricotsverts": 500,
+   "tomatescerises": 250
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {poulet} de poulet en 4 filets. Équeute {haricotsverts} de haricots verts. Égoutte {mozzarella} de mozzarella et tranche-la."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 10,
+    "a": [
+     "Saisis les filets 3 min par face dans {huile} d'huile, laisse tiédir 10 min."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 8,
+    "passive": 25,
+    "a": [
+     "Coupe {patefeuilletee} en 4 rectangles. Sur chacun : un filet, une cuillerée de pesto ({pesto} au total) et la mozzarella. Replie, soude les bords et dore à l'œuf battu ({oeufs}).",
+     "Enfourne 25 min à 200 °C. Ajoute {tomatescerises} de tomates cerises sur une autre plaque pour les 10 dernières minutes."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 8,
+    "wait": false,
+    "a": [
+     "Cuis les haricots verts 8 min à l'eau bouillante salée."
+    ]
+   }
+  ],
+  "box": "croûtes à part, haricots et tomates ensemble",
+  "jj": "Réchauffe les croûtes 12 min au four à 180 °C pour garder la pâte croustillante, les légumes 2 min au micro-ondes."
+ },
+ {
+  "id": "x3_poulet_harissa_citron_semoule",
+  "n": "Cuisses de poulet rôties à la harissa et au citron, carottes et semoule",
+  "s": "Poulet rôti harissa",
+  "d": "Marinade harissa-cumin-citron, oignons et carottes rôtis dans le même plat, yaourt frais pour adoucir.",
+  "o": "tn",
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   690,
+   44,
+   56,
+   28
+  ],
+  "ing": {
+   "cuisse": 4,
+   "harissa": 2,
+   "citron": 2,
+   "oignon": 2,
+   "carotte": 4,
+   "cumin": 1,
+   "huile": 2,
+   "semoule": 240,
+   "yaourt": 2,
+   "persil": 1
+  },
+  "prepMin": 10,
+  "prep": [
+   "Mélange {harissa} de harissa, {huile} d'huile, {cumin} de cumin et le jus d'un citron ({citron} au total). Enrobe {cuisse} de cette marinade.",
+   "Coupe {oignon} en quartiers, {carotte} en bâtons et l'autre citron en quartiers."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 45,
+    "a": [
+     "Étale poulet, oignons, carottes et quartiers de citron dans un plat. Enfourne 45 min à 200 °C en retournant le poulet à mi-cuisson."
+    ]
+   }
+  ],
+  "box": "poulet et légumes, semoule à part",
+  "jj": "Verse le même volume d'eau bouillante salée sur {semoule} de semoule, couvre 5 min, égrène. Réchauffe le poulet 3 min au micro-ondes et sers avec {yaourt} de yaourt et {persil} de persil haché."
+ },
+ {
+  "id": "x3_poulet_curcuma_riz_four",
+  "n": "Poulet au curcuma et riz cuits au four, chou-fleur et yaourt",
+  "s": "Poulet-riz au curcuma",
+  "d": "Tout cuit dans la même cocotte : poulet, riz parfumé au curcuma, au gingembre et au cumin, bouquets de chou-fleur.",
+  "o": "in",
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   530,
+   43,
+   58,
+   11
+  ],
+  "ing": {
+   "poulet": 600,
+   "riz": 260,
+   "oignon": 1,
+   "curcuma": 1,
+   "cumin": 1,
+   "gingembre": 1,
+   "ail": 2,
+   "bouillon": 1,
+   "choufleur": 500,
+   "huile": 2,
+   "yaourt": 2,
+   "coriandre": 1
+  },
+  "prepMin": 10,
+  "prep": [
+   "Coupe {poulet} de poulet en gros morceaux. Émince {oignon}, râpe {gingembre}, hache {ail} d'ail. Détaille {choufleur} de chou-fleur en petits bouquets. Prépare 650 ml de bouillon chaud avec {bouillon}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 0,
+    "a": [
+     "Dans une cocotte allant au four, fais revenir oignon et poulet 6 min dans {huile} d'huile. Ajoute gingembre, ail, {curcuma} de curcuma et {cumin} de cumin, mélange 1 min."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 35,
+    "a": [
+     "Ajoute {riz} de riz rincé, le chou-fleur et le bouillon. Porte à frémissement, couvre et enfourne 30 min à 190 °C. Laisse reposer 5 min à couvert."
+    ]
+   }
+  ],
+  "box": "riz au poulet en boîtes, yaourt à part",
+  "jj": "Réchauffe 3 min au micro-ondes avec un trait d'eau. Sers avec {yaourt} de yaourt et {coriandre} de coriandre ciselée."
+ },
+ {
+  "id": "x3_riz_four_olives_pois_chiches",
+  "n": "Riz au four aux olives et pois chiches, feta, menthe et grenade",
+  "s": "Riz au four olives-grenade",
+  "d": "Riz cuit au four avec pois chiches et olives, épinards, citron, puis feta, menthe et grains de grenade au service.",
+  "o": "lb",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1
+  ],
+  "m": [
+   600,
+   21,
+   75,
+   21
+  ],
+  "ing": {
+   "riz": 260,
+   "poischiches": 2,
+   "olives": 80,
+   "oignon": 1,
+   "bouillon": 1,
+   "huile": 2,
+   "cumin": 1,
+   "epinards": 200,
+   "citron": 1,
+   "feta": 150,
+   "menthe": 1,
+   "grenade": 1
+  },
+  "prepMin": 5,
+  "prep": [
+   "Émince {oignon}. Rince et égoutte {poischiches} de pois chiches. Prépare 550 ml de bouillon chaud avec {bouillon}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 5,
+    "passive": 0,
+    "a": [
+     "Dans une cocotte allant au four, fais fondre l'oignon 4 min dans {huile} d'huile avec {cumin} de cumin. Ajoute {riz} de riz rincé, les pois chiches et {olives} d'olives, mélange 1 min."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 35,
+    "a": [
+     "Verse le bouillon, couvre hermétiquement et enfourne 25 min à 190 °C. Laisse reposer 10 min à couvert.",
+     "Ajoute {epinards} d'épinards hachés et le jus de {citron}, égrène : les épinards tombent dans la chaleur du riz."
+    ]
+   }
+  ],
+  "box": "riz en boîtes, feta, menthe et grenade à part",
+  "jj": "Réchauffe 2 min au micro-ondes. Ajoute {feta} de feta émiettée, les grains de {grenade} et {menthe} de menthe ciselée."
+ },
+ {
+  "id": "x3_riz_four_tomates_cabillaud",
+  "n": "Riz au four aux tomates cerises confites et à l'ail, cabillaud rôti",
+  "s": "Riz au four tomates-cabillaud",
+  "d": "Riz au paprika cuit au four avec tomates cerises, poivron et gousses d'ail entières, pavés de cabillaud posés dessus en fin de cuisson.",
+  "o": "es",
+  "p": "poisson",
+  "fridge": 2,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "m": [
+   470,
+   30,
+   66,
+   10
+  ],
+  "ing": {
+   "riz": 280,
+   "tomatescerises": 400,
+   "poivron": 1,
+   "ail": 6,
+   "paprika": 1,
+   "bouillon": 1,
+   "huile": 3,
+   "cabillaud": 500,
+   "citron": 1,
+   "persil": 1
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {poivron} en lanières. Pèle {ail} d'ail. Prépare 550 ml de bouillon chaud avec {bouillon}. Coupe {cabillaud} de cabillaud en 4 pavés."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 30,
+    "a": [
+     "Dans un plat, mélange {riz} de riz rincé, {tomatescerises} de tomates cerises, le poivron, l'ail, {paprika} de paprika et 2 c.s. d'huile. Verse le bouillon, couvre de papier aluminium et enfourne 30 min à 190 °C."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 2,
+    "passive": 12,
+    "a": [
+     "Pose les pavés sur le riz, arrose de 1 c.s. d'huile et du jus de {citron}, sale. Remets 12 min sans couvrir."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 1,
+    "passive": 0,
+    "a": [
+     "Écrase légèrement les tomates et l'ail dans le riz, parsème de {persil} de persil haché."
+    ]
+   }
+  ],
+  "box": "riz et poisson ensemble",
+  "jj": "Réchauffe 2 min au micro-ondes, couvert, avec un trait d'eau."
+ },
+ {
+  "id": "x3_gnocchis_maison_ragout_boeuf",
+  "n": "Gnocchis maison au parmesan, ragoût de bœuf à la tomate",
+  "s": "Gnocchis maison, ragoût",
+  "d": "Gnocchis de pommes de terre faits main, pochés puis dorés à la poêle, avec un ragoût de bœuf mijoté.",
+  "o": "it",
+  "p": "boeuf",
+  "grp": "bolo",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 3,
+  "m": [
+   650,
+   37,
+   78,
+   17
+  ],
+  "ing": {
+   "pommedeterre": 800,
+   "farine": 180,
+   "oeufs": 1,
+   "parmesan": 50,
+   "boeuf": 400,
+   "oignon": 1,
+   "carotte": 1,
+   "ail": 2,
+   "tomates": 2,
+   "origan": 1,
+   "huile": 1,
+   "beurre": 20
+  },
+  "prepMin": 5,
+  "prep": [
+   "Émince {oignon}, râpe {carotte}, hache {ail} d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 25,
+    "a": [
+     "Cuis {pommedeterre} de pommes de terre farineuses entières, avec la peau, 25 min dans l'eau salée."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 30,
+    "wait": false,
+    "a": [
+     "Fais revenir oignon, carotte et ail 3 min dans {huile} d'huile. Ajoute {boeuf} de bœuf haché, dore 5 min. Verse {tomates} de tomates concassées et {origan} d'origan, mijote 30 min à couvert."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 20,
+    "passive": 0,
+    "a": [
+     "Épluche les pommes de terre encore chaudes, écrase-les finement et laisse tiédir. Ajoute {oeufs}, {farine} de farine, la moitié de {parmesan} de parmesan et du sel. Pétris juste assez pour lier.",
+     "Roule en boudins de 2 cm et coupe des tronçons de 2 cm."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 0,
+    "a": [
+     "Plonge les gnocchis par fournées dans l'eau bouillante salée et retire-les à l'écumoire dès qu'ils remontent. Mélange-les avec {beurre} de beurre fondu pour qu'ils ne collent pas."
+    ]
+   }
+  ],
+  "box": "gnocchis à part, ragoût à part",
+  "jj": "Fais dorer les gnocchis 5 min à la poêle, réchauffe le ragoût et sers avec le reste du parmesan."
+ },
+ {
+  "id": "x3_truite_tomates_orange",
+  "n": "Truite rôtie aux tomates cerises et à l'orange, pommes de terre",
+  "s": "Truite tomates-orange",
+  "o": null,
+  "p": "poisson",
+  "fridge": 2,
+  "freeze": false,
+  "oven": true,
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "m": [
+   520,
+   36,
+   52,
+   18
+  ],
+  "diff": 2,
+  "d": "Pavés de truite rôtis sur des tomates cerises, des quartiers d'orange et quelques raisins secs, avec des pommes de terre dorées dans le même plat.",
+  "ing": {
+   "truite": 600,
+   "tomatescerises": 400,
+   "orange": 2,
+   "raisinssecs": 30,
+   "pommedeterre": 900,
+   "oignon": 1,
+   "huile": 3
+  },
+  "prepMin": 12,
+  "prep": [
+   "Coupe {pommedeterre} de pommes de terre en quartiers. Émince {oignon}. Coupe {orange} en quartiers fins, sans les éplucher. Sèche {truite} de truite et sale-la."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 20,
+    "a": [
+     "Mélange les pommes de terre et l'oignon avec 2 c.s. d'huile, sel et poivre. Enfourne 20 min à 200 °C."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 17,
+    "a": [
+     "Ajoute {tomatescerises} de tomates cerises, l'orange et {raisinssecs} de raisins secs, remue. Pose la truite par-dessus, arrose d'1 c.s. d'huile et baisse à 190 °C. Enfourne 15 à 17 min : la chair doit se détacher en lamelles."
+    ]
+   }
+  ],
+  "box": "truite posée sur les légumes et leur jus",
+  "jj": "Réchauffe 2 min au micro-ondes à puissance moyenne, ou 8 min au four couvert. À manger dans les 2 jours."
+ },
+ {
+  "id": "x3_galettes_panais_saumon_fume",
+  "n": "Galettes de panais au saumon fumé, lentilles vertes et sauce fromage blanc",
+  "s": "Galettes panais-saumon fumé",
+  "o": "gb",
+  "p": "poisson",
+  "fridge": 2,
+  "freeze": true,
+  "oven": true,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3
+  ],
+  "m": [
+   580,
+   33,
+   70,
+   18
+  ],
+  "diff": 2,
+  "d": "Galettes dorées de panais écrasé et de saumon fumé, servies avec des lentilles à la moutarde et une sauce fraîche au persil.",
+  "ing": {
+   "panais": 700,
+   "saumonfume": 200,
+   "oeufs": 2,
+   "farine": 60,
+   "persil": 1,
+   "lentillesvertes": 200,
+   "carotte": 2,
+   "moutarde": 1,
+   "fromageblanc": 200,
+   "citron": 1,
+   "huile": 3
+  },
+  "prepMin": 15,
+  "prep": [
+   "Épluche {panais} de panais et coupe-les en tronçons. Épluche {carotte} et coupe-les en petits dés. Hache le persil ({persil}). Émince {saumonfume} de saumon fumé."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 20,
+    "a": [
+     "Cuis les panais 18 à 20 min à la vapeur ou dans l'eau salée, jusqu'à ce qu'ils s'écrasent. Égoutte bien et laisse fumer 5 min."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 25,
+    "wait": false,
+    "a": [
+     "Dans une autre casserole, cuis {lentillesvertes} de lentilles vertes et les carottes 25 min dans 3 fois leur volume d'eau. Égoutte, mélange avec {moutarde} de moutarde, 1 c.s. d'huile, sel et poivre."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 10,
+    "passive": 0,
+    "a": [
+     "Écrase les panais, ajoute le saumon, {oeufs}, {farine} de farine, la moitié du persil et du poivre. Forme 12 galettes sur une plaque couverte de papier cuisson."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 2,
+    "passive": 20,
+    "a": [
+     "Badigeonne les galettes de 2 c.s. d'huile et enfourne 20 min à 200 °C, en les retournant à mi-cuisson."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 2,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Sauce : {fromageblanc} de fromage blanc, le jus de {citron}, le reste du persil, sel et poivre."
+    ]
+   }
+  ],
+  "box": "galettes, lentilles et sauce dans des boîtes séparées",
+  "jj": "Réchauffe les galettes 8 min au four à 200 °C (ou 2 min au micro-ondes) et les lentilles 2 min au micro-ondes. Sers avec la sauce bien froide."
+ },
+ {
+  "id": "x3_ragout_calamars_poivrons",
+  "n": "Ragoût de calamars aux poivrons rouges et pommes de terre",
+  "s": "Ragoût calamars-poivrons",
+  "o": "es",
+  "p": "poisson",
+  "grp": "mijote",
+  "fridge": 2,
+  "freeze": false,
+  "oven": false,
+  "months": [
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "m": [
+   430,
+   30,
+   46,
+   9
+  ],
+  "diff": 2,
+  "d": "Calamars mijotés à la tomate et au vin blanc avec des poivrons rouges fondants et des pommes de terre.",
+  "ing": {
+   "calamars": 600,
+   "poivron": 3,
+   "tomates": 1,
+   "oignon": 1,
+   "ail": 2,
+   "vinblanc": 100,
+   "pommedeterre": 800,
+   "paprika": 1,
+   "persil": 1,
+   "huile": 2
+  },
+  "prepMin": 12,
+  "prep": [
+   "Émince {oignon} et {poivron} en lanières. Hache {ail} d'ail. Épluche {pommedeterre} de pommes de terre et coupe-les en cubes de 2 cm. Rince {calamars} d'anneaux d'encornet décongelés et sèche-les."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 0,
+    "a": [
+     "Fais revenir l'oignon, l'ail et les poivrons 8 min dans 2 c.s. d'huile. Ajoute {paprika} de paprika."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 25,
+    "a": [
+     "Verse {vinblanc} de vin blanc, laisse bouillir 1 min, puis ajoute {tomates} de tomates concassées, les pommes de terre et 200 ml d'eau. Sale, couvre et mijote 20 à 25 min, jusqu'à ce que les pommes de terre soient tendres."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 4,
+    "a": [
+     "Ajoute les calamars et cuis 4 min à feu doux, pas plus : au-delà ils deviennent caoutchouteux. Parsème de persil ({persil}) haché."
+    ]
+   }
+  ],
+  "box": "ragoût en boîtes individuelles",
+  "jj": "Réchauffe doucement 2 à 3 min au micro-ondes à puissance moyenne, sans faire bouillir. À manger dans les 2 jours."
+ },
+ {
+  "id": "x3_blanquette_veau",
+  "n": "Blanquette de veau aux champignons, riz",
+  "s": "Blanquette de veau",
+  "p": "boeuf",
+  "grp": "mijote",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "m": [
+   620,
+   38,
+   57,
+   22
+  ],
+  "diff": 3,
+  "o": "fr",
+  "d": "La vraie, au veau : la liaison crème-citron se fait le soir même pour une sauce bien lisse.",
+  "ing": {
+   "veau": 600,
+   "carotte": 3,
+   "champignons": 250,
+   "oignon": 1,
+   "bouillon": 1,
+   "beurre": 20,
+   "farine": 30,
+   "creme": 150,
+   "oeufs": 1,
+   "citron": 1,
+   "riz": 240
+  },
+  "prepMin": 10,
+  "prep": [
+   "Coupe {carotte} en rondelles épaisses et {oignon} en quartiers. Émince {champignons} de champignons."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 75,
+    "a": [
+     "Mets {veau} de veau dans une cocotte, couvre d'eau froide et porte à frémissement. Retire l'écume qui monte.",
+     "Ajoute l'oignon, les carottes et {bouillon}. Laisse cuire 1 h 15 à tout petit feu, couvercle entrouvert."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Fais sauter les champignons 5 min dans une noix de beurre, réserve."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 5,
+    "a": [
+     "Sors la viande et les carottes. Filtre et garde 500 ml de bouillon.",
+     "Fais fondre le reste de {beurre} de beurre, ajoute {farine} de farine et remue 1 min. Verse le bouillon petit à petit en fouettant jusqu'à ce que la sauce nappe.",
+     "Remets la viande, les carottes et les champignons dans la sauce, laisse frémir 5 min."
+    ]
+   }
+  ],
+  "box": "blanquette seule, riz à part",
+  "jj": "Réchauffe la blanquette à feu doux. Hors du feu, ajoute {creme} de crème fouettée avec le jaune de {oeufs} et le jus du {citron}, sans refaire bouillir. Cuis {riz} de riz."
+ },
+ {
+  "id": "x3_boeuf_bourguignon",
+  "n": "Bœuf bourguignon aux champignons et tagliatelles",
+  "s": "Bœuf bourguignon",
+  "p": "boeuf",
+  "grp": "mijote",
+  "comfort": true,
+  "fridge": 4,
+  "freeze": true,
+  "oven": false,
+  "m": [
+   680,
+   50,
+   56,
+   21
+  ],
+  "diff": 3,
+  "o": "fr",
+  "d": "Long à mijoter mais sans difficulté, et encore meilleur réchauffé.",
+  "ing": {
+   "paleron": 700,
+   "lardons": 100,
+   "carotte": 4,
+   "oignon": 2,
+   "ail": 2,
+   "champignons": 250,
+   "vinrouge": 500,
+   "bouillon": 1,
+   "farine": 30,
+   "huile": 1,
+   "herbes": 1,
+   "patescompletes": 280
+  },
+  "prepMin": 12,
+  "prep": [
+   "Coupe {paleron} de paleron en gros cubes et sèche-les. Coupe {carotte} en rondelles, émince {oignon}, écrase {ail}. Coupe {champignons} de champignons en quartiers."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 15,
+    "passive": 150,
+    "a": [
+     "Fais dorer la viande en 3 fois dans {huile} d'huile, réserve. Fais revenir {lardons} de lardons et les oignons 5 min.",
+     "Remets la viande, saupoudre de {farine} de farine et mélange. Verse {vinrouge} de vin rouge, {bouillon} et 300 ml d'eau. Ajoute les carottes, l'ail et {herbes} d'herbes.",
+     "Couvre et laisse mijoter 2 h 30 à feu très doux, jusqu'à ce que la viande se défasse."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Fais dorer les champignons à la poêle 5 min et ajoute-les au bourguignon pour le dernier quart d'heure."
+    ]
+   }
+  ],
+  "box": "bourguignon seul, pâtes à part",
+  "jj": "Réchauffe à feu doux et cuis {patescompletes} de tagliatelles ou de pâtes complètes."
+ },
+ {
+  "id": "x3_gratin_dauphinois_poulet",
+  "n": "Gratin dauphinois, blancs de poulet aux herbes et salade verte",
+  "s": "Gratin dauphinois",
+  "p": "volaille",
+  "grp": "gratin",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   560,
+   38,
+   49,
+   23
+  ],
+  "diff": 2,
+  "o": "fr",
+  "d": "Le gratin de pommes de terre au lait et à la crème, sans fromage, avec du poulet rôti à côté.",
+  "ing": {
+   "pommedeterre": 1000,
+   "lait": 400,
+   "creme": 200,
+   "ail": 1,
+   "beurre": 10,
+   "poulet": 500,
+   "herbes": 1,
+   "huile": 1,
+   "salade": 1
+  },
+  "prepMin": 15,
+  "prep": [
+   "Épluche {pommedeterre} de pommes de terre et coupe-les en tranches fines de 2 à 3 mm, sans les rincer.",
+   "Frotte un plat avec {ail} coupé en deux puis beurre-le avec {beurre} de beurre."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 5,
+    "passive": 70,
+    "a": [
+     "Range les tranches en couches dans le plat. Mélange {lait} de lait et {creme} de crème, sale, poivre et verse sur les pommes de terre.",
+     "Enfourne 1 h 10 à 170 °C. Couvre d'aluminium si le dessus dore trop vite."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 20,
+    "wait": false,
+    "a": [
+     "Pose {poulet} de blancs de poulet dans un petit plat avec {huile} d'huile et {herbes} d'herbes. Glisse-les dans le four pour les 20 dernières minutes."
+    ]
+   }
+  ],
+  "box": "gratin et poulet tranché dans la même boîte",
+  "jj": "Réchauffe 3 min au micro-ondes ou 15 min au four. Sers avec {salade} assaisonnée."
+ },
+ {
+  "id": "x3_ensalada_campera",
+  "n": "Ensalada campera : pommes de terre, thon, œufs et poivron",
+  "s": "Ensalada campera",
+  "d": "La salade de pommes de terre des campagnes espagnoles, thon, olives et œufs durs.",
+  "o": "es",
+  "p": "poisson",
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "fridge": 2,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   520,
+   30,
+   45,
+   24
+  ],
+  "ing": {
+   "pommedeterre": 900,
+   "oeufs": 6,
+   "thon": 2,
+   "tomatefraiche": 3,
+   "poivron": 1,
+   "oignon": 1,
+   "olives": 80,
+   "huile": 3,
+   "vinaigre": 1,
+   "persil": 1
+  },
+  "prepMin": 10,
+  "prep": [
+   "Coupe {poivron} en petits dés et émince finement {oignon}. Égoutte {thon} de thon. Hache {persil}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 22,
+    "a": [
+     "Cuis {pommedeterre} de pommes de terre avec la peau 20 à 22 min à l'eau salée. Égoutte et laisse tiédir."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 10,
+    "wait": false,
+    "a": [
+     "Cuis {oeufs} 10 min à l'eau bouillante, passe-les sous l'eau froide et écale-les."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 8,
+    "passive": 0,
+    "a": [
+     "Épluche les pommes de terre et coupe-les en gros cubes. Mélange avec le poivron, l'oignon, le thon, {olives} d'olives, 3 c.s. d'huile, {vinaigre} de vinaigre, le persil, sel et poivre.",
+     "Coupe les œufs en quartiers et pose-les sur la salade."
+    ]
+   }
+  ],
+  "box": "salade en boîtes, tomates à part",
+  "jj": "Coupe {tomatefraiche} en quartiers, ajoute-les et sers bien frais."
+ },
+ {
+  "id": "x3_pollo_ajillo",
+  "n": "Pollo al ajillo : poulet à l'ail, riz et haricots verts",
+  "s": "Pollo al ajillo",
+  "d": "Cuisses de poulet dorées puis mijotées avec une tête d'ail entière, citron et persil.",
+  "o": "es",
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 2,
+  "m": [
+   610,
+   42,
+   54,
+   24
+  ],
+  "ing": {
+   "cuisse": 6,
+   "ail": 10,
+   "huile": 2,
+   "bouillon": 1,
+   "citron": 1,
+   "persil": 1,
+   "haricotsverts": 400,
+   "riz": 240
+  },
+  "prepMin": 6,
+  "prep": [
+   "Écrase légèrement 10 gousses d'ail avec le plat du couteau, sans les éplucher. Équeute {haricotsverts} de haricots verts. Dilue {bouillon} dans 200 ml d'eau chaude."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 14,
+    "passive": 25,
+    "a": [
+     "Sale {cuisse} et fais-les bien dorer 10 min de tous les côtés dans 2 c.s. d'huile, dans une cocotte.",
+     "Ajoute l'ail et laisse-le colorer 2 min. Verse le bouillon, couvre et laisse cuire 25 min à feu doux.",
+     "Découvre et laisse réduire le jus 8 min en retournant les cuisses. Ajoute le jus de {citron} et le persil haché ({persil})."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 8,
+    "wait": false,
+    "a": [
+     "Cuis les haricots verts 8 min à l'eau bouillante salée, égoutte-les."
+    ]
+   }
+  ],
+  "box": "poulet avec son jus et haricots verts, sans riz",
+  "jj": "Cuis {riz} de riz. Réchauffe le poulet et les haricots 3 min au micro-ondes."
+ },
+ {
+  "id": "x3_fabada",
+  "grp": "mijote",
+  "n": "Fabada express : haricots blancs, chorizo et saucisses fumées",
+  "s": "Fabada",
+  "d": "Le plat des Asturies en version rapide : haricots fondants, chorizo et saucisses.",
+  "o": "es",
+  "p": "porc",
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3
+  ],
+  "fridge": 4,
+  "freeze": true,
+  "oven": false,
+  "comfort": true,
+  "diff": 1,
+  "m": [
+   650,
+   34,
+   48,
+   34
+  ],
+  "ing": {
+   "haricotsblancs": 4,
+   "chorizo": 150,
+   "saucisse": 4,
+   "oignon": 1,
+   "ail": 2,
+   "paprika": 1,
+   "bouillon": 1,
+   "pain": 4
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {chorizo} de chorizo en rondelles épaisses et {saucisse} en tronçons. Émince {oignon}, hache 2 gousses d'ail. Rince et égoutte {haricotsblancs} de haricots blancs."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 30,
+    "a": [
+     "Fais revenir le chorizo et les saucisses 5 min dans une cocotte, sans matière grasse. Ajoute l'oignon et l'ail, 4 min.",
+     "Ajoute 1 c.c. de paprika, les haricots, {bouillon} émietté et 500 ml d'eau. Mijote 30 min à petit feu, en remuant doucement pour ne pas écraser les haricots. Goûte avant de saler."
+    ]
+   }
+  ],
+  "box": "fabada avec son jus",
+  "jj": "Réchauffe 3 min au micro-ondes et sers avec {pain}.",
+  "cz": true
+ },
+ {
+  "id": "x3_lentejas_estofadas",
+  "n": "Lentejas estofadas : lentilles au paprika, carottes, pommes de terre et œufs durs",
+  "s": "Lentejas estofadas",
+  "d": "Le ragoût de lentilles espagnol, tomate et paprika, servi avec des œufs durs.",
+  "o": "es",
+  "p": "veg",
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3
+  ],
+  "fridge": 4,
+  "freeze": false,
+  "oven": false,
+  "comfort": true,
+  "diff": 1,
+  "m": [
+   530,
+   31,
+   72,
+   12
+  ],
+  "ing": {
+   "lentillesvertes": 280,
+   "carotte": 2,
+   "pommedeterre": 300,
+   "oignon": 1,
+   "ail": 2,
+   "tomates": 1,
+   "paprika": 2,
+   "huile": 2,
+   "oeufs": 4,
+   "pain": 4
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {carotte} en rondelles et {pommedeterre} de pommes de terre en cubes. Émince {oignon}, hache 2 gousses d'ail. Rince {lentillesvertes} de lentilles."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 35,
+    "a": [
+     "Fais revenir l'oignon, l'ail et les carottes 5 min dans 2 c.s. d'huile avec 2 c.c. de paprika.",
+     "Ajoute les lentilles, les pommes de terre, {tomates} de tomates concassées et 900 ml d'eau. Mijote 35 min à couvert, rajoute un peu d'eau si besoin. Sale à la fin."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 10,
+    "wait": false,
+    "a": [
+     "Cuis {oeufs} 10 min à l'eau bouillante, refroidis-les et écale-les."
+    ]
+   }
+  ],
+  "box": "lentilles en boîtes, œufs durs à part",
+  "jj": "Réchauffe les lentilles 3 min au micro-ondes, ajoute les œufs coupés en deux et sers avec {pain}."
+ },
+ {
+  "id": "x3_paella_poulet",
+  "n": "Paella au poulet et au chorizo, haricots verts et poivron",
+  "s": "Paella poulet-chorizo",
+  "d": "La paella familiale : riz rond au safran, poulet, chorizo, poivron et haricots verts.",
+  "o": "es",
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 3,
+  "m": [
+   640,
+   42,
+   70,
+   19
+  ],
+  "ing": {
+   "poulet": 500,
+   "chorizo": 80,
+   "rizrond": 300,
+   "poivron": 1,
+   "haricotsverts": 200,
+   "tomatefraiche": 2,
+   "ail": 2,
+   "safran": 1,
+   "paprika": 1,
+   "bouillon": 1,
+   "huile": 2,
+   "citron": 1
+  },
+  "prepMin": 10,
+  "prep": [
+   "Coupe {poulet} de poulet en morceaux, {chorizo} de chorizo en rondelles fines, {poivron} en lanières. Coupe {haricotsverts} de haricots verts en tronçons. Râpe {tomatefraiche} en gardant la peau à part. Dilue {bouillon} dans 1 l d'eau chaude."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 15,
+    "passive": 20,
+    "a": [
+     "Dans une grande poêle, dore le poulet et le chorizo 8 min dans 2 c.s. d'huile. Ajoute le poivron, les haricots verts, 2 gousses d'ail hachées et la tomate râpée, 6 min.",
+     "Ajoute 1 c.c. de paprika, {safran} de safran et le bouillon. Porte à ébullition, puis répartis {rizrond} de riz rond en pluie.",
+     "Cuis 18 à 20 min sans remuer, en baissant le feu à mi-cuisson. Laisse reposer 5 min sous un torchon."
+    ]
+   }
+  ],
+  "box": "paella en boîtes, citron à part",
+  "jj": "Réchauffe 3 min au micro-ondes avec 2 c.s. d'eau et sers avec {citron} en quartiers."
+ },
+ {
+  "id": "x3_paella_fruits_mer",
+  "n": "Paella aux crevettes, calamars et petits pois",
+  "s": "Paella de la mer",
+  "d": "Riz au safran, crevettes et encornets, cuit en une seule poêle.",
+  "o": "es",
+  "p": "poisson",
+  "fridge": 2,
+  "freeze": false,
+  "oven": false,
+  "diff": 3,
+  "m": [
+   570,
+   38,
+   76,
+   11
+  ],
+  "ing": {
+   "crevettes": 400,
+   "calamars": 300,
+   "rizrond": 300,
+   "petitspois": 150,
+   "poivron": 1,
+   "oignon": 1,
+   "tomates": 1,
+   "ail": 2,
+   "safran": 1,
+   "bouillon": 1,
+   "huile": 2,
+   "citron": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Décongèle {crevettes} de crevettes et {calamars} d'encornets, sèche-les. Émince {oignon}, coupe {poivron} en dés, hache 2 gousses d'ail. Dilue {bouillon} dans 1 l d'eau chaude."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 15,
+    "passive": 20,
+    "a": [
+     "Dans une grande poêle, fais revenir l'oignon, le poivron et l'ail 6 min dans 2 c.s. d'huile. Ajoute {tomates} de tomates concassées et laisse réduire 4 min.",
+     "Ajoute {rizrond} de riz rond, {safran} de safran et le bouillon chaud. Répartis bien le riz et cuis 12 min sans remuer.",
+     "Pose les calamars, les crevettes et {petitspois} de petits pois sur le riz. Poursuis 8 min jusqu'à ce que le liquide soit absorbé. Laisse reposer 5 min à couvert."
+    ]
+   }
+  ],
+  "box": "paella en boîtes, citron à part",
+  "jj": "Réchauffe 3 min au micro-ondes avec 2 c.s. d'eau, sans dépasser pour garder les crevettes tendres. Sers avec {citron} en quartiers."
+ },
+ {
+  "id": "x3_empanada_thon",
+  "grp": "tarte",
+  "n": "Empanada au thon, poivron et tomate, salade verte",
+  "s": "Empanada au thon",
+  "d": "La grande tourte galicienne : thon, poivron et œufs durs dans une sauce tomate, sous pâte feuilletée.",
+  "o": "es",
+  "p": "poisson",
+  "fridge": 2,
+  "freeze": true,
+  "oven": true,
+  "diff": 3,
+  "m": [
+   690,
+   31,
+   52,
+   39
+  ],
+  "ing": {
+   "patefeuilletee": 2,
+   "thon": 2,
+   "oeufs": 3,
+   "oignon": 1,
+   "poivron": 1,
+   "passata": 250,
+   "huile": 1,
+   "salade": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Émince {oignon} et coupe {poivron} en petits dés. Égoutte {thon} de thon."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 10,
+    "a": [
+     "Cuis 2 des {oeufs} 10 min à l'eau bouillante, refroidis-les et hache-les."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 10,
+    "wait": false,
+    "a": [
+     "Fais revenir l'oignon et le poivron 8 min dans 1 c.s. d'huile. Ajoute {passata} de passata et laisse réduire 10 min. Hors du feu, ajoute le thon émietté et les œufs hachés. Laisse tiédir."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 6,
+    "passive": 30,
+    "a": [
+     "Préchauffe le four à 190 °C. Déroule une des {patefeuilletee} sur la plaque, étale la garniture en laissant 2 cm de bord, couvre avec la seconde et soude les bords en les pinçant.",
+     "Dore avec le dernier œuf battu, fais un petit trou au centre et enfourne 30 min."
+    ]
+   }
+  ],
+  "box": "empanada en parts",
+  "jj": "Réchauffe 10 min au four ou 1 min au micro-ondes et sers avec {salade}.",
+  "kid": "Elle ou il pince les bords et dore la pâte au pinceau."
+ },
+ {
+  "id": "x3_escalivada_poischiches",
+  "n": "Escalivada : poivrons, aubergines et oignons rôtis, pois chiches et œufs durs, tartines",
+  "s": "Escalivada",
+  "d": "Les légumes rôtis de Catalogne, fondants et parfumés à l'ail, avec pois chiches et œufs durs.",
+  "o": "es",
+  "p": "veg",
+  "months": [
+   7,
+   8,
+   9
+  ],
+  "fridge": 4,
+  "freeze": false,
+  "oven": true,
+  "diff": 2,
+  "m": [
+   530,
+   22,
+   58,
+   22
+  ],
+  "ing": {
+   "poivron": 3,
+   "aubergine": 2,
+   "oignon": 2,
+   "ail": 2,
+   "huile": 4,
+   "vinaigre": 1,
+   "persil": 1,
+   "poischiches": 2,
+   "oeufs": 4,
+   "pain": 8
+  },
+  "prepMin": 4,
+  "prep": [
+   "Pique {aubergine} à la fourchette. Coupe {oignon} en deux sans les éplucher. Rince et égoutte {poischiches} de pois chiches."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 45,
+    "a": [
+     "Préchauffe le four à 220 °C. Pose {poivron}, les aubergines et les oignons entiers sur une plaque huilée. Rôtis 45 min en les retournant à mi-cuisson."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 2,
+    "passive": 10,
+    "wait": false,
+    "a": [
+     "Cuis {oeufs} 10 min à l'eau bouillante, refroidis-les et écale-les."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 12,
+    "passive": 10,
+    "a": [
+     "Enferme les poivrons 10 min dans un saladier couvert. Retire peaux et graines, effiloche poivrons, aubergines et oignons en lanières.",
+     "Assaisonne avec 4 c.s. d'huile, {vinaigre} de vinaigre, 2 gousses d'ail pressées, sel et persil haché ({persil}). Mélange avec les pois chiches."
+    ]
+   }
+  ],
+  "box": "escalivada aux pois chiches en boîtes, œufs à part",
+  "jj": "Sers tiède ou à température ambiante, avec les œufs coupés en quartiers et {pain} grillé.",
+  "cz": false
+ },
+ {
+  "id": "x3_croquetas_jambon",
+  "n": "Croquetas au jambon au four, pommes de terre vapeur et salade",
+  "s": "Croquetas au jambon",
+  "d": "Les croquettes crémeuses des bars à tapas, panées et dorées au four plutôt que frites.",
+  "o": "es",
+  "p": "porc",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "comfort": true,
+  "diff": 4,
+  "m": [
+   620,
+   25,
+   72,
+   25
+  ],
+  "ing": {
+   "jambon": 6,
+   "beurre": 60,
+   "farine": 120,
+   "lait": 700,
+   "oeufs": 2,
+   "chapelure": 120,
+   "huile": 2,
+   "pommedeterre": 600,
+   "salade": 1
+  },
+  "prepMin": 5,
+  "prep": [
+   "Hache très finement {jambon} de jambon."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 12,
+    "passive": 0,
+    "a": [
+     "Fais fondre {beurre} de beurre, ajoute 80 g de farine et remue 2 min. Verse {lait} de lait petit à petit en fouettant, jusqu'à obtenir une béchamel très épaisse.",
+     "Ajoute le jambon, une pincée de muscade et du poivre. Étale dans un plat, couvre au contact et laisse refroidir."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 0,
+    "passive": 90,
+    "a": [
+     "Laisse la béchamel prendre au frigo 1 h 30."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 20,
+    "passive": 0,
+    "a": [
+     "Avec les mains farinées, forme une vingtaine de croquettes. Passe-les dans le reste de {farine} de farine, puis dans {oeufs} battus, puis dans {chapelure} de chapelure."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 20,
+    "a": [
+     "Pose-les sur une plaque, arrose de 2 c.s. d'huile et enfourne 20 min à 210 °C en les retournant à mi-cuisson."
+    ]
+   }
+  ],
+  "box": "croquettes en boîte, sans pommes de terre",
+  "jj": "Cuis {pommedeterre} de pommes de terre à la vapeur. Réchauffe les croquettes 8 min au four ou à l'air fryer à 180 °C et sers avec {salade}."
+ },
+ {
+  "id": "x3_poulet_aubergines_miel",
+  "n": "Cuisses de poulet et aubergines rôties au miel et au paprika, boulgour",
+  "s": "Poulet-aubergines au miel",
+  "d": "Aubergines rôties arrosées de miel citronné, comme en Andalousie, avec des cuisses de poulet au paprika.",
+  "o": "es",
+  "p": "volaille",
+  "months": [
+   6,
+   7,
+   8,
+   9
+  ],
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   620,
+   40,
+   56,
+   26
+  ],
+  "ing": {
+   "cuisse": 6,
+   "aubergine": 3,
+   "huile": 3,
+   "paprika": 2,
+   "miel": 2,
+   "citron": 1,
+   "persil": 1,
+   "boulgour": 240
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {aubergine} en tranches épaisses ou en quartiers."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 6,
+    "passive": 35,
+    "a": [
+     "Préchauffe le four à 210 °C. Pose {cuisse} et les aubergines sur une plaque, badigeonne-les de 3 c.s. d'huile mélangées à 2 c.c. de paprika, sel et poivre.",
+     "Rôtis 35 min en retournant les aubergines à mi-cuisson."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 3,
+    "passive": 0,
+    "a": [
+     "Mélange {miel} de miel et le jus de {citron}, arrose les aubergines encore chaudes. Parsème de persil haché ({persil})."
+    ]
+   }
+  ],
+  "box": "poulet et aubergines, sans boulgour",
+  "jj": "Cuis {boulgour} de boulgour. Réchauffe le poulet et les aubergines 3 min au micro-ondes."
+ },
+ {
+  "id": "x3_pasta_fagioli_lardons",
+  "o": "it",
+  "n": "Pasta e fagioli : petites pâtes, haricots blancs et lardons",
+  "s": "Pasta e fagioli",
+  "p": "porc",
+  "pasta": true,
+  "comfort": true,
+  "fridge": 4,
+  "freeze": true,
+  "oven": false,
+  "m": [
+   500,
+   25,
+   68,
+   13
+  ],
+  "diff": 1,
+  "d": "Le plat des grands-mères italiennes, à mi-chemin entre la soupe épaisse et les pâtes.",
+  "ing": {
+   "vermicelles": 250,
+   "haricotsblancs": 2,
+   "lardons": 120,
+   "tomates": 1,
+   "carotte": 1,
+   "celeri": 1,
+   "oignon": 1,
+   "ail": 2,
+   "bouillon": 1,
+   "herbes": 1,
+   "parmesan": 40,
+   "huile": 1
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {carotte}, {celeri} et {oignon} en petits dés. Hache 2 gousses d'ail. Égoutte {haricotsblancs} de haricots blancs."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 20,
+    "a": [
+     "Fais dorer {lardons} de lardons dans 1 c.s. d'huile, ajoute les dés de légumes et l'ail, 6 min à feu moyen.",
+     "Ajoute les haricots, {tomates} de tomates concassées, {bouillon}, 1 c.c. d'herbes et 1 l d'eau. Mijote 20 min.",
+     "Écrase la moitié des haricots à la fourchette pour que le bouillon devienne crémeux."
+    ]
+   }
+  ],
+  "box": "base aux haricots seule, sans pâtes",
+  "jj": "Porte la base à ébullition avec un verre d'eau, cuis-y {vermicelles} de petites pâtes 8 à 10 min en remuant, sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x3_pollo_peperoni_polenta",
+  "o": "it",
+  "n": "Poulet mijoté à la peperonata et polenta crémeuse",
+  "s": "Pollo con peperoni",
+  "p": "volaille",
+  "months": [
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "m": [
+   580,
+   40,
+   48,
+   25
+  ],
+  "diff": 2,
+  "d": "Cuisses de poulet fondantes dans des poivrons confits à la tomate, relevés d'un trait de vinaigre.",
+  "ing": {
+   "cuisse": 4,
+   "poivron": 4,
+   "oignon": 1,
+   "ail": 2,
+   "tomates": 1,
+   "origan": 1,
+   "vinaigre": 1,
+   "huile": 1,
+   "polenta": 200,
+   "parmesan": 30
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {poivron} en lanières et {oignon} en demi-rondelles. Hache 2 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 15,
+    "passive": 35,
+    "a": [
+     "Fais dorer {cuisse} 5 min de chaque côté dans 1 c.s. d'huile, puis retire-les.",
+     "Fais revenir l'oignon et les poivrons 10 min dans la même cocotte. Ajoute l'ail, {tomates} de tomates concassées, 1 c.c. d'origan et du sel.",
+     "Remets les cuisses, couvre et mijote 35 min. Ajoute 1 c.s. de vinaigre en fin de cuisson."
+    ]
+   }
+  ],
+  "box": "poulet et poivrons, sans polenta",
+  "jj": "Porte 800 ml d'eau salée à ébullition, verse {polenta} de polenta en pluie en fouettant, 5 min, ajoute {parmesan} de parmesan. Réchauffe le poulet à couvert."
+ },
+ {
+  "id": "x3_caponata_thon_semoule",
+  "o": "it",
+  "n": "Caponata sicilienne au thon et semoule",
+  "s": "Caponata au thon",
+  "p": "poisson",
+  "months": [
+   7,
+   8,
+   9
+  ],
+  "fridge": 2,
+  "freeze": false,
+  "oven": true,
+  "m": [
+   450,
+   26,
+   58,
+   12
+  ],
+  "diff": 2,
+  "d": "Aubergines fondantes en sauce aigre-douce aux olives et aux câpres, servies avec du thon.",
+  "ing": {
+   "aubergine": 3,
+   "celeri": 2,
+   "oignon": 1,
+   "tomates": 1,
+   "olives": 60,
+   "capres": 30,
+   "vinaigre": 2,
+   "sucre": 10,
+   "huile": 3,
+   "thon": 2,
+   "semoule": 250
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {aubergine} en cubes de 2 cm, {celeri} en tronçons fins et émince {oignon}."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 25,
+    "a": [
+     "Mélange les aubergines avec 2 c.s. d'huile et du sel sur une plaque. Enfourne 25 min à 210 °C en remuant à mi-cuisson."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 10,
+    "wait": false,
+    "a": [
+     "Fais fondre l'oignon et le céleri 8 min dans 1 c.s. d'huile.",
+     "Ajoute {tomates} de tomates concassées, {olives} d'olives, {capres} de câpres, {sucre} de sucre et 2 c.s. de vinaigre. Mijote 10 min."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 2,
+    "passive": 0,
+    "a": [
+     "Mélange les aubergines rôties dans la sauce et laisse tiédir."
+    ]
+   }
+  ],
+  "box": "caponata seule",
+  "jj": "Verse de l'eau bouillante salée sur {semoule} de semoule, couvre 5 min. Sers avec la caponata tiède ou réchauffée et {thon} de thon émietté."
+ },
+ {
+  "id": "x3_arancini_four_salade",
+  "o": "it",
+  "n": "Arancini au four, sauce tomate et salade verte",
+  "s": "Arancini au four",
+  "p": "veg",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "m": [
+   615,
+   29,
+   85,
+   18
+  ],
+  "diff": 4,
+  "d": "Boulettes de riz au parmesan et aux petits pois, cœur de mozzarella filante, panées et dorées au four.",
+  "ing": {
+   "rizrond": 250,
+   "bouillon": 2,
+   "petitspois": 150,
+   "parmesan": 60,
+   "mozzarella": 200,
+   "oeufs": 2,
+   "farine": 50,
+   "chapelure": 100,
+   "huile": 2,
+   "passata": 400,
+   "origan": 1,
+   "salade": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {mozzarella} de mozzarella en 12 cubes. Bats {oeufs} dans une assiette creuse, mets {farine} de farine et {chapelure} de chapelure dans deux autres."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 18,
+    "a": [
+     "Porte 750 ml d'eau à ébullition avec {bouillon}. Verses-y {rizrond} de riz rond et cuis 18 min en remuant souvent, jusqu'à ce que tout le liquide soit absorbé. Ajoute {petitspois} de petits pois les 5 dernières minutes, puis {parmesan} de parmesan."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 2,
+    "passive": 30,
+    "a": [
+     "Étale le riz sur une plaque et laisse-le refroidir complètement."
+    ]
+   },
+   {
+    "mode": "plan",
+    "active": 20,
+    "passive": 0,
+    "a": [
+     "Forme 12 boules en glissant un cube de mozzarella au centre de chacune. Roule-les dans la farine, l'œuf puis la chapelure."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 25,
+    "a": [
+     "Pose les arancini sur une plaque, arrose de 2 c.s. d'huile. Enfourne 25 min à 210 °C en les retournant à mi-cuisson."
+    ]
+   }
+  ],
+  "box": "arancini en boîte, sans sauce",
+  "jj": "Réchauffe les arancini 10 min à l'air fryer à 180 °C. Chauffe {passata} de passata avec 1 c.c. d'origan et sers avec {salade}."
+ },
+ {
+  "id": "x4_pates_champignons_jambon",
+  "n": "Pâtes sauce crémeuse aux champignons et au jambon",
+  "s": "Pâtes champignons-jambon",
+  "d": "Champignons poêlés, jambon et crème légère : la sauce blanche qui plaît à toute la table.",
+  "o": "fr",
+  "p": "porc",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   560,
+   32,
+   68,
+   17
+  ],
+  "ing": {
+   "champignons": 500,
+   "jambon": 4,
+   "oignon": 1,
+   "ail": 1,
+   "huile": 1,
+   "creme": 250,
+   "parmesan": 40,
+   "persil": 1,
+   "patescompletes": 320
+  },
+  "prepMin": 6,
+  "prep": [
+   "Émince {champignons} de champignons et {oignon}, hache 1 gousse d'ail. Coupe {jambon} en lanières."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 8,
+    "a": [
+     "Fais dorer les champignons 6 min à feu vif dans {huile} d'huile, ajoute l'oignon et l'ail, 3 min.",
+     "Verse {creme} de crème, laisse épaissir 5 min à feu doux, ajoute le jambon et {persil} de persil ciselé. Poivre."
+    ]
+   }
+  ],
+  "box": "sauce seule, sans pâtes",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux avec un peu d'eau de cuisson et sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_ragu_echine",
+  "n": "Ragù d'échine de porc effilochée et pâtes",
+  "s": "Ragù d'échine",
+  "d": "L'échine mijote deux heures dans la tomate jusqu'à s'effilocher : une sauce de dimanche sans effort.",
+  "o": "it",
+  "p": "porc",
+  "pasta": true,
+  "comfort": true,
+  "fridge": 4,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   640,
+   42,
+   66,
+   22
+  ],
+  "ing": {
+   "echine": 600,
+   "oignon": 1,
+   "carotte": 1,
+   "ail": 2,
+   "huile": 1,
+   "vinrouge": 150,
+   "tomates": 2,
+   "herbes": 1,
+   "parmesan": 40,
+   "patescompletes": 320
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {echine} d'échine en 4 morceaux, sale et poivre. Hache {oignon}, {carotte} et 2 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 12,
+    "passive": 120,
+    "a": [
+     "Fais dorer la viande 6 min dans {huile} d'huile dans une cocotte. Ajoute les légumes hachés, 4 min.",
+     "Verse {vinrouge} de vin rouge, laisse réduire 2 min, ajoute {tomates} de tomates concassées, {herbes} d'herbes et 200 ml d'eau. Couvre et mijote 2 h à feu doux.",
+     "Effiloche la viande à la fourchette directement dans la sauce."
+    ]
+   }
+  ],
+  "box": "ragù seul, sans pâtes",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_puttanesca_thon",
+  "n": "Pâtes puttanesca au thon, olives et câpres",
+  "s": "Puttanesca au thon",
+  "d": "Tomate, olives noires, câpres et thon : la sauce du placard la plus parfumée.",
+  "o": "it",
+  "p": "poisson",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   540,
+   33,
+   70,
+   13
+  ],
+  "ing": {
+   "tomates": 2,
+   "thon": 2,
+   "olives": 80,
+   "capres": 20,
+   "ail": 3,
+   "piment": 0.5,
+   "huile": 2,
+   "persil": 1,
+   "patescompletes": 320
+  },
+  "prepMin": 4,
+  "prep": [
+   "Hache 3 gousses d'ail, coupe {olives} d'olives en rondelles, égoutte {thon} de thon."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 5,
+    "passive": 15,
+    "a": [
+     "Fais revenir l'ail et {piment} de piment 1 min dans {huile} d'huile d'olive.",
+     "Ajoute {tomates} de tomates concassées, les olives et {capres} de câpres. Mijote 15 min, puis ajoute le thon émietté."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et parsème de {persil} de persil ciselé."
+ },
+ {
+  "id": "x4_ragu_poulet_vin_blanc",
+  "n": "Ragù de poulet au vin blanc et aux carottes, pâtes",
+  "s": "Ragù de poulet",
+  "d": "Petits dés de poulet mijotés avec carottes, céleri et tomate : une bolognaise plus légère.",
+  "o": "it",
+  "p": "volaille",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   560,
+   44,
+   66,
+   11
+  ],
+  "ing": {
+   "poulet": 500,
+   "oignon": 1,
+   "carotte": 2,
+   "celeri": 1,
+   "ail": 1,
+   "huile": 1,
+   "vinblanc": 100,
+   "tomates": 2,
+   "herbes": 1,
+   "parmesan": 40,
+   "patescompletes": 320
+  },
+  "prepMin": 10,
+  "prep": [
+   "Coupe {poulet} de poulet en tout petits dés. Hache {oignon}, {carotte}, {celeri} et 1 gousse d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 12,
+    "passive": 30,
+    "a": [
+     "Fais dorer le poulet 5 min dans {huile} d'huile. Ajoute les légumes hachés, 5 min.",
+     "Verse {vinblanc} de vin blanc, laisse réduire 2 min. Ajoute {tomates} de tomates concassées et {herbes} d'herbes. Mijote 30 min à couvert."
+    ]
+   }
+  ],
+  "box": "sauce seule, sans pâtes",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_sauce_tomate_lentilles_corail",
+  "n": "Sauce tomate aux lentilles corail et pâtes",
+  "s": "Pâtes tomate-lentilles corail",
+  "d": "Les lentilles corail fondent dans la sauce tomate : protéinée, douce, et les enfants ne les voient pas.",
+  "o": "it",
+  "p": "veg",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   530,
+   25,
+   88,
+   8
+  ],
+  "ing": {
+   "lentillescorail": 150,
+   "oignon": 1,
+   "carotte": 1,
+   "ail": 2,
+   "huile": 1,
+   "tomates": 2,
+   "origan": 1,
+   "parmesan": 40,
+   "patescompletes": 320
+  },
+  "prepMin": 4,
+  "prep": [
+   "Hache {oignon}, râpe {carotte}, hache 2 gousses d'ail. Rince {lentillescorail} de lentilles corail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 5,
+    "passive": 20,
+    "a": [
+     "Fais revenir l'oignon, la carotte et l'ail 4 min dans {huile} d'huile.",
+     "Ajoute les lentilles, {tomates} de tomates concassées, {origan} d'origan et 300 ml d'eau. Mijote 20 min en remuant : les lentilles se défont."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux avec un peu d'eau et sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_sauce_saucisses_tomate",
+  "n": "Sauce tomate aux saucisses fumées et pâtes",
+  "s": "Pâtes saucisses-tomate",
+  "d": "Rondelles de saucisse fumée mijotées dans une tomate aux herbes : prête en vingt minutes.",
+  "o": "fr",
+  "p": "porc",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   610,
+   27,
+   68,
+   25
+  ],
+  "ing": {
+   "saucisse": 4,
+   "oignon": 1,
+   "ail": 1,
+   "huile": 1,
+   "tomates": 2,
+   "herbes": 1,
+   "emmental": 60,
+   "patescompletes": 320
+  },
+  "prepMin": 4,
+  "prep": [
+   "Coupe {saucisse} en rondelles, émince {oignon} et 1 gousse d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 15,
+    "a": [
+     "Fais dorer les saucisses et l'oignon 5 min dans {huile} d'huile, ajoute l'ail.",
+     "Verse {tomates} de tomates concassées et {herbes} d'herbes. Mijote 15 min."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec {emmental} d'emmental râpé."
+ },
+ {
+  "id": "x4_sauce_poischiches_epinards",
+  "n": "Sauce tomate aux pois chiches et épinards, pâtes",
+  "s": "Pâtes pois chiches-épinards",
+  "d": "Pois chiches et épinards dans une tomate au cumin : une sauce végétarienne bien rassasiante.",
+  "o": "it",
+  "p": "veg",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   560,
+   24,
+   88,
+   11
+  ],
+  "ing": {
+   "poischiches": 1,
+   "epinardssurg": 300,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 1,
+   "tomates": 2,
+   "cumin": 1,
+   "parmesan": 40,
+   "patescompletes": 320
+  },
+  "prepMin": 3,
+  "prep": [
+   "Émince {oignon} et 2 gousses d'ail. Rince {poischiches} de pois chiches."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 5,
+    "passive": 15,
+    "a": [
+     "Fais revenir l'oignon et l'ail 4 min dans {huile} d'huile avec {cumin} de cumin.",
+     "Ajoute {tomates} de tomates concassées, les pois chiches et {epinardssurg} d'épinards surgelés. Mijote 15 min."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_stroganoff_pates",
+  "n": "Pâtes façon stroganoff : bœuf haché, champignons et crème au paprika",
+  "s": "Pâtes stroganoff",
+  "d": "Le stroganoff en version familiale : bœuf haché, champignons, moutarde et crème légère.",
+  "o": null,
+  "p": "boeuf",
+  "pasta": true,
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   620,
+   42,
+   66,
+   19
+  ],
+  "ing": {
+   "boeuf": 500,
+   "champignons": 400,
+   "oignon": 1,
+   "huile": 1,
+   "paprika": 1,
+   "moutarde": 1,
+   "creme": 200,
+   "persil": 1,
+   "patescompletes": 320
+  },
+  "prepMin": 5,
+  "prep": [
+   "Émince {champignons} de champignons et {oignon}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 12,
+    "passive": 8,
+    "a": [
+     "Fais dorer {boeuf} de bœuf haché 5 min dans {huile} d'huile en l'émiettant. Ajoute l'oignon et les champignons, 6 min.",
+     "Ajoute {paprika} de paprika, {moutarde} de moutarde et {creme} de crème. Laisse épaissir 8 min à feu doux."
+    ]
+   }
+  ],
+  "box": "sauce seule, sans pâtes",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux avec un trait d'eau et parsème de {persil} de persil ciselé."
+ },
+ {
+  "id": "x4_alfredo_poulet_epinards",
+  "n": "Pâtes Alfredo au poulet et aux épinards",
+  "s": "Alfredo poulet-épinards",
+  "d": "Poulet doré, épinards et sauce crème-parmesan : un classique américain allégé.",
+  "o": "us",
+  "p": "volaille",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   600,
+   46,
+   64,
+   17
+  ],
+  "ing": {
+   "poulet": 500,
+   "epinardssurg": 300,
+   "ail": 2,
+   "huile": 1,
+   "creme": 250,
+   "parmesan": 80,
+   "patescompletes": 320
+  },
+  "prepMin": 4,
+  "prep": [
+   "Coupe {poulet} de poulet en lanières, hache 2 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 8,
+    "a": [
+     "Fais dorer le poulet 6 min dans {huile} d'huile, sale et poivre. Ajoute l'ail et {epinardssurg} d'épinards surgelés, 4 min.",
+     "Verse {creme} de crème et la moitié de {parmesan} de parmesan. Laisse épaissir 5 min."
+    ]
+   }
+  ],
+  "box": "sauce seule, sans pâtes",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux avec un peu d'eau de cuisson et sers avec le reste du parmesan."
+ },
+ {
+  "id": "x4_arrabbiata_haricots",
+  "n": "Penne all'arrabbiata aux haricots blancs",
+  "s": "Arrabbiata haricots blancs",
+  "d": "La sauce tomate pimentée à l'ail, enrichie de haricots blancs pour tenir au corps.",
+  "o": "it",
+  "p": "veg",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   540,
+   24,
+   90,
+   9
+  ],
+  "ing": {
+   "haricotsblancs": 2,
+   "tomates": 2,
+   "ail": 3,
+   "piment": 1,
+   "huile": 2,
+   "persil": 1,
+   "parmesan": 40,
+   "patescompletes": 320
+  },
+  "prepMin": 3,
+  "prep": [
+   "Hache 3 gousses d'ail, rince {haricotsblancs} de haricots blancs."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 4,
+    "passive": 15,
+    "a": [
+     "Fais revenir l'ail et {piment} de piment 1 min dans {huile} d'huile d'olive.",
+     "Ajoute {tomates} de tomates concassées et les haricots. Mijote 15 min, sale."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec {persil} de persil ciselé et {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_ragu_legumes_lentilles",
+  "n": "Ragù de légumes et lentilles vertes, pâtes",
+  "s": "Ragù légumes-lentilles",
+  "d": "Carottes, céleri, champignons et lentilles mijotés comme une bolognaise, sans viande.",
+  "o": "it",
+  "p": "veg",
+  "pasta": true,
+  "fridge": 4,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   570,
+   27,
+   92,
+   9
+  ],
+  "ing": {
+   "lentillesvertes": 150,
+   "carotte": 2,
+   "celeri": 1,
+   "champignons": 250,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 1,
+   "tomates": 2,
+   "herbes": 1,
+   "parmesan": 40,
+   "patescompletes": 320
+  },
+  "prepMin": 10,
+  "prep": [
+   "Hache finement {oignon}, {carotte}, {celeri}, 2 gousses d'ail et {champignons} de champignons. Rince {lentillesvertes} de lentilles."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 35,
+    "a": [
+     "Fais revenir tous les légumes 8 min dans {huile} d'huile.",
+     "Ajoute les lentilles, {tomates} de tomates concassées, {herbes} d'herbes et 400 ml d'eau. Mijote 35 min à couvert."
+    ]
+   }
+  ],
+  "box": "ragù seul",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux avec un peu d'eau et sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_pates_saumon_epinards",
+  "n": "Pâtes au saumon, épinards et crème citronnée",
+  "s": "Pâtes saumon-épinards",
+  "d": "Saumon émietté, épinards et crème au citron : une sauce rose prête en un quart d'heure.",
+  "o": "fr",
+  "p": "poisson",
+  "pasta": true,
+  "fridge": 2,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   600,
+   38,
+   64,
+   21
+  ],
+  "ing": {
+   "saumon": 400,
+   "epinardssurg": 300,
+   "echalote": 1,
+   "huile": 1,
+   "creme": 200,
+   "citron": 1,
+   "patescompletes": 320
+  },
+  "prepMin": 3,
+  "prep": [
+   "Émince {echalote}, coupe {saumon} de saumon en cubes sans la peau."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 8,
+    "a": [
+     "Fais fondre l'échalote 3 min dans {huile} d'huile, ajoute {epinardssurg} d'épinards surgelés, 4 min.",
+     "Ajoute {creme} de crème, le zeste et la moitié du jus de {citron}, puis le saumon. Cuis 5 min à feu doux."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux sans faire bouillir, poivre et mélange."
+ },
+ {
+  "id": "x4_sauce_crevettes_tomate",
+  "n": "Pâtes aux crevettes, tomate, ail et persil",
+  "s": "Pâtes crevettes-tomate",
+  "d": "Une sauce tomate courte à l'ail où les crevettes cuisent en trois minutes.",
+  "o": "it",
+  "p": "poisson",
+  "pasta": true,
+  "fridge": 2,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   520,
+   36,
+   70,
+   9
+  ],
+  "ing": {
+   "crevettes": 400,
+   "tomates": 2,
+   "ail": 3,
+   "piment": 0.5,
+   "huile": 2,
+   "vinblanc": 50,
+   "persil": 1,
+   "patescompletes": 320
+  },
+  "prepMin": 3,
+  "prep": [
+   "Décongèle {crevettes} de crevettes, hache 3 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 12,
+    "a": [
+     "Fais revenir l'ail et {piment} de piment 1 min dans {huile} d'huile d'olive, verse {vinblanc} de vin blanc.",
+     "Ajoute {tomates} de tomates concassées, mijote 12 min, puis les crevettes : 3 min, jusqu'à ce qu'elles soient roses."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et parsème de {persil} de persil ciselé."
+ },
+ {
+  "id": "x4_sauce_chorizo_poischiches",
+  "n": "Pâtes au chorizo, pois chiches et tomate fumée",
+  "s": "Pâtes chorizo-pois chiches",
+  "d": "Le chorizo parfume toute la sauce, les pois chiches la rendent généreuse.",
+  "o": "es",
+  "p": "porc",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   610,
+   28,
+   82,
+   19
+  ],
+  "ing": {
+   "chorizo": 120,
+   "poischiches": 1,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 1,
+   "tomates": 2,
+   "paprika": 1,
+   "persil": 1,
+   "patescompletes": 320
+  },
+  "prepMin": 4,
+  "prep": [
+   "Coupe {chorizo} de chorizo en dés, émince {oignon} et 2 gousses d'ail. Rince {poischiches} de pois chiches."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 5,
+    "passive": 15,
+    "a": [
+     "Fais revenir le chorizo 2 min à sec, ajoute l'oignon, l'ail et {huile} d'huile, 4 min.",
+     "Ajoute {paprika} de paprika, {tomates} de tomates concassées et les pois chiches. Mijote 15 min."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et parsème de {persil} de persil ciselé."
+ },
+ {
+  "id": "x4_sauce_dinde_paprika",
+  "n": "Sauce à la dinde, tomate et paprika, pâtes",
+  "s": "Pâtes dinde-paprika",
+  "d": "Haché de dinde, tomate et paprika doux, adouci d'une cuillère de crème.",
+  "o": "hu",
+  "p": "volaille",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   560,
+   42,
+   66,
+   13
+  ],
+  "ing": {
+   "dinde": 500,
+   "oignon": 1,
+   "carotte": 1,
+   "ail": 1,
+   "huile": 1,
+   "paprika": 2,
+   "tomates": 2,
+   "creme": 100,
+   "patescompletes": 320
+  },
+  "prepMin": 4,
+  "prep": [
+   "Émince {oignon}, râpe {carotte}, hache 1 gousse d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 20,
+    "a": [
+     "Fais dorer {dinde} de dinde hachée 5 min dans {huile} d'huile en l'émiettant. Ajoute l'oignon, la carotte et l'ail, 3 min.",
+     "Ajoute {paprika} de paprika et {tomates} de tomates concassées. Mijote 20 min, puis ajoute {creme} de crème."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers bien chaud."
+ },
+ {
+  "id": "x4_ragu_paleron",
+  "n": "Ragù de bœuf effiloché (paleron) et pâtes",
+  "s": "Ragù de paleron",
+  "d": "Le paleron confit deux heures et demie dans le vin et la tomate : une sauce riche, à congeler en double.",
+  "o": "it",
+  "p": "boeuf",
+  "pasta": true,
+  "comfort": true,
+  "fridge": 4,
+  "freeze": true,
+  "oven": false,
+  "diff": 2,
+  "m": [
+   650,
+   48,
+   66,
+   19
+  ],
+  "ing": {
+   "paleron": 700,
+   "oignon": 1,
+   "carotte": 2,
+   "celeri": 1,
+   "ail": 2,
+   "huile": 1,
+   "vinrouge": 200,
+   "tomates": 2,
+   "herbes": 1,
+   "parmesan": 40,
+   "patescompletes": 320
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {paleron} de paleron en gros cubes, sale. Hache {oignon}, {carotte}, {celeri} et 2 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 15,
+    "passive": 150,
+    "a": [
+     "Fais dorer la viande en deux fois dans {huile} d'huile, 8 min. Ajoute les légumes, 5 min.",
+     "Verse {vinrouge} de vin rouge, {tomates} de tomates concassées, {herbes} d'herbes et 200 ml d'eau. Couvre et mijote 2 h 30 à feu très doux.",
+     "Effiloche la viande à la fourchette dans la sauce."
+    ]
+   }
+  ],
+  "box": "ragù seul",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_pates_butternut_sauge",
+  "n": "Pâtes à la crème de butternut, sauge et parmesan",
+  "s": "Pâtes butternut-sauge",
+  "d": "La butternut fondue en sauce veloutée, relevée de sauge et de parmesan.",
+  "o": "it",
+  "p": "veg",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   540,
+   20,
+   86,
+   13
+  ],
+  "ing": {
+   "butternut": 800,
+   "oignon": 1,
+   "ail": 1,
+   "huile": 1,
+   "bouillon": 1,
+   "sauge": 1,
+   "creme": 100,
+   "parmesan": 80,
+   "patescompletes": 320
+  },
+  "prepMin": 8,
+  "prep": [
+   "Pèle {butternut} de butternut et coupe-la en cubes. Émince {oignon} et 1 gousse d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 20,
+    "a": [
+     "Fais revenir l'oignon et l'ail 3 min dans {huile} d'huile. Ajoute la butternut, {sauge} de sauge, {bouillon} émietté et 400 ml d'eau. Cuis 20 min à couvert."
+    ]
+   },
+   {
+    "mode": "mixeur",
+    "active": 3,
+    "passive": 0,
+    "a": [
+     "Mixe avec {creme} de crème et la moitié de {parmesan} de parmesan, poivre."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec le reste du parmesan."
+ },
+ {
+  "id": "x4_pates_poireaux_lardons",
+  "n": "Pâtes aux poireaux fondants et aux lardons",
+  "s": "Pâtes poireaux-lardons",
+  "d": "Poireaux fondus au beurre, lardons et crème : une sauce d'hiver toute simple.",
+  "o": "fr",
+  "p": "porc",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   600,
+   28,
+   70,
+   21
+  ],
+  "ing": {
+   "poireau": 3,
+   "lardons": 200,
+   "beurre": 15,
+   "creme": 200,
+   "emmental": 60,
+   "patescompletes": 320
+  },
+  "prepMin": 6,
+  "prep": [
+   "Émince {poireau} en fines rondelles et lave-les."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 15,
+    "a": [
+     "Fais dorer {lardons} de lardons 4 min à sec, réserve.",
+     "Fais fondre les poireaux 15 min à couvert dans {beurre} de beurre avec 3 c.s. d'eau. Ajoute les lardons et {creme} de crème, 3 min."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec {emmental} d'emmental râpé."
+ },
+ {
+  "id": "x4_pates_choufleur_anchois",
+  "n": "Pâtes au chou-fleur, anchois, raisins secs et chapelure",
+  "s": "Pâtes chou-fleur-anchois",
+  "d": "La recette sicilienne : chou-fleur fondant, anchois, pignons, raisins secs et chapelure croustillante.",
+  "o": "it",
+  "p": "poisson",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 2,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   560,
+   22,
+   86,
+   15
+  ],
+  "ing": {
+   "choufleur": 800,
+   "anchois": 40,
+   "raisinssecs": 40,
+   "pignons": 30,
+   "ail": 2,
+   "huile": 3,
+   "chapelure": 50,
+   "piment": 0.5,
+   "patescompletes": 320
+  },
+  "prepMin": 6,
+  "prep": [
+   "Détaille {choufleur} de chou-fleur en petits bouquets. Fais tremper {raisinssecs} de raisins secs dans de l'eau chaude."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 12,
+    "a": [
+     "Fais griller {chapelure} de chapelure 3 min à sec, réserve.",
+     "Fais fondre {anchois} d'anchois et 2 gousses d'ail hachées 2 min dans {huile} d'huile. Ajoute le chou-fleur, {piment} de piment et 200 ml d'eau. Cuis 12 min à couvert en écrasant un peu.",
+     "Ajoute les raisins égouttés et {pignons} de pignons."
+    ]
+   }
+  ],
+  "box": "sauce seule, chapelure à part",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux avec un peu d'eau de cuisson et parsème de chapelure."
+ },
+ {
+  "id": "x4_pates_brocoli_saucisse",
+  "n": "Orecchiette façon Pouilles : brocoli et saucisse",
+  "s": "Pâtes brocoli-saucisse",
+  "d": "Brocoli fondu à l'ail et rondelles de saucisse : la sauce verte qui fait manger le brocoli.",
+  "o": "it",
+  "p": "porc",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   600,
+   29,
+   68,
+   23
+  ],
+  "ing": {
+   "brocoli": 600,
+   "saucisse": 4,
+   "ail": 2,
+   "huile": 2,
+   "piment": 0.5,
+   "parmesan": 50,
+   "patescompletes": 320
+  },
+  "prepMin": 5,
+  "prep": [
+   "Détaille {brocoli} de brocoli en petits bouquets, coupe {saucisse} en rondelles."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 12,
+    "a": [
+     "Cuis le brocoli 6 min à l'eau bouillante salée, égoutte en gardant un bol d'eau.",
+     "Fais dorer les saucisses 5 min dans {huile} d'huile avec 2 gousses d'ail et {piment} de piment. Ajoute le brocoli et un peu d'eau, écrase grossièrement, 5 min."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_pizzoccheri",
+  "n": "Pizzoccheri au four : pâtes, chou, pommes de terre et fromage",
+  "s": "Pizzoccheri",
+  "d": "Le plat des Alpes italiennes : pâtes, chou et pommes de terre gratinés au fromage et à la sauge.",
+  "o": "it",
+  "p": "veg",
+  "pasta": true,
+  "comfort": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "months": [
+   11,
+   12,
+   1,
+   2,
+   3
+  ],
+  "m": [
+   640,
+   27,
+   72,
+   26
+  ],
+  "ing": {
+   "patescompletes": 280,
+   "chou": 0.5,
+   "pommedeterre": 400,
+   "raclette": 200,
+   "parmesan": 40,
+   "beurre": 30,
+   "ail": 2,
+   "sauge": 1
+  },
+  "prepMin": 10,
+  "prep": [
+   "Émince {chou}, pèle et coupe {pommedeterre} de pommes de terre en dés. Coupe {raclette} de fromage en lamelles."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 5,
+    "passive": 12,
+    "a": [
+     "Cuis les pommes de terre 5 min à l'eau salée, ajoute le chou et {patescompletes} de pâtes, cuis encore 8 min. Égoutte.",
+     "Fais fondre {beurre} de beurre avec 2 gousses d'ail et {sauge} de sauge."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 15,
+    "a": [
+     "Préchauffe à 200 °C. Alterne pâtes-légumes et fromage dans un plat, arrose de beurre, couvre de {parmesan} de parmesan. Gratine 15 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 20 min au four à 180 °C, couvert d'aluminium."
+ },
+ {
+  "id": "x4_pates_poulet_brocoli",
+  "n": "Pâtes au poulet, brocoli et crème à l'ail",
+  "s": "Pâtes poulet-brocoli",
+  "d": "Poulet doré, petits bouquets de brocoli et sauce crème légère à l'ail.",
+  "o": "us",
+  "p": "volaille",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   580,
+   45,
+   66,
+   14
+  ],
+  "ing": {
+   "poulet": 500,
+   "brocoli": 500,
+   "ail": 2,
+   "huile": 1,
+   "creme": 200,
+   "parmesan": 50,
+   "patescompletes": 320
+  },
+  "prepMin": 5,
+  "prep": [
+   "Coupe {poulet} de poulet en dés et {brocoli} de brocoli en petits bouquets."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 8,
+    "a": [
+     "Cuis le brocoli 4 min à l'eau bouillante, égoutte.",
+     "Fais dorer le poulet 6 min dans {huile} d'huile avec 2 gousses d'ail hachées. Ajoute {creme} de crème et le brocoli, 3 min."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_pates_genovese",
+  "n": "Pâtes alla genovese : oignons fondants et bœuf",
+  "s": "Pâtes genovese",
+  "d": "La sauce napolitaine sans tomate : un kilo d'oignons confits trois heures avec le bœuf.",
+  "o": "it",
+  "p": "boeuf",
+  "pasta": true,
+  "comfort": true,
+  "fridge": 4,
+  "freeze": true,
+  "oven": false,
+  "diff": 2,
+  "m": [
+   640,
+   44,
+   76,
+   17
+  ],
+  "ing": {
+   "paleron": 600,
+   "oignon": 6,
+   "carotte": 1,
+   "celeri": 1,
+   "huile": 2,
+   "vinblanc": 150,
+   "parmesan": 50,
+   "patescompletes": 320
+  },
+  "prepMin": 12,
+  "prep": [
+   "Émince finement {oignon}. Hache {carotte} et {celeri}. Coupe {paleron} de paleron en gros morceaux."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 12,
+    "passive": 180,
+    "a": [
+     "Fais dorer la viande 6 min dans {huile} d'huile. Ajoute la carotte, le céleri et les oignons, sale.",
+     "Couvre et laisse compoter 2 h 30 à feu très doux en remuant de temps en temps. Verse {vinblanc} de vin blanc et cuis encore 30 min à découvert.",
+     "Effiloche la viande dans les oignons."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_ragu_bianco_dinde",
+  "n": "Ragù blanc de dinde aux champignons, pâtes",
+  "s": "Ragù blanc de dinde",
+  "d": "Une bolognaise sans tomate : dinde, champignons, vin blanc et un peu de crème.",
+  "o": "it",
+  "p": "volaille",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   570,
+   44,
+   64,
+   14
+  ],
+  "ing": {
+   "dinde": 500,
+   "champignons": 300,
+   "oignon": 1,
+   "carotte": 1,
+   "celeri": 1,
+   "huile": 1,
+   "vinblanc": 150,
+   "herbes": 1,
+   "creme": 100,
+   "parmesan": 40,
+   "patescompletes": 320
+  },
+  "prepMin": 8,
+  "prep": [
+   "Hache finement {oignon}, {carotte}, {celeri} et {champignons} de champignons."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 25,
+    "a": [
+     "Fais revenir les légumes 6 min dans {huile} d'huile. Ajoute {dinde} de dinde hachée et émiette-la, 5 min.",
+     "Verse {vinblanc} de vin blanc, {herbes} d'herbes et 150 ml d'eau. Mijote 25 min, puis ajoute {creme} de crème."
+    ]
+   }
+  ],
+  "box": "sauce seule",
+  "jj": "Cuis {patescompletes} de pâtes, réchauffe la sauce à feu doux et sers avec {parmesan} de parmesan."
+ },
+ {
+  "id": "x4_riz_poulet_tomate_onepot",
+  "n": "Riz au poulet et à la tomate en cocotte",
+  "s": "Riz poulet-tomate",
+  "d": "Tout cuit ensemble dans la même cocotte : poulet, riz, tomate, carottes et petits pois.",
+  "o": "fr",
+  "p": "volaille",
+  "grp": "mijote",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   560,
+   40,
+   74,
+   10
+  ],
+  "ing": {
+   "poulet": 500,
+   "riz": 280,
+   "oignon": 1,
+   "carotte": 2,
+   "ail": 1,
+   "huile": 1,
+   "tomates": 1,
+   "petitspois": 200,
+   "bouillon": 1,
+   "paprika": 1
+  },
+  "prepMin": 5,
+  "prep": [
+   "Coupe {poulet} de poulet en dés, {carotte} en rondelles, émince {oignon} et 1 gousse d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 20,
+    "a": [
+     "Fais dorer le poulet 5 min dans {huile} d'huile avec l'oignon, l'ail et {paprika} de paprika.",
+     "Ajoute {riz} de riz, les carottes, {tomates} de tomates concassées, {bouillon} et 450 ml d'eau. Couvre et cuis 18 min à feu doux.",
+     "Ajoute {petitspois} de petits pois, laisse reposer 5 min à couvert."
+    ]
+   }
+  ],
+  "box": "plat complet",
+  "jj": "Réchauffe 3 min au micro-ondes avec un trait d'eau."
+ },
+ {
+  "id": "x4_orzo_poulet_citron",
+  "n": "Orzo au poulet, citron et épinards en une casserole",
+  "s": "Orzo poulet-citron",
+  "d": "Les petites pâtes cuisent dans le bouillon avec le poulet : crémeux sans crème, parfumé au citron.",
+  "o": "gr",
+  "p": "volaille",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   540,
+   42,
+   66,
+   11
+  ],
+  "ing": {
+   "poulet": 500,
+   "vermicelles": 300,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 1,
+   "bouillon": 1,
+   "epinardssurg": 250,
+   "citron": 1,
+   "parmesan": 40
+  },
+  "prepMin": 4,
+  "prep": [
+   "Coupe {poulet} de poulet en dés, émince {oignon} et 2 gousses d'ail. Prépare 800 ml de bouillon chaud avec {bouillon}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 14,
+    "passive": 0,
+    "a": [
+     "Fais dorer le poulet 5 min dans {huile} d'huile avec l'oignon et l'ail.",
+     "Ajoute {vermicelles} d'orzo et le bouillon, cuis 10 min en remuant. Ajoute {epinardssurg} d'épinards, le zeste et le jus de {citron} et {parmesan} de parmesan."
+    ]
+   }
+  ],
+  "box": "plat complet",
+  "jj": "Réchauffe 2 min au micro-ondes avec un bon trait d'eau."
+ },
+ {
+  "id": "x4_jambalaya",
+  "n": "Jambalaya au poulet, chorizo et crevettes",
+  "s": "Jambalaya",
+  "d": "Le riz de Louisiane cuit en une seule cocotte avec poulet, chorizo, crevettes et céleri.",
+  "o": "us",
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   600,
+   44,
+   70,
+   15
+  ],
+  "ing": {
+   "poulet": 350,
+   "chorizo": 100,
+   "crevettes": 200,
+   "riz": 280,
+   "oignon": 1,
+   "celeri": 2,
+   "ail": 2,
+   "huile": 1,
+   "tomates": 1,
+   "paprika": 1,
+   "piment": 0.5,
+   "bouillon": 1,
+   "persil": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {poulet} de poulet en dés et {chorizo} de chorizo en rondelles. Émince {oignon}, {celeri} et 2 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 20,
+    "a": [
+     "Fais dorer le chorizo et le poulet 5 min dans {huile} d'huile. Ajoute les légumes, 4 min.",
+     "Ajoute {riz} de riz, {paprika} de paprika, {piment} de piment, {tomates} de tomates concassées, {bouillon} et 500 ml d'eau. Couvre et cuis 18 min.",
+     "Ajoute {crevettes} de crevettes, couvre 4 min hors du feu."
+    ]
+   }
+  ],
+  "box": "plat complet",
+  "jj": "Réchauffe 3 min au micro-ondes, parsème de {persil} de persil ciselé."
+ },
+ {
+  "id": "x4_boulgour_boeuf_tomate",
+  "n": "Boulgour pilaf au bœuf haché et à la tomate",
+  "s": "Boulgour bœuf-tomate",
+  "d": "Un pilaf turc en une casserole : bœuf, tomate, boulgour et yaourt frais à côté.",
+  "o": "tr",
+  "p": "boeuf",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   580,
+   40,
+   62,
+   18
+  ],
+  "ing": {
+   "boeuf": 450,
+   "boulgour": 250,
+   "oignon": 1,
+   "ail": 1,
+   "huile": 1,
+   "tomates": 1,
+   "cumin": 1,
+   "paprika": 1,
+   "bouillon": 1,
+   "yaourt": 4,
+   "persil": 1
+  },
+  "prepMin": 3,
+  "prep": [
+   "Émince {oignon} et 1 gousse d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 15,
+    "a": [
+     "Fais dorer {boeuf} de bœuf 5 min dans {huile} d'huile avec l'oignon et l'ail.",
+     "Ajoute {cumin} de cumin, {paprika} de paprika, {tomates} de tomates concassées, {boulgour} de boulgour, {bouillon} et 450 ml d'eau. Couvre et cuis 15 min à feu doux."
+    ]
+   }
+  ],
+  "box": "plat complet, yaourt à part",
+  "jj": "Réchauffe 3 min au micro-ondes, sers avec {yaourt} de yaourt et {persil} de persil ciselé."
+ },
+ {
+  "id": "x4_fricassee_poulet_champignons_riz",
+  "n": "Fricassée de poulet aux champignons, riz",
+  "s": "Fricassée de poulet",
+  "d": "Poulet et champignons à la crème et au thym, servis avec du riz.",
+  "o": "fr",
+  "p": "volaille",
+  "grp": "mijote",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   580,
+   44,
+   62,
+   15
+  ],
+  "ing": {
+   "poulet": 600,
+   "champignons": 400,
+   "oignon": 1,
+   "huile": 1,
+   "farine": 15,
+   "vinblanc": 100,
+   "bouillon": 1,
+   "creme": 150,
+   "herbes": 1,
+   "riz": 280
+  },
+  "prepMin": 5,
+  "prep": [
+   "Coupe {poulet} de poulet en morceaux, émince {champignons} de champignons et {oignon}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 20,
+    "a": [
+     "Fais dorer le poulet 5 min dans {huile} d'huile. Ajoute l'oignon et les champignons, 5 min.",
+     "Saupoudre de {farine} de farine, verse {vinblanc} de vin blanc, {bouillon} émietté, 200 ml d'eau et {herbes} d'herbes. Mijote 20 min, puis ajoute {creme} de crème."
+    ]
+   }
+  ],
+  "box": "fricassée seule",
+  "jj": "Cuis {riz} de riz et réchauffe la fricassée 3 min au micro-ondes."
+ },
+ {
+  "id": "x4_plaque_saucisses_pdt_carottes",
+  "n": "Plaque de saucisses, pommes de terre et carottes au miel-moutarde",
+  "s": "Plaque saucisses-carottes",
+  "d": "Tout sur une seule plaque au four : saucisses, pommes de terre et carottes laquées au miel-moutarde.",
+  "o": "fr",
+  "p": "porc",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   610,
+   24,
+   58,
+   30
+  ],
+  "ing": {
+   "saucisse": 8,
+   "pommedeterre": 900,
+   "carotte": 4,
+   "oignon": 2,
+   "huile": 2,
+   "miel": 1,
+   "moutarde": 2,
+   "herbes": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {pommedeterre} de pommes de terre en quartiers, {carotte} en bâtonnets et {oignon} en quartiers."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 40,
+    "a": [
+     "Préchauffe à 210 °C. Mélange les légumes avec {huile} d'huile, {herbes} d'herbes, sel et poivre sur une plaque. Enfourne 20 min.",
+     "Mélange {miel} de miel et {moutarde} de moutarde, enduis-en les légumes, ajoute {saucisse} et enfourne encore 20 min."
+    ]
+   }
+  ],
+  "box": "saucisses et légumes ensemble",
+  "jj": "Réchauffe 10 min au four à 200 °C ou 3 min au micro-ondes."
+ },
+ {
+  "id": "x4_plaque_poulet_pdt_paprika",
+  "n": "Cuisses de poulet, pommes de terre et oignons rôtis au paprika",
+  "s": "Plaque poulet-paprika",
+  "d": "Le plat du dimanche sans surveillance : tout rôtit ensemble sur la même plaque.",
+  "o": "fr",
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   590,
+   38,
+   50,
+   26
+  ],
+  "ing": {
+   "cuisse": 4,
+   "pommedeterre": 900,
+   "oignon": 2,
+   "ail": 4,
+   "huile": 3,
+   "paprika": 2,
+   "herbes": 1,
+   "citron": 1,
+   "salade": 1
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {pommedeterre} de pommes de terre en quartiers et {oignon} en quartiers. Mélange {huile} d'huile, {paprika} de paprika, {herbes} d'herbes, sel et poivre."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 45,
+    "a": [
+     "Préchauffe à 210 °C. Enrobe les pommes de terre, les oignons, 4 gousses d'ail en chemise et {cuisse} du mélange épicé, sur une plaque.",
+     "Rôtis 45 min, arrose du jus de {citron} à la sortie."
+    ]
+   }
+  ],
+  "box": "poulet et pommes de terre ensemble",
+  "jj": "Réchauffe 10 min au four à 200 °C, sers avec {salade}."
+ },
+ {
+  "id": "x4_coq_au_vin",
+  "n": "Coq au vin express aux cuisses de poulet",
+  "s": "Coq au vin",
+  "d": "Cuisses de poulet, lardons, champignons et carottes mijotés au vin rouge, avec des pommes de terre vapeur.",
+  "o": "fr",
+  "p": "volaille",
+  "grp": "mijote",
+  "comfort": true,
+  "fridge": 4,
+  "freeze": true,
+  "oven": false,
+  "diff": 2,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   620,
+   42,
+   44,
+   26
+  ],
+  "ing": {
+   "cuisse": 4,
+   "lardons": 100,
+   "champignons": 250,
+   "carotte": 2,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 1,
+   "farine": 15,
+   "vinrouge": 400,
+   "bouillon": 1,
+   "herbes": 1,
+   "pommedeterre": 800
+  },
+  "prepMin": 8,
+  "prep": [
+   "Émince {oignon}, coupe {carotte} en rondelles, {champignons} de champignons en quartiers, hache 2 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 15,
+    "passive": 60,
+    "a": [
+     "Fais dorer {cuisse} 8 min dans {huile} d'huile, réserve. Fais revenir {lardons} de lardons, l'oignon et les carottes 5 min.",
+     "Saupoudre de {farine} de farine, verse {vinrouge} de vin rouge, {bouillon}, {herbes} d'herbes et l'ail. Remets le poulet, ajoute les champignons. Couvre et mijote 1 h."
+    ]
+   }
+  ],
+  "box": "poulet et sauce",
+  "jj": "Cuis {pommedeterre} de pommes de terre 20 min à la vapeur. Réchauffe le coq au vin à feu doux 10 min."
+ },
+ {
+  "id": "x4_khichdi",
+  "n": "Khichdi : riz et lentilles corail aux épices, yaourt",
+  "s": "Khichdi",
+  "d": "Le plat réconfort indien : riz et lentilles corail cuits ensemble avec carottes et petits pois.",
+  "o": "in",
+  "p": "veg",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   510,
+   22,
+   84,
+   9
+  ],
+  "ing": {
+   "riz": 200,
+   "lentillescorail": 150,
+   "oignon": 1,
+   "gingembre": 1,
+   "ail": 2,
+   "huile": 2,
+   "curcuma": 1,
+   "cumin": 1,
+   "garammasala": 1,
+   "carotte": 2,
+   "petitspois": 200,
+   "yaourt": 4,
+   "coriandre": 1
+  },
+  "prepMin": 5,
+  "prep": [
+   "Rince {riz} de riz et {lentillescorail} de lentilles. Émince {oignon}, râpe {gingembre} et 2 gousses d'ail, coupe {carotte} en dés."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 25,
+    "a": [
+     "Fais revenir {cumin} de cumin 30 s dans {huile} d'huile, puis l'oignon, l'ail et le gingembre, 3 min.",
+     "Ajoute le riz, les lentilles, les carottes, {curcuma} de curcuma, {garammasala} de garam masala et 1,2 l d'eau salée. Cuis 25 min en remuant : la texture doit être crémeuse. Ajoute {petitspois} de petits pois en fin de cuisson."
+    ]
+   }
+  ],
+  "box": "plat complet, yaourt à part",
+  "jj": "Réchauffe 3 min avec un trait d'eau, sers avec {yaourt} de yaourt et {coriandre} de coriandre ciselée."
+ },
+ {
+  "id": "x4_riz_four_tomate_mozza_epinards",
+  "n": "Riz au four tomate, épinards et mozzarella",
+  "s": "Riz au four tomate-mozza",
+  "d": "On met tout dans le plat, le four fait le reste : riz crémeux, épinards et mozzarella filante.",
+  "o": "it",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   540,
+   24,
+   76,
+   14
+  ],
+  "ing": {
+   "rizrond": 280,
+   "passata": 500,
+   "epinardssurg": 300,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 1,
+   "bouillon": 1,
+   "origan": 1,
+   "mozzarella": 250,
+   "parmesan": 40
+  },
+  "prepMin": 5,
+  "prep": [
+   "Émince {oignon} et 2 gousses d'ail. Prépare 500 ml de bouillon chaud avec {bouillon}."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 5,
+    "passive": 40,
+    "a": [
+     "Préchauffe à 200 °C. Dans un plat, mélange {rizrond} de riz, {passata} de passata, le bouillon, l'oignon, l'ail, {huile} d'huile, {origan} d'origan et {epinardssurg} d'épinards surgelés.",
+     "Couvre d'aluminium, enfourne 30 min. Découvre, ajoute {mozzarella} de mozzarella en morceaux et {parmesan} de parmesan, gratine 10 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 4 min au micro-ondes avec un trait d'eau."
+ },
+ {
+  "id": "x4_rougail_saucisse",
+  "n": "Rougail saucisse, riz et haricots rouges",
+  "s": "Rougail saucisse",
+  "d": "Le plat réunionnais : saucisses fumées mijotées à la tomate, au gingembre et au curcuma.",
+  "o": "fr",
+  "p": "porc",
+  "grp": "mijote",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   640,
+   30,
+   72,
+   25
+  ],
+  "ing": {
+   "saucisse": 6,
+   "oignon": 2,
+   "ail": 3,
+   "gingembre": 1,
+   "huile": 1,
+   "curcuma": 1,
+   "piment": 0.5,
+   "tomates": 2,
+   "herbes": 1,
+   "riz": 280,
+   "haricotsrouges": 1
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {saucisse} en rondelles. Émince {oignon}, râpe 3 gousses d'ail et {gingembre}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 30,
+    "a": [
+     "Fais dorer les saucisses 5 min dans {huile} d'huile, ajoute les oignons, l'ail, le gingembre, {curcuma} de curcuma et {piment} de piment, 3 min.",
+     "Ajoute {tomates} de tomates concassées et {herbes} d'herbes, mijote 30 min à couvert."
+    ]
+   }
+  ],
+  "box": "rougail seul",
+  "jj": "Cuis {riz} de riz, réchauffe le rougail et {haricotsrouges} de haricots rouges rincés à côté."
+ },
+ {
+  "id": "x4_couscous_poulet_cocotte",
+  "n": "Couscous au poulet tout-en-un en cocotte",
+  "s": "Couscous poulet express",
+  "d": "Poulet, carottes, pois chiches et ras el hanout dans un bouillon, la semoule gonfle au dernier moment.",
+  "o": "ma",
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   580,
+   42,
+   72,
+   11
+  ],
+  "ing": {
+   "poulet": 500,
+   "carotte": 3,
+   "oignon": 1,
+   "poischiches": 1,
+   "tomates": 1,
+   "raselhanout": 2,
+   "huile": 1,
+   "bouillon": 1,
+   "semoule": 250,
+   "raisinssecs": 30,
+   "coriandre": 1
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {poulet} de poulet en morceaux, {carotte} en tronçons, émince {oignon}. Rince {poischiches} de pois chiches."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 25,
+    "a": [
+     "Fais dorer le poulet et l'oignon 5 min dans {huile} d'huile avec {raselhanout} de ras el hanout.",
+     "Ajoute les carottes, les pois chiches, {tomates} de tomates concassées, {raisinssecs} de raisins secs, {bouillon} et 600 ml d'eau. Mijote 25 min."
+    ]
+   }
+  ],
+  "box": "bouillon et poulet, semoule à part",
+  "jj": "Verse {semoule} de semoule dans autant d'eau bouillante salée, couvre 5 min, égraine. Réchauffe le poulet et son bouillon, parsème de {coriandre}."
+ },
+ {
+  "id": "x4_picadillo",
+  "n": "Picadillo cubain : bœuf haché, pommes de terre, olives et raisins, riz",
+  "s": "Picadillo",
+  "d": "Bœuf haché mijoté à la tomate avec des dés de pommes de terre, des olives et une touche sucrée.",
+  "o": "cu",
+  "p": "boeuf",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   620,
+   38,
+   74,
+   18
+  ],
+  "ing": {
+   "boeuf": 500,
+   "pommedeterre": 400,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 1,
+   "cumin": 1,
+   "origan": 1,
+   "tomates": 1,
+   "olives": 60,
+   "raisinssecs": 30,
+   "riz": 240
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {pommedeterre} de pommes de terre en petits dés. Émince {oignon} et 2 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 20,
+    "a": [
+     "Fais dorer {boeuf} de bœuf 5 min dans {huile} d'huile avec l'oignon et l'ail.",
+     "Ajoute les pommes de terre, {cumin} de cumin, {origan} d'origan, {tomates} de tomates concassées, {olives} d'olives, {raisinssecs} de raisins secs et 200 ml d'eau. Mijote 20 min."
+    ]
+   }
+  ],
+  "box": "picadillo seul",
+  "jj": "Cuis {riz} de riz et réchauffe le picadillo 3 min au micro-ondes."
+ },
+ {
+  "id": "x4_pates_four_saucisse_mozza",
+  "n": "Pâtes au four, saucisse, tomate et mozzarella",
+  "s": "Pasta al forno saucisse",
+  "d": "Le gratin de pâtes italien : sauce tomate à la saucisse, mozzarella fondante.",
+  "o": "it",
+  "p": "porc",
+  "grp": "gratin",
+  "pasta": true,
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   660,
+   34,
+   70,
+   26
+  ],
+  "ing": {
+   "patescompletes": 320,
+   "saucisse": 4,
+   "oignon": 1,
+   "ail": 1,
+   "huile": 1,
+   "passata": 700,
+   "origan": 1,
+   "mozzarella": 250,
+   "parmesan": 40
+  },
+  "prepMin": 5,
+  "prep": [
+   "Coupe {saucisse} en rondelles, émince {oignon} et 1 gousse d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 15,
+    "a": [
+     "Fais dorer les saucisses, l'oignon et l'ail 5 min dans {huile} d'huile. Ajoute {passata} de passata et {origan} d'origan, mijote 15 min.",
+     "Pendant ce temps, cuis {patescompletes} de pâtes 2 min de moins que le temps indiqué. Égoutte."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 20,
+    "a": [
+     "Préchauffe à 200 °C. Mélange pâtes et sauce dans un plat, couvre de {mozzarella} de mozzarella et {parmesan} de parmesan. Gratine 20 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 15 min au four à 180 °C ou 4 min au micro-ondes."
+ },
+ {
+  "id": "x4_gratin_pdt_poireaux_saumon",
+  "n": "Gratin de pommes de terre, poireaux et saumon",
+  "s": "Gratin poireaux-saumon",
+  "d": "Pommes de terre et poireaux fondus, saumon en cubes, crème légère et emmental.",
+  "o": "fr",
+  "p": "poisson",
+  "grp": "gratin",
+  "fridge": 2,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   590,
+   34,
+   46,
+   28
+  ],
+  "ing": {
+   "pommedeterre": 800,
+   "poireau": 2,
+   "saumon": 400,
+   "beurre": 15,
+   "creme": 250,
+   "lait": 150,
+   "emmental": 80
+  },
+  "prepMin": 12,
+  "prep": [
+   "Pèle et coupe {pommedeterre} de pommes de terre en fines rondelles. Émince {poireau}. Coupe {saumon} de saumon en cubes."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 4,
+    "passive": 10,
+    "a": [
+     "Fais fondre les poireaux 10 min dans {beurre} de beurre."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 5,
+    "passive": 45,
+    "a": [
+     "Préchauffe à 190 °C. Alterne pommes de terre, poireaux et saumon dans un plat. Verse {creme} de crème et {lait} de lait, sale, poivre. Couvre de {emmental} d'emmental. Enfourne 45 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 15 min au four à 180 °C."
+ },
+ {
+  "id": "x4_porc_pruneaux_carottes",
+  "n": "Échine de porc aux pruneaux et aux carottes, purée",
+  "s": "Porc aux pruneaux",
+  "d": "Le porc mijoté avec des pruneaux et des carottes : une sauce douce que les enfants adorent.",
+  "o": "fr",
+  "p": "porc",
+  "grp": "mijote",
+  "fridge": 4,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   620,
+   38,
+   62,
+   22
+  ],
+  "ing": {
+   "echine": 600,
+   "carotte": 4,
+   "oignon": 1,
+   "huile": 1,
+   "farine": 15,
+   "bouillon": 1,
+   "pruneaux": 150,
+   "herbes": 1,
+   "pommedeterre": 900,
+   "lait": 150,
+   "beurre": 20
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {echine} d'échine en cubes, {carotte} en rondelles, émince {oignon}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 60,
+    "a": [
+     "Fais dorer la viande 6 min dans {huile} d'huile. Ajoute l'oignon et les carottes, 3 min, puis {farine} de farine.",
+     "Verse {bouillon} et 500 ml d'eau, ajoute {pruneaux} de pruneaux et {herbes} d'herbes. Mijote 1 h à couvert."
+    ]
+   }
+  ],
+  "box": "porc et sauce, purée à part",
+  "jj": "Cuis {pommedeterre} de pommes de terre 20 min, écrase avec {lait} de lait chaud et {beurre} de beurre. Réchauffe le porc 10 min à feu doux."
+ },
+ {
+  "id": "x4_biryani_poulet",
+  "n": "Biryani de poulet express en cocotte",
+  "s": "Biryani de poulet",
+  "d": "Poulet mariné au yaourt et aux épices, cuit avec le riz dans la même cocotte, oignons frits dessus.",
+  "o": "in",
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   600,
+   42,
+   74,
+   13
+  ],
+  "ing": {
+   "poulet": 500,
+   "yaourt": 2,
+   "garammasala": 2,
+   "curcuma": 1,
+   "gingembre": 1,
+   "ail": 2,
+   "oignon": 2,
+   "huile": 2,
+   "riz": 280,
+   "bouillon": 1,
+   "raisinssecs": 30,
+   "coriandre": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {poulet} de poulet en morceaux, mélange-le avec {yaourt} de yaourt, {garammasala} de garam masala, {curcuma} de curcuma, {gingembre} râpé et 2 gousses d'ail. Émince finement {oignon}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 20,
+    "a": [
+     "Fais dorer les oignons 8 min dans {huile} d'huile, garde-en un tiers pour le service.",
+     "Ajoute le poulet mariné, 5 min, puis {riz} de riz rincé, {raisinssecs} de raisins secs, {bouillon} et 500 ml d'eau. Couvre et cuis 18 min à feu doux."
+    ]
+   }
+  ],
+  "box": "plat complet, oignons frits à part",
+  "jj": "Réchauffe 3 min au micro-ondes, parsème des oignons frits et de {coriandre} de coriandre ciselée."
+ },
+ {
+  "id": "x4_endives_braisees_saucisses",
+  "n": "Endives braisées, saucisses et purée",
+  "s": "Endives braisées-saucisses",
+  "d": "Endives fondantes caramélisées au beurre, saucisses dorées et purée maison.",
+  "o": "be",
+  "p": "porc",
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   620,
+   26,
+   50,
+   34
+  ],
+  "ing": {
+   "endive": 8,
+   "beurre": 40,
+   "sucre": 10,
+   "citron": 1,
+   "saucisse": 6,
+   "pommedeterre": 900,
+   "lait": 150
+  },
+  "prepMin": 4,
+  "prep": [
+   "Coupe {endive} en deux dans la longueur et retire le cœur amer."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 25,
+    "a": [
+     "Fais dorer les endives 5 min dans 20 g de beurre ({beurre} en tout), ajoute {sucre} de sucre, le jus de {citron} et 100 ml d'eau. Couvre et braise 25 min.",
+     "Fais dorer {saucisse} 10 min dans une autre poêle."
+    ]
+   }
+  ],
+  "box": "endives et saucisses, purée à part",
+  "jj": "Cuis {pommedeterre} de pommes de terre, écrase avec {lait} de lait chaud et le reste du beurre. Réchauffe endives et saucisses 3 min au micro-ondes."
+ },
+ {
+  "id": "x4_tajine_dinde_carottes",
+  "n": "Tajine de dinde aux carottes, pois chiches et citron",
+  "s": "Tajine de dinde",
+  "d": "Haché de dinde en boulettes express, carottes et pois chiches au cumin, semoule à côté.",
+  "o": "ma",
+  "p": "volaille",
+  "grp": "mijote",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   560,
+   42,
+   66,
+   12
+  ],
+  "ing": {
+   "dinde": 500,
+   "carotte": 4,
+   "oignon": 1,
+   "poischiches": 1,
+   "huile": 1,
+   "cumin": 1,
+   "raselhanout": 1,
+   "citron": 1,
+   "bouillon": 1,
+   "semoule": 250,
+   "persil": 1
+  },
+  "prepMin": 10,
+  "prep": [
+   "Forme 16 petites boulettes avec {dinde} de dinde, {cumin} de cumin, sel et la moitié de {persil} de persil ciselé. Coupe {carotte} en rondelles, émince {oignon}, rince {poischiches} de pois chiches."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 25,
+    "a": [
+     "Fais dorer les boulettes 5 min dans {huile} d'huile, réserve. Fais revenir l'oignon avec {raselhanout} de ras el hanout.",
+     "Ajoute les carottes, les pois chiches, {bouillon}, 400 ml d'eau et le citron ({citron}) en quartiers. Remets les boulettes, mijote 25 min."
+    ]
+   }
+  ],
+  "box": "tajine seul, semoule à part",
+  "jj": "Prépare {semoule} de semoule, réchauffe le tajine et parsème du reste de persil."
+ },
+ {
+  "id": "x4_orzo_four_poulet_olives",
+  "n": "Orzo au four, poulet, tomates et olives",
+  "s": "Orzo au four poulet-olives",
+  "d": "Tout dans le même plat : orzo, poulet, tomate, olives et feta, cuits ensemble au four.",
+  "o": "gr",
+  "p": "volaille",
+  "pasta": true,
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   580,
+   44,
+   64,
+   15
+  ],
+  "ing": {
+   "poulet": 500,
+   "vermicelles": 280,
+   "tomates": 1,
+   "olives": 60,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 1,
+   "origan": 1,
+   "bouillon": 1,
+   "feta": 100,
+   "citron": 1
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {poulet} de poulet en dés, émince {oignon} et 2 gousses d'ail. Prépare 600 ml de bouillon chaud avec {bouillon}."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 30,
+    "a": [
+     "Préchauffe à 200 °C. Dans un plat, mélange {vermicelles} d'orzo, le poulet, {tomates} de tomates concassées, {olives} d'olives, l'oignon, l'ail, {huile} d'huile, {origan} d'origan et le bouillon.",
+     "Couvre d'aluminium, enfourne 25 min. Émiette {feta} de feta dessus et remets 5 min. Arrose du jus de {citron}."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 3 min au micro-ondes avec un bon trait d'eau."
+ },
+ {
+  "id": "x4_hf_boulettes_sucre_piquant",
+  "n": "Boulettes de bœuf laquées sucré-salé, riz au sésame et edamame",
+  "s": "Boulettes laquées",
+  "d": "Petites boulettes de bœuf nappées d'une sauce soja-miel brillante, le piment se rajoute dans les assiettes des grands.",
+  "o": "us",
+  "p": "boeuf",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   610,
+   40,
+   66,
+   19
+  ],
+  "ing": {
+   "boeuf": 500,
+   "chapelure": 40,
+   "oeufs": 1,
+   "ail": 2,
+   "gingembre": 1,
+   "soja": 4,
+   "miel": 2,
+   "vinaigre": 1,
+   "huile": 1,
+   "piment": 0.5,
+   "riz": 280,
+   "sesame": 2,
+   "edamame": 300
+  },
+  "prepMin": 10,
+  "prep": [
+   "Mélange {boeuf} de bœuf, {chapelure} de chapelure, {oeufs}, 1 gousse d'ail râpée, sel et poivre. Forme 24 boulettes.",
+   "Mélange {soja} de sauce soja, {miel} de miel, {vinaigre} de vinaigre, le reste de l'ail et {gingembre} râpé."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 5,
+    "a": [
+     "Fais dorer les boulettes 8 min dans {huile} d'huile en les roulant. Verse la sauce et laisse-la réduire 3 min en enrobant les boulettes."
+    ]
+   }
+  ],
+  "box": "boulettes et sauce, riz cuit le jour J",
+  "jj": "Cuis {riz} de riz et {edamame} d'edamame. Réchauffe les boulettes, parsème de {sesame} de sésame. Ajoute {piment} de piment dans les assiettes adultes.",
+  "kid": "Façonne les boulettes."
+ },
+ {
+  "id": "x4_hf_poulet_confiture_balsamique",
+  "n": "Poulet laqué confiture-vinaigre, pommes de terre rôties et brocoli citronné",
+  "s": "Poulet laqué confiture",
+  "d": "Une sauce de confiture et de vinaigre réduite qui caramélise le poulet, avec des pommes de terre et du brocoli au citron.",
+  "o": "us",
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   560,
+   42,
+   60,
+   15
+  ],
+  "ing": {
+   "poulet": 600,
+   "confiture": 80,
+   "vinaigre": 2,
+   "moutarde": 1,
+   "huile": 3,
+   "pommedeterre": 800,
+   "herbes": 1,
+   "brocoli": 500,
+   "citron": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {pommedeterre} de pommes de terre en quartiers et {brocoli} de brocoli en bouquets. Mélange {confiture} de confiture, {vinaigre} de vinaigre et {moutarde} de moutarde."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 35,
+    "a": [
+     "Préchauffe à 210 °C. Rôtis les pommes de terre 35 min avec 2 c.s. d'huile ({huile} en tout) et {herbes} d'herbes. Ajoute le brocoli les 15 dernières minutes."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 3,
+    "wait": false,
+    "a": [
+     "Fais dorer {poulet} de poulet 6 min dans le reste d'huile. Verse la sauce et laisse réduire 3 min en retournant le poulet."
+    ]
+   }
+  ],
+  "box": "poulet et sauce, légumes à part",
+  "jj": "Réchauffe 3 min au micro-ondes, arrose le brocoli du jus de {citron}."
+ },
+ {
+  "id": "x4_hf_poulet_abricot_gingembre",
+  "n": "Poulet abricot-gingembre, riz et petits pois",
+  "s": "Poulet abricot-gingembre",
+  "d": "Des dés de poulet dans une sauce douce aux abricots secs et au gingembre, que les enfants adorent.",
+  "o": "us",
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   570,
+   42,
+   78,
+   9
+  ],
+  "ing": {
+   "poulet": 600,
+   "abricotssecs": 100,
+   "oignon": 1,
+   "gingembre": 1,
+   "ail": 1,
+   "huile": 1,
+   "soja": 2,
+   "miel": 1,
+   "bouillon": 1,
+   "riz": 280,
+   "petitspois": 300
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {poulet} de poulet en dés, {abricotssecs} d'abricots secs en petits morceaux, émince {oignon}, râpe {gingembre} et 1 gousse d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 12,
+    "a": [
+     "Fais dorer le poulet et l'oignon 5 min dans {huile} d'huile, ajoute l'ail et le gingembre.",
+     "Ajoute les abricots, {soja} de soja, {miel} de miel, {bouillon} et 250 ml d'eau. Mijote 12 min jusqu'à ce que la sauce nappe."
+    ]
+   }
+  ],
+  "box": "poulet en sauce, riz à part",
+  "jj": "Cuis {riz} de riz et {petitspois} de petits pois, réchauffe le poulet 3 min."
+ },
+ {
+  "id": "x4_hf_echine_chimichurri",
+  "n": "Échine de porc, sauce chimichurri, carottes rôties au miel et riz au citron vert",
+  "s": "Échine chimichurri",
+  "d": "Porc grillé et sauce verte persil-ail-vinaigre servie à part, carottes rôties au miel pour les enfants.",
+  "o": null,
+  "p": "porc",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   600,
+   38,
+   62,
+   22
+  ],
+  "ing": {
+   "echine": 600,
+   "carotte": 6,
+   "miel": 1,
+   "huile": 5,
+   "persil": 1,
+   "ail": 2,
+   "vinaigre": 1,
+   "origan": 1,
+   "piment": 0.5,
+   "riz": 280,
+   "citronvert": 1
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {carotte} en bâtonnets. Chimichurri : hache {persil} de persil et 2 gousses d'ail, mélange avec 3 c.s. d'huile, {vinaigre} de vinaigre, {origan} d'origan et {piment} de piment."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 30,
+    "a": [
+     "Préchauffe à 200 °C. Rôtis les carottes 30 min avec 1 c.s. d'huile et {miel} de miel."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 0,
+    "wait": false,
+    "a": [
+     "Saisis {echine} d'échine en tranches 4 min de chaque côté dans le reste de {huile} d'huile, coupe en lamelles."
+    ]
+   }
+  ],
+  "box": "porc et carottes, chimichurri en petit pot",
+  "jj": "Cuis {riz} de riz, arrose-le du jus de {citronvert}. Réchauffe porc et carottes, sers le chimichurri à part."
+ },
+ {
+  "id": "x4_hf_poulet_soja_sesame_brocoli",
+  "n": "Poulet soja-sésame et brocoli, riz",
+  "s": "Poulet soja-sésame",
+  "d": "Poulet sauté et brocoli dans une sauce soja-miel au sésame, prévu en grande quantité pour deux repas.",
+  "o": "cn",
+  "p": "volaille",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   550,
+   44,
+   66,
+   12
+  ],
+  "ing": {
+   "poulet": 600,
+   "brocoli": 600,
+   "ail": 2,
+   "gingembre": 1,
+   "huileneutre": 20,
+   "soja": 4,
+   "miel": 2,
+   "farine": 10,
+   "sesame": 2,
+   "riz": 280
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {poulet} de poulet en lanières et {brocoli} de brocoli en bouquets. Mélange {soja} de soja, {miel} de miel, {farine} de farine et 100 ml d'eau."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 12,
+    "passive": 0,
+    "a": [
+     "Fais sauter le poulet 5 min dans {huileneutre} d'huile avec 2 gousses d'ail et {gingembre} râpés. Ajoute le brocoli et 3 c.s. d'eau, couvre 4 min.",
+     "Verse la sauce, laisse épaissir 2 min, parsème de {sesame} de sésame."
+    ]
+   }
+  ],
+  "box": "poulet et brocoli, riz à part",
+  "jj": "Cuis {riz} de riz et réchauffe le poulet 3 min au micro-ondes."
+ },
+ {
+  "id": "x4_hf_mini_pains_viande_dinde",
+  "n": "Mini pains de viande de dinde glacés au gingembre, purée et carottes",
+  "s": "Mini pains de viande",
+  "d": "Des petits pains de viande individuels nappés d'un glaçage soja-miel, prêts pour deux repas.",
+  "o": "us",
+  "p": "volaille",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   560,
+   42,
+   50,
+   19
+  ],
+  "ing": {
+   "dinde": 700,
+   "oeufs": 1,
+   "chapelure": 50,
+   "oignon": 1,
+   "carotte": 4,
+   "soja": 3,
+   "miel": 2,
+   "gingembre": 1,
+   "pommedeterre": 900,
+   "lait": 150,
+   "beurre": 20
+  },
+  "prepMin": 12,
+  "prep": [
+   "Râpe {oignon} et 1 carotte. Mélange avec {dinde} de dinde, {oeufs}, {chapelure} de chapelure, 1 c.s. de soja, sel et poivre. Forme 8 petits pains sur une plaque.",
+   "Mélange le reste de {soja} de soja, {miel} de miel et {gingembre} râpé."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 25,
+    "a": [
+     "Préchauffe à 200 °C. Enfourne 15 min, badigeonne de glaçage et remets 10 min."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 20,
+    "wait": false,
+    "a": [
+     "Cuis le reste de {carotte} en rondelles 20 min à l'eau."
+    ]
+   }
+  ],
+  "box": "2 mini pains et des carottes par personne",
+  "jj": "Cuis {pommedeterre} de pommes de terre, écrase avec {lait} de lait et {beurre} de beurre. Réchauffe les pains de viande 3 min au micro-ondes.",
+  "kid": "Mélange la farce à la main et forme les petits pains."
+ },
+ {
+  "id": "x4_hf2_cottage_pie_champignons",
+  "n": "Cottage pie bœuf-champignons, purée au cheddar",
+  "s": "Cottage pie au cheddar",
+  "d": "Bœuf haché et champignons en sauce, sous une purée gratinée au cheddar.",
+  "o": "gb",
+  "p": "boeuf",
+  "grp": "parmentier",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   620,
+   40,
+   50,
+   28
+  ],
+  "ing": {
+   "boeuf": 500,
+   "champignons": 300,
+   "oignon": 1,
+   "carotte": 2,
+   "huile": 1,
+   "farine": 10,
+   "tomates": 1,
+   "bouillon": 1,
+   "herbes": 1,
+   "pommedeterre": 1000,
+   "lait": 200,
+   "beurre": 20,
+   "cheddar": 100
+  },
+  "prepMin": 10,
+  "prep": [
+   "Émince {oignon} et {champignons} de champignons, coupe {carotte} en petits dés. Pèle {pommedeterre} de pommes de terre."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 20,
+    "a": [
+     "Cuis les pommes de terre 20 min à l'eau salée, écrase avec {lait} de lait et {beurre} de beurre.",
+     "Fais dorer {boeuf} de bœuf dans {huile} d'huile, ajoute les légumes, 5 min, puis {farine} de farine, {tomates} de tomates, {bouillon} émietté et {herbes} d'herbes. Mijote 15 min."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 20,
+    "a": [
+     "Préchauffe à 200 °C. Étale la viande dans un plat, couvre de purée et de {cheddar} de cheddar. Gratine 20 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 20 min au four à 180 °C."
+ },
+ {
+  "id": "x4_hf2_chili_saucisses",
+  "n": "Chili de saucisses fumées aux haricots rouges et maïs",
+  "s": "Chili de saucisses",
+  "d": "Un chili en une cocotte avec des saucisses à la place du bœuf, doux pour les enfants, crème fraîche au service.",
+  "o": "us",
+  "p": "porc",
+  "grp": "chili",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   610,
+   30,
+   56,
+   28
+  ],
+  "ing": {
+   "saucisse": 5,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 1,
+   "cumin": 1,
+   "paprika": 1,
+   "tomates": 2,
+   "haricotsrouges": 2,
+   "mais": 1,
+   "piment": 0.5,
+   "riz": 240,
+   "creme": 100
+  },
+  "prepMin": 5,
+  "prep": [
+   "Coupe {saucisse} en rondelles, émince {oignon} et 2 gousses d'ail. Rince {haricotsrouges} de haricots rouges et égoutte {mais} de maïs."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 25,
+    "a": [
+     "Fais dorer les saucisses et l'oignon 5 min dans {huile} d'huile avec l'ail, {cumin} de cumin et {paprika} de paprika.",
+     "Ajoute {tomates} de tomates, les haricots, le maïs et 150 ml d'eau. Mijote 25 min."
+    ]
+   }
+  ],
+  "box": "chili seul",
+  "jj": "Cuis {riz} de riz, réchauffe le chili, sers avec {creme} de crème. Ajoute {piment} de piment dans les assiettes adultes."
+ },
+ {
+  "id": "x4_hf2_gratin_poulet_choufleur",
+  "n": "Gratin de poulet crémeux aux petits pois, purée de chou-fleur au parmesan",
+  "s": "Gratin poulet-chou-fleur",
+  "d": "Poulet et petits pois en sauce crémeuse sous une purée de chou-fleur gratinée au parmesan.",
+  "o": "fr",
+  "p": "volaille",
+  "grp": "gratin",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   520,
+   46,
+   26,
+   25
+  ],
+  "ing": {
+   "cuisse": 6,
+   "oignon": 1,
+   "huile": 1,
+   "farine": 20,
+   "bouillon": 1,
+   "creme": 200,
+   "petitspois": 300,
+   "moutarde": 1,
+   "choufleur": 1000,
+   "beurre": 20,
+   "parmesan": 60
+  },
+  "prepMin": 10,
+  "prep": [
+   "Désosse {cuisse} et coupe la chair en morceaux (ou demande-le au boucher). Émince {oignon}, détaille {choufleur} de chou-fleur en bouquets."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 12,
+    "passive": 20,
+    "a": [
+     "Cuis le chou-fleur 15 min à l'eau, écrase-le avec {beurre} de beurre.",
+     "Fais dorer le poulet et l'oignon 6 min dans {huile} d'huile, ajoute {farine} de farine, {bouillon} émietté et 250 ml d'eau, puis {creme} de crème, {moutarde} de moutarde et {petitspois} de petits pois. Mijote 10 min."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 20,
+    "a": [
+     "Préchauffe à 200 °C. Mets le poulet dans un plat, couvre de purée et de {parmesan} de parmesan. Gratine 20 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 20 min au four à 180 °C."
+ },
+ {
+  "id": "x4_vp_dal_makhani",
+  "n": "Dal makhani express : lentilles vertes et haricots rouges crémeux, riz et skyr",
+  "s": "Dal makhani",
+  "d": "Lentilles et haricots rouges mijotés dans une sauce tomate épicée au beurre, servis avec du skyr.",
+  "o": "in",
+  "p": "veg",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   614,
+   36,
+   88,
+   10
+  ],
+  "ing": {
+   "lentillesvertes": 250,
+   "haricotsrouges": 1,
+   "oignon": 1,
+   "ail": 3,
+   "gingembre": 1,
+   "beurre": 20,
+   "garammasala": 2,
+   "cumin": 1,
+   "tomates": 1,
+   "creme": 100,
+   "riz": 200,
+   "skyr": 400
+  },
+  "prepMin": 5,
+  "prep": [
+   "Rince {lentillesvertes} de lentilles et {haricotsrouges} de haricots rouges. Hache {oignon}, 3 gousses d'ail et {gingembre}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 35,
+    "a": [
+     "Fais revenir l'oignon, l'ail et le gingembre dans {beurre} de beurre avec {cumin} de cumin et {garammasala} de garam masala.",
+     "Ajoute les lentilles, {tomates} de tomates et 900 ml d'eau. Mijote 30 min, ajoute les haricots et {creme} de crème, 5 min."
+    ]
+   }
+  ],
+  "box": "dal seul",
+  "jj": "Cuis {riz} de riz, réchauffe le dal, sers avec {skyr} de skyr."
+ },
+ {
+  "id": "x4_vp_polpette_lentilles_ricotta",
+  "n": "Polpette de lentilles et ricotta, sauce tomate et spaghetti",
+  "s": "Polpette lentilles-ricotta",
+  "d": "Boulettes moelleuses de lentilles, ricotta et parmesan, mijotées dans la tomate.",
+  "o": "it",
+  "p": "veg",
+  "pasta": true,
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 2,
+  "m": [
+   805,
+   42,
+   95,
+   24
+  ],
+  "ing": {
+   "lentillesvertes": 200,
+   "ricotta": 250,
+   "parmesan": 80,
+   "oeufs": 2,
+   "chapelure": 60,
+   "ail": 2,
+   "herbes": 1,
+   "huile": 2,
+   "passata": 700,
+   "patescompletes": 300
+  },
+  "prepMin": 15,
+  "prep": [
+   "Cuis {lentillesvertes} de lentilles 20 min, égoutte et écrase-les. Mélange avec {ricotta} de ricotta, la moitié de {parmesan} de parmesan, {oeufs}, {chapelure} de chapelure, {herbes} d'herbes, sel et poivre. Forme 24 boulettes."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 15,
+    "a": [
+     "Dore les boulettes 6 min dans {huile} d'huile. Ajoute {passata} de passata et 2 gousses d'ail, mijote 15 min à couvert."
+    ]
+   }
+  ],
+  "box": "boulettes et sauce",
+  "jj": "Cuis {patescompletes} de spaghettis, réchauffe les boulettes, sers avec le reste du parmesan."
+ },
+ {
+  "id": "x4_vp_gratin_coquillettes_lentilles",
+  "n": "Gratin de coquillettes aux lentilles, béchamel légère et emmental",
+  "s": "Gratin coquillettes-lentilles",
+  "d": "Coquillettes et lentilles dans une béchamel au lait, gratinées : le plat réconfort protéiné.",
+  "o": "fr",
+  "p": "veg",
+  "grp": "gratin",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   717,
+   38,
+   78,
+   25
+  ],
+  "ing": {
+   "patescompletes": 250,
+   "lentillesvertes": 150,
+   "carotte": 2,
+   "oignon": 1,
+   "beurre": 30,
+   "farine": 30,
+   "lait": 700,
+   "moutarde": 1,
+   "emmental": 150,
+   "oeufs": 2
+  },
+  "prepMin": 8,
+  "prep": [
+   "Coupe {carotte} en petits dés, émince {oignon}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 12,
+    "passive": 20,
+    "a": [
+     "Cuis {lentillesvertes} de lentilles 20 min avec les carottes. Cuis {patescompletes} de coquillettes 2 min de moins que le temps indiqué.",
+     "Béchamel : fais revenir l'oignon dans {beurre} de beurre, ajoute {farine} de farine puis {lait} de lait en fouettant, {moutarde} de moutarde. Hors du feu, ajoute {oeufs} battus."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 25,
+    "a": [
+     "Préchauffe à 200 °C. Mélange pâtes, lentilles et béchamel dans un plat, couvre de {emmental} d'emmental. Gratine 25 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 15 min au four à 180 °C ou 4 min au micro-ondes."
+ },
+ {
+  "id": "x4_vp_tajine_lentilles_poischiches",
+  "n": "Tajine de lentilles et pois chiches aux abricots, semoule et skyr",
+  "s": "Tajine lentilles-abricots",
+  "d": "Lentilles, pois chiches et carottes au ras el hanout, abricots secs fondants.",
+  "o": "ma",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   577,
+   33,
+   92,
+   6
+  ],
+  "ing": {
+   "lentillesvertes": 150,
+   "poischiches": 1,
+   "carotte": 3,
+   "oignon": 1,
+   "huile": 1,
+   "raselhanout": 2,
+   "tomates": 1,
+   "abricotssecs": 80,
+   "bouillon": 1,
+   "semoule": 200,
+   "skyr": 400,
+   "coriandre": 1
+  },
+  "prepMin": 6,
+  "prep": [
+   "Coupe {carotte} en rondelles, émince {oignon}, rince {lentillesvertes} de lentilles et {poischiches} de pois chiches."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 30,
+    "a": [
+     "Fais revenir l'oignon dans {huile} d'huile avec {raselhanout} de ras el hanout. Ajoute lentilles, carottes, {tomates} de tomates, {abricotssecs} d'abricots secs, {bouillon} et 900 ml d'eau. Mijote 25 min, ajoute les pois chiches 5 min."
+    ]
+   }
+  ],
+  "box": "tajine seul",
+  "jj": "Prépare {semoule} de semoule, réchauffe le tajine, sers avec {skyr} de skyr et {coriandre} de coriandre."
+ },
+ {
+  "id": "x4_vp_chili_trois_haricots_quinoa",
+  "n": "Chili trois haricots et quinoa, cheddar et skyr",
+  "s": "Chili trois haricots",
+  "d": "Haricots rouges, noirs et blancs avec du quinoa qui cuit dans la sauce.",
+  "o": "us",
+  "p": "veg",
+  "grp": "chili",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   510,
+   34,
+   60,
+   12
+  ],
+  "ing": {
+   "haricotsrouges": 1,
+   "haricotsnoirs": 1,
+   "haricotsblancs": 1,
+   "quinoa": 120,
+   "oignon": 1,
+   "poivron": 1,
+   "ail": 2,
+   "huile": 1,
+   "cumin": 2,
+   "paprika": 1,
+   "tomates": 2,
+   "cheddar": 80,
+   "skyr": 300,
+   "piment": 0.5
+  },
+  "prepMin": 6,
+  "prep": [
+   "Émince {oignon}, {poivron} et 2 gousses d'ail. Rince les haricots ({haricotsrouges}, {haricotsnoirs}, {haricotsblancs})."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 25,
+    "a": [
+     "Fais revenir les légumes dans {huile} d'huile avec {cumin} de cumin et {paprika} de paprika.",
+     "Ajoute {tomates} de tomates, {quinoa} de quinoa rincé, les haricots et 400 ml d'eau. Mijote 25 min."
+    ]
+   }
+  ],
+  "box": "chili seul",
+  "jj": "Réchauffe, sers avec {cheddar} de cheddar, {skyr} de skyr, et {piment} de piment pour les grands."
+ },
+ {
+  "id": "x4_vp_moussaka_lentilles_skyr",
+  "n": "Moussaka de lentilles, béchamel au skyr",
+  "s": "Moussaka lentilles-skyr",
+  "d": "Aubergines rôties, lentilles à la tomate et à la cannelle, couverture skyr-œufs-parmesan.",
+  "o": "gr",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 2,
+  "months": [
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "m": [
+   537,
+   39,
+   49,
+   18
+  ],
+  "ing": {
+   "aubergine": 3,
+   "huile": 3,
+   "lentillesvertes": 200,
+   "oignon": 1,
+   "ail": 2,
+   "tomates": 2,
+   "cannelle": 0.5,
+   "origan": 1,
+   "skyr": 400,
+   "oeufs": 3,
+   "parmesan": 70
+  },
+  "prepMin": 10,
+  "prep": [
+   "Coupe {aubergine} en tranches, émince {oignon} et 2 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 20,
+    "a": [
+     "Préchauffe à 210 °C. Badigeonne les aubergines avec 2 c.s. d'huile, rôtis-les 20 min."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 5,
+    "passive": 25,
+    "wait": false,
+    "a": [
+     "Fais revenir l'oignon et l'ail dans le reste de {huile} d'huile, ajoute {lentillesvertes} de lentilles, {tomates} de tomates, {cannelle} de cannelle, {origan} d'origan et 500 ml d'eau. Mijote 25 min."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 4,
+    "passive": 30,
+    "a": [
+     "Alterne aubergines et lentilles dans un plat. Mélange {skyr} de skyr, {oeufs} et {parmesan} de parmesan, étale dessus. Enfourne 30 min à 190 °C."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 15 min au four à 180 °C."
+ },
+ {
+  "id": "x4_vp_parmentier_lentilles_celeri",
+  "n": "Parmentier de lentilles et champignons, purée de céleri au chèvre",
+  "s": "Parmentier lentilles-céleri",
+  "d": "Lentilles et champignons en sauce, sous une purée céleri-pommes de terre au chèvre gratinée.",
+  "o": "fr",
+  "p": "veg",
+  "grp": "parmentier",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   602,
+   35,
+   65,
+   18
+  ],
+  "ing": {
+   "lentillesvertes": 250,
+   "champignons": 300,
+   "oignon": 1,
+   "carotte": 2,
+   "huile": 1,
+   "tomates": 1,
+   "herbes": 1,
+   "celerirave": 500,
+   "pommedeterre": 400,
+   "lait": 150,
+   "chevre": 150,
+   "emmental": 60
+  },
+  "prepMin": 12,
+  "prep": [
+   "Émince {oignon} et {champignons} de champignons, coupe {carotte} en dés. Pèle {celerirave} de céleri et {pommedeterre} de pommes de terre."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 10,
+    "passive": 25,
+    "a": [
+     "Cuis céleri et pommes de terre 25 min, écrase avec {lait} de lait et {chevre} de chèvre.",
+     "Fais revenir les légumes dans {huile} d'huile, ajoute {lentillesvertes} de lentilles, {tomates} de tomates, {herbes} d'herbes et 700 ml d'eau. Mijote 25 min."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 20,
+    "a": [
+     "Préchauffe à 200 °C. Lentilles au fond, purée dessus, {emmental} d'emmental. Gratine 20 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 20 min au four à 180 °C."
+ },
+ {
+  "id": "x4_vp_quiche_sans_pate_brocoli",
+  "n": "Quiche sans pâte brocoli, feta et cottage cheese",
+  "s": "Quiche brocoli-cottage",
+  "d": "Œufs, cottage cheese et feta : une quiche légère et très protéinée, à manger chaude ou froide.",
+  "o": "fr",
+  "p": "veg",
+  "grp": "tarte",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   542,
+   41,
+   35,
+   26
+  ],
+  "ing": {
+   "brocoli": 500,
+   "oeufs": 8,
+   "cottage": 400,
+   "feta": 150,
+   "lait": 200,
+   "farine": 40,
+   "oignon": 1,
+   "salade": 1,
+   "pain": 4
+  },
+  "prepMin": 8,
+  "prep": [
+   "Détaille {brocoli} de brocoli en petits bouquets et précuis-les 4 min à l'eau. Émince {oignon}."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 5,
+    "passive": 35,
+    "a": [
+     "Préchauffe à 190 °C. Fouette {oeufs}, {farine} de farine, {lait} de lait et {cottage} de cottage cheese. Ajoute le brocoli, l'oignon et {feta} de feta émiettée. Verse dans un plat huilé, enfourne 35 min."
+    ]
+   }
+  ],
+  "box": "parts de quiche",
+  "jj": "Sers tiède avec {salade} et {pain}."
+ },
+ {
+  "id": "x4_vp_feijoada_vegetarienne",
+  "n": "Feijoada végétarienne : haricots noirs, patate douce, riz et œufs",
+  "s": "Feijoada végé",
+  "d": "Haricots noirs mijotés au paprika fumé avec la patate douce, servis avec riz, œufs et orange.",
+  "o": null,
+  "p": "veg",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   613,
+   28,
+   98,
+   10
+  ],
+  "ing": {
+   "haricotsnoirs": 3,
+   "patatedouce": 500,
+   "oignon": 1,
+   "ail": 3,
+   "huile": 1,
+   "paprika": 2,
+   "cumin": 1,
+   "tomates": 1,
+   "bouillon": 1,
+   "riz": 200,
+   "oeufs": 4,
+   "orange": 1
+  },
+  "prepMin": 6,
+  "prep": [
+   "Pèle et coupe {patatedouce} de patates douces en dés, émince {oignon} et 3 gousses d'ail, rince {haricotsnoirs} de haricots noirs."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 30,
+    "a": [
+     "Fais revenir l'oignon et l'ail dans {huile} d'huile avec {paprika} de paprika et {cumin} de cumin. Ajoute la patate douce, les haricots, {tomates} de tomates, {bouillon} et 400 ml d'eau. Mijote 30 min en écrasant un peu."
+    ]
+   }
+  ],
+  "box": "feijoada seule",
+  "jj": "Cuis {riz} de riz et {oeufs} durs (10 min). Sers avec l'{orange} en quartiers."
+ },
+ {
+  "id": "x4_vp_gratin_polenta_haricots",
+  "n": "Gratin de polenta, haricots rouges à la tomate et mozzarella",
+  "s": "Gratin polenta-haricots",
+  "d": "Polenta au parmesan, haricots rouges mijotés, mozzarella fondante.",
+  "o": "it",
+  "p": "veg",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   597,
+   37,
+   71,
+   16
+  ],
+  "ing": {
+   "polenta": 200,
+   "lait": 500,
+   "parmesan": 60,
+   "haricotsrouges": 2,
+   "oignon": 1,
+   "ail": 1,
+   "huile": 1,
+   "passata": 500,
+   "origan": 1,
+   "mozzarella": 250
+  },
+  "prepMin": 5,
+  "prep": [
+   "Émince {oignon} et 1 gousse d'ail, rince {haricotsrouges} de haricots rouges."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 8,
+    "passive": 15,
+    "a": [
+     "Fais revenir l'oignon et l'ail dans {huile} d'huile, ajoute {passata} de passata, {origan} d'origan et les haricots, mijote 15 min.",
+     "Porte {lait} de lait et 500 ml d'eau salée à ébullition, verse {polenta} de polenta en pluie, cuis 5 min en remuant, ajoute {parmesan} de parmesan."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 20,
+    "a": [
+     "Préchauffe à 200 °C. Étale la polenta dans un plat, couvre de haricots et de {mozzarella} de mozzarella. Gratine 20 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 15 min au four à 180 °C."
+ },
+ {
+  "id": "x4_vp_quinoa_poischiches_feta",
+  "n": "Quinoa pilaf aux pois chiches, épinards et feta, œufs mollets",
+  "s": "Quinoa pois chiches-feta",
+  "d": "Quinoa cuit avec pois chiches et épinards, feta citronnée et œufs mollets.",
+  "o": "gr",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": false,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   641,
+   33,
+   66,
+   26
+  ],
+  "ing": {
+   "quinoa": 250,
+   "poischiches": 2,
+   "epinardssurg": 300,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 2,
+   "cumin": 1,
+   "bouillon": 1,
+   "feta": 150,
+   "citron": 1,
+   "oeufs": 4
+  },
+  "prepMin": 4,
+  "prep": [
+   "Émince {oignon} et 2 gousses d'ail, rince {quinoa} de quinoa et {poischiches} de pois chiches."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 15,
+    "a": [
+     "Fais revenir l'oignon et l'ail dans {huile} d'huile avec {cumin} de cumin. Ajoute le quinoa, {bouillon} et 550 ml d'eau, cuis 12 min. Ajoute pois chiches et {epinardssurg} d'épinards, 3 min."
+    ]
+   }
+  ],
+  "box": "pilaf, feta à part",
+  "jj": "Cuis {oeufs} 6 min. Réchauffe le pilaf, parsème de {feta} de feta, arrose du jus de {citron}, pose un œuf ouvert dessus."
+ },
+ {
+  "id": "x4_vp_enchiladas_epinards_ricotta",
+  "n": "Enchiladas épinards, ricotta et haricots noirs",
+  "s": "Enchiladas épinards-ricotta",
+  "d": "Tortillas roulées autour d'une farce ricotta-épinards-haricots noirs, sauce tomate épicée et cheddar.",
+  "o": "mx",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   673,
+   39,
+   70,
+   24
+  ],
+  "ing": {
+   "tortilla": 8,
+   "haricotsnoirs": 2,
+   "ricotta": 250,
+   "epinardssurg": 300,
+   "cumin": 1,
+   "passata": 500,
+   "paprika": 1,
+   "cheddar": 120,
+   "skyr": 200
+  },
+  "prepMin": 12,
+  "prep": [
+   "Mélange {haricotsnoirs} de haricots noirs rincés, {ricotta} de ricotta, {epinardssurg} d'épinards décongelés et pressés, {cumin} de cumin, sel."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 6,
+    "passive": 25,
+    "a": [
+     "Préchauffe à 200 °C. Garnis et roule {tortilla}, range-les dans un plat. Nappe de {passata} de passata mélangée à {paprika} de paprika, couvre de {cheddar} de cheddar. Enfourne 25 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 15 min au four, sers avec {skyr} de skyr."
+ },
+ {
+  "id": "x4_vp_frittata_poischiches_epinards",
+  "n": "Frittata au four aux pois chiches, épinards et feta",
+  "s": "Frittata pois chiches",
+  "d": "Dix œufs, pois chiches et feta : une frittata épaisse à découper en parts.",
+  "o": "it",
+  "p": "veg",
+  "grp": "frittata",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   505,
+   33,
+   28,
+   27
+  ],
+  "ing": {
+   "oeufs": 10,
+   "poischiches": 1,
+   "epinardssurg": 300,
+   "feta": 150,
+   "oignon": 1,
+   "huile": 1,
+   "cumin": 1,
+   "salade": 1,
+   "pain": 4
+  },
+  "prepMin": 6,
+  "prep": [
+   "Émince {oignon}, rince {poischiches} de pois chiches, décongèle {epinardssurg} d'épinards et presse-les."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 5,
+    "passive": 25,
+    "a": [
+     "Préchauffe à 190 °C. Fais revenir l'oignon dans {huile} d'huile. Bats {oeufs} avec {cumin} de cumin, ajoute tout le reste et {feta} de feta. Verse dans un plat, enfourne 25 min."
+    ]
+   }
+  ],
+  "box": "parts de frittata",
+  "jj": "Sers tiède ou froide avec {salade} et {pain}."
+ },
+ {
+  "id": "x4_vp_haricots_bretonne_oeufs",
+  "n": "Haricots blancs à la bretonne, œufs pochés et tartines",
+  "s": "Haricots bretonne-œufs",
+  "d": "Haricots blancs mijotés à la tomate, aux carottes et au thym, œufs pochés au service.",
+  "o": "fr",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "m": [
+   495,
+   32,
+   50,
+   16
+  ],
+  "ing": {
+   "haricotsblancs": 3,
+   "carotte": 2,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 1,
+   "tomates": 1,
+   "herbes": 1,
+   "bouillon": 1,
+   "oeufs": 8,
+   "pain": 4
+  },
+  "prepMin": 5,
+  "prep": [
+   "Coupe {carotte} en dés, émince {oignon} et 2 gousses d'ail, rince {haricotsblancs} de haricots."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 5,
+    "passive": 25,
+    "a": [
+     "Fais revenir les légumes dans {huile} d'huile, ajoute les haricots, {tomates} de tomates, {herbes} d'herbes, {bouillon} et 300 ml d'eau. Mijote 25 min."
+    ]
+   }
+  ],
+  "box": "haricots seuls",
+  "jj": "Réchauffe les haricots, poche {oeufs} 3 min, sers avec {pain} grillé."
+ },
+ {
+  "id": "x4_vp_poischiches_yaourt_tahini",
+  "n": "Pois chiches rôtis, boulgour et sauce yaourt-tahini, œufs",
+  "s": "Pois chiches-tahini",
+  "d": "Pois chiches croustillants au cumin, boulgour aux herbes et sauce yaourt au sésame.",
+  "o": "lb",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": false,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   570,
+   28,
+   64,
+   22
+  ],
+  "ing": {
+   "poischiches": 2,
+   "huile": 2,
+   "cumin": 1,
+   "paprika": 1,
+   "boulgour": 200,
+   "persil": 1,
+   "citron": 1,
+   "yaourt": 4,
+   "tahini": 2,
+   "oeufs": 4,
+   "ail": 1
+  },
+  "prepMin": 5,
+  "prep": [
+   "Rince et sèche {poischiches} de pois chiches."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 25,
+    "a": [
+     "Préchauffe à 210 °C. Rôtis les pois chiches 25 min avec {huile} d'huile, {cumin} de cumin et {paprika} de paprika."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 3,
+    "passive": 12,
+    "wait": false,
+    "a": [
+     "Cuis {boulgour} de boulgour 12 min, ajoute {persil} de persil et le jus de {citron}. Cuis {oeufs} durs 10 min."
+    ]
+   }
+  ],
+  "box": "boulgour et pois chiches, sauce à part",
+  "jj": "Mélange {yaourt} de yaourt, {tahini} de tahini et 1 gousse d'ail râpée. Sers avec le boulgour, les pois chiches et les œufs."
+ },
+ {
+  "id": "x4_vp_malai_kofta",
+  "n": "Kofta de pois chiches et ricotta en sauce tomate crémeuse, riz",
+  "s": "Kofta pois chiches-ricotta",
+  "d": "Boulettes de pois chiches, ricotta et pommes de terre dans une sauce tomate douce aux épices.",
+  "o": "in",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 2,
+  "m": [
+   676,
+   30,
+   87,
+   22
+  ],
+  "ing": {
+   "poischiches": 2,
+   "ricotta": 250,
+   "pommedeterre": 200,
+   "farine": 40,
+   "garammasala": 2,
+   "huile": 3,
+   "oignon": 1,
+   "gingembre": 1,
+   "ail": 2,
+   "tomates": 1,
+   "creme": 100,
+   "riz": 200,
+   "skyr": 300
+  },
+  "prepMin": 15,
+  "prep": [
+   "Cuis {pommedeterre} de pommes de terre, écrase avec {poischiches} de pois chiches, {ricotta} de ricotta, {farine} de farine, 1 c.c. de garam masala et du sel. Forme 20 boulettes."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 20,
+    "a": [
+     "Préchauffe à 210 °C. Badigeonne les boulettes avec 1 c.s. d'huile, cuis-les 20 min."
+    ]
+   },
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 15,
+    "wait": false,
+    "a": [
+     "Fais revenir {oignon}, {gingembre} et 2 gousses d'ail dans le reste de {huile} d'huile avec le reste de {garammasala} de garam masala. Ajoute {tomates} de tomates, mijote 15 min, mixe avec {creme} de crème."
+    ]
+   }
+  ],
+  "box": "boulettes et sauce séparées",
+  "jj": "Cuis {riz} de riz, réchauffe sauce et boulettes ensemble, sers avec {skyr} de skyr."
+ },
+ {
+  "id": "x4_vp_pastitsio_lentilles",
+  "n": "Pastitsio végétarien aux lentilles",
+  "s": "Pastitsio lentilles",
+  "d": "Le gratin de pâtes grec : lentilles à la cannelle, béchamel aux œufs et au parmesan.",
+  "o": "gr",
+  "p": "veg",
+  "grp": "gratin",
+  "comfort": true,
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   710,
+   37,
+   83,
+   22
+  ],
+  "ing": {
+   "patescompletes": 250,
+   "lentillesvertes": 200,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 1,
+   "tomates": 1,
+   "cannelle": 0.5,
+   "beurre": 30,
+   "farine": 30,
+   "lait": 600,
+   "oeufs": 2,
+   "parmesan": 80
+  },
+  "prepMin": 8,
+  "prep": [
+   "Émince {oignon} et 2 gousses d'ail."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 12,
+    "passive": 25,
+    "a": [
+     "Fais revenir l'oignon et l'ail dans {huile} d'huile, ajoute {lentillesvertes} de lentilles, {tomates} de tomates, {cannelle} de cannelle et 600 ml d'eau. Mijote 25 min.",
+     "Cuis {patescompletes} de pâtes 2 min de moins. Béchamel avec {beurre} de beurre, {farine} de farine, {lait} de lait ; hors du feu, ajoute {oeufs} et la moitié de {parmesan} de parmesan."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 3,
+    "passive": 30,
+    "a": [
+     "Préchauffe à 190 °C. Pâtes, lentilles puis béchamel et reste de parmesan. Enfourne 30 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 15 min au four à 180 °C."
+ },
+ {
+  "id": "x4_vp_burritos_four_quinoa",
+  "n": "Burritos au four, haricots noirs, quinoa et cheddar",
+  "s": "Burritos haricots-quinoa",
+  "d": "Gros burritos garnis de quinoa, haricots noirs, maïs et cheddar, dorés au four.",
+  "o": "mx",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   769,
+   39,
+   102,
+   21
+  ],
+  "ing": {
+   "quinoa": 150,
+   "haricotsnoirs": 2,
+   "mais": 1,
+   "oignon": 1,
+   "huile": 1,
+   "cumin": 1,
+   "paprika": 1,
+   "tomates": 1,
+   "cheddar": 100,
+   "tortilla": 8,
+   "skyr": 300
+  },
+  "prepMin": 8,
+  "prep": [
+   "Rince {quinoa} de quinoa et {haricotsnoirs} de haricots noirs, émince {oignon}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 5,
+    "passive": 15,
+    "a": [
+     "Fais revenir l'oignon dans {huile} d'huile avec {cumin} de cumin et {paprika} de paprika. Ajoute le quinoa, {tomates} de tomates et 300 ml d'eau, cuis 15 min. Ajoute haricots et {mais} de maïs."
+    ]
+   },
+   {
+    "mode": "four",
+    "active": 6,
+    "passive": 15,
+    "a": [
+     "Préchauffe à 200 °C. Garnis {tortilla} de farce et de {cheddar} de cheddar, roule, dore 15 min."
+    ]
+   }
+  ],
+  "box": "2 burritos par personne",
+  "jj": "Réchauffe 10 min au four, sers avec {skyr} de skyr."
+ },
+ {
+  "id": "x4_vp_stew_haricots_butternut",
+  "n": "Ragoût de haricots blancs et butternut à la sauge, parmesan",
+  "s": "Ragoût haricots-butternut",
+  "d": "Haricots blancs et butternut fondante à la sauge, parmesan et œufs mollets au service.",
+  "o": "it",
+  "p": "veg",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   546,
+   31,
+   60,
+   17
+  ],
+  "ing": {
+   "haricotsblancs": 3,
+   "butternut": 700,
+   "oignon": 1,
+   "ail": 2,
+   "huile": 2,
+   "sauge": 1,
+   "bouillon": 1,
+   "epinardssurg": 200,
+   "parmesan": 60,
+   "oeufs": 4,
+   "pain": 4
+  },
+  "prepMin": 8,
+  "prep": [
+   "Pèle et coupe {butternut} de butternut en dés, émince {oignon} et 2 gousses d'ail, rince {haricotsblancs} de haricots."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 25,
+    "a": [
+     "Fais revenir l'oignon et l'ail dans {huile} d'huile avec {sauge} de sauge. Ajoute la butternut, {bouillon} et 400 ml d'eau, mijote 15 min, puis les haricots et {epinardssurg} d'épinards, 10 min."
+    ]
+   }
+  ],
+  "box": "ragoût seul",
+  "jj": "Cuis {oeufs} 6 min. Réchauffe le ragoût, sers avec {parmesan} de parmesan, les œufs et {pain}."
+ },
+ {
+  "id": "x4_vp_lasagnes_pesto_haricots",
+  "n": "Lasagnes au pesto, haricots blancs, ricotta et épinards",
+  "s": "Lasagnes pesto-haricots",
+  "d": "Des lasagnes blanches : haricots écrasés, ricotta, épinards, pesto et mozzarella.",
+  "o": "it",
+  "p": "veg",
+  "grp": "lasagnes",
+  "fridge": 3,
+  "freeze": true,
+  "oven": true,
+  "diff": 1,
+  "m": [
+   803,
+   42,
+   69,
+   37
+  ],
+  "ing": {
+   "pateslasagnes": 250,
+   "haricotsblancs": 2,
+   "ricotta": 250,
+   "epinardssurg": 400,
+   "pesto": 1,
+   "lait": 200,
+   "mozzarella": 200,
+   "parmesan": 40
+  },
+  "prepMin": 12,
+  "prep": [
+   "Écrase {haricotsblancs} de haricots blancs avec {ricotta} de ricotta, {pesto} et {lait} de lait. Décongèle et presse {epinardssurg} d'épinards."
+  ],
+  "blocks": [
+   {
+    "mode": "four",
+    "active": 6,
+    "passive": 35,
+    "a": [
+     "Préchauffe à 190 °C. Alterne {pateslasagnes} de lasagnes, crème de haricots, épinards et {mozzarella} de mozzarella. Termine par {parmesan} de parmesan. Couvre et enfourne 25 min, découvre 10 min."
+    ]
+   }
+  ],
+  "box": "plat entier",
+  "jj": "Réchauffe 15 min au four à 180 °C."
+ },
+ {
+  "id": "x4_vp_curry_poiscasses_patatedouce",
+  "n": "Curry de pois cassés et patate douce, riz et yaourt",
+  "s": "Curry pois cassés",
+  "d": "Pois cassés fondants et patate douce au lait de coco et au curry, riz et yaourt.",
+  "o": "in",
+  "p": "veg",
+  "grp": "curry",
+  "fridge": 3,
+  "freeze": true,
+  "oven": false,
+  "diff": 1,
+  "months": [
+   10,
+   11,
+   12,
+   1,
+   2,
+   3,
+   4
+  ],
+  "m": [
+   718,
+   28,
+   109,
+   17
+  ],
+  "ing": {
+   "poiscasses": 250,
+   "patatedouce": 500,
+   "oignon": 1,
+   "ail": 2,
+   "gingembre": 1,
+   "huile": 1,
+   "curry": 2,
+   "tomates": 1,
+   "laitcoco": 200,
+   "riz": 200,
+   "yaourt": 4,
+   "coriandre": 1
+  },
+  "prepMin": 6,
+  "prep": [
+   "Rince {poiscasses} de pois cassés, pèle et coupe {patatedouce} de patates douces en dés, hache {oignon}, 2 gousses d'ail et {gingembre}."
+  ],
+  "blocks": [
+   {
+    "mode": "feu",
+    "active": 6,
+    "passive": 45,
+    "a": [
+     "Fais revenir l'oignon, l'ail et le gingembre dans {huile} d'huile avec {curry} de curry. Ajoute les pois cassés et 1,1 l d'eau, mijote 25 min. Ajoute la patate douce, {tomates} de tomates et {laitcoco} de lait de coco, 20 min."
+    ]
+   }
+  ],
+  "box": "curry seul",
+  "jj": "Cuis {riz} de riz, réchauffe le curry, sers avec {yaourt} de yaourt et {coriandre} de coriandre."
  }
 ]

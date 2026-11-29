@@ -122,31 +122,6 @@ export async function createSchool(formData: FormData): Promise<ActionResult> {
   return ok("/admin/ecoles");
 }
 
-export async function updateSchool(formData: FormData): Promise<ActionResult> {
-  const { user } = await requireOwner();
-  const id = uuid.safeParse(formData.get("id"));
-  const uai = String(formData.get("uai") ?? "").trim();
-  const parsed = schoolSchema.safeParse({
-    name: formData.get("name"),
-    city: formData.get("city"),
-    ...(uai ? { uai } : {}),
-  });
-  if (!id.success || !parsed.success) return fail();
-  try {
-    await withAdmin((db) =>
-      db
-        .updateTable("schools")
-        .set({ ...parsed.data, uai: parsed.data.uai ?? null })
-        .where("id", "=", id.data)
-        .execute(),
-    );
-  } catch {
-    return fail();
-  }
-  await audit(user.id, "school.update", id.data, parsed.data);
-  return ok("/admin/ecoles");
-}
-
 /** Dépublie un menu (retour en brouillon) : il disparaît du programme des familles. */
 export async function unpublishMenu(formData: FormData): Promise<ActionResult> {
   const { user } = await requireOwner();
@@ -180,17 +155,22 @@ export async function markPayoutPaid(formData: FormData): Promise<ActionResult> 
       .executeTakeFirst(),
   );
   if (!payout || payout.status !== "ready") return { ok: false, error: "Ce versement n'est pas à verser." };
+  let updated: { id: string } | undefined;
   try {
-    await withAdmin((db) =>
+    // Condition sur le statut dans l'écriture : un double clic ne marque (et n'annonce) le versement qu'une fois.
+    updated = await withAdmin((db) =>
       db
         .updateTable("payouts")
         .set({ status: "paid", paid_at: new Date().toISOString() })
         .where("id", "=", id.data)
-        .execute(),
+        .where("status", "=", "ready")
+        .returning("id")
+        .executeTakeFirst(),
     );
   } catch {
     return fail();
   }
+  if (!updated) return { ok: false, error: "Ce versement n'est pas à verser." };
   await audit(user.id, "payout.paid", id.data, { quarter: payout.quarter, amount: payout.amount_cents });
 
   const a = await withAdmin((db) =>
@@ -213,25 +193,6 @@ export async function markPayoutPaid(formData: FormData): Promise<ActionResult> 
   };
   await sendStatement(input, pdf, true).catch(() => null);
   return ok("/admin/reversements");
-}
-
-export async function markLeadContacted(formData: FormData): Promise<ActionResult> {
-  const { user } = await requireOwner();
-  const id = uuid.safeParse(formData.get("id"));
-  if (!id.success) return fail();
-  try {
-    await withAdmin((db) =>
-      db
-        .updateTable("association_leads")
-        .set({ contacted_at: new Date().toISOString() })
-        .where("id", "=", id.data)
-        .execute(),
-    );
-  } catch {
-    return fail();
-  }
-  await audit(user.id, "lead.contacted", id.data);
-  return ok("/admin/prospects");
 }
 
 /** Support : prolonge l'essai d'un foyer de 14 jours (geste commercial). */

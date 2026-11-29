@@ -1,14 +1,16 @@
 "use server";
 
+import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { sql } from "kysely";
 import { z } from "zod";
 import { fr } from "@/i18n/fr";
 import { mondayOf, todayIn } from "@/lib/dates";
 import { notificationsSchema, SETTINGS_SCHEMAS, SETTINGS_VERSION } from "@/lib/settings";
-import { auth } from "@/server/auth";
 import { json, withAdmin } from "@/server/db";
+import type { JsonValue } from "@/server/db.types";
 import { type ActionResult, toUserMessage } from "@/server/errors";
 import { loadHouseholdContext } from "@/server/household-context";
 import { ACTIVE_HOUSEHOLD_COOKIE, requireHousehold, requireUser, withSession } from "@/server/session";
@@ -31,7 +33,8 @@ async function requireAdmin() {
 async function pendingWeek(householdId: string) {
   const ctx = await loadHouseholdContext(householdId);
   const monday = mondayOf(todayIn(ctx.timezone));
-  return ctx.weeks.find((w) => w.start_date > monday) ?? null;
+  // Une semaine figée (session lancée) ne se recompose plus.
+  return ctx.weeks.find((w) => w.start_date > monday && !w.frozen) ?? null;
 }
 
 export type SaveResult = ActionResult<{ pendingWeekStart: string | null }>;
@@ -48,7 +51,14 @@ export async function saveSettings(section: Section, value: unknown): Promise<Sa
     await withSession((db) =>
       db
         .updateTable("household_settings")
-        .set({ [section]: json(parsed.data), version: SETTINGS_VERSION })
+        .set({
+          [section]: json(parsed.data),
+          version: SETTINGS_VERSION,
+          // Le budget du Menu remplace l'objectif « Menus économiques » : un seul réglage fait foi.
+          ...(section === "menu" && {
+            diet: sql<JsonValue>`jsonb_set(coalesce(diet, '{}'::jsonb), '{economical}', 'false'::jsonb)`,
+          }),
+        })
         .where("household_id", "=", household.id)
         .execute(),
     );
@@ -65,6 +75,7 @@ export async function applyToPendingWeek(start: string): Promise<ActionResult> {
   const { household } = await requireHousehold("/settings");
   if (household.role === "viewer") return { ok: false, error: fr.errors.forbidden };
   const res = await generateAndStore(household.id, start);
+  if (!res.ok && res.reason === "frozen") return { ok: false, error: fr.menuActions.frozen };
   if (!res.ok && res.reason === "locked") return { ok: false, error: fr.menuActions.locked };
   if (!res.ok) return { ok: false, error: fr.menu.impossible };
   revalidatePath("/", "layout");
@@ -241,17 +252,6 @@ export async function saveNotifications(value: unknown): Promise<ActionResult> {
   return { ok: true, data: undefined };
 }
 
-/** Déconnexion de tous les autres appareils (§4, « appareils connectés »). */
-export async function signOutOtherDevices(): Promise<ActionResult> {
-  await requireUser("/settings/profile");
-  try {
-    await auth().api.revokeOtherSessions({ headers: await headers() });
-  } catch {
-    return { ok: false, error: fr.errors.generic };
-  }
-  return { ok: true, data: undefined };
-}
-
 /** Résilie les abonnements Stripe d'un foyer avant sa suppression ; false si la suppression doit s'arrêter. */
 async function cancelSubscriptionsOf(householdId: string): Promise<boolean> {
   const stripe = stripeAvailable() ? stripeClient() : null;
@@ -273,8 +273,9 @@ export async function deleteAccount(formData: FormData): Promise<ActionResult> {
     return { ok: false, error: fr.settings.data.confirmMismatch };
   }
   let orphans: string[];
+  let adminOf: string[];
   try {
-    orphans = await withSession(async (db) => {
+    ({ orphans, adminOf } = await withSession(async (db) => {
       const memberships = await db
         .selectFrom("memberships")
         .select(["household_id", "role"])
@@ -291,8 +292,9 @@ export async function deleteAccount(formData: FormData): Promise<ActionResult> {
           .executeTakeFirstOrThrow();
         if (Number(n) <= 1) ids.push(m.household_id);
       }
-      return ids;
-    });
+      const admin = memberships.filter((m) => m.role === "admin").map((m) => m.household_id);
+      return { orphans: ids, adminOf: admin };
+    }));
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
@@ -311,6 +313,26 @@ export async function deleteAccount(formData: FormData): Promise<ActionResult> {
     await deleteUser(user.id);
   } catch {
     return { ok: false, error: fr.errors.generic };
+  }
+  // Deux administrateurs qui suppriment leur compte en même temps se voient chacun encore : relu après la
+  // suppression, un foyer resté sans administrateur est résilié et supprimé par la dernière des deux requêtes.
+  for (const householdId of adminOf.filter((id) => !orphans.includes(id))) {
+    try {
+      const { n } = await withAdmin((db) =>
+        db
+          .selectFrom("memberships")
+          .select((eb) => eb.fn.countAll<number>().as("n"))
+          .where("household_id", "=", householdId)
+          .where("role", "=", "admin")
+          .executeTakeFirstOrThrow(),
+      );
+      if (Number(n) > 0) continue;
+      if (!(await cancelSubscriptionsOf(householdId))) throw new Error("résiliation Stripe impossible");
+      await withAdmin((db) => db.deleteFrom("households").where("id", "=", householdId).execute());
+    } catch (e) {
+      // Le compte est déjà supprimé : on signale le foyer à reprendre à la main sans bloquer la personne.
+      Sentry.captureException(e, { extra: { householdId, step: "foyer sans administrateur" } });
+    }
   }
   const jar = await cookies();
   for (const c of jar.getAll()) if (c.name.includes("better-auth")) jar.delete(c.name);

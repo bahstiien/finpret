@@ -4,12 +4,7 @@ import type { Cake, Ingredient, Main, Pack, Protein, Simple, Soup } from "./cata
 
 export type Meal = "lunch" | "dinner";
 export type Slot = { day: number; meal: Meal };
-/** Clé d'un créneau : « 3-dinner » (1 = lundi … 7 = dimanche). */
-export type SlotKey = `${number}-${Meal}`;
-export const slotKey = (day: number, meal: Meal): SlotKey => `${day}-${meal}`;
 
-export type Recipe = Main | Soup | Simple;
-export type AnyRecipe = Main | Soup | Simple;
 /** Recette après fusion de sa variante de saison (`resolve`). */
 export type Resolved<R> = R & { svl?: string };
 
@@ -26,6 +21,8 @@ export type Library = {
   aisles: [string, string][];
   /** Recettes du foyer supprimées : hors tirage, encore affichables dans les semaines passées ou en cours. */
   retired?: string[];
+  /** Prix de référence en euros par unité de recette (par g, ml, pièce…) ; absent = coût non calculé. */
+  prices?: Record<string, number>;
 };
 
 /** Garde-manger : quantité en stock, ou null pour « assez ». Un ingrédient absent n'est pas en stock. */
@@ -60,6 +57,10 @@ export type MenuSettings = {
   cake: boolean;
   /** Objectif « minimum de repas végétariens » parmi les plats de batch (0 = règle du prototype : 1 dès 4 plats). */
   minVeg: number;
+  /** Budget maximal de la semaine générée, en euros (coût estimé des plats, soupes et soirs simples) ; 0 ou absent = sans limite. */
+  budget?: number;
+  /** Samedi et dimanche, midi et soir, préparés pendant la session de la semaine (plats de batch). */
+  weekendBatch?: boolean;
 };
 
 export const DEFAULT_MENU_SETTINGS: MenuSettings = {
@@ -76,7 +77,7 @@ export const DEFAULT_MENU_SETTINGS: MenuSettings = {
   minVeg: 0,
 };
 
-export type Diet = "omnivore" | "flexitarien" | "vegetarien" | "pescetarien";
+export type Diet = "omnivore" | "flexitarien" | "vegetarien" | "pescetarien" | "carnivore";
 
 /** Filtre dur, appliqué avant tout le reste et jamais relâché (§7.3, point 7). */
 export type DietRules = {
@@ -87,9 +88,9 @@ export type DietRules = {
   refused: string[];
   /** Objectif « protéines minimales par repas » (g par portion adulte), pour les repas. */
   minProtein?: number;
+  /** Objectif « économique » : les recettes les moins chères par portion sont favorisées au tirage. */
+  economical?: boolean;
 };
-
-export const NO_DIET_RULES: DietRules = { diet: "omnivore", allergens: [], refused: [] };
 
 export type Guests = { a: number; c: number };
 

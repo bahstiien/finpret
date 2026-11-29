@@ -1,4 +1,4 @@
-// Ajoute 103 goûters au seed (150 au total) : 50 gâteaux, tartes et crumbles, 25 biscuits, 12 brioches, 16 crêpes et gaufres.
+// Ajoute 102 goûters au seed : 49 gâteaux, tartes et crumbles, 25 biscuits, 12 brioches, 16 crêpes et gaufres.
 // Les macros par part sont calculées depuis une table nutritionnelle approximative (mains-lib.mjs). Idempotent.
 // Usage : node scripts/lib/extra-cakes.mjs
 import { readFileSync, writeFileSync } from "node:fs";

@@ -1,10 +1,11 @@
 import "server-only";
+import { urgencyBonus } from "@/engine/antigaspi";
 import { generateWeek, weekRecipeIds } from "@/engine/compose";
 import { createEnv, type Env } from "@/engine/env";
 import { ensureOccurrenceIds } from "@/engine/occurrences";
 import { pantryAfterWeek, totals } from "@/engine/quantities";
 import { buildSession } from "@/engine/session";
-import type { WeekPlan } from "@/engine/types";
+import type { SessionLevel, WeekPlan } from "@/engine/types";
 import { isRemoved } from "@/engine/week";
 import { addDays, mondayOf, nextMonday, todayIn } from "@/lib/dates";
 import { FEATURES } from "@/lib/features";
@@ -31,6 +32,7 @@ export async function engineEnvFor(
   return createEnv({
     lib,
     pantry: ctx.pantry,
+    urgency: urgencyBonus(ctx.useBy, todayIn(ctx.timezone)),
     ratings: ctx.ratings,
     feedback: ctx.feedback,
     random,
@@ -61,7 +63,13 @@ export function currentAndNext(ctx: HouseholdContext) {
 export type WeekSummary = { meals: number; sessionMinutes: number; shoppingItems: number };
 
 /** Récapitulatif d'une semaine : repas prévus du lundi au vendredi, durée de session, articles de courses. */
-export async function summarize(ctx: HouseholdContext, plan: WeekPlan, env?: Env): Promise<WeekSummary> {
+export async function summarize(
+  ctx: HouseholdContext,
+  plan: WeekPlan,
+  env?: Env,
+  /** Niveau de la session (première session : voir `firstSessionInfo`) ; par défaut, le réglage du foyer. */
+  level: SessionLevel = ctx.settings.session.level,
+): Promise<WeekSummary> {
   const e = env ?? (await engineEnvFor(ctx));
   const pm = portionModelFor(ctx, plan.start);
   const t = totals(e, plan, pm, ctx.settings.menu.cake.enabled);
@@ -72,7 +80,7 @@ export async function summarize(ctx: HouseholdContext, plan: WeekPlan, env?: Env
     pantry: ctx.pantry,
     totals: t,
     equipment: toEquipment(ctx.settings),
-    level: ctx.settings.session.level,
+    level,
   });
   const slots = [
     ...plan.groups.flatMap((g) => g.meals),
@@ -179,8 +187,16 @@ async function commitWeek(ctx: HouseholdContext, env: Env, row: WeekRow) {
 }
 
 export type GenerateOutcome =
-  | { ok: true; week: WeekPlan; weekId: string; summary: WeekSummary; dislikesIgnored: boolean }
-  | { ok: false; reason: "impossible" | "forbidden" | "locked" };
+  | {
+      ok: true;
+      week: WeekPlan;
+      weekId: string;
+      summary: WeekSummary;
+      dislikesIgnored: boolean;
+      /** Le budget de la semaine ne pouvait pas être tenu : la semaine la moins chère trouvée. */
+      overBudget: boolean;
+    }
+  | { ok: false; reason: "impossible" | "forbidden" | "locked" | "frozen" };
 
 /**
  * Génère et enregistre la semaine qui commence `start` (en brouillon), en remplaçant un plan existant
@@ -197,6 +213,8 @@ export async function generateAndStore(householdId: string, start: string): Prom
   }
 
   const existing = ctx.weeks.find((w) => w.start_date === start) ?? null;
+  // Session lancée : la semaine est figée, elle n'est jamais régénérée.
+  if (existing?.frozen) return { ok: false, reason: "frozen" };
   // Une semaine dont une préparation a commencé n'est jamais régénérée en bloc (courses réelles, §14).
   if (FEATURES.realPurchases && existing && hasAnyLock(await loadLockState(existing.id)))
     return { ok: false, reason: "locked" };
@@ -218,6 +236,7 @@ export async function generateAndStore(householdId: string, start: string): Prom
     previous: previousRow?.plan ?? null,
     bank: ctx.bank,
     history,
+    portions: portionModelFor(ctx, start),
   });
   if (!res.ok) return { ok: false, reason: "impossible" };
 
@@ -262,7 +281,14 @@ export async function generateAndStore(householdId: string, start: string): Prom
     householdId,
     props: { week: start, regenerated: Boolean(existing) },
   });
-  return { ok: true, week: plan, weekId: data.id, summary, dislikesIgnored: res.dislikesIgnored };
+  return {
+    ok: true,
+    week: plan,
+    weekId: data.id,
+    summary,
+    dislikesIgnored: res.dislikesIgnored,
+    overBudget: res.overBudget,
+  };
 }
 
 /** Relit le garde-manger et le congélateur après une clôture de semaine. */

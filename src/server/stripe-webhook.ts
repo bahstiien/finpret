@@ -33,7 +33,33 @@ export const HANDLED_EVENTS = [
   "invoice.payment_failed",
   "charge.refunded",
   "charge.dispute.created",
+  "charge.dispute.closed",
 ] as const;
+
+type InvoicePaymentsClient = {
+  invoicePayments: {
+    list(params: { payment: { type: "payment_intent"; payment_intent: string }; limit: number }): Promise<{
+      data: { invoice: string | { id: string } }[];
+    }>;
+  };
+};
+
+/**
+ * Facture d'un charge remboursé ou contesté. Stripe a retiré `charge.invoice` (SDK 18+) : elle se retrouve par le
+ * paiement (`payment_intent`, présent sur le charge comme sur le litige) dans les paiements de facture.
+ */
+export async function chargeInvoiceId(
+  stripe: InvoicePaymentsClient,
+  charge: unknown,
+): Promise<string | null> {
+  const paymentIntent = idOf(asObj(charge).payment_intent);
+  if (!paymentIntent) return null;
+  const payments = await stripe.invoicePayments.list({
+    payment: { type: "payment_intent", payment_intent: paymentIntent },
+    limit: 1,
+  });
+  return idOf(payments.data[0]?.invoice);
+}
 
 /** Prix d'une facture : `lines.data[0].price.id` (ancienne forme) ou `pricing.price_details.price` (récente). */
 export function invoicePriceId(invoice: Obj): string | null {
@@ -136,6 +162,8 @@ async function process(db: Db, event: StripeEventLike, cfg: StripeConfig, hooks:
           plan: active && plan ? plan : active ? (before?.plan ?? "free") : "free",
           status,
           current_period_end: periodEnd,
+          // Résiliation programmée (Réglages ou portail) : pas de rappel de reconduction (L215-1).
+          cancel_at_period_end: obj.cancel_at_period_end === true || obj.cancel_at != null,
           updated_at: new Date().toISOString(),
         })
         .where("household_id", "=", householdId)
@@ -163,6 +191,7 @@ async function process(db: Db, event: StripeEventLike, cfg: StripeConfig, hooks:
           plan: "free",
           status: "canceled",
           current_period_end: null,
+          cancel_at_period_end: false,
           updated_at: new Date().toISOString(),
         })
         .where("household_id", "=", householdId)
@@ -223,9 +252,13 @@ async function process(db: Db, event: StripeEventLike, cfg: StripeConfig, hooks:
     }
     case "charge.refunded":
     case "charge.dispute.created": {
-      // Facture du paiement : sur le charge, ou ajoutée par la route (`charge_invoice`) pour un litige.
+      // Facture du paiement : ajoutée par la route (`charge_invoice`), ou sur le charge avec une ancienne version d'API.
       const invoiceId = idOf(obj.invoice) ?? str(obj.charge_invoice);
       if (!invoiceId) return;
+      // Stripe envoie aussi `charge.refunded` pour un remboursement partiel : seul un remboursement total annule la part.
+      if (event.type === "charge.refunded" && obj.refunded !== true) return;
+      // Remboursement et litige d'une même facture traités en même temps : un seul passe la vérification ci-dessous.
+      await sql`select pg_advisory_xact_lock(hashtext(${`payout-refund:${invoiceId}`}))`.execute(db);
       const counted = await db
         .selectFrom("payout_lines")
         .select(["association_id", "household_id", "amount_cents"])
@@ -249,6 +282,40 @@ async function process(db: Db, event: StripeEventLike, cfg: StripeConfig, hooks:
           stripe_invoice_id: invoiceId,
           kind: r.kind,
           amount_cents: r.amount,
+        })
+        .execute();
+      return;
+    }
+    case "charge.dispute.closed": {
+      // Litige gagné : la part retirée à l'ouverture du litige revient à l'association.
+      if (obj.status !== "won") return;
+      const invoiceId = idOf(obj.invoice) ?? str(obj.charge_invoice);
+      if (!invoiceId) return;
+      await sql`select pg_advisory_xact_lock(hashtext(${`payout-refund:${invoiceId}`}))`.execute(db);
+      const refunds = await db
+        .selectFrom("payout_lines")
+        .select(["id", "association_id", "household_id", "amount_cents", "payout_id"])
+        .where("stripe_invoice_id", "=", invoiceId)
+        .where("kind", "=", "refund")
+        .execute();
+      const balance = refunds.reduce((sum, l) => sum + l.amount_cents, 0);
+      if (balance >= 0) return; // rien de retiré, ou déjà rendu
+      const unpaid = refunds.find((l) => l.amount_cents === balance && !l.payout_id);
+      if (unpaid) {
+        // Trimestre pas encore clôturé : la ligne négative disparaît simplement.
+        await db.deleteFrom("payout_lines").where("id", "=", unpaid.id).execute();
+        return;
+      }
+      // Déjà déduite d'un versement : ligne positive de compensation sur le trimestre en cours.
+      const first = refunds[0]!;
+      await db
+        .insertInto("payout_lines")
+        .values({
+          association_id: first.association_id,
+          household_id: first.household_id,
+          stripe_invoice_id: invoiceId,
+          kind: "refund",
+          amount_cents: -balance,
         })
         .execute();
       return;
