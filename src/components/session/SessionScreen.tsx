@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeader } from "@/components/ui/Layout";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { SessionTip } from "@/components/getting-started/SessionTip";
@@ -230,20 +231,29 @@ export function SessionScreen({
 
   return (
     <>
-      <div className="tone-session nb flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div>
+      <div className="tone-session nb flex items-center gap-3 px-4 py-3">
+        <div className="min-w-0 flex-1">
           <p className="t-kicker mono">
             {hhmm(begin)} → {t.plannedEnd(hhmm(end))}
           </p>
-          <p className="t-ui">{t.stepOf(index + 1, steps.length)}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="t-ui">{t.stepOf(index + 1, steps.length)}</p>
+            <Pill
+              tone={delay !== null && delay > 2 ? "peach" : "green"}
+              className={delay === null ? "invisible" : ""}
+              data-testid="session-delay"
+            >
+              {delay === null || Math.abs(delay) <= 2 ? t.onTime : delay > 2 ? t.late(delay) : t.ahead(-delay)}
+            </Pill>
+          </div>
         </div>
-        <Pill
-          tone={delay !== null && delay > 2 ? "peach" : "green"}
-          className={delay === null ? "invisible" : ""}
-          data-testid="session-delay"
-        >
-          {delay === null || Math.abs(delay) <= 2 ? t.onTime : delay > 2 ? t.late(delay) : t.ahead(-delay)}
-        </Pill>
+        {/* Mode cuisine sur mobile : la ligne « Mon compte » est masquée pour gagner de la hauteur ; ce lien
+            garde une sortie vers le menu (la barre d'onglets l'est déjà). */}
+        {canEdit && (
+          <Link href="/app" aria-label={fr.nav.menu} className="iconbtn shrink-0 min-[900px]:hidden">
+            <Icon name="menu" />
+          </Link>
+        )}
       </div>
 
       <div
@@ -300,7 +310,10 @@ export function SessionScreen({
             {step.name}
           </h1>
           {step.recipe && (
-            <p className="t-small -mt-2 text-muted min-[900px]:-mt-3" data-testid="session-recipe">
+            <p
+              className="t-small -mt-2 text-muted min-[900px]:-mt-3 max-[899px]:[@media(max-height:760px)]:line-clamp-1"
+              data-testid="session-recipe"
+            >
               {[
                 step.recipe.name,
                 t.recipePart(step.recipe.part, step.recipe.parts),

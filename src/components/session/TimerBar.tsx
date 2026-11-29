@@ -75,14 +75,15 @@ export function TimerBar() {
     <div
       role="region"
       aria-label={t.label}
-      className="tone-dark sticky top-2 z-30 flex flex-wrap gap-2.5 border-[length:var(--bw)] border-line p-2.5"
+      className="tone-dark sticky top-2 z-30 flex flex-wrap gap-1.5 border-[length:var(--bw)] border-line p-1.5 min-[900px]:gap-2.5 min-[900px]:p-2.5"
       data-testid="timer-bar"
     >
       {timers.map((x) => {
         const left = now === null ? null : (Date.parse(x.endsAt) - now) / 1000;
         const isReady = left !== null && left <= 0;
-        // « Plat · action · appareil » : le plat en gras, le reste dessous, sur une ligne chacun sur mobile.
-        const [dish, ...more] = x.label.split(" · ");
+        // « Plat · action · appareil » : le plat (et « prêt ! ») en gras, le reste dessous, une ligne chacun ;
+        // sur un téléphone bas, seule la première ligne reste.
+        const [dish = x.label, ...more] = x.label.split(" · ");
         const rest = more.join(" · ");
         return (
           <div
@@ -92,10 +93,10 @@ export function TimerBar() {
           >
             <Icon name={isReady ? "check" : "timer"} className="size-4 shrink-0" />
             <span className="min-w-0 flex-1">
-              <span className="t-small block truncate font-bold">{dish}</span>
-              {(rest || isReady) && (
-                <span className="t-small block truncate">
-                  {isReady ? (rest ? t.ready(rest) : t.readyAlone) : rest}
+              <span className="t-small block truncate font-bold">{isReady ? t.ready(dish) : dish}</span>
+              {rest && (
+                <span className="t-small block truncate max-[899px]:[@media(max-height:760px)]:hidden">
+                  {rest}
                 </span>
               )}
             </span>

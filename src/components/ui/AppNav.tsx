@@ -30,7 +30,7 @@ export function AppNav({ shoppingLeft, userName }: { shoppingLeft: number; userN
   const accountActive = pathname.startsWith("/settings");
   return (
     <>
-      <div className="flex justify-end min-[900px]:hidden">
+      <div className="account-row flex justify-end min-[900px]:hidden">
         <Link
           href="/settings"
           aria-label={fr.nav.account}
