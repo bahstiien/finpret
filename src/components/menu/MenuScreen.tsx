@@ -507,7 +507,7 @@ function MoreMenu({
         type="button"
         className="iconbtn"
         aria-expanded={open}
-        aria-controls="menu-more"
+        aria-controls={open ? "menu-more" : undefined}
         aria-label={t.more}
         onClick={() => setOpen(!open)}
       >

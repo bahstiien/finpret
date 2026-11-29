@@ -68,11 +68,20 @@ export default async function MenuPage({
   };
   if (!row) return <NoWeek header={header} canEdit={canEdit} start={nextStart} />;
 
-  const env = await engineEnvFor(ctx);
+  // Chargements indépendants les uns des autres : en parallèle plutôt qu'à la file.
+  // Offre : cantine gratuite pour un foyer rattaché à une association (D12), payante sinon.
+  // Prise en main (SPEC_PRISE_EN_MAIN §4.1, §4.2) : checklist du foyer et bulle de l'onglet, décidées côté serveur.
+  const [env, first, canCanteen, canAlert, checklist, tip] = await Promise.all([
+    engineEnvFor(ctx),
+    firstSessionInfo(household.id),
+    householdCan(household.id, "canteen"),
+    householdCan(household.id, "canteen.alert"),
+    syncChecklist(household.id, { isAdmin: household.role === "admin" }),
+    tipForTab("menu", { userId: authUser.id, householdId: household.id, timezone: ctx.timezone }),
+  ]);
   const pm = portionModelFor(ctx, row.start_date);
   const view = buildMenuView(ctx, env, row, pm, today);
   // Première session du foyer : niveau « débutant » par défaut (SPEC_PRISE_EN_MAIN §4.4.3).
-  const first = await firstSessionInfo(household.id);
   const level = effectiveLevel({
     firstSession: isFirstSessionFor(first, row.id),
     override: first.override,
@@ -117,11 +126,6 @@ export default async function MenuPage({
   // Cantine (§13) : menus validés des enfants les jours de cantine, et alerte doublon avec le dîner.
   const canteen: Record<string, CanteenEntry[]> = {};
   const kids = ctx.members.filter((m) => m.kind === "child" && !m.archived);
-  // Offre : cantine gratuite pour un foyer rattaché à une association (D12), payante sinon.
-  const [canCanteen, canAlert] = await Promise.all([
-    householdCan(household.id, "canteen"),
-    householdCan(household.id, "canteen.alert"),
-  ]);
   if (kids.length && canCanteen) {
     const dates = Array.from({ length: 5 }, (_, i) => addDays(row.start_date, i));
     const slots = slotMap(env, row.plan);
@@ -170,12 +174,6 @@ export default async function MenuPage({
       });
     }
   }
-
-  // Prise en main (SPEC_PRISE_EN_MAIN §4.1, §4.2) : checklist du foyer et bulle de l'onglet, décidées côté serveur.
-  const [checklist, tip] = await Promise.all([
-    syncChecklist(household.id, { isAdmin: household.role === "admin" }),
-    tipForTab("menu", { userId: authUser.id, householdId: household.id, timezone: ctx.timezone }),
-  ]);
 
   // Tile « Demain, ta première session » et Sheet de préparation (§4.4.1, §4.4.2).
   const sessionWeek = next ?? current;

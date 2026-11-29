@@ -622,6 +622,7 @@ export const fr = {
       removed: "Retiré",
       prev: "Jours précédents",
       next: "Jours suivants",
+      track: "Jours de la semaine",
     },
     duplicateAlert: (day: string, groups: string) =>
       `${day} : même base à la cantine et au dîner (${groups}).`,
