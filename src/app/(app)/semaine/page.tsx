@@ -5,7 +5,7 @@ import {
   MenuScreen,
   type PickerOption,
 } from "@/components/menu/MenuScreen";
-import { canteenDays, duplicateGroups } from "@/engine/canteen";
+import { canteenDays, duplicateGroups, withoutMeat } from "@/engine/canteen";
 import { isRemoved, slotMap } from "@/engine/week";
 import { NoWeek } from "@/components/menu/NoWeek";
 import { eligible } from "@/engine/season";
@@ -23,7 +23,13 @@ import { loadHouseholdContext, portionModelFor } from "@/server/household-contex
 import { buildMenuView, canPrepareNext, flagOf } from "@/server/menu-view";
 import { householdCan, loadOffer, swapsUsed } from "@/server/entitlements-load";
 import { can, FREE_SWAPS_PER_WEEK } from "@/server/entitlements";
-import { firstSessionInfo, isFirstSessionFor, syncChecklist, tipForTab, tipsSeen } from "@/server/getting-started";
+import {
+  firstSessionInfo,
+  isFirstSessionFor,
+  syncChecklist,
+  tipForTab,
+  tipsSeen,
+} from "@/server/getting-started";
 import { schoolMenusFor } from "@/server/school-canteen";
 import { getProfile, getUser, requireHousehold, withSession } from "@/server/session";
 import { currentAndNext, engineEnvFor, summarize } from "@/server/weeks";
@@ -128,17 +134,21 @@ export default async function MenuPage({
       const day = dates.indexOf(date) + 1;
       return isRemoved(row.plan, day, "dinner") ? null : (slots[`${day}-dinner`]?.r ?? null);
     };
+    // Enfant « sans viande » : seul le plat sans viande compte, à l'affichage comme pour l'alerte.
+    const lunchOf = (memberId: string, text: string) =>
+      ctx.settings.canteen.noMeat.includes(memberId) ? withoutMeat(text) : text;
     // Menus publiés par l'association pour l'école de l'enfant : prioritaires sur la saisie du foyer.
     const school = await schoolMenusFor(kids, dates);
     const covered = new Set(school.map((m) => `${m.memberId}:${m.date}`));
     for (const m of school) {
+      const text = lunchOf(m.memberId, m.text);
       (canteen[m.date] ??= []).push({
         name: m.name,
-        text: m.text,
+        text,
         note: m.note,
         edited: m.edited,
         duplicates:
-          canAlert && ctx.settings.canteen.alert ? duplicateGroups(env.lib, m.text, dinnerOf(m.date)) : [],
+          canAlert && ctx.settings.canteen.alert ? duplicateGroups(env.lib, text, dinnerOf(m.date)) : [],
       });
     }
     const menus = FEATURES.householdCanteen
@@ -161,11 +171,12 @@ export default async function MenuPage({
       if (covered.has(`${kid.id}:${m.date}`)) continue;
       const day = dates.indexOf(m.date) + 1;
       if (!canteenDays(kid, ctx.presence, row.start_date, ctx.alternatingFrom).includes(day)) continue;
-      const dinner = isRemoved(row.plan, day, "dinner") ? null : (slots[`${day}-dinner`]?.r ?? null);
+      const text = lunchOf(kid.id, m.text);
       (canteen[m.date] ??= []).push({
         name: kid.name,
-        text: m.text,
-        duplicates: canAlert && ctx.settings.canteen.alert ? duplicateGroups(env.lib, m.text, dinner) : [],
+        text,
+        duplicates:
+          canAlert && ctx.settings.canteen.alert ? duplicateGroups(env.lib, text, dinnerOf(m.date)) : [],
       });
     }
   }
@@ -229,9 +240,10 @@ export default async function MenuPage({
   // La Tile reste montée même masquée : elle porte la Sheet ouverte par `?prep=1`.
   const tileVisible = !!prep && !prep.tileDismissed;
   // Changements gratuits restants (offre gratuite) ; null : illimités.
-  const [offer, used] = canEdit && !row.frozen
-    ? await Promise.all([loadOffer(household.id), swapsUsed(household.id, row.id)])
-    : [null, 0];
+  const [offer, used] =
+    canEdit && !row.frozen
+      ? await Promise.all([loadOffer(household.id), swapsUsed(household.id, row.id)])
+      : [null, 0];
   const swapsLeft =
     offer && !can(offer, "menu.swap", { used: FREE_SWAPS_PER_WEEK })
       ? Math.max(0, FREE_SWAPS_PER_WEEK - used)

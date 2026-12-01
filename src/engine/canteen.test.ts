@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { LIB } from "../../tests/legacy/fixtures";
-import { canteenDays, duplicateGroups, groupsOf, recipeGroups, splitByDate } from "./canteen";
+import {
+  canteenDays,
+  duplicateGroups,
+  gridMenus,
+  groupsOf,
+  plausibleMenus,
+  recipeGroups,
+  splitByDate,
+  withoutMeat,
+} from "./canteen";
 
 describe("bases alimentaires (FOOD_GROUPS du prototype)", () => {
   it("détecte les bases par mots-clés", () => {
@@ -86,5 +95,50 @@ Férié`;
   it("ignore les nombres qui ne sont pas des dates et les dates impossibles", () => {
     expect(splitByDate("2 œufs, 3 tomates", "2026-10-01")).toEqual([]);
     expect(splitByDate("lundi 31/02 : riz", "2026-10-01")).toEqual([]);
+  });
+});
+
+describe("menu en grille (PDF lu d'après la position du texte)", () => {
+  const item = (s: string, x: number, y: number, w = 100) => ({ s, x, y, w });
+  it("une colonne par jour, lignes recollées, bandeaux et vacances écartés, goûter laissé de côté", () => {
+    const page = [
+      item("M e n u s d u 0 2 / 1 1 / 2 0 2 6 a u 0 4 / 1 1 / 2 0 2 6", 200, 545, 300),
+      item("* * * M e n u 4 C * * *", 10, 410),
+      item("Sauté de boeuf sauce", 10, 400),
+      item("échalote", 30, 388, 60),
+      item("Crêpe à l'emmental", 10, 376),
+      item("Merlu sauce basquaise", 210, 400),
+      item("* * * V a c a n c e s * * *", 410, 400),
+      item("Riz au lait", 410, 380),
+      item("Pain de mie", 210, 300),
+      item("Appellation d'origine", 210, 40),
+    ];
+    expect(gridMenus([page])).toEqual([
+      { date: "2026-11-02", text: "Sauté de boeuf sauce échalote, Crêpe à l'emmental" },
+      { date: "2026-11-03", text: "Merlu sauce basquaise" },
+    ]);
+  });
+
+  it("rien sans en-tête de semaine", () => {
+    expect(gridMenus([[item("Lundi", 10, 400)]])).toEqual([]);
+  });
+});
+
+describe("contrôles d'un import", () => {
+  it("un découpage avec des jours fusionnés ou des dates lointaines n'est pas crédible", () => {
+    expect(plausibleMenus([{ date: "2026-11-02", text: "Riz" }], "2026-11-01")).toBe(true);
+    expect(plausibleMenus([{ date: "2026-11-02", text: "x".repeat(280) }], "2026-11-01")).toBe(false);
+    expect(plausibleMenus([{ date: "2027-06-02", text: "Riz" }], "2026-11-01")).toBe(false);
+    expect(plausibleMenus([], "2026-11-01")).toBe(false);
+  });
+
+  it("sans viande : retire les plats de viande, garde le poisson et les plats à virgule", () => {
+    expect(
+      withoutMeat(
+        "Radis, Emincé de porc sauce oignon, cornichon et moutarde, Boulettes de sarrasin, Merlu pmd, Nuggets de blé",
+      ),
+    ).toBe("Radis, Boulettes de sarrasin, Merlu pmd, Nuggets de blé");
+    expect(withoutMeat("Poulet rôti, Frites")).toBe("Frites");
+    expect(withoutMeat("Poulet rôti")).toBe("Poulet rôti");
   });
 });

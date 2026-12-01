@@ -60,6 +60,16 @@ export default async function AssoMenusPage({
     }));
   }
   const used = await importsThisMonth(association.id);
+  const link = school
+    ? await withSession((db) =>
+        db
+          .selectFrom("association_schools")
+          .select("menu_url")
+          .where("association_id", "=", association.id)
+          .where("school_id", "=", school.id)
+          .executeTakeFirst(),
+      )
+    : undefined;
   return (
     <>
       <PageHeader title={t.title} />
@@ -91,6 +101,7 @@ export default async function AssoMenusPage({
             importsUsed={used}
             importsMax={MAX_IMPORTS_PER_MONTH}
             active={association.status === "approved"}
+            menuUrl={link?.menu_url ?? null}
           />
         </>
       )}

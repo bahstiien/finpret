@@ -4,12 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormMessage, TextField } from "@/components/ui/Field";
 import { fr } from "@/i18n/fr";
-import {
-  importSchoolMenusPdf,
-  type MenuState,
-  publishAllDrafts,
-  saveSchoolMenu,
-} from "@/server/actions/asso";
+import { importSchoolMenus, type MenuState, publishAllDrafts, saveSchoolMenu } from "@/server/actions/asso";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
 
@@ -112,17 +107,17 @@ export function MenusEditor({
   importsUsed,
   importsMax,
   active,
+  menuUrl,
 }: {
   schoolId: string;
   rows: MenuRow[];
   importsUsed: number;
   importsMax: number;
   active: boolean;
+  /** Lien relu chaque semaine pour cette école, s'il y en a un. */
+  menuUrl: string | null;
 }) {
-  const [importState, importAction, importing] = useActionState<MenuState, FormData>(
-    importSchoolMenusPdf,
-    {},
-  );
+  const [importState, importAction, importing] = useActionState<MenuState, FormData>(importSchoolMenus, {});
   const [publishState, publishAction, publishing] = useActionState<MenuState, FormData>(publishAllDrafts, {});
   const [adding, setAdding] = useState(false);
   const drafts = rows.some((r) => r.status === "draft" && !r.readOnly);
@@ -144,10 +139,30 @@ export function MenusEditor({
     <div className="flex flex-col gap-4">
       <form action={importAction} className="card flex flex-col gap-3">
         <input type="hidden" name="schoolId" value={schoolId} />
-        <label htmlFor="pdf" className="field-label">
+        <label htmlFor="menu-file" className="field-label">
           {t.importLabel}
         </label>
-        <input id="pdf" name="pdf" type="file" accept="application/pdf" required className="input !pt-2.5" />
+        <input
+          id="menu-file"
+          name="file"
+          type="file"
+          accept="application/pdf,image/jpeg,image/png,image/webp"
+          className="input !pt-2.5"
+        />
+        <TextField
+          id="menu-url"
+          name="url"
+          label={t.importUrl}
+          type="url"
+          inputMode="url"
+          placeholder="https://"
+          defaultValue={menuUrl ?? ""}
+        />
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="follow" defaultChecked={!!menuUrl} className="mt-1 size-5" />
+          <span>{t.importFollow}</span>
+        </label>
+        {menuUrl && <p className="t-small muted break-all">{t.importFollowing(menuUrl)}</p>}
         <p className="t-small muted">{t.importQuota(importsUsed, importsMax)}</p>
         {importState.error && <FormMessage tone="error">{importState.error}</FormMessage>}
         {importState.ok && <FormMessage tone="success">{importState.ok}</FormMessage>}

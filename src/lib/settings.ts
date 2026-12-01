@@ -106,8 +106,12 @@ export const shoppingSchema = z.object({
 /** Cantine (§6, §13) : alerte doublon et lien des menus par enfant. Les jours de cantine viennent de la présence. */
 export const canteenSchema = z.object({
   alert: z.boolean().default(true),
-  /** Lien du menu publié (PDF de la mairie…), par enfant. */
+  /** Lien du menu publié (PDF de la mairie, page web, photo), par enfant. */
   urls: z.record(z.string(), z.url().max(2000)).default({}),
+  /** Enfants dont le lien est relu chaque semaine (menus ajoutés sans validation). */
+  follow: z.array(z.string()).max(20).default([]),
+  /** Enfants qui mangent sans viande à la cantine : seul le plat sans viande est gardé. */
+  noMeat: z.array(z.string()).max(20).default([]),
 });
 
 export const notificationsSchema = z.object({

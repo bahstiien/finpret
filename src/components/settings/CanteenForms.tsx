@@ -9,7 +9,7 @@ import { FormMessage, TextField } from "@/components/ui/Field";
 import { fr } from "@/i18n/fr";
 import type { CanteenSettings } from "@/lib/settings";
 import {
-  importCanteenPdf,
+  importCanteenFile,
   importCanteenUrl,
   saveCanteenDay,
   validateCanteenMenus,
@@ -70,22 +70,37 @@ export function CanteenForm({
               return { ...d, urls };
             })
           }
+          follow={v.follow.includes(kid.id)}
+          onFollow={(on) => update((d) => ({ ...d, follow: toggled(d.follow, kid.id, on) }))}
+          noMeat={v.noMeat.includes(kid.id)}
+          onNoMeat={(on) => update((d) => ({ ...d, noMeat: toggled(d.noMeat, kid.id, on) }))}
         />
       ))}
     </>
   );
 }
 
+const toggled = (list: string[], id: string, on: boolean) =>
+  on ? [...new Set([...list, id])] : list.filter((x) => x !== id);
+
 function ChildCanteen({
   kid,
   canEdit,
   url,
   onUrl,
+  follow,
+  onFollow,
+  noMeat,
+  onNoMeat,
 }: {
   kid: CanteenChild;
   canEdit: boolean;
   url: string;
   onUrl: (url: string) => void;
+  follow: boolean;
+  onFollow: (on: boolean) => void;
+  noMeat: boolean;
+  onNoMeat: (on: boolean) => void;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -118,6 +133,13 @@ function ChildCanteen({
             defaultValue={url}
             onBlur={(e) => onUrl(e.target.value.trim())}
           />
+          <Toggle
+            label={t.follow}
+            hint={t.followHint}
+            checked={follow && !!url}
+            disabled={!url}
+            onChange={onFollow}
+          />
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -133,7 +155,7 @@ function ChildCanteen({
             <input
               ref={file}
               type="file"
-              accept="application/pdf"
+              accept="application/pdf,image/jpeg,image/png,image/webp"
               className="sr-only"
               aria-label={`${t.importPdf} (${kid.name})`}
               data-testid={`canteen-pdf-${kid.name}`}
@@ -144,10 +166,12 @@ function ChildCanteen({
                 const data = new FormData();
                 data.set("memberId", kid.id);
                 data.set("file", f);
-                run(() => importCanteenPdf(data));
+                run(() => importCanteenFile(data));
               }}
             />
           </div>
+          <p className="t-small muted">{t.fileHint}</p>
+          <Toggle label={t.noMeat} hint={t.noMeatHint} checked={noMeat} onChange={onNoMeat} />
           <p role="status" aria-live="polite" className="sr-only">
             {pending ? t.importing : ""}
           </p>

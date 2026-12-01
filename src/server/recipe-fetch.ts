@@ -67,15 +67,16 @@ async function readLimited(res: Response, max: number): Promise<Buffer | null> {
 }
 
 type FetchOptions = { fetchImpl?: typeof fetch; timeoutMs?: number };
-type BytesResult = { ok: true; bytes: Buffer; finalUrl: URL } | { ok: false; error: FetchError };
+type BytesResult =
+  { ok: true; bytes: Buffer; finalUrl: URL; type: string } | { ok: false; error: FetchError };
 
 /**
  * Requête unique vers un site public : IP résolue vérifiée à chaque redirection (3 au plus), délai et taille bornés.
- * `accept` : page web (recette) ou PDF (menu de la cantine).
+ * `accept` : page web (recette), ou menu de la cantine (PDF, page web ou image).
  */
 export async function fetchPublic(
   raw: string,
-  accept: "html" | "pdf",
+  accept: "html" | "menu",
   { fetchImpl = fetch, timeoutMs = FETCH_TIMEOUT_MS }: FetchOptions = {},
 ): Promise<BytesResult> {
   const check = checkUrl(raw);
@@ -90,7 +91,10 @@ export async function fetchPublic(
         signal,
         headers: {
           "user-agent": USER_AGENT,
-          accept: accept === "pdf" ? "application/pdf" : "text/html,application/xhtml+xml",
+          accept:
+            accept === "menu"
+              ? "application/pdf,text/html,application/xhtml+xml,image/*;q=0.8"
+              : "text/html,application/xhtml+xml",
         },
       });
       if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
@@ -101,12 +105,12 @@ export async function fetchPublic(
       }
       if (!res.ok) return { ok: false, error: "http" };
       const type = res.headers.get("content-type") ?? "";
-      const expected = accept === "pdf" ? /pdf|octet-stream/i : /html|xml/i;
+      const expected = accept === "menu" ? /pdf|octet-stream|html|xml|image\//i : /html|xml/i;
       if (type && !expected.test(type)) return { ok: false, error: "not_html" };
       if (Number(res.headers.get("content-length") ?? 0) > MAX_BYTES) return { ok: false, error: "too_big" };
       const bytes = await readLimited(res, MAX_BYTES);
       if (bytes === null) return { ok: false, error: "too_big" };
-      return { ok: true, bytes, finalUrl: url };
+      return { ok: true, bytes, finalUrl: url, type };
     }
     return { ok: false, error: "http" };
   } catch (e) {
@@ -146,10 +150,12 @@ const stepsSchema = z.object({ steps: z.array(z.string().min(2).max(400)).min(1)
 
 export const llmAvailable = () => !!process.env.ANTHROPIC_API_KEY;
 
-export async function callModel(prompt: string, maxTokens = 2000): Promise<unknown> {
+/** `prompt` : texte seul, ou blocs de contenu (PDF, image) suivis de la consigne. Réponse JSON attendue. */
+export async function callModel(prompt: string | unknown[], maxTokens = 2000): Promise<unknown> {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
-    signal: AbortSignal.timeout(30_000),
+    // Un menu de plusieurs pages lu en PDF peut demander plus de 30 s.
+    signal: AbortSignal.timeout(60_000),
     headers: {
       "content-type": "application/json",
       "x-api-key": process.env.ANTHROPIC_API_KEY!,

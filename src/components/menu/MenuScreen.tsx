@@ -94,7 +94,7 @@ type Sheet =
   | { kind: "weekend"; key: string; batch?: "add" | "restore" }
   | { kind: "cake" }
   | { kind: "recipe"; recipeId: string }
-  | { kind: "alt"; dish: DishCard & { kind: "main" | "soup" | "simple" } }
+  | { kind: "alt"; dish: DishCard & { kind: "main" | "soup" | "simple" }; avoid?: string[] }
   | { kind: "regenerate" }
   | null;
 
@@ -245,7 +245,11 @@ export function MenuScreen({
               startValidate(async () => {
                 const res = await validateMenuAction(view.weekId);
                 // La page se rafraîchit après l'action (revalidation) : on propose les courses plutôt que d'y sauter.
-                if (res.ok) toast(res.data.message, "info", { label: t.review.seeShopping, onClick: () => router.push("/courses") });
+                if (res.ok)
+                  toast(res.data.message, "info", {
+                    label: t.review.seeShopping,
+                    onClick: () => router.push("/courses"),
+                  });
                 else toast(res.error, "error");
               })
             }
@@ -356,9 +360,16 @@ export function MenuScreen({
               variant="outline"
               size="sm"
               disabled={pending}
-              onClick={() => run(() => swapDish(view.weekId, a.dinner!.kind as SwapKind, a.dinner!.index))}
+              onClick={() => {
+                // « Autre idée » sans les bases du repas de la cantine ; tirage au hasard si le plat n'est pas listé.
+                const dish = view.dishes.find(
+                  (d) => isSwappable(d) && d.kind === a.dinner!.kind && d.index === a.dinner!.index,
+                );
+                if (dish && isSwappable(dish)) setSheet({ kind: "alt", dish, avoid: a.groups });
+                else run(() => swapDish(view.weekId, a.dinner!.kind as SwapKind, a.dinner!.index));
+              }}
             >
-              {t.change}
+              {t.swapCanteen}
             </Button>
           )}
         </div>
@@ -449,6 +460,7 @@ export function MenuScreen({
         <AlternativesSheet
           weekId={view.weekId}
           dish={sheet.dish}
+          avoid={sheet.avoid}
           swapsLeft={swapsLeft}
           onClose={() => setSheet(null)}
         />
@@ -661,7 +673,15 @@ type DragState = { from: string; over: string | null; x: number; y: number; labe
  */
 function useSlotDrag(onDrop: (from: string, to: string) => void) {
   const [drag, setDrag] = useState<DragState | null>(null);
-  const press = useRef<{ key: string; label: string; x: number; y: number; touch: boolean; timer?: number; active: boolean } | null>(null);
+  const press = useRef<{
+    key: string;
+    label: string;
+    x: number;
+    y: number;
+    touch: boolean;
+    timer?: number;
+    active: boolean;
+  } | null>(null);
   const justDropped = useRef(false);
   const drop = useRef(onDrop);
   drop.current = onDrop;
@@ -914,11 +934,7 @@ function PlanGrid({
                   on ? "tone-violet" : replace ? "tone-yellow border-dashed border-violet" : "tone-chip muted"
                 }`}
               >
-                {on ? (
-                  <CellDish c={c} />
-                ) : (
-                  "–"
-                )}
+                {on ? <CellDish c={c} /> : "–"}
               </button>
             );
           }),

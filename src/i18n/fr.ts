@@ -436,9 +436,14 @@ export const fr = {
       days: (list: string) => `Cantine : ${list} (d'après qui mange à la maison).`,
       noDays: "Pas de cantine : il déjeune à la maison tous les midis. Change sa présence dans « Le foyer ».",
       menuFor: (name: string) => `Cantine de ${name}`,
-      url: "Lien du menu publié (PDF)",
+      url: "Lien du menu (PDF, page web ou photo)",
       importUrl: "Importer depuis le lien",
-      importPdf: "Importer un PDF",
+      importPdf: "Importer un fichier",
+      fileHint: "PDF ou photo du menu (JPG, PNG).",
+      follow: "Relire ce lien chaque semaine",
+      followHint: "Les nouveaux menus publiés à ce lien s'ajoutent tout seuls, le dimanche soir.",
+      noMeat: "Mange sans viande à la cantine",
+      noMeatHint: "Quand deux plats sont proposés, seul celui sans viande est gardé (le poisson reste).",
       importing: "Lecture du menu…",
       upcoming: "Les prochains jours",
       dayLabel: (day: string) => `Menu du ${day}`,
@@ -453,9 +458,10 @@ export const fr = {
           : "Ces menus sont déjà validés.",
       validated: (n: number) => `${n} menu${n > 1 ? "s" : ""} validé${n > 1 ? "s" : ""}.`,
       tooBig: "Ce fichier est trop lourd (5 Mo au plus).",
-      notPdf: "Ce fichier n'est pas un PDF.",
-      noText: "Impossible de lire le texte de ce PDF (document scanné ?). Saisis les menus à la main.",
-      noDates: "Aucune date trouvée dans ce document. Saisis les menus à la main.",
+      unreadable: "Ce fichier n'est ni un PDF, ni une photo (JPG, PNG), ni une page web.",
+      noModel:
+        "La lecture des photos n'est pas encore disponible. Importe le PDF ou saisis les menus à la main.",
+      noDates: "Aucun menu daté trouvé dans ce document. Saisis les menus à la main.",
       unreachable: "Impossible de récupérer le menu à ce lien.",
     },
     data: {
@@ -657,6 +663,7 @@ export const fr = {
     },
     cake: (day: string) => `Goûter du ${day} :`,
     change: "Changer",
+    swapCanteen: "Échanger",
     double: "Doubler ❄",
     like: (name: string) => `À refaire : ${name}`,
     likeShort: "À refaire",
@@ -754,6 +761,9 @@ export const fr = {
       more: "3 autres idées",
       noMore: "C'est tout ce qui respecte tes réglages cette semaine.",
       empty: "Aucun autre plat ne tient sur ces repas avec tes réglages.",
+      emptyCanteen: (groups: string) =>
+        `Aucune autre idée sans ${groups} ne respecte tes réglages (plats de pâtes par semaine, saison…). ` +
+        "Choisis dans « Toutes les recettes » ou garde ce plat.",
       all: "Toutes les recettes",
       free: "Regarder les idées ne coûte rien.",
       quota: (n: number) =>

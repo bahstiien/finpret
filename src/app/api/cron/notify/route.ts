@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { refreshCanteenFeeds } from "@/server/canteen-feeds";
 import { isCronRequest } from "@/server/cron-auth";
 import { runGettingStartedMessages } from "@/server/getting-started-messages";
 import { runNotifications } from "@/server/notify";
@@ -24,7 +25,16 @@ export async function GET(request: NextRequest) {
   const streakPaused = await runStreakPausedNotifications(base, now);
   const renewal = await runRenewalNotices(base, now);
   const gettingStarted = await runGettingStartedMessages(base, now);
-  return NextResponse.json({ ...summary, trialEnding: trial, streakPaused, renewalNotice: renewal, gettingStarted });
+  // En dernier : la lecture des liens de menus (dimanche soir) peut être lente, elle ne retarde pas les rappels.
+  const canteenFeeds = await refreshCanteenFeeds(base, now).catch(() => null);
+  return NextResponse.json({
+    ...summary,
+    trialEnding: trial,
+    streakPaused,
+    renewalNotice: renewal,
+    gettingStarted,
+    canteenFeeds,
+  });
 }
 
 export const POST = GET;
