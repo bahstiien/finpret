@@ -5,11 +5,17 @@ import { z } from "zod";
 import { fr } from "@/i18n/fr";
 import { todayIn } from "@/lib/dates";
 import type { ActionResult } from "@/server/errors";
-import { MAX_PDF_BYTES, menusFromText, pdfText } from "@/server/canteen-import";
-import { fetchPublic } from "@/server/recipe-fetch";
+import {
+  MAX_MENU_BYTES,
+  type MenuImport,
+  importError,
+  menusFromFile,
+  menusFromUrl,
+  sniff,
+} from "@/server/canteen-import";
 import { requireHousehold, withSession } from "@/server/session";
 
-/** Menus de la cantine (§13) : saisie, import d'un PDF ou d'un lien, validation. */
+/** Menus de la cantine (§13) : saisie, import d'un fichier (PDF, photo) ou d'un lien, validation. */
 
 const t = fr.settings.canteen;
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -85,7 +91,7 @@ export async function saveCanteenDay(
 /** Enregistre des menus importés, en attente de validation (ils remplacent ceux non validés des mêmes jours). */
 async function storePending(
   memberId: string,
-  source: "pdf" | "url",
+  source: "pdf" | "url" | "image",
   menus: { date: string; text: string }[],
 ) {
   try {
@@ -130,7 +136,8 @@ async function storePending(
   }
 }
 
-export async function importCanteenPdf(formData: FormData): Promise<ActionResult<{ message: string }>> {
+/** Import d'un fichier : PDF ou photo du menu (type lu dans les octets). */
+export async function importCanteenFile(formData: FormData): Promise<ActionResult<{ message: string }>> {
   const household = await editor();
   if (!household) return { ok: false, error: fr.errors.forbidden };
   const memberId = String(formData.get("memberId") ?? "");
@@ -142,40 +149,42 @@ export async function importCanteenPdf(formData: FormData): Promise<ActionResult
   ) {
     return { ok: false, error: fr.errors.generic };
   }
-  if (file.size > MAX_PDF_BYTES) return { ok: false, error: t.tooBig };
+  if (file.size > MAX_MENU_BYTES) return { ok: false, error: t.tooBig };
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (!Buffer.from(bytes.subarray(0, 5)).toString("latin1").startsWith("%PDF"))
-    return { ok: false, error: t.notPdf };
-  return importText(household, memberId, "pdf", await pdfText(bytes));
+  const source = sniff(bytes)?.kind === "image" ? "image" : "pdf";
+  return importResult(memberId, source, await menusFromFile(bytes, await householdToday(household.id)));
 }
 
+/** Import d'un lien : PDF, page web ou photo. */
 export async function importCanteenUrl(
   memberId: string,
   url: string,
 ): Promise<ActionResult<{ message: string }>> {
   const household = await editor();
   if (!household) return { ok: false, error: fr.errors.forbidden };
-  if (!z.uuid().safeParse(memberId).success || !(await childOf(household.id, memberId)))
+  if (
+    !z.uuid().safeParse(memberId).success ||
+    !z.url().max(2000).safeParse(url).success ||
+    !(await childOf(household.id, memberId))
+  )
     return { ok: false, error: fr.errors.generic };
-  const res = await fetchPublic(url, "pdf");
-  if (!res.ok)
-    return { ok: false, error: res.error === "blocked" ? fr.recipeImport.errors.blocked : t.unreachable };
-  return importText(household, memberId, "url", await pdfText(new Uint8Array(res.bytes)));
+  return importResult(memberId, "url", await menusFromUrl(url, await householdToday(household.id)));
 }
 
-async function importText(
-  household: { id: string },
-  memberId: string,
-  source: "pdf" | "url",
-  text: string | null,
-): Promise<ActionResult<{ message: string }>> {
-  if (!text?.trim()) return { ok: false, error: t.noText };
+async function householdToday(householdId: string) {
   const h = await withSession((db) =>
-    db.selectFrom("households").select("timezone").where("id", "=", household.id).executeTakeFirst(),
+    db.selectFrom("households").select("timezone").where("id", "=", householdId).executeTakeFirst(),
   );
-  const menus = await menusFromText(text, todayIn(h?.timezone ?? "Europe/Paris"));
-  if (!menus.length) return { ok: false, error: t.noDates };
-  const stored = await storePending(memberId, source, menus);
+  return todayIn(h?.timezone ?? "Europe/Paris");
+}
+
+async function importResult(
+  memberId: string,
+  source: "pdf" | "url" | "image",
+  res: MenuImport,
+): Promise<ActionResult<{ message: string }>> {
+  if (!res.ok) return { ok: false, error: importError(res.error) };
+  const stored = await storePending(memberId, source, res.menus);
   if (stored < 0) return { ok: false, error: fr.errors.generic };
   return done(t.imported(stored));
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PrintSheet, type PrintData } from "@/components/print/PrintSheet";
-import { canteenDays } from "@/engine/canteen";
+import { canteenDays, withoutMeat } from "@/engine/canteen";
 import { breakfastId } from "@/engine/catalog/derive";
 import { dur, fmtQ } from "@/engine/format";
 import { dayTotals, dailyAverages } from "@/engine/nutrition";
@@ -126,7 +126,10 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
       days: canteenDays(k, ctx.presence, row.start_date, ctx.alternatingFrom),
       menus: menus
         .filter((m) => m.member_id === k.id)
-        .map((m) => ({ day: fr.days[(new Date(`${m.date}T12:00:00Z`).getUTCDay() + 6) % 7]!, text: m.text })),
+        .map((m) => ({
+          day: fr.days[(new Date(`${m.date}T12:00:00Z`).getUTCDay() + 6) % 7]!,
+          text: ctx.settings.canteen.noMeat.includes(k.id) ? withoutMeat(m.text) : m.text,
+        })),
     })),
     breakfasts: { sweet: pick("sucre"), savory: pick("sale") },
     cake: cake

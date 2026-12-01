@@ -6,7 +6,7 @@
   "admin_tasks.status": "\"todo\" | \"doing\" | \"done\"",
   "admins.role": "\"owner\" | \"support\"",
   "association_leads.stage": "\"to_contact\" | \"contacted\" | \"presented\" | \"kit_sent\" | \"partner\" | \"lost\"",
-  "canteen_menus.source": "\"manual\" | \"pdf\" | \"url\"",
+  "canteen_menus.source": "\"manual\" | \"pdf\" | \"url\" | \"image\"",
   "contact_messages.audience": "\"famille\" | \"asso\"",
   "contact_messages.status": "\"new\" | \"in_progress\" | \"done\" | \"spam\"",
   "household_ingredients.unit": "\"g\" | \"ml\" | \"pc\" | \"boite\" | \"cs\" | \"cc\"",

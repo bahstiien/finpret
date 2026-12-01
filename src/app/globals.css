@@ -255,6 +255,9 @@
     border-radius: 0;
     background: #fff;
     color: #000;
+    /* Une semaine aux noms de plats longs frôlait les 277 mm utiles : un peu de marge pour rester sur une page. */
+    gap: 8px;
+    line-height: 1.2;
   }
   .print-sheet * {
     color: #000 !important;

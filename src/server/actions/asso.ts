@@ -8,8 +8,15 @@ import { codeFromName, isValidCode, normalizeCode, withSuffix } from "@/lib/asso
 import { todayIn } from "@/lib/dates";
 import { fr } from "@/i18n/fr";
 import { requireManager, requireAssociation } from "@/server/asso-session";
-import { MAX_PDF_BYTES, menusFromText, pdfText } from "@/server/canteen-import";
+import {
+  MAX_MENU_BYTES,
+  type MenuImportError,
+  type MenuImport,
+  menusFromFile,
+  menusFromUrl,
+} from "@/server/canteen-import";
 import { notifyCanteenPublished } from "@/server/canteen-notify";
+import { storeSchoolMenus } from "@/server/school-canteen";
 import { importsThisMonth, MAX_IMPORTS_PER_MONTH } from "@/server/asso-quota";
 import { type ActionResult, toUserMessage } from "@/server/errors";
 import { sendAssociationReceived } from "@/server/emails";
@@ -270,80 +277,69 @@ async function schoolOf(associationId: string, schoolId: string) {
   return !!data;
 }
 
-/** Import d'un PDF : extraction, découpage par date, brouillons à vérifier. 8 imports par association et par mois. */
-export async function importSchoolMenusPdf(_prev: MenuState, formData: FormData): Promise<MenuState> {
+/**
+ * Import des menus d'une école : fichier (PDF ou photo) ou lien (PDF, page web, photo). Les menus lus deviennent des
+ * brouillons à vérifier. « Relire ce lien chaque semaine » enregistre le lien : la tâche planifiée publiera d'office
+ * les nouveaux menus. 8 imports à la main par association et par mois.
+ */
+const assoImportError: Record<MenuImportError, string> = {
+  blocked: fr.recipeImport.errors.blocked,
+  unreachable: t.menus.importUnreachable,
+  unreadable: t.menus.importNotPdf,
+  noDates: t.menus.importNone,
+  noModel: t.menus.importNoModel,
+};
+
+export async function importSchoolMenus(_prev: MenuState, formData: FormData): Promise<MenuState> {
   const association = await requireAssociation();
   if (association.status !== "approved") return { error: t.menus.inactive };
   const schoolId = z.uuid().safeParse(formData.get("schoolId"));
-  const file = formData.get("pdf");
-  if (!schoolId.success || !(file instanceof File) || !(await schoolOf(association.id, schoolId.data))) {
+  const file = formData.get("file");
+  const hasFile = file instanceof File && file.size > 0;
+  const url = z
+    .url()
+    .max(2000)
+    .safeParse(String(formData.get("url") ?? "").trim());
+  if (!schoolId.success || !(await schoolOf(association.id, schoolId.data)))
     return { error: t.menus.errors.generic };
+  if (!hasFile && !url.success) return { error: t.menus.importMissing };
+
+  // Le lien suivi s'enregistre (ou s'arrête) à chaque envoi qui donne un lien ; vérification des droits faite ci-dessus.
+  if (url.success) {
+    const follow = formData.get("follow") === "on";
+    await withAdmin((db) =>
+      db
+        .updateTable("association_schools")
+        .set({ menu_url: follow ? url.data : null })
+        .where("association_id", "=", association.id)
+        .where("school_id", "=", schoolId.data)
+        .execute(),
+    );
   }
-  if (file.size > MAX_PDF_BYTES) return { error: t.menus.importTooBig };
+  if (hasFile && file.size > MAX_MENU_BYTES) return { error: t.menus.importTooBig };
   if ((await importsThisMonth(association.id)) >= MAX_IMPORTS_PER_MONTH)
     return { error: t.menus.importQuota_exceeded };
-  const text = await pdfText(new Uint8Array(await file.arrayBuffer()));
-  if (!text) return { error: t.menus.importNotPdf };
   const user = await requireUser("/asso/menus");
   await trackEvent("canteen_pdf_import", {
     userId: user.id,
     props: { association: association.id, school: schoolId.data },
   });
-  const found = await menusFromText(text, todayIn("Europe/Paris"));
-  if (!found.length) return { error: t.menus.importNone };
-
-  const existing = await withSession((db) =>
-    db
-      .selectFrom("school_menus")
-      .select(["date", "status", "association_id"])
-      .where("school_id", "=", schoolId.data)
-      .where(
-        "date",
-        "in",
-        found.map((m) => m.date),
-      )
-      .execute(),
-  );
-  // Un menu déjà publié, ou saisi par une autre association, n'est pas écrasé par un import.
-  const locked = new Set(
-    existing
-      .filter((e) => e.status === "published" || e.association_id !== association.id)
-      .map((e) => e.date),
-  );
-  const rows = found
-    .filter((m) => !locked.has(m.date))
-    .map((m) => ({
-      school_id: schoolId.data,
-      association_id: association.id,
-      date: m.date,
-      main: m.text.slice(0, 200),
-      status: "draft" as const,
-    }));
-  if (!rows.length) return { error: t.menus.importNone };
+  const today = todayIn("Europe/Paris");
+  const found: MenuImport = hasFile
+    ? await menusFromFile(new Uint8Array(await file.arrayBuffer()), today)
+    : await menusFromUrl(url.data!, today);
+  if (!found.ok) return { error: assoImportError[found.error] };
+  let written: string[];
   try {
-    await withSession((db) =>
-      db
-        .insertInto("school_menus")
-        .values(rows)
-        .onConflict((oc) =>
-          oc
-            .columns(["school_id", "date"])
-            .doUpdateSet((eb) => ({
-              association_id: eb.ref("excluded.association_id"),
-              main: eb.ref("excluded.main"),
-              status: eb.ref("excluded.status"),
-            }))
-            // Même règle que `locked`, vérifiée au moment de l'écriture : un menu publié entre-temps reste publié.
-            .where("school_menus.status", "=", "draft")
-            .where("school_menus.association_id", "=", association.id),
-        )
-        .execute(),
+    written = await withSession((db) =>
+      storeSchoolMenus(db, schoolId.data, association.id, found.menus, "draft"),
     );
   } catch {
     return { error: t.menus.errors.generic };
   }
+  if (!written.length) return { error: t.menus.importNone };
   revalidatePath("/asso/menus");
-  return { ok: t.menus.importDone(rows.length) };
+  return { ok: t.menus.importDone(written.length) };
 }
 
 function revalidateMenus() {

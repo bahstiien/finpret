@@ -174,6 +174,7 @@ export interface Associations {
 
 export interface AssociationSchools {
   association_id: string;
+  menu_url: string | null;
   school_id: string;
 }
 
@@ -241,7 +242,7 @@ export interface CanteenMenus {
   date: string;
   id: Generated<string>;
   member_id: string;
-  source: Generated<"manual" | "pdf" | "url">;
+  source: Generated<"manual" | "pdf" | "url" | "image">;
   text: string;
   updated_at: Generated<string>;
   validated: Generated<boolean>;

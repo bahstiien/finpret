@@ -370,12 +370,15 @@ export function AlternativesSheet({
   dish,
   swapsLeft,
   onClose,
+  avoid = [],
 }: {
   weekId: string;
   dish: { kind: "main" | "soup" | "simple"; index: number; recipeId: string; name: string; when: string };
   /** Changements gratuits restants ; null : illimités (abonnement). */
   swapsLeft: number | null;
   onClose: () => void;
+  /** Bases à éviter (repas de la cantine du même jour). */
+  avoid?: string[];
 }) {
   const ta = t.alternatives;
   const toast = useToast();
@@ -391,7 +394,7 @@ export function AlternativesSheet({
   const load = (exclude: string[]) => {
     const req = ++latest.current;
     setChoice(null);
-    dishAlternativesAction(weekId, dish.kind, dish.index, exclude).then((res) => {
+    dishAlternativesAction(weekId, dish.kind, dish.index, exclude, avoid).then((res) => {
       if (req !== latest.current) return;
       if (!res.ok) return setError(res.error);
       setOptions(res.data.options);
@@ -427,7 +430,9 @@ export function AlternativesSheet({
       {error && <FormMessage tone="error">{error}</FormMessage>}
       {!options && !error && <p className="t-small muted">{t.loading}</p>}
       {options && options.length === 0 && (
-        <p className="t-small muted">{seen.length ? ta.noMore : ta.empty}</p>
+        <p className="t-small muted">
+          {seen.length ? ta.noMore : avoid.length ? ta.emptyCanteen(avoid.join(", ")) : ta.empty}
+        </p>
       )}
       {options && options.length > 0 && (
         <fieldset className="flex flex-col gap-2" data-testid="alternatives">

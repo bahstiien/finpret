@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { weekRecipeIds } from "@/engine/compose";
+import { recipeGroups } from "@/engine/canteen";
 import {
   alternatives,
   moveSlot,
@@ -17,12 +18,7 @@ import {
   toggleMeal,
 } from "@/engine/edit";
 import type { Env } from "@/engine/env";
-import {
-  type FeedbackAction,
-  isEmptyFeedback,
-  type RecipeFeedback,
-  toggleFeedback,
-} from "@/engine/feedback";
+import { type FeedbackAction, isEmptyFeedback, type RecipeFeedback, toggleFeedback } from "@/engine/feedback";
 import { changedOccurrences, ensureOccurrenceIds, listOccurrences } from "@/engine/occurrences";
 import type { WeekPlan } from "@/engine/types";
 import { slotMap } from "@/engine/week";
@@ -360,26 +356,38 @@ export type AlternativeOption = {
 
 /**
  * « Autre idée » : 3 remplaçants possibles d'un plat (mêmes repas, réglages respectés), hors ceux déjà montrés.
- * Lecture seule : regarder les idées ne consomme pas de changement.
+ * Lecture seule : regarder les idées ne consomme pas de changement. `avoid` : bases du repas de la cantine (alerte
+ * doublon), écartées des idées.
  */
 export async function dishAlternativesAction(
   weekId: string,
   kind: "main" | "soup" | "simple",
   index: number,
   seen: string[],
+  avoid: string[] = [],
 ) {
   const { household } = await requireHousehold("/semaine");
   const parsedSeen = z.array(recipeIdSchema).max(200).safeParse(seen);
-  if (!uuid.safeParse(weekId).success || !dishKind.safeParse(kind).success || !Number.isInteger(index) || !parsedSeen.success)
+  const parsedAvoid = z.array(z.string().max(40)).max(20).safeParse(avoid);
+  if (
+    !uuid.safeParse(weekId).success ||
+    !dishKind.safeParse(kind).success ||
+    !Number.isInteger(index) ||
+    !parsedSeen.success ||
+    !parsedAvoid.success
+  )
     return { ok: false as const, error: fr.errors.generic };
   const ctx = await loadHouseholdContext(household.id);
   const row = ctx.weeks.find((w) => w.id === weekId);
   if (!row) return { ok: false as const, error: t.weekGone };
   const env = await engineEnvFor(ctx);
   const ta = fr.sheets.alternatives.tags;
-  const ids = alternatives(env, row.plan, toMenuSettings(ctx.settings), kind, index).filter(
-    (id) => !parsedSeen.data.includes(id),
-  );
+  const ids = alternatives(env, row.plan, toMenuSettings(ctx.settings), kind, index).filter((id) => {
+    if (parsedSeen.data.includes(id)) return false;
+    if (!parsedAvoid.data.length) return true;
+    const r = env.mainById.get(id) ?? env.soupById.get(id) ?? env.simpleById.get(id);
+    return !recipeGroups(env.lib, r).some((g) => parsedAvoid.data.includes(g));
+  });
   const options: AlternativeOption[] = ids.slice(0, 3).map((id) => {
     const r = (env.mainById.get(id) ?? env.soupById.get(id) ?? env.simpleById.get(id))!;
     const flags: [boolean, string][] = [
@@ -390,7 +398,14 @@ export async function dishAlternativesAction(
       ["freeze" in r && !!r.freeze, ta.freeze],
     ];
     const tags = flags.filter(([on]) => on).map(([, label]) => label);
-    return { id, name: r.s, flag: flagOf(r.o), photo: recipePhoto(id, r.s), kcal: r.m[0], tags: tags.slice(0, 2) };
+    return {
+      id,
+      name: r.s,
+      flag: flagOf(r.o),
+      photo: recipePhoto(id, r.s),
+      kcal: r.m[0],
+      tags: tags.slice(0, 2),
+    };
   });
   return { ok: true as const, data: { options, more: ids.length > 3 } };
 }
@@ -402,7 +417,11 @@ export async function pickAlternativeAction(
   index: number,
   recipeId: string,
 ) {
-  if (!dishKind.safeParse(kind).success || !Number.isInteger(index) || !recipeIdSchema.safeParse(recipeId).success)
+  if (
+    !dishKind.safeParse(kind).success ||
+    !Number.isInteger(index) ||
+    !recipeIdSchema.safeParse(recipeId).success
+  )
     return { ok: false as const, error: fr.errors.generic };
   return editWeek(
     weekId,
@@ -467,7 +486,8 @@ export async function toggleGridSlot(weekId: string, d: number, m: "lunch" | "di
   const k = `${d}-${m}`;
   const inWeek = !!slotMap(env, row.plan)[k];
   // Le week-end ne se retire ou ne se remet que lorsqu'il est préparé pendant la session (réglage du foyer).
-  if (d > 5 && !inWeek && !ctx.settings.menu.weekendBatch) return { ok: false as const, error: fr.errors.generic };
+  if (d > 5 && !inWeek && !ctx.settings.menu.weekendBatch)
+    return { ok: false as const, error: fr.errors.generic };
   const on = inWeek && !row.plan.removed.includes(k);
   let conflict = false;
   try {
