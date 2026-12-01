@@ -1227,7 +1227,7 @@ export const fr = {
     startTimer: (min: number) => `Lancer le minuteur de ${min} min`,
     timerRunning: "Minuteur lancé",
     then: (time: string) => `Ensuite, ${time} :`,
-    byRecipe: "Par recette",
+    byRecipe: "Les plats de la session",
     cooking: "En cuisson",
     ready: "Prêt",
     current: "En cours",

@@ -146,7 +146,12 @@ export function SessionScreen({
             </div>
           )}
           {canEdit && confirming ? (
-            <div className="flex flex-col gap-3" role="group" aria-label={t.start} data-testid="session-freeze">
+            <div
+              className="flex flex-col gap-3"
+              role="group"
+              aria-label={t.start}
+              data-testid="session-freeze"
+            >
               <p className="t-ui font-bold">{t.freezeConfirm}</p>
               <div className="flex flex-wrap gap-3">
                 <Button
@@ -220,14 +225,6 @@ export function SessionScreen({
             : null
       : null;
   const fsClose = (key: FirstSessionTip) => () => setFsDone((d) => [...d, key]);
-  const tracks = {
-    steps,
-    index,
-    now,
-    timers: row!.timers,
-    at,
-    onGo: canEdit ? (k: number) => void session?.setStep(k) : undefined,
-  };
 
   return (
     <>
@@ -243,7 +240,11 @@ export function SessionScreen({
               className={delay === null ? "invisible" : ""}
               data-testid="session-delay"
             >
-              {delay === null || Math.abs(delay) <= 2 ? t.onTime : delay > 2 ? t.late(delay) : t.ahead(-delay)}
+              {delay === null || Math.abs(delay) <= 2
+                ? t.onTime
+                : delay > 2
+                  ? t.late(delay)
+                  : t.ahead(-delay)}
             </Pill>
           </div>
         </div>
@@ -273,10 +274,7 @@ export function SessionScreen({
         ))}
       </div>
 
-      <div className="grid gap-5 min-[900px]:grid-cols-[minmax(15rem,1fr)_minmax(0,2fr)] min-[900px]:items-start">
-        {/* Deux rendus pour que l'ordre de lecture suive l'ordre visuel : colonne avant l'étape à partir de 900 px,
-            après sur mobile. L'exemplaire masqué (display: none) sort de l'arbre d'accessibilité. */}
-        <RecipeTracks {...tracks} className="hidden min-[900px]:flex" />
+      <div className="flex flex-col gap-5">
         <section
           className="flex min-w-0 flex-col gap-4 min-[900px]:gap-5"
           data-testid="session-step"
@@ -306,7 +304,10 @@ export function SessionScreen({
             </div>
           </div>
           {/* Écran bas (tablette en paysage) : titre au palier t-2 (32 px) pour garder la première tâche visible. */}
-          <h1 id="session-step-title" className="t-1 balance min-[900px]:[@media(max-height:859px)]:!text-[32px]">
+          <h1
+            id="session-step-title"
+            className="t-1 balance min-[900px]:[@media(max-height:859px)]:!text-[32px]"
+          >
             {step.name}
           </h1>
           {step.recipe && (
@@ -422,7 +423,14 @@ export function SessionScreen({
             </p>
           )}
         </section>
-        <RecipeTracks {...tracks} className="flex min-[900px]:hidden" />
+        <RecipeTracks
+          steps={steps}
+          index={index}
+          now={now}
+          timers={row!.timers}
+          at={at}
+          onGo={canEdit ? (k) => void session?.setStep(k) : undefined}
+        />
       </div>
 
       {fsTip === "fs_next" && <SessionTip tip="fs_next" onDone={fsClose("fs_next")} />}
@@ -459,8 +467,8 @@ export function SessionScreen({
 }
 
 /**
- * Suivi par recette (colonne de gauche sur tablette, sous l'étape sur mobile) : pour chaque plat, ses étapes de la
- * session (faites, en cours, à venir) avec leur heure. Toucher une action y mène.
+ * Plats de la session, sous l'étape en cours : une carte par plat avec ses étapes (faites, en cours, à venir) et leur
+ * heure. Toucher une action y mène.
  */
 function RecipeTracks({
   steps,
@@ -469,14 +477,12 @@ function RecipeTracks({
   timers,
   at,
   onGo,
-  className,
 }: {
   steps: SessionStep[];
   index: number;
   /** Horloge du parent (null avant le montage) : pas de Date.now() pendant le rendu. */
   now: number | null;
   timers: Timer[];
-  className: string;
   at: (minutes: number) => Date;
   onGo?: (step: number) => void;
 }) {
@@ -484,59 +490,69 @@ function RecipeTracks({
   steps.forEach((s, k) => s.recipe && recipes.set(s.name, [...(recipes.get(s.name) ?? []), k]));
   if (!recipes.size) return null;
   return (
-    <aside
-      className={`${className} min-w-0 flex-col gap-3`}
-      aria-label={t.byRecipe}
+    <section
+      className="flex flex-col gap-3"
+      aria-labelledby="session-recipes-title"
       data-testid="session-recipes"
     >
-      {[...recipes].map(([name, ks]) => {
-        const done = ks.filter((k) => k < index).length;
-        const running = timers.filter((x) => !x.doneAt && ks.includes(x.step));
-        // Un minuteur prêt passe avant tout : c'est ce plat qui attend.
-        const ready = now !== null && running.some((x) => Date.parse(x.endsAt) <= now);
-        const current = ks.includes(index);
-        const [tone, label] = ready
-          ? (["banane", t.ready] as const)
-          : current
-            ? (["dark", t.current] as const)
-            : running.length
-              ? (["peach", t.cooking] as const)
-              : done === ks.length
-              ? (["chip", t.recipeDone] as const)
-              : (["chip", `${done}/${ks.length}`] as const);
-        return (
-          <section
-            key={name}
-            className={`card flex flex-col gap-1 !py-3 ${current ? "!shadow-[var(--sh-violet)]" : ""}`}
-            aria-label={name}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="t-ui font-bold">{name}</h2>
-              <Pill tone={tone}>{label}</Pill>
-            </div>
-            <ol>
-              {ks.map((k) => (
-                <li key={k} className="border-b-[length:var(--bw)] border-line last:border-b-0">
-                  <button
-                    type="button"
-                    disabled={!onGo}
-                    onClick={() => onGo?.(k)}
-                    aria-current={k === index ? "step" : undefined}
-                    className="flex min-h-11 w-full items-center gap-3 py-1.5 text-left disabled:cursor-default"
-                  >
-                    <span className="mono t-small w-11 shrink-0 font-bold">{hhmm(at(steps[k]!.start))}</span>
-                    <span
-                      className={`min-w-0 flex-1 t-small ${k < index ? "text-muted line-through" : k === index ? "font-bold" : ""}`}
+      <div className="sh">
+        <h2 id="session-recipes-title" className="t-2">
+          {t.byRecipe}
+        </h2>
+        <span className="rule" />
+      </div>
+      <div className="grid items-start gap-3 min-[600px]:grid-cols-2 min-[1100px]:grid-cols-3">
+        {[...recipes].map(([name, ks]) => {
+          const done = ks.filter((k) => k < index).length;
+          const running = timers.filter((x) => !x.doneAt && ks.includes(x.step));
+          // Un minuteur prêt passe avant tout : c'est ce plat qui attend.
+          const ready = now !== null && running.some((x) => Date.parse(x.endsAt) <= now);
+          const current = ks.includes(index);
+          const [tone, label] = ready
+            ? (["banane", t.ready] as const)
+            : current
+              ? (["dark", t.current] as const)
+              : running.length
+                ? (["peach", t.cooking] as const)
+                : done === ks.length
+                  ? (["chip", t.recipeDone] as const)
+                  : (["chip", `${done}/${ks.length}`] as const);
+          return (
+            <section
+              key={name}
+              className={`card flex flex-col gap-1 !py-3 ${current ? "!shadow-[var(--sh-violet)]" : ""}`}
+              aria-label={name}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="t-ui font-bold">{name}</h3>
+                <Pill tone={tone}>{label}</Pill>
+              </div>
+              <ol>
+                {ks.map((k) => (
+                  <li key={k} className="border-b-[length:var(--bw)] border-line last:border-b-0">
+                    <button
+                      type="button"
+                      disabled={!onGo}
+                      onClick={() => onGo?.(k)}
+                      aria-current={k === index ? "step" : undefined}
+                      className="flex min-h-11 w-full items-center gap-3 py-1.5 text-left disabled:cursor-default"
                     >
-                      {steps[k]!.action}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </section>
-        );
-      })}
-    </aside>
+                      <span className="mono t-small w-11 shrink-0 font-bold">
+                        {hhmm(at(steps[k]!.start))}
+                      </span>
+                      <span
+                        className={`min-w-0 flex-1 t-small ${k < index ? "text-muted line-through" : k === index ? "font-bold" : ""}`}
+                      >
+                        {steps[k]!.action}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          );
+        })}
+      </div>
+    </section>
   );
 }
