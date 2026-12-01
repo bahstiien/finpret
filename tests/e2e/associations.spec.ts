@@ -137,7 +137,11 @@ test("inscription par code : foyer rattaché, essai de 30 jours, enfant relié, 
     await page.goto("/semaine?vue=semaine");
     await page.getByRole("button", { name: /^lundi \d+(, aujourd.hui)?$/ }).click();
     await expect(page.getByTestId("canteen-today")).toContainText("Cantine de Léa");
-    await expect(page.getByTestId("canteen-today")).toContainText("Poulet rôti, Haricots verts");
+    // Menu rangé en entrée / plat / dessert : le plat et son accompagnement, un par ligne.
+    const plat = page.getByTestId("canteen-today").getByTestId("canteen-courses");
+    await expect(plat).toContainText("Plat");
+    await expect(plat).toContainText("Poulet rôti");
+    await expect(plat).toContainText("Haricots verts");
   } finally {
     await cleanup(asso.id, asso.schoolId);
   }
