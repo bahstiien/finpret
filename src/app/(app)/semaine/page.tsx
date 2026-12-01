@@ -5,7 +5,7 @@ import {
   MenuScreen,
   type PickerOption,
 } from "@/components/menu/MenuScreen";
-import { canteenDays, duplicateGroups, withoutMeat } from "@/engine/canteen";
+import { canteenCourses, canteenDays, duplicateGroups, withoutMeat } from "@/engine/canteen";
 import { isRemoved, slotMap } from "@/engine/week";
 import { NoWeek } from "@/components/menu/NoWeek";
 import { eligible } from "@/engine/season";
@@ -145,6 +145,7 @@ export default async function MenuPage({
       (canteen[m.date] ??= []).push({
         name: m.name,
         text,
+        courses: canteenCourses(text),
         note: m.note,
         edited: m.edited,
         duplicates:
@@ -175,6 +176,7 @@ export default async function MenuPage({
       (canteen[m.date] ??= []).push({
         name: kid.name,
         text,
+        courses: canteenCourses(text),
         duplicates:
           canAlert && ctx.settings.canteen.alert ? duplicateGroups(env.lib, text, dinnerOf(m.date)) : [],
       });

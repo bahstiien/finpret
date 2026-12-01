@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LIB } from "../../tests/legacy/fixtures";
 import {
+  canteenCourses,
   canteenDays,
   duplicateGroups,
   gridMenus,
@@ -140,5 +141,34 @@ describe("contrôles d'un import", () => {
     ).toBe("Radis, Boulettes de sarrasin, Merlu pmd, Nuggets de blé");
     expect(withoutMeat("Poulet rôti, Frites")).toBe("Frites");
     expect(withoutMeat("Poulet rôti")).toBe("Poulet rôti");
+  });
+});
+
+describe("entrée, plat, dessert d'un menu de cantine", () => {
+  it("range les plats, y compris plat de remplacement, fromage et accompagnement gratiné", () => {
+    expect(
+      canteenCourses(
+        "Radis roses et beurre, Sauté de boeuf sauce échalote, Crêpe à l'emmental, Purée de potiron et pommes de terre, Yaourt nature, Moelleux parfum chocolat",
+      ),
+    ).toEqual({
+      starter: ["Radis roses et beurre"],
+      main: ["Sauté de boeuf sauce échalote", "Crêpe à l'emmental", "Purée de potiron et pommes de terre"],
+      dessert: ["Yaourt nature", "Moelleux parfum chocolat"],
+    });
+    expect(
+      canteenCourses("Filet de colin pané, Brocolis et emmental râpé, Camembert, Fruit de saison"),
+    ).toEqual({
+      starter: [],
+      main: ["Filet de colin pané", "Brocolis et emmental râpé"],
+      dessert: ["Camembert", "Fruit de saison"],
+    });
+  });
+
+  it("un texte sans structure reste un plat", () => {
+    expect(canteenCourses("carottes rapees coquillettes yaourt")).toEqual({
+      starter: [],
+      main: ["carottes rapees coquillettes yaourt"],
+      dessert: [],
+    });
   });
 });

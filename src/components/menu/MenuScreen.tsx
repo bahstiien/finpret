@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SectionHeader } from "@/components/ui/Layout";
 import { RecipeImage } from "@/components/ui/RecipeImage";
 import { Sheet } from "@/components/ui/Sheet";
+import type { CanteenCourses } from "@/engine/canteen";
 import { dur } from "@/engine/format";
 import { fr } from "@/i18n/fr";
 import { formatShort } from "@/lib/dates";
@@ -50,17 +51,44 @@ export type PickerOption = {
 export type CanteenEntry = {
   name: string;
   text: string;
+  /** Entrée, plat et dessert lus dans `text` (moteur, `canteenCourses`). */
+  courses?: CanteenCourses;
   duplicates: string[];
   note?: string | null;
   edited?: boolean;
 };
 
+const COURSES = [
+  ["starter", "carrot"],
+  ["main", "menu"],
+  ["dessert", "cake"],
+] as const;
+
 /** Menu de la cantine dans la carte-jour ; `current` : jour sélectionné (repère des tests de bout en bout). */
 function CanteenBlock({ entry, current }: { entry: CanteenEntry; current: boolean }) {
+  const courses = entry.courses;
   return (
     <div className="nb-sm flex flex-col gap-2 p-3" data-testid={current ? "canteen-today" : "canteen-day"}>
       <h3 className="t-label">{fr.canteen.today(entry.name)}</h3>
-      <p className="t-ui">{entry.text}</p>
+      {courses ? (
+        <dl className="flex flex-col gap-2" data-testid="canteen-courses">
+          {COURSES.filter(([k]) => courses[k].length).map(([k, icon]) => (
+            <div key={k} className="flex flex-col gap-0.5">
+              <dt className="flex items-center gap-1.5 t-kicker">
+                <Icon name={icon} className="size-5" />
+                {fr.canteen.courses[k]}
+              </dt>
+              <dd className="m-0 flex flex-col pl-6.5 t-ui">
+                {courses[k].map((d) => (
+                  <span key={d}>{d}</span>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="t-ui">{entry.text}</p>
+      )}
       {entry.note && <p className="t-small muted">{entry.note}</p>}
       {entry.edited && (
         <p className="t-small muted" data-testid="canteen-edited">
@@ -166,6 +194,7 @@ export function MenuScreen({
   const mode: MenuMode = editable ? chosen : "eat";
   const today = inWeek ? view.days[view.todayIndex - 1] : null;
   // Alerte doublon cantine / dîner (§13) : un bandeau par jour concerné, « Changer » sur le plat du soir.
+  const canteenKids = [...new Set(Object.values(canteen).flatMap((list) => list.map((c) => c.name)))].sort();
   const alerts = view.days.flatMap((d) => {
     const groups = [...new Set((canteen[d.iso] ?? []).flatMap((c) => c.duplicates))];
     if (!groups.length) return [];
@@ -393,10 +422,12 @@ export function MenuScreen({
           selected={selected}
           onSelect={setSelected}
           onOpen={open}
+          // Une ligne par enfant, dans le même ordre chaque jour (vide les jours sans cantine).
           extraFor={(d) =>
-            (canteen[d.iso] ?? []).map((c) => (
-              <CanteenBlock key={c.name} entry={c} current={d.day === selected} />
-            ))
+            canteenKids.map((name) => {
+              const c = canteen[d.iso]?.find((x) => x.name === name);
+              return c ? <CanteenBlock key={name} entry={c} current={d.day === selected} /> : null;
+            })
           }
         />
       ) : (

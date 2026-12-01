@@ -271,3 +271,35 @@ export function withoutMeat(text: string): string {
   const kept = text.split(/,\s+(?=\p{Lu})/u).filter((d) => !MEAT_RE.test(d));
   return kept.length ? kept.join(", ") : text;
 }
+
+/** Plats d'un menu du jour (virgule suivie d'une majuscule, comme `withoutMeat`). */
+export const dishesOf = (text: string) =>
+  text
+    .split(/,\s+(?=\p{Lu})/u)
+    .map((d) => d.trim())
+    .filter(Boolean);
+
+/** Entrées habituelles de cantine (crudités, soupes, charcuterie froide…). */
+const STARTER_RE =
+  /(?<!\p{L})(salade|soupe|potage|velout[ée]|crudit[ée]s?|carottes? r[âa]p[ée]es?|radis|betteraves?|c[ée]leri|taboul[ée]|jus|pamplemousse|pomelo|melon|concombre|tomates?|endives?|choux?|coleslaw|vinaigrette|r[ée]moulade|mac[ée]doine|avocat|rillettes|saucisson|p[âa]t[ée]|terrine|œuf dur mayo|oeuf dur mayo|surimi|lentilles? en salade|entr[ée]e)(?!\p{L})/iu;
+/** Laitages et desserts (fromages compris : « fromage ou dessert »). */
+const DESSERT_RE =
+  /(?<!\p{L})(fruits?|compote|coupelle|yaourt|fromage|petit suisse|gâteau|gateau|cake|moelleux|li[ée]geois|dessert|cr[èe]me|flan|madeleine|muffin|brownie|tarte|mousse|pommes?(?! de terre)|poires?|cl[ée]mentines?|bananes?|kiwi|orange|[ée]clair|glace|riz au lait|semoule au lait|cookie|biscuit|brisures?|spéculoos|sp[ée]culoos|coulommiers|camembert|tomme|brie|cantal|saint[- ]nectaire|mimolette|comt[ée]|b[ûu]che|fourme|pont[- ]l'[ée]v[êe]que|edam|gouda|chanteneige|saint[- ]m[ôo]ret|vache qui rit|kiri|babybel|petit mou?l[ée]|carr[ée] de l'est|munster|reblochon)(?!\p{L})/iu;
+
+export type CanteenCourses = { starter: string[]; main: string[]; dessert: string[] };
+
+/**
+ * Entrée, plat et dessert d'un menu de cantine : les premières lignes sont l'entrée si elles en ont l'air, les dernières lignes
+ * qui ressemblent à un laitage ou un dessert forment le dessert, le reste est le plat (plat de remplacement et
+ * accompagnement compris). Un plat seul reste un plat.
+ */
+export function canteenCourses(text: string): CanteenCourses {
+  const dishes = dishesOf(text);
+  if (dishes.length < 2) return { starter: [], main: dishes, dessert: [] };
+  // Entrée : 1 ou 2 premières lignes (entrée de remplacement) ; dessert : les dernières lignes, lues depuis la fin.
+  let start = 0;
+  while (start < 2 && start < dishes.length - 1 && STARTER_RE.test(dishes[start]!)) start++;
+  let end = dishes.length;
+  while (end > start && DESSERT_RE.test(dishes[end - 1]!)) end--;
+  return { starter: dishes.slice(0, start), main: dishes.slice(start, end), dessert: dishes.slice(end) };
+}

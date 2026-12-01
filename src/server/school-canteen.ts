@@ -1,20 +1,16 @@
 import "server-only";
-import type { DatedMenu } from "@/engine/canteen";
+import { canteenCourses, type DatedMenu } from "@/engine/canteen";
 import type { Db } from "@/server/db";
 import { withSession } from "@/server/session";
 
 /**
- * Champs d'un menu d'école lu dans un import : 1er plat en entrée, dernier en dessert, le reste en plat principal
- * (plat, plat de remplacement, accompagnement, laitage). `menuText` les remet dans le même ordre.
+ * Champs d'un menu d'école lu dans un import : entrée, plat (plat de remplacement et accompagnement compris) et
+ * dessert (laitage compris), comme à l'affichage. `menuText` les remet dans le même ordre.
  */
 export function menuFields(text: string) {
-  const dishes = text.split(/,\s+(?=\p{Lu})/u).map((d) => d.trim());
-  if (dishes.length < 3) return { starter: null, main: text.slice(0, 200), dessert: null };
-  return {
-    starter: dishes[0]!.slice(0, 200),
-    main: dishes.slice(1, -1).join(", ").slice(0, 200),
-    dessert: dishes.at(-1)!.slice(0, 200),
-  };
+  const c = canteenCourses(text);
+  const field = (dishes: string[]) => (dishes.length ? dishes.join(", ").slice(0, 200) : null);
+  return { starter: field(c.starter), main: field(c.main), dessert: field(c.dessert) };
 }
 
 /**
