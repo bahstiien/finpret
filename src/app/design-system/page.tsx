@@ -189,7 +189,7 @@ export default function DesignSystemPage() {
           {CARDS.map((t) => (
             <Card key={t} tone={t}>
               <h3 className="text-lg font-bold">Carte {t}</h3>
-              <p className="opacity-80">Rayon 2 px, bordure encre, ombre dure.</p>
+              <p>Rayon 2 px, bordure encre, ombre dure.</p>
             </Card>
           ))}
         </div>

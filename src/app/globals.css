@@ -95,26 +95,6 @@
   body {
     font-variant-numeric: tabular-nums;
   }
-  /* Retour tactile : les contrôles s'enfoncent légèrement sous le doigt. */
-  a[class*="rounded-xl"],
-  button[class*="rounded-xl"],
-  a[class*="rounded-pill"],
-  button[class*="rounded-pill"],
-  button[class*="rounded-full"],
-  a[class*="rounded-full"] {
-    transition:
-      transform 200ms var(--ease-base),
-      background-color 300ms var(--ease-base),
-      opacity 300ms var(--ease-base);
-  }
-  a[class*="rounded-xl"]:active,
-  button[class*="rounded-xl"]:active:not(:disabled),
-  a[class*="rounded-pill"]:active,
-  button[class*="rounded-pill"]:active:not(:disabled),
-  button[class*="rounded-full"]:active:not(:disabled),
-  a[class*="rounded-full"]:active {
-    transform: none;
-  }
   /* Bouton à ombre dure : survol = translate(2,2) ombre réduite, clic = translate(6,6) sans ombre. */
   :focus-visible {
     outline: 3px solid var(--violet);

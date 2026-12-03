@@ -204,7 +204,7 @@ Le mouvement est **mécanique**, sans fondu ni easing doux. La courbe est `--eas
 - Liste : `.stagger` sur le parent fait se poser les enfants l'un après l'autre (`--t-stagger`, 8 au plus, les suivants arrivent ensemble).
 - Feuille (`Sheet`) : elle monte de 32 px sur mobile, et tombe sur son ombre au-delà de 900 px.
 - Toast et bandeau hors ligne : ils se posent comme un écran.
-- Action en cours : `<Button busy>` reste écrasé sur son ombre, se hachure par paliers et passe `aria-busy`. Ne l'utiliser que sur le bouton qui envoie ; les autres boutons sont seulement `disabled`.
+- Action en cours : `<Button busy>` reste écrasé sur son ombre, passe en pointillés, clignote comme un `Skeleton` et passe `aria-busy`. Ne l'utiliser que sur le bouton qui envoie ; les autres boutons sont seulement `disabled`.
 
 Durées : `--t-fast` 90 ms pour le survol et le clic, `--t-enter` 180 ms pour ce qui se pose, `--t-stagger` 40 ms entre deux éléments de liste, `--t-stamp` 360 ms pour le tampon. Seul `transform` s'anime (jamais d'opacité : pas de fondu). Avec `prefers-reduced-motion`, tout s'arrête.
 

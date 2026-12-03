@@ -662,14 +662,17 @@ export function ShoppingScreen({
                       return (
                         <li key={i.id} className="flex flex-col" data-testid="shopping-item">
                           <div className="flex items-center gap-3 py-1">
-                            <input
-                              type="checkbox"
-                              checked={i.checked}
-                              disabled={readOnly}
-                              aria-label={t.taken(name)}
-                              onChange={(e) => void onCheck(i, e.target.checked)}
-                              className="cb"
-                            />
+                            {/* Zone de 44 px autour de la case de 28 px : on coche d'une main au rayon. */}
+                            <label className="-ml-2 grid size-11 shrink-0 cursor-pointer place-items-center">
+                              <input
+                                type="checkbox"
+                                checked={i.checked}
+                                disabled={readOnly}
+                                aria-label={t.taken(name)}
+                                onChange={(e) => void onCheck(i, e.target.checked)}
+                                className="cb"
+                              />
+                            </label>
                             {line || manual ? (
                               <button
                                 type="button"
