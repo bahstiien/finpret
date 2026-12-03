@@ -32,7 +32,7 @@ export function ForgotPasswordForm() {
             inputMode="email"
             required
           />
-          <Button type="submit" variant="primary" className="btn--block" disabled={pending}>
+          <Button type="submit" variant="primary" className="btn--block" busy={pending}>
             {t.forgotSubmit}
           </Button>
         </form>
@@ -74,7 +74,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         help={t.newPasswordHelp}
         required
       />
-      <Button type="submit" variant="primary" className="btn--block" disabled={pending}>
+      <Button type="submit" variant="primary" className="btn--block" busy={pending}>
         {t.resetSubmit}
       </Button>
     </form>

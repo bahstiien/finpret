@@ -43,7 +43,7 @@ export function LeadForm() {
         <span className="t-small">{t.consent}</span>
       </label>
       {state.error && <FormMessage tone="error">{state.error}</FormMessage>}
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" busy={pending} className="self-start">
         {t.submit}
       </Button>
     </form>

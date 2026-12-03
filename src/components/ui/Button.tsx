@@ -34,9 +34,23 @@ export function Button({
   variant = "primary",
   size = "md",
   className = "",
+  busy = false,
+  disabled,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize }) {
-  return <button className={buttonClass({ variant, size, className })} {...props} />;
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** Action en cours : bouton écrasé et hachuré, désactivé, annoncé occupé aux lecteurs d'écran. */
+  busy?: boolean;
+}) {
+  return (
+    <button
+      className={buttonClass({ variant, size, className })}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      {...props}
+    />
+  );
 }
 
 /** Lien qui a l'apparence d'un bouton. */

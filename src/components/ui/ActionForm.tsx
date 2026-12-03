@@ -43,7 +43,7 @@ export function ActionForm({
       {Object.entries(fields).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <Button type="submit" variant={variant} disabled={pending} aria-label={ariaLabel}>
+      <Button type="submit" variant={variant} busy={pending} aria-label={ariaLabel}>
         {label}
       </Button>
       {error && <FormMessage tone="error">{error}</FormMessage>}

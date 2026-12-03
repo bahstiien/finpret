@@ -64,7 +64,7 @@ export function SignupForm() {
         )}
       </fieldset>
       {state.error && <FormMessage tone="error">{state.error}</FormMessage>}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" busy={pending}>
         {t.submit}
       </Button>
     </form>

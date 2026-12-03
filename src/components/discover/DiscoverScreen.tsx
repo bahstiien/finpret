@@ -328,7 +328,7 @@ export function DiscoverScreen({
               {(favorites && !query.trim() ? empty.discoverNoFavorite : empty.discoverNoResult).text}
             </EmptyState>
           )}
-          <ul className="grid gap-3 min-[900px]:grid-cols-2" data-testid="discover-list">
+          <ul className="stagger grid gap-3 min-[900px]:grid-cols-2" data-testid="discover-list">
             {shown.map((r) => (
               <RecipeCard
                 key={r.id}

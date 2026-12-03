@@ -26,7 +26,7 @@ export function IbanForm({ last4 }: { last4: string | null }) {
       <p className="t-small muted">{t.ibanHint}</p>
       {state.error && <FormMessage tone="error">{state.error}</FormMessage>}
       {state.ok && <FormMessage tone="success">{state.ok}</FormMessage>}
-      <Button type="submit" variant="outline" className="self-start" disabled={pending}>
+      <Button type="submit" variant="outline" className="self-start" busy={pending}>
         {t.ibanSave}
       </Button>
     </form>

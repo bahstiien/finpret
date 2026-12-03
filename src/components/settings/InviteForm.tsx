@@ -31,7 +31,7 @@ export function InviteForm({ householdId, householdName }: { householdId: string
         </SelectField>
         <TextField id="invite-email" name="email" type="email" label={t.inviteEmail} autoComplete="off" />
         {state.error && <FormMessage tone="error">{state.error}</FormMessage>}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" busy={pending}>
           {t.inviteCreate}
         </Button>
       </form>

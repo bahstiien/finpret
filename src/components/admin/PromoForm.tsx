@@ -64,7 +64,7 @@ export function PromoForm() {
         <input name="firstTime" type="checkbox" />
         Premier achat seulement
       </label>
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" busy={pending}>
         Créer le code
       </Button>
       {error && <FormMessage tone="error">{error}</FormMessage>}

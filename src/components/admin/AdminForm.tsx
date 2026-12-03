@@ -81,7 +81,7 @@ export function AdminForm({
           )}
         </label>
       ))}
-      <Button type="submit" variant={variant} disabled={pending}>
+      <Button type="submit" variant={variant} busy={pending}>
         {submit}
       </Button>
       {error && <FormMessage tone="error">{error}</FormMessage>}

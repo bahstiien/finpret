@@ -555,6 +555,10 @@ export const fr = {
   common: {
     close: "Fermer",
     loading: "Chargement",
+    offline: "Tu es hors ligne : tes changements partiront dès le retour du réseau.",
+    errorTitle: "Oups, cet écran n’a pas pu s’afficher",
+    errorText: "Ce n’est pas de ta faute. Réessaie ; si ça recommence, recharge la page.",
+    retry: "Réessayer",
     comingSoon: "Prochainement",
   },
   nav: {

@@ -32,3 +32,4 @@ export { UpgradeCard } from "./UpgradeCard";
 export { useToast, ToastProvider } from "./Toast";
 export { AppFrame } from "./AppFrame";
 export { AppNav } from "./AppNav";
+export { OfflineBanner } from "./OfflineBanner";

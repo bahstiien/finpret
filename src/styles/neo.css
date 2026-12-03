@@ -244,7 +244,7 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 @keyframes fp-stamp-sq{0%{transform:scale(1.9) rotate(12deg)}70%{transform:scale(.9) rotate(5deg)}100%{transform:scale(1) rotate(5deg)}}
 
 /* ---------- 21. AppFrame ---------- */
-.frame{display:flex;min-height:100vh}
+.frame{display:flex;min-height:100dvh}
 .frame-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .side{flex:none;width:256px;display:flex;flex-direction:column;gap:6px;padding:20px 16px;border-right:var(--bw) solid var(--line);background:var(--surface)}
 .side-link{display:flex;align-items:center;gap:12px;min-height:var(--touch-main);padding:0 14px;border:var(--bw) solid transparent;border-radius:var(--r1);color:var(--ink);font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
@@ -309,8 +309,28 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 }
 
 
+/* Pose mécanique : l'écran, la feuille, le toast ou l'élément de liste tombe sur sa place en trois paliers, sans fondu. */
+@keyframes fp-enter{from{transform:translateY(12px)}}
+@keyframes fp-sheet{from{transform:translateY(32px)}}
+@keyframes fp-drop{from{transform:translate(var(--off),var(--off))}}
+.page-enter{animation:fp-enter var(--t-enter) steps(3,end) both}
+.stagger>*{animation:fp-enter var(--t-enter) steps(3,end) both}
+.stagger>:nth-child(2){animation-delay:var(--t-stagger)}.stagger>:nth-child(3){animation-delay:calc(var(--t-stagger)*2)}
+.stagger>:nth-child(4){animation-delay:calc(var(--t-stagger)*3)}.stagger>:nth-child(5){animation-delay:calc(var(--t-stagger)*4)}
+.stagger>:nth-child(6){animation-delay:calc(var(--t-stagger)*5)}.stagger>:nth-child(7){animation-delay:calc(var(--t-stagger)*6)}
+.stagger>:nth-child(n+8){animation-delay:calc(var(--t-stagger)*7)}
+.sheet[open]{animation:fp-sheet var(--t-enter) steps(3,end) both}
+@media (min-width: 900px){ .sheet[open]{animation-name:fp-drop} }
+.toast{animation:fp-enter var(--t-enter) steps(3,end) both}
+/* Action en cours : le bouton reste écrasé sur son ombre et se hachure par paliers. */
+.btn[aria-busy="true"]{cursor:progress;transform:translate(var(--off),var(--off));box-shadow:none;background-image:repeating-linear-gradient(-45deg,transparent 0 8px,var(--chip) 8px 16px);background-size:23px 23px;animation:fp-busy .6s steps(4,end) infinite}
+@keyframes fp-busy{to{background-position:23px 0}}
+/* Hors ligne : bandeau fixe au-dessus de la barre d'onglets. */
+.offline{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:var(--z-sheet);animation:fp-enter var(--t-enter) steps(3,end) both}
+@media (min-width: 900px){ .offline{left:auto;right:24px;max-width:28rem} }
+
 @media (prefers-reduced-motion: reduce) {
-  .btn, .iconbtn, .chiptg, .toggle-knob, .stamp, .skel { animation: none !important; transition: none !important; }
+  .btn, .iconbtn, .chiptg, .toggle-knob, .stamp, .skel, .page-enter, .stagger>*, .sheet[open], .toast, .offline { animation: none !important; transition: none !important; }
 }
 
 /* Radiogroup (Segmented) : même rendu que .seg button[aria-pressed]. */

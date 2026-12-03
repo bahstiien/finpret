@@ -52,7 +52,7 @@ export function NoteForm({ id, note, action }: { id: number | string; note: stri
         />
       </label>
       <div className="flex items-center gap-3">
-        <Button type="submit" variant="outline" disabled={pending}>
+        <Button type="submit" variant="outline" busy={pending}>
           Enregistrer la note
         </Button>
         {saved && !pending && <span className="t-small muted">Enregistrée.</span>}
@@ -141,7 +141,7 @@ export function TaskForm({
         />
       </label>
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" busy={pending}>
           {submitLabel}
         </Button>
       </div>
@@ -178,7 +178,7 @@ export function QuickAction({
       {Object.entries(fields).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <Button type="submit" size="sm" variant={variant} disabled={pending} aria-label={ariaLabel}>
+      <Button type="submit" size="sm" variant={variant} busy={pending} aria-label={ariaLabel}>
         {label}
       </Button>
       {error && <span className="t-small text-[var(--danger)]">{error}</span>}
@@ -202,7 +202,7 @@ export function TaskFromContactForm({ id, action }: { id: number; action: Action
           </option>
         ))}
       </select>
-      <Button type="submit" size="sm" variant="outline" disabled={pending}>
+      <Button type="submit" size="sm" variant="outline" busy={pending}>
         Créer une action
       </Button>
       {saved && !pending && <span className="t-small muted">Action créée.</span>}
@@ -274,7 +274,7 @@ export function TagEditor({
               <option key={s} value={s} />
             ))}
         </datalist>
-        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+        <Button type="submit" size="sm" variant="outline" busy={pending}>
           Ajouter
         </Button>
       </form>

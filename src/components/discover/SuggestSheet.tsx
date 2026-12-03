@@ -96,7 +96,7 @@ export function SuggestSheet({
           />
         )}
         {error && <FormMessage tone="error">{error}</FormMessage>}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" busy={pending}>
           {t.send}
         </Button>
       </form>

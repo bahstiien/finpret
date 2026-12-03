@@ -156,14 +156,8 @@
   animation: finpret-pulse 1s var(--ease-base) infinite alternate;
 }
 
-/* Chaque écran apparaît en douceur : repère visuel de la navigation, sans bloquer. */
-.page-enter {
-  /* Pas de fondu : la maquette interdit opacity et fade. */
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .timer-ready,
-  .page-enter {
+  .timer-ready {
     animation: none;
   }
   a:active,

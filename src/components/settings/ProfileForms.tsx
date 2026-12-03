@@ -213,7 +213,7 @@ export function ConfirmDelete({
         required
       />
       {error && <FormMessage tone="error">{error}</FormMessage>}
-      <Button type="submit" variant="danger" disabled={pending}>
+      <Button type="submit" variant="danger" busy={pending}>
         {label}
       </Button>
     </form>
