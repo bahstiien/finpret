@@ -221,7 +221,7 @@ export function RecipeEditor({
       )}
 
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" busy={pending}>
           {mode === "new" ? "Ajouter à la bibliothèque" : "Enregistrer la recette"}
         </Button>
         <Button type="button" variant="outline" onClick={format}>

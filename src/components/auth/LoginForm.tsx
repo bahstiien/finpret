@@ -104,7 +104,7 @@ function PasswordLogin({ next, initialError }: { next: string; initialError?: st
             {t.forgot}
           </Link>
         </div>
-        <Button type="submit" variant="primary" className="btn--block" disabled={pending}>
+        <Button type="submit" variant="primary" className="btn--block" busy={pending}>
           {submitLabel(t.submit)}
         </Button>
       </form>
@@ -178,7 +178,7 @@ function Signup({ next }: { next: string }) {
         />
         <TermsCheckbox />
         <Checkbox name="news" label={t.news} defaultChecked />
-        <Button type="submit" variant="primary" className="btn--block" disabled={pending}>
+        <Button type="submit" variant="primary" className="btn--block" busy={pending}>
           {submitLabel(t.create)}
         </Button>
       </form>
@@ -252,7 +252,7 @@ function Alternatives({ next, mode }: { next: string; mode: AuthMode }) {
               required
             />
             {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
-            <Button type="submit" variant="secondary" className="btn--block" disabled={pending}>
+            <Button type="submit" variant="secondary" className="btn--block" busy={pending}>
               {t.magicSubmit}
             </Button>
           </form>

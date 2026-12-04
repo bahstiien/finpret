@@ -97,7 +97,7 @@
 
 /* Photo de recette (RecipeImage) : 4:3, fond = couleur du visuel. En tête de carte, elle déborde jusqu'aux bords. */
 .recipe-img{position:relative;aspect-ratio:4/3;overflow:hidden}
-.recipe-img img{object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.recipe-img img{object-fit:cover;transition:transform var(--t-fast) steps(2,end)}
 .card-photo{margin:-16px -16px 0;border-bottom:var(--bw) solid var(--line);border-radius:calc(var(--r1) - var(--bw)) calc(var(--r1) - var(--bw)) 0 0}
 @media (min-width: 900px){ .card-photo{margin:-24px -24px 0} }
 a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .recipe-img img{transform:scale(1.07) rotate(-1.5deg)}
@@ -215,6 +215,7 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 .callout-ic .ic{width:20px;height:20px}
 .toast{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border:var(--bw) solid var(--line);border-radius:var(--r1);background:var(--nav);color:var(--on-nav);box-shadow:var(--sh-banane)}
 .coach{position:relative;display:flex;flex-direction:column;gap:10px;max-width:300px;padding:14px;border:var(--bw) solid var(--line);border-radius:var(--r1);background:var(--nav);color:var(--on-nav);box-shadow:var(--sh-violet)}
+.coach .btn--ghost:not(:hover){color:var(--on-nav)}
 .coach-arrow{position:absolute;width:18px;height:18px;background:var(--nav);border-right:var(--bw) solid var(--line);border-bottom:var(--bw) solid var(--line);transform:rotate(45deg)}
 .lnk{color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .lnk:hover{background:var(--banane);color:var(--on-banane)}
@@ -244,7 +245,7 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 @keyframes fp-stamp-sq{0%{transform:scale(1.9) rotate(12deg)}70%{transform:scale(.9) rotate(5deg)}100%{transform:scale(1) rotate(5deg)}}
 
 /* ---------- 21. AppFrame ---------- */
-.frame{display:flex;min-height:100vh}
+.frame{display:flex;min-height:100dvh}
 .frame-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .side{flex:none;width:256px;display:flex;flex-direction:column;gap:6px;padding:20px 16px;border-right:var(--bw) solid var(--line);background:var(--surface)}
 .side-link{display:flex;align-items:center;gap:12px;min-height:var(--touch-main);padding:0 14px;border:var(--bw) solid transparent;border-radius:var(--r1);color:var(--ink);font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
@@ -276,26 +277,25 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 .faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:var(--touch-main);padding:12px 16px;font-weight:700;font-size:16px;list-style:none;cursor:pointer}
 .faq summary::-webkit-details-marker{display:none}
 .faq[open] summary,.faq details[open]>summary{background:var(--banane);color:var(--on-banane);border-bottom:var(--bw) solid var(--line)}
-.faq-body{padding:16px;line-height:1.55;max-width:72ch}
+.faq-body{padding:16px;line-height:1.55;max-width:62ch}
 
 /* Carrousel « top 5 » de l'accueil (TopRecipesCarousel) : la bande prend la couleur du fond de la photo active.
    Le texte posé sur la bande reste à l'encre (contraste AA sur les quatre fonds des visuels). */
-.top-band{background:var(--top-bg,var(--banane));color:var(--ink-fixed);transition:background-color .8s cubic-bezier(.3,.7,.2,1);overflow:hidden}
+.top-band{background:var(--top-bg,var(--banane));color:var(--ink-fixed);transition:background-color var(--t-fast) steps(2,end);overflow:hidden}
 .top-stage{perspective:1200px}
-.top-slide{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(14%) rotate(7deg) scale(.86);transition:opacity .45s ease,transform .8s cubic-bezier(.25,1,.5,1)}
+.top-slide{position:absolute;inset:0;visibility:hidden;pointer-events:none;transform:translateX(14%) rotate(7deg) scale(.86);transition:visibility 0s var(--t-enter),transform var(--t-enter) steps(3,end)}
 .top-slide.is-before{transform:translateX(-14%) rotate(-9deg) scale(.86)}
-.top-slide.is-on{opacity:1;pointer-events:auto;transform:rotate(-2deg)}
-.top-slide.is-on img{animation:fp-top-land 7s cubic-bezier(.2,.7,.2,1) both}
-@keyframes fp-top-land{from{transform:scale(1.34) rotate(5deg)}to{transform:scale(1.16) rotate(0)}}
+.top-slide.is-on{visibility:visible;pointer-events:auto;transform:rotate(-2deg);transition:visibility 0s,transform var(--t-enter) steps(3,end)}
+.top-slide.is-on img{transform:scale(1.16);animation:fp-top-land var(--t-stamp) steps(4,end) both}
+@keyframes fp-top-land{from{transform:scale(1.34) rotate(5deg)}}
 .top-steam{position:absolute;left:50%;top:6%;width:30%;transform:translateX(-50%);fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;filter:blur(3px);opacity:.85;pointer-events:none;mix-blend-mode:soft-light}
-.top-steam path{stroke-dasharray:120;stroke-dashoffset:120;animation:fp-steam 3.2s ease-in-out infinite}
+.top-steam path{stroke-dasharray:120;stroke-dashoffset:120;animation:fp-steam 3.2s steps(8,end) infinite}
 .top-steam path:nth-child(2){animation-delay:.7s}.top-steam path:nth-child(3){animation-delay:1.4s}
-@keyframes fp-steam{0%{stroke-dashoffset:120;opacity:0;transform:translateY(14px)}40%{opacity:1}100%{stroke-dashoffset:-120;opacity:0;transform:translateY(-18px)}}
-.top-stamp{position:absolute;right:-6px;bottom:-14px;background:var(--banane);animation:fp-stamp .45s cubic-bezier(.25,1,.5,1) both;z-index:2}
-.top-name{animation:fp-top-name .5s cubic-bezier(.25,1,.5,1) both}
-@keyframes fp-top-name{from{opacity:0;transform:translateY(10px)}}
-.top-thumb{position:relative;flex:1 1 0;min-width:0;overflow:hidden;cursor:pointer;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1),transform var(--t-fast) steps(2,end)}
-.top-thumb img{object-fit:cover;transform:scale(1.7);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes fp-steam{0%{stroke-dashoffset:120;transform:translateY(14px)}100%{stroke-dashoffset:-120;transform:translateY(-18px)}}
+.top-stamp{position:absolute;right:-6px;bottom:-14px;background:var(--banane);animation:fp-stamp var(--t-stamp) steps(4,end) both;z-index:2}
+.top-name{animation:fp-enter var(--t-enter) steps(3,end) both}
+.top-thumb{position:relative;flex:1 1 0;min-width:0;overflow:hidden;cursor:pointer;transition:transform var(--t-fast) steps(2,end)}
+.top-thumb img{object-fit:cover;transform:scale(1.7);transition:transform var(--t-enter) steps(3,end)}
 .top-thumb.is-on{flex-grow:2.6;box-shadow:var(--sh-sm)}
 .top-thumb.is-on img{transform:scale(1.25)}
 .top-thumb:not(.is-on):hover{transform:translateY(-3px)}
@@ -304,13 +304,34 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 @keyframes fp-top-progress{from{transform:scaleX(0)}}
 @media (max-width: 899px){ .top-stamp{width:76px;height:76px;right:4px} .top-stamp .stamp-code{font-size:22px} }
 @media (prefers-reduced-motion: reduce){
-  .top-band,.top-slide,.top-thumb,.top-thumb img{transition:none}
-  .top-slide.is-on img,.top-name,.top-stamp{animation:none}
+  .top-band,.top-slide,.top-thumb,.top-thumb img,.recipe-img img{transition:none}
+  .top-slide.is-on img,.top-name,.top-stamp,.top-steam path{animation:none}
+  a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .recipe-img img{transform:none}
 }
 
 
+/* Pose mécanique : l'écran, la feuille, le toast ou l'élément de liste tombe sur sa place en trois paliers, sans fondu. */
+@keyframes fp-enter{from{transform:translateY(12px)}}
+@keyframes fp-sheet{from{transform:translateY(32px)}}
+@keyframes fp-drop{from{transform:translate(var(--off),var(--off))}}
+.page-enter{animation:fp-enter var(--t-enter) steps(3,end) both}
+.stagger>*{animation:fp-enter var(--t-enter) steps(3,end) both}
+.stagger>:nth-child(2){animation-delay:var(--t-stagger)}.stagger>:nth-child(3){animation-delay:calc(var(--t-stagger)*2)}
+.stagger>:nth-child(4){animation-delay:calc(var(--t-stagger)*3)}.stagger>:nth-child(5){animation-delay:calc(var(--t-stagger)*4)}
+.stagger>:nth-child(6){animation-delay:calc(var(--t-stagger)*5)}.stagger>:nth-child(7){animation-delay:calc(var(--t-stagger)*6)}
+.stagger>:nth-child(n+8){animation-delay:calc(var(--t-stagger)*7)}
+.sheet[open]{animation:fp-sheet var(--t-enter) steps(3,end) both}
+@media (min-width: 900px){ .sheet[open]{animation-name:fp-drop} }
+.toast{animation:fp-enter var(--t-enter) steps(3,end) both}
+/* Action en cours : le bouton reste écrasé sur son ombre, passe en pointillés et clignote comme un squelette. */
+.btn[aria-busy="true"]{cursor:progress;transform:translate(var(--off),var(--off));box-shadow:none;border-style:dashed;animation:fp-busy 1.2s steps(1,end) infinite}
+@keyframes fp-busy{50%{background-color:var(--chip);color:var(--ink)}}
+/* Hors ligne : bandeau fixe au-dessus de la barre d'onglets. */
+.offline{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:var(--z-sheet);animation:fp-enter var(--t-enter) steps(3,end) both}
+@media (min-width: 900px){ .offline{left:auto;right:24px;max-width:28rem} }
+
 @media (prefers-reduced-motion: reduce) {
-  .btn, .iconbtn, .chiptg, .toggle-knob, .stamp, .skel { animation: none !important; transition: none !important; }
+  .btn, .iconbtn, .chiptg, .toggle-knob, .stamp, .skel, .page-enter, .stagger>*, .sheet[open], .toast, .offline { animation: none !important; transition: none !important; }
 }
 
 /* Radiogroup (Segmented) : même rendu que .seg button[aria-pressed]. */

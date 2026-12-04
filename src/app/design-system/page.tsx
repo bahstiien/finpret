@@ -189,7 +189,7 @@ export default function DesignSystemPage() {
           {CARDS.map((t) => (
             <Card key={t} tone={t}>
               <h3 className="text-lg font-bold">Carte {t}</h3>
-              <p className="opacity-80">Rayon 2 px, bordure encre, ombre dure.</p>
+              <p>Rayon 2 px, bordure encre, ombre dure.</p>
             </Card>
           ))}
         </div>
@@ -309,7 +309,16 @@ export default function DesignSystemPage() {
         <div className="flex flex-col gap-3">
           <Skeleton className="h-10 w-1/2" />
           <Skeleton className="h-24" />
+          <Button busy className="self-start">Enregistrement</Button>
         </div>
+      </Group>
+
+      <Group title="Mouvement (recharge la page pour rejouer)">
+        <ul className="stagger grid gap-3 min-[900px]:grid-cols-4">
+          {["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche", "Bonus"].map((d) => (
+            <li key={d} className="card t-ui p-4">{d}</li>
+          ))}
+        </ul>
       </Group>
     </div>
   );

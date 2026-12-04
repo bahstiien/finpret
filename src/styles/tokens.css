@@ -89,6 +89,8 @@
   --touch-session: 60px;
   --t-fast: 90ms;
   --t-stamp: 360ms;
+  --t-enter: 180ms;
+  --t-stagger: 40ms;
   --tilt-1: -1deg;
   --tilt-2: 2deg;
   --tilt-l: -1.5deg;

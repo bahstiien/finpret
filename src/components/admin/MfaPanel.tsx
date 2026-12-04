@@ -46,7 +46,7 @@ export function MfaPanel({ enrollment }: { enrollment: MfaEnrollment }) {
           required
         />
         {state.error && <FormMessage tone="error">{state.error}</FormMessage>}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" busy={pending}>
           Valider
         </Button>
       </form>

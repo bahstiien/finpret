@@ -45,6 +45,8 @@ ${vars(role, "  ")}
   --touch-session: ${touch.session};
   --t-fast: ${duration.fast};
   --t-stamp: ${duration.stamp};
+  --t-enter: ${duration.enter};
+  --t-stagger: ${duration.stagger};
 ${vars(Object.fromEntries(Object.entries(tilt).filter(([k]) => k !== "note").map(([k, v]) => ["tilt-" + k, v])), "  ")}
 ${vars(Object.fromEntries(Object.entries(zIndex).map(([k, v]) => ["z-" + k, v])), "  ")}
 }

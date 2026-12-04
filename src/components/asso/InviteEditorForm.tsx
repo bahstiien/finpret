@@ -15,7 +15,7 @@ export function InviteEditorForm() {
       <form action={action} className="flex flex-col gap-4">
         <TextField id="invite-email" name="email" type="email" label={t.email} required autoComplete="off" />
         {state.error && <FormMessage tone="error">{state.error}</FormMessage>}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" busy={pending}>
           {t.create}
         </Button>
       </form>

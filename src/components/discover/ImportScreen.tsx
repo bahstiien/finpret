@@ -618,7 +618,7 @@ function ReviewForm({
 
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" busy={pending}>
           {editId ? t.update : t.save}
         </Button>
         {!editId && (

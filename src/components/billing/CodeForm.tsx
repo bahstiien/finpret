@@ -22,7 +22,7 @@ export function AssociationCodeForm() {
       />
       {state.error && <FormMessage tone="error">{state.error}</FormMessage>}
       {state.ok && <FormMessage tone="success">{state.ok}</FormMessage>}
-      <Button type="submit" variant="outline" className="self-start" disabled={pending}>
+      <Button type="submit" variant="outline" className="self-start" busy={pending}>
         {t.codeApply}
       </Button>
     </form>

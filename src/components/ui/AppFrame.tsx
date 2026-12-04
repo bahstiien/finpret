@@ -1,8 +1,9 @@
 import { AppNav } from "./AppNav";
+import { OfflineBanner } from "./OfflineBanner";
 
 /**
  * Cadre commun des pages connectées (/semaine et /settings) : barre latérale sombre fixe à partir de 900 px,
- * barre flottante en bas sur mobile, contenu qui apparaît en douceur à chaque navigation.
+ * barre flottante en bas sur mobile, contenu qui se pose à chaque navigation (app/(app)/template.tsx).
  */
 export function AppFrame({
   shoppingLeft,
@@ -26,8 +27,9 @@ export function AppFrame({
           <AppNav shoppingLeft={shoppingLeft} userName={userName} />
         </div>
         <div className="flex min-w-0 flex-col gap-4 min-[900px]:px-2 min-[900px]:py-4 min-[900px]:pr-4">
+          <OfflineBanner />
           {top && <div className="print:hidden">{top}</div>}
-          <main className="page-enter flex flex-col gap-4">{children}</main>
+          <main className="flex flex-col gap-4">{children}</main>
         </div>
         {overlay}
       </div>

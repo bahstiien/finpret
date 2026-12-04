@@ -143,7 +143,7 @@ function ContactFormRound({ onAgain }: { onAgain: () => void }) {
 
         {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
 
-        <Button type="submit" variant="primary" className="btn--block" disabled={pending}>
+        <Button type="submit" variant="primary" className="btn--block" busy={pending}>
           {t.submit}
           <Icon name="arrowRight" className="size-5" />
         </Button>

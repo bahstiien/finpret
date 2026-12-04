@@ -12,7 +12,7 @@ Néo-brutalisme : aplats francs, bordures noires épaisses, ombres dures, rien d
 2. **Bordure noire partout.** Cartes, boutons, champs, images, feuilles : `--bw` (2 px mobile, 3 px desktop ≥ 900 px). Pointillés réservés aux états désactivés, emplacements vides et squelettes.
 3. **Ombre dure, jamais floue.** Décalage x = y, flou 0, couleur `--line` : `--sh-sm`, `--sh`, `--sh-lg` (2 / 3 / 5 px mobile, 3 / 6 / 9 px desktop), `--sh-violet`, `--sh-banane`. Aucun dégradé, aucune transparence.
 4. **Rayons quasi nuls.** `--r0` 0, `--r1` 2 px (défaut), `--r2` 4 px (maximum). La pilule (`--r-pill`) est réservée à `Pill`.
-5. **Mouvement mécanique.** Survol : l'élément s'enfonce de 2 px et son ombre raccourcit ; clic : il s'écrase sur son ombre ; un nouveau tampon s'abat par paliers. Pas de fondu. Tout s'arrête avec `prefers-reduced-motion`.
+5. **Mouvement mécanique.** Survol : l'élément s'enfonce de 2 px et son ombre raccourcit ; clic : il s'écrase sur son ombre ; un nouveau tampon s'abat par paliers ; un écran, une feuille, un toast ou une carte de liste se pose en trois paliers ; une action en cours garde son bouton écrasé et hachuré. Pas de fondu. Tout s'arrête avec `prefers-reduced-motion`.
 6. **Accessible par défaut.** Contraste AA, cibles ≥ 44 px (`--touch-min`), focus visible (`--focus`, 3 px plein décalé de 3 px), libellé ARIA obligatoire sur les boutons-icônes. L'état se lit aussi en forme et en texte, jamais par la couleur seule.
 7. **Pas d'emoji, jamais d'enfant représenté.** Les origines sont des drapeaux dessinés, les pictogrammes des `Icon`.
 
@@ -26,7 +26,8 @@ Néo-brutalisme : aplats francs, bordures noires épaisses, ombres dures, rien d
 - **Espacements** : pas de 4 (4, 8, 12, 16, 20, 24, 32, 40, 48, 64). Marge d'écran 16 px mobile, 40 px desktop.
 - **Cibles tactiles** : `--touch-min` 44, `--touch-main` 52 (boutons md, champs), `--touch-session` 60 (session guidée).
 - **Inclinaisons** : `--tilt-l`, `--tilt-1`, `--tilt-r`, `--tilt-2`, `--tilt-sticker`. Une ou deux pièces inclinées par écran, jamais un texte long.
-- **Durées** : `--t-fast` 90 ms (survol, clic), `--t-stamp` 360 ms ; courbes par paliers (`steps`).
+- **Durées** : `--t-fast` 90 ms (survol, clic), `--t-enter` 180 ms (écran, feuille, toast, élément de liste qui se pose), `--t-stagger` 40 ms (décalage dans une liste), `--t-stamp` 360 ms ; courbes par paliers (`steps`), aucun fondu.
+- **Classes de mouvement** : `.page-enter` (écran, via `app/(app)/template.tsx`), `.stagger` (enfants d'une liste), `.sheet[open]`, `.toast`, `.btn[aria-busy]` (prop `busy` de `Button`). Toutes coupées par `prefers-reduced-motion`.
 - **Z-index** : `--z-timers` 25, `--z-nav` 30, `--z-coach` 40, `--z-sheet` 60.
 
 ## Thème
@@ -55,6 +56,7 @@ Le design system est en **thème clair uniquement**. L'ancien thème sombre (`co
 | `TipCoachmark` | `.coach` fermable de la prise en main : « Compris », croix et Échap, non modale (`Coachmark` reste la version statique) |
 | `Tile` | Carte cliquable mise en avant (Tile « Demain, ta première session ») |
 | `Skeleton` | Chargement |
+| `OfflineBanner` | Bandeau « hors ligne » (déjà placé dans `AppFrame`) |
 | `Icon` | Pictogrammes en ligne, décoratifs sauf `label` |
 
 Pas encore portés depuis le design system : `OfferBox` et `MealFrieze` (kit associations imprimé), `Topbar` / `Tabbar` en composants autonomes (`AppNav` les couvre).

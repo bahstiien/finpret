@@ -32,7 +32,7 @@ export function RejectForm({ id }: { id: string }) {
           className="input"
         />
       </label>
-      <Button type="submit" variant="outline" disabled={pending}>
+      <Button type="submit" variant="outline" busy={pending}>
         Refuser
       </Button>
       {error && <FormMessage tone="error">{error}</FormMessage>}
