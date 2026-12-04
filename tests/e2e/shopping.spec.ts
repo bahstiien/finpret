@@ -117,7 +117,8 @@ test("articles hors menu : rayon deviné, raccourci d'un geste, retrait", async 
   await expect(suggestion).toContainText(/yaourt/i);
   await suggestion.click();
   await expect(page.getByRole("status").filter({ hasText: /yaourt.*ajouté au rayon /i })).toHaveCount(1);
-  await expect(item(page, "aourt")).toContainText("6");
+  // Le menu tiré peut aussi contenir un yaourt : seule la ligne ajoutée à la main compte.
+  await expect(item(page, "aourt").filter({ hasText: "ajouté par" })).toContainText("6");
   await expect(progress).toHaveText(`0 / ${before + 1} articles`);
 
   // Raccourci « En un geste » : ajoute, puis retire au second geste.
