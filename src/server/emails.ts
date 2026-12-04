@@ -8,6 +8,7 @@ import {
   AssociationRejectedEmail,
   HouseholdInvitationEmail,
   ContactMessageEmail,
+  FeedbackEmail,
   GettingStartedEmail,
   MagicLinkEmail,
   PasswordResetEmail,
@@ -19,7 +20,10 @@ import {
   WelcomeEmail,
 } from "@/emails/templates";
 import type { MessageKey } from "@/engine/getting-started-messages";
+import type { FeedbackKey } from "@/engine/feedback-emails";
+import { feedbackFr } from "@/i18n/feedback-emails";
 import { type MessageVars, messagesFr } from "@/i18n/getting-started-messages";
+import { CONTACT_EMAIL } from "@/lib/tuto";
 import { type Email, sendEmail, type SendResult } from "@/server/email";
 import type { StatementInput } from "@/server/payouts";
 import { formatCents } from "@/engine/payouts";
@@ -230,6 +234,35 @@ export async function sendStatement(
         paid,
       }),
       pdf ? { attachments: [{ filename: `releve-${input.quarter}.pdf`, content: pdf }] } : {},
+    ),
+  );
+}
+
+/** Collecte d'avis (docs/EMAILS_AVIS.md) : on y répond directement, la réponse arrive à l'équipe (CONTACT_EMAIL). */
+export async function sendFeedbackEmail(
+  to: string,
+  userId: string,
+  key: FeedbackKey,
+  name: string,
+): Promise<SendResult> {
+  const copy = feedbackFr[key];
+  const unsub = unsubscribeUrl(userId);
+  return sendEmail(
+    await build(
+      to,
+      copy.subject,
+      createElement(FeedbackEmail, {
+        preview: copy.preview,
+        badge: copy.badge,
+        title: copy.subject,
+        name,
+        intro: copy.intro,
+        questions: copy.questions,
+        outro: copy.outro,
+        cta: copy.cta && { label: copy.cta.label, url: `${appUrl()}${copy.cta.url}` },
+        unsubscribeUrl: unsub,
+      }),
+      { unsubscribeUrl: unsub, replyTo: process.env.CONTACT_EMAIL ?? CONTACT_EMAIL },
     ),
   );
 }

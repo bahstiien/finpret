@@ -676,3 +676,57 @@ export function GettingStartedEmail({
     </Layout>
   );
 }
+
+/** Collecte d'avis (docs/EMAILS_AVIS.md) : lettre signée, questions numérotées, réponse directe à l'e-mail. */
+export function FeedbackEmail({
+  preview,
+  badge,
+  title,
+  name,
+  intro,
+  questions,
+  outro,
+  cta,
+  unsubscribeUrl,
+}: {
+  preview: string;
+  badge: string;
+  title: string;
+  name: string;
+  intro: string[];
+  questions: string[];
+  outro: string[];
+  cta?: { label: string; url: string };
+  unsubscribeUrl: string;
+}) {
+  return (
+    <Layout
+      preview={preview}
+      badge={badge}
+      title={title}
+      unsubscribeUrl={unsubscribeUrl}
+      reason="Tu reçois cet e-mail car tu as un compte Fin Prêt."
+    >
+      <Text style={p}>{name ? `Bonjour ${name},` : "Bonjour,"}</Text>
+      {intro.map((text, i) => (
+        <Text key={i} style={p}>
+          {text}
+        </Text>
+      ))}
+      {questions.map((text, i) => (
+        <Text key={`q${i}`} style={{ ...p, margin: "8px 0 0", paddingLeft: 8 }}>
+          <strong>{i + 1}.</strong> {text}
+        </Text>
+      ))}
+      {outro.map((text, i) => (
+        <Text key={`o${i}`} style={p}>
+          {text}
+        </Text>
+      ))}
+      {cta && <Cta href={cta.url}>{cta.label}</Cta>}
+      <Text style={{ ...p, margin: "32px 0 0" }}>
+        Bastien, de <strong>Fin Prêt</strong>
+      </Text>
+    </Layout>
+  );
+}
