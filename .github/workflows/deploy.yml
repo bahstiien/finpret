@@ -18,7 +18,22 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
     steps:
+      # Parcours de bout en bout (Playwright) joués par le workflow CI sur ce même commit : pas de mise en production
+      # sans eux (un CSS cassé comme #63 passait les tests unitaires).
+      - name: CI verte sur ce commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" \
+            --status completed --limit 1 --json conclusion --jq '.[0].conclusion // "absente"')
+          if [ "$conclusion" != "success" ]; then
+            echo "::error::CI (dont les tests E2E) non verte sur $GITHUB_SHA : $conclusion. Attendre ou relancer la CI."
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4

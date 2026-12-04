@@ -2,6 +2,7 @@ import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import { cronSecret } from "./tests/e2e/helpers/cron";
+import { stripeTestEnv } from "./tests/e2e/helpers/stripe";
 
 // Mêmes variables que l'application (DATABASE_URL de la base Postgres locale, secrets Better Auth).
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -44,6 +45,10 @@ export default defineConfig({
       // Connexion : liens magiques écrits dans ce dossier (seulement si APP_URL est en localhost).
       E2E_MAGIC_LINK_DIR: MAGIC_LINK_DIR,
       APP_URL: `http://localhost:${PORT}`,
+      // Aucun e-mail réel pendant les tests, même si .env.local contient une clé Brevo.
+      BREVO_API_KEY: "",
+      // Webhook Stripe signé par les tests (helpers/stripe.ts), sans appel au réseau.
+      ...stripeTestEnv(),
     },
   },
 });
