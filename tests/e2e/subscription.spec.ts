@@ -1,5 +1,13 @@
 import { expect, type Page, test } from "@playwright/test";
-import { adminDb, dbConfigured, householdIdOf, signInFromLoginPage, uniqueEmail, userIdOf } from "./helpers/auth";
+import {
+  adminDb,
+  dbConfigured,
+  householdIdOf,
+  signInFromLoginPage,
+  uniqueEmail,
+  userIdOf,
+} from "./helpers/auth";
+import { signedEvent, stripeTestEnv } from "./helpers/stripe";
 
 // Réglages › Abonnement : offre, paiement, carte, résiliation, factures. Les appels Stripe qui exigent un compte
 // réel (liste des factures, carte) sont vérifiés sur leur repli ; seule la création d'un Checkout (clé de test) part vers Stripe.
@@ -17,7 +25,10 @@ async function signUpWithHousehold(page: Page, name: string, role: "admin" | "me
     .values({ name, created_by: userId, onboarded_at: new Date().toISOString() })
     .returning("id")
     .executeTakeFirstOrThrow();
-  await adminDb().insertInto("memberships").values({ household_id: household.id, user_id: userId, role }).execute();
+  await adminDb()
+    .insertInto("memberships")
+    .values({ household_id: household.id, user_id: userId, role })
+    .execute();
   return email;
 }
 
@@ -94,4 +105,68 @@ test("un membre n'a qu'un message : ni paiement, ni factures", async ({ page }) 
   await expect(page.getByText("Seul l'administrateur du foyer gère l'abonnement")).toBeVisible();
   await expect(page.getByTestId("choose-monthly")).toHaveCount(0);
   await expect(page.getByText("Paiements et factures")).toHaveCount(0);
+});
+
+test("paiement confirmé par le webhook Stripe signé : abonné, puis retour au gratuit à la résiliation", async ({
+  page,
+  request,
+}) => {
+  const email = await signUpWithHousehold(page, "Famille Webhook");
+  const householdId = await householdIdOf(email);
+  const suffix = Date.now().toString(36);
+  const customer = `cus_e2e_${suffix}`;
+  const subscription = {
+    id: `sub_e2e_${suffix}`,
+    object: "subscription",
+    customer,
+    status: "active",
+    metadata: { household_id: householdId },
+    cancel_at_period_end: false,
+    items: {
+      data: [
+        {
+          price: { id: stripeTestEnv().STRIPE_PRICE_MONTHLY },
+          current_period_end: Math.floor(Date.now() / 1000) + 30 * 86_400,
+        },
+      ],
+    },
+  };
+  const post = (event: ReturnType<typeof signedEvent>) =>
+    request.post("/api/stripe/webhook", {
+      headers: { "stripe-signature": event.signature, "content-type": "application/json" },
+      data: event.payload,
+    });
+
+  // Signature fausse : refusée, rien ne change.
+  const forged = signedEvent(
+    "checkout.session.completed",
+    { client_reference_id: householdId },
+    "whsec_autre",
+  );
+  expect((await post(forged)).status()).toBe(400);
+
+  const checkout = signedEvent("checkout.session.completed", {
+    client_reference_id: householdId,
+    customer,
+    subscription: subscription.id,
+  });
+  const first = await post(checkout);
+  expect(first.status()).toBe(200);
+  expect(await first.json()).toMatchObject({ result: "processed" });
+  // Stripe renvoie parfois un événement : traité une seule fois.
+  expect(await (await post(checkout)).json()).toMatchObject({ result: "duplicate" });
+  expect((await post(signedEvent("customer.subscription.created", subscription))).status()).toBe(200);
+
+  await page.goto("/settings/subscription");
+  await expect(page.getByTestId("offer-status")).toContainText("Abonnement mensuel actif");
+  await expect(page.getByTestId("choose-monthly")).toHaveCount(0);
+
+  expect(
+    (
+      await post(signedEvent("customer.subscription.deleted", { ...subscription, status: "canceled" }))
+    ).status(),
+  ).toBe(200);
+  await page.reload();
+  await expect(page.getByTestId("offer-status")).not.toContainText("Abonnement mensuel actif");
+  await expect(page.getByTestId("choose-monthly")).toBeVisible();
 });

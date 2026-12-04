@@ -99,3 +99,32 @@ test("courses partagées : temps réel, ajouts simultanés, hors ligne", async (
     await expect(b.getByTestId("shopping-progress")).toHaveText(`2 / ${total + 3} articles`);
   }
 });
+
+test("articles hors menu : rayon deviné, raccourci d'un geste, retrait", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/login");
+  await signInFromLoginPage(page, uniqueEmail("courses-extras"));
+  await completeOnboarding(page, "Hors menu");
+  await page.goto("/courses");
+  const progress = page.getByTestId("shopping-progress");
+  await expect(progress).toHaveText(/^0 \/ \d+ articles$/);
+  const count = async () => Number((await progress.innerText()).split("/")[1]!.trim().split(" ")[0]);
+  const before = await count();
+
+  // Saisie avec quantité : l'article de la bibliothèque est proposé avec son rayon, puis rangé.
+  await page.getByLabel("Article à ajouter").fill("6 yaourts");
+  const suggestion = page.getByRole("listbox", { name: "Propositions" }).getByRole("option").first();
+  await expect(suggestion).toContainText(/yaourt/i);
+  await suggestion.click();
+  await expect(page.getByRole("status").filter({ hasText: /yaourt.*ajouté au rayon /i })).toHaveCount(1);
+  await expect(item(page, "aourt")).toContainText("6");
+  await expect(progress).toHaveText(`0 / ${before + 1} articles`);
+
+  // Raccourci « En un geste » : ajoute, puis retire au second geste.
+  const chip = page.locator('[data-testid="extra-chip"][aria-pressed="false"]').first();
+  const label = /^Ajouter (.+) \(/.exec((await chip.getAttribute("aria-label"))!)![1]!;
+  await chip.click();
+  await expect(progress).toHaveText(`0 / ${before + 2} articles`);
+  await page.getByRole("button", { name: `Retirer ${label} de la liste` }).click();
+  await expect(progress).toHaveText(`0 / ${before + 1} articles`);
+});
