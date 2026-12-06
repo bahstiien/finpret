@@ -3,6 +3,7 @@ import { LIB } from "../../tests/legacy/fixtures";
 import {
   canteenCourses,
   canteenDays,
+  cleanMenus,
   duplicateGroups,
   gridMenus,
   groupsOf,
@@ -131,6 +132,26 @@ describe("contrôles d'un import", () => {
     expect(plausibleMenus([{ date: "2026-11-02", text: "x".repeat(280) }], "2026-11-01")).toBe(false);
     expect(plausibleMenus([{ date: "2027-06-02", text: "Riz" }], "2026-11-01")).toBe(false);
     expect(plausibleMenus([], "2026-11-01")).toBe(false);
+  });
+
+  it("un jour en double est fusionné, une date impossible ou lointaine est écartée", () => {
+    expect(
+      cleanMenus(
+        [
+          { date: "2026-11-03", text: "Lasagnes" },
+          { date: "2026-11-02", text: "Poulet rôti, Frites" },
+          { date: "2026-11-02", text: "Omelette" },
+          { date: "2026-11-02", text: "Omelette" },
+          { date: "2026-02-30", text: "Riz" },
+          { date: "2019-01-07", text: "Riz" },
+          { date: "2026-11-04", text: "  " },
+        ],
+        "2026-11-01",
+      ),
+    ).toEqual([
+      { date: "2026-11-02", text: "Poulet rôti, Frites, Omelette" },
+      { date: "2026-11-03", text: "Lasagnes" },
+    ]);
   });
 
   it("sans viande : retire les plats de viande, garde le poisson et les plats à virgule", () => {

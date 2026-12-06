@@ -1,7 +1,7 @@
 import "server-only";
 import { extractText, getDocumentProxy } from "unpdf";
 import { z } from "zod";
-import { type DatedMenu, gridMenus, plausibleMenus, splitByDate, type TextItem } from "@/engine/canteen";
+import { cleanMenus, type DatedMenu, gridMenus, plausibleMenus, splitByDate, type TextItem } from "@/engine/canteen";
 import { mainText } from "@/engine/import/jsonld";
 import { fr } from "@/i18n/fr";
 import { callModel, fetchPublic, llmAvailable } from "@/server/recipe-fetch";
@@ -118,7 +118,7 @@ export async function menusFromFile(bytes: Uint8Array, today: string): Promise<M
   const type = sniff(bytes);
   if (!type) return { ok: false, error: "unreadable" };
   if (type.kind === "image" && !llmAvailable()) return { ok: false, error: "noModel" };
-  const menus = await menusFromBytes(bytes, today);
+  const menus = cleanMenus(await menusFromBytes(bytes, today), today);
   return menus.length ? { ok: true, menus } : { ok: false, error: "noDates" };
 }
 

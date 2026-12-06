@@ -24,6 +24,11 @@ describe("validation des liens (SSRF)", () => {
     ["http://127.0.0.1:3000/", "private"],
     ["http://localhost/recette", "private"],
     ["http://[::1]/", "private"],
+    ["http://[::ffff:127.0.0.1]:3000/", "private"],
+    ["http://[::ffff:7f00:1]/", "private"],
+    ["http://[::7f00:1]/", "private"],
+    ["http://[::ffff:a9fe:a9fe]/latest/meta-data", "private"],
+    ["http://[::ffff:0:a00:1]/", "private"],
     ["http://169.254.169.254/latest/meta-data", "private"],
     ["http://172.20.1.1/", "private"],
     ["http://box.local/", "private"],
@@ -42,6 +47,10 @@ describe("validation des liens (SSRF)", () => {
     expect(isPrivateIp("172.32.0.1")).toBe(false);
     expect(isPrivateIp("::ffff:10.0.0.1")).toBe(true);
     expect(isPrivateIp("fd12::1")).toBe(true);
+    // Forme renvoyée par dns.lookup pour une IPv4 mappée.
+    expect(isPrivateIp("::ffff:c0a8:101")).toBe(true);
+    expect(isPrivateIp("::ffff:808:808")).toBe(false);
+    expect(checkUrl("http://[::ffff:8.8.8.8]/").ok).toBe(true);
   });
 
   it("lit le lien partagé et nomme le site", () => {

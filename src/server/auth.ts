@@ -5,7 +5,7 @@ import { magicLink } from "better-auth/plugins/magic-link";
 import pg from "pg";
 import { FEATURES } from "@/lib/features";
 import { sendMagicLink, sendPasswordReset, sendVerificationEmail } from "@/server/emails";
-import { withAdmin } from "@/server/db";
+import { POOL_TIMEOUTS, withAdmin } from "@/server/db";
 import { trackEvent } from "@/server/events";
 
 /**
@@ -17,7 +17,7 @@ import { trackEvent } from "@/server/events";
 function authPool() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL manque (voir .env.example).");
-  const pool = new pg.Pool({ connectionString, max: 5 });
+  const pool = new pg.Pool({ connectionString, max: 5, ...POOL_TIMEOUTS });
   pool.on(
     "connect",
     (client) => void client.query("set role service_role; set search_path = auth, extensions"),
