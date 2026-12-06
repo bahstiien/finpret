@@ -170,21 +170,18 @@ test("plat choisi sur un créneau de semaine : dans la session par défaut, basc
   // Le plat rejoint la session : il est dans « Plats de la semaine », hors « le jour même ».
   const name = (await toast.innerText()).replace(/ prévu lundi soir\.$/, "").trim();
   const row = page.getByTestId("dishes").getByRole("listitem").filter({ hasText: name });
-  await expect(row.getByRole("button", { name: /le jour même/ })).toHaveAttribute("aria-pressed", "false");
-
   await row.getByRole("button", { name: /le jour même/ }).click();
   await expect(toast).toContainText("cuisiné le jour même");
   const freshRow = page
     .getByTestId("dishes")
     .getByRole("listitem")
-    .filter({ hasText: "Le jour même, lundi soir" });
-  await expect(freshRow.getByRole("button", { name: /le jour même/ })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+    .filter({ hasText: "À cuisiner lundi soir, hors session" });
+  await expect(freshRow).toHaveCount(1);
+  // Une seule ligne pour ce plat : il a quitté la session.
+  await expect(page.getByTestId("dishes").getByRole("listitem").filter({ hasText: name })).toHaveCount(1);
 
-  await freshRow.getByRole("button", { name: /le jour même/ }).click();
+  await freshRow.getByRole("button", { name: /pendant la session/ }).click();
   await expect(toast).toContainText("préparé pendant la session");
-  await expect(page.getByTestId("dishes").getByText("Le jour même, lundi soir")).toHaveCount(0);
-  await expect(row.getByRole("button", { name: /le jour même/ })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByTestId("dishes").getByText("À cuisiner lundi soir, hors session")).toHaveCount(0);
+  await expect(row.getByRole("button", { name: /le jour même/ })).toBeVisible();
 });

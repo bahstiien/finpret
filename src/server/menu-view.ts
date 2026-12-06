@@ -353,7 +353,10 @@ export function buildMenuView(
       name: x.r.s,
       photo: recipePhoto(x.r.id, x.r.s),
       flag: flagOf(x.r.o),
-      detail: t.freshOn(`${fr.days[x.d - 1]} ${fr.meals[x.m].toLowerCase()}`),
+      detail:
+        x.d <= 5 && !canBatch(env, w, x.k, x.id)
+          ? t.freshKeeps
+          : t.freshOn(`${fr.days[x.d - 1]} ${fr.meals[x.m].toLowerCase()}`),
       when: slotText(x.d, x.m),
       doubled: false,
       canDouble: false,
