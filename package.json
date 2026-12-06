@@ -30,7 +30,8 @@
     "audit:lighthouse": "node scripts/lighthouse.mjs",
     "db:local": "node scripts/db-local.mjs",
     "db:migrate": "node scripts/migrate.mjs",
-    "db:types": "node scripts/db-types.mjs"
+    "db:types": "node scripts/db-types.mjs",
+    "qualite": "tsx scripts/qualite-recettes.ts"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",

@@ -147,7 +147,7 @@
   "steps": [
    "Préchauffe le four à 240 °C.",
    "Étale {pizza}, puis {passata} de passata, {jambon} de jambon, {champignons} de champignons émincés et {mozzarella} de mozzarella.",
-   "Enfourne 12 min et sers avec {salade}."
+   "Enfourne sur une plaque 12 min et sers avec {salade}."
   ],
   "o": "it"
  },
@@ -689,7 +689,7 @@
   },
   "steps": [
    "Répartis {jambon} de jambon en dés dans des ramequins, casse 2 œufs dans chacun ({oeufs} au total).",
-   "Ajoute un peu de {creme} de crème et {emmental} d'emmental, 10 min au four à 180 °C.",
+   "Ajoute un peu de {creme} de crème et {emmental} d'emmental, 10 min au four à 180 °C, dans des ramequins.",
    "Sers avec {pain} en mouillettes."
   ]
  },
@@ -1102,7 +1102,7 @@
   "steps": [
    "Préchauffe le four à 240 °C.",
    "Étale {pizza}, tartine de {ricotta} de ricotta, ajoute {champignons} de champignons émincés et {mozzarella} de mozzarella.",
-   "Enfourne 12 min, sers avec {salade}."
+   "Enfourne sur une plaque 12 min, sers avec {salade}."
   ]
  },
  {
@@ -1416,7 +1416,7 @@
    "sesame": 1
   },
   "steps": [
-   "Cuis {riz} de riz. Enfourne {saumon} de saumon 12 min à 200 °C avec 1 c.s. de sauce soja.",
+   "Cuis {riz} de riz. Enfourne {saumon} de saumon dans un plat allant au four 12 min à 200 °C avec 1 c.s. de sauce soja.",
    "Cuis {edamame} d'edamame 4 min à l'eau bouillante. Coupe {concombre} en demi-lunes.",
    "Dresse le riz, le saumon émietté, l'edamame et le concombre. Assaisonne avec {soja} de sauce soja et {sesame} de sésame."
   ]
@@ -1470,7 +1470,7 @@
    "oignon": 1
   },
   "steps": [
-   "Coupe {pommedeterre} de pommes de terre en quartiers, huile, paprika, sel : 30 min à 200 °C au four.",
+   "Coupe {pommedeterre} de pommes de terre en quartiers, huile, paprika, sel : 30 min à 200 °C, sur une plaque au four.",
    "Poêle {steak} 3 min de chaque côté, ajoute {cheddar} de cheddar sur la fin pour qu'il fonde.",
    "Toaste {painburger}, garnis de steak, tomate ({tomatefraiche}) en rondelles, {salade} et oignon émincé."
   ]
@@ -1627,7 +1627,7 @@
    "haricotsverts": 250
   },
   "steps": [
-   "Enfourne {saumon} de saumon 12 min à 200 °C.",
+   "Enfourne {saumon} de saumon dans un plat allant au four 12 min à 200 °C.",
    "Cuis {patescompletes} de pâtes, ajoute {haricotsverts} de haricots verts pour les 6 dernières minutes.",
    "Égoutte, mélange avec {pesto} de pesto et pose le saumon émietté dessus."
   ]
@@ -1759,7 +1759,7 @@
    "pomme": 2
   },
   "steps": [
-   "Pose {chevre} de chèvre en rondelles sur {pain} de pain, filet de miel : 8 min à 200 °C.",
+   "Pose {chevre} de chèvre en rondelles sur {pain} de pain, filet de miel : 8 min au four à 200 °C, sur une plaque.",
    "Coupe {pomme} en lamelles, concasse {noix} de noix, mélange avec {salade}.",
    "Assaisonne d'huile, de vinaigre et de moutarde, pose les tartines chaudes dessus."
   ]
@@ -1855,7 +1855,7 @@
    "basilic": 1
   },
   "steps": [
-   "Grille {pain} de pain.",
+   "Grille {pain} de pain au grille-pain.",
    "Tartine de {ricotta} de ricotta, sel et poivre.",
    "Pose {tomatefraiche} en rondelles et le basilic ({basilic}) ciselé, filet d'huile d'olive."
   ]
@@ -1882,7 +1882,7 @@
   "steps": [
    "Décongèle {epinardssurg} d'épinards, presse-les, mélange avec {creme} de crème, sel et muscade.",
    "Répartis dans 4 ramequins, casse 2 œufs ({oeufs} au total) dans chacun, ajoute {emmental} d'emmental râpé.",
-   "Enfourne 12 min à 200 °C. Sers avec {pain} de pain grillé en mouillettes."
+   "Enfourne dans un plat allant au four 12 min à 200 °C. Sers avec {pain} de pain grillé en mouillettes."
   ]
  },
  {
@@ -1958,7 +1958,7 @@
   },
   "steps": [
    "Préchauffe le four à 240 °C. Étale {pizza} et nappe de {passata} de passata.",
-   "Ajoute l'oignon émincé, {mozzarella} de mozzarella et {chevre} de chèvre en rondelles. Enfourne 12 min.",
+   "Ajoute l'oignon émincé, {mozzarella} de mozzarella et {chevre} de chèvre en rondelles. Enfourne sur une plaque 12 min.",
    "Filet de miel à la sortie du four, sers avec {salade}."
   ]
  },
@@ -1990,7 +1990,7 @@
   },
   "steps": [
    "Préchauffe le four à 240 °C. Étale {pizza}, nappe de {fromageblanc} de fromage blanc salé et poivré.",
-   "Ajoute {courgette} en fines lamelles, enfourne 12 min.",
+   "Ajoute {courgette} en fines lamelles, enfourne sur une plaque 12 min.",
    "Répartis {saumonfume} de saumon fumé à la sortie du four."
   ]
  },
@@ -2015,7 +2015,7 @@
   "steps": [
    "Préchauffe le four à 240 °C. Étale {pizza} très finement.",
    "Nappe de {fromageblanc} de fromage blanc, poivre et muscade. Ajoute les oignons émincés et {lardons} de lardons.",
-   "Enfourne 10 à 12 min, jusqu'à ce que les bords soient dorés."
+   "Enfourne sur une plaque 10 à 12 min, jusqu'à ce que les bords soient dorés."
   ]
  },
  {
@@ -2331,7 +2331,7 @@
    "pain": 8
   },
   "steps": [
-   "Émince {poireau} et fais-les fondre 10 min dans {huile} d'huile avec {cumin} de cumin.",
+   "Émince {poireau} et fais-les fondre 10 min dans une sauteuse avec {huile} d'huile avec {cumin} de cumin.",
    "Ajoute {epinards} d'épinards, {petitspois} de petits pois et 10 cl d'eau. Laisse cuire 5 min, jusqu'à ce que tout soit tendre.",
    "Creuse des puits, casse-y {oeufs}, couvre et cuis 6 min. Émiette {feta} de feta et sers avec {pain}."
   ]
@@ -2459,7 +2459,7 @@
   "steps": [
    "Écrase {sardines} de sardines égouttées avec {ricotta} de ricotta et {moutarde} de moutarde.",
    "Tartine la moitié de {painmie}, ajoute {tomatefraiche} en fines rondelles et {emmental} d'emmental râpé, puis referme.",
-   "Cuis 10 à 12 min au four à 200 °C, ou 6 min à l'air fryer. Sers avec {salade}."
+   "Cuis 10 à 12 min au four à 200 °C, sur une plaque, ou 6 min à l'air fryer. Sers avec {salade}."
   ]
  },
  {
@@ -3330,7 +3330,7 @@
   "steps": [
    "Préchauffe le four à 200 °C. Découpe chaque {patefeuilletee} en 4 rectangles.",
    "Sur une moitié de chaque rectangle : une pointe de moutarde ({moutarde} en tout), une demi-tranche de jambon ({jambon} en tout) et {emmental} d'emmental râpé. Replie et soude les bords à la fourchette.",
-   "Dore avec {oeufs} battu, parsème de {sesame} de sésame, enfourne 18 à 20 min.",
+   "Dore avec {oeufs} battu, parsème de {sesame} de sésame, enfourne sur une plaque 18 à 20 min.",
    "Pendant la cuisson, râpe {carotte} et assaisonne-les avec {salade}, {huile} d'huile et un trait de vinaigre."
   ]
  },
@@ -4363,7 +4363,7 @@
   "steps": [
    "Préchauffe le four à 200 °C. Fais durcir 4 des {oeufs} 9 min, refroidis-les et écale-les ; garde le dernier pour dorer.",
    "Épépine {tomatefraiche} et coupe-les en petits dés. Mélange avec {chevre} de chèvre émietté, {herbes} d'herbes de Provence (ou de thym) et du poivre.",
-   "Coupe {patefeuilletee} en 8 carrés. Garnis la moitié de chaque carré, replie en triangle et soude les bords à la fourchette. Dore à l'œuf battu et enfourne 20 min.",
+   "Coupe {patefeuilletee} en 8 carrés. Garnis la moitié de chaque carré, replie en triangle et soude les bords à la fourchette. Dore à l'œuf battu et enfourne sur une plaque 20 min.",
    "Salade : rince {haricotsblancs} de haricots blancs, mélange avec {echalote} émincée, le persil ({persil}) haché, {vinaigre} de vinaigre, {huile} d'huile et du sel. Ajoute les œufs en quartiers et sers avec les chaussons chauds."
   ]
  },
@@ -4422,7 +4422,7 @@
    "salade": 1
   },
   "steps": [
-   "Frites : coupe {pommedeterre} de pommes de terre en bâtonnets, mélange avec 1 c.s. d'huile et enfourne 30 min à 210 °C en remuant à mi-cuisson.",
+   "Frites : coupe {pommedeterre} de pommes de terre en bâtonnets, mélange avec 1 c.s. d'huile et enfourne sur une plaque 30 min à 210 °C en remuant à mi-cuisson.",
    "Sors {fauxfilet} de steaks (rumsteck ou faux-filet) du frigo 15 min avant. Saisis-les dans une poêle bien chaude avec le reste d'huile, 2 à 3 min par face, puis réserve.",
    "Dans la même poêle, fais fondre {echalote} émincées 5 min dans {beurre} de beurre. Ajoute ½ cube de {bouillon} dilué dans 150 ml d'eau, laisse réduire de moitié et ajoute {moutarde} de moutarde.",
    "Remets les steaks 30 secondes dans la sauce. Sers avec les frites et {salade}."
@@ -4704,7 +4704,7 @@
    "salade": 1
   },
   "steps": [
-   "Coupe {pommedeterre} de pommes de terre en cubes, mélange avec 2 c.s. d'huile et sel. Rôtis 30 min au four à 210 °C ou 22 min à l'air fryer, en remuant à mi-cuisson.",
+   "Coupe {pommedeterre} de pommes de terre en cubes, mélange avec 2 c.s. d'huile et sel. Rôtis 30 min au four à 210 °C, sur une plaque ou 22 min à l'air fryer, en remuant à mi-cuisson.",
    "Sauce brava : fais revenir {oignon} émincé et 1 gousse d'ail 4 min dans 1 c.s. d'huile. Ajoute {passata} de passata, 1 c.c. de paprika fumé, {piment} de piment et {vinaigre} de vinaigre. Laisse réduire 10 min, mixe.",
    "Sèche {crevettes} de crevettes. Chauffe doucement 5 gousses d'ail émincées dans 2 c.s. d'huile sans les colorer, monte le feu et saisis les crevettes 2 à 3 min. Hors du feu : persil haché ({persil}) et jus de {citron}.",
    "Nappe les pommes de terre de sauce et sers avec les crevettes et {salade}."
@@ -4823,7 +4823,7 @@
    "Préchauffe le four à 200 °C. Coupe {pommedeterre} de pommes de terre en rondelles fines et précuis-les 5 min au micro-ondes.",
    "Étale-les dans un grand plat avec {tomatefraiche} en quartiers, 3 gousses d'ail écrasées, 2 c.s. d'huile, sel et poivre.",
    "Sale l'intérieur de {dorade}, glisses-y des rondelles de {citron} et 1 c.c. d'herbes. Pose-les sur les légumes, arrose d'1 c.s. d'huile.",
-   "Enfourne 25 min. Lève les filets à table en retirant les arêtes."
+   "Enfourne dans un plat allant au four 25 min. Lève les filets à table en retirant les arêtes."
   ]
  },
  {
@@ -5918,7 +5918,7 @@
   "steps": [
    "Bats {oeufs} avec {lait} de lait, sel et poivre.",
    "Monte 4 sandwichs avec {painmie}, {jambon} et {emmental} d'emmental. Trempe-les dans le mélange.",
-   "Dore-les 3 min de chaque côté dans {beurre} de beurre. Sers avec {salade}."
+   "Dore-les 3 min de chaque côté à la poêle dans {beurre} de beurre. Sers avec {salade}."
   ]
  },
  {
@@ -5945,7 +5945,7 @@
   "steps": [
    "Mélange {thon} de thon, {fromageblanc} de fromage blanc et {moutarde} de moutarde.",
    "Tartine sur {pain}, pose des rondelles de {tomatefraiche} et {emmental} d'emmental.",
-   "Gratine 8 min à 220 °C, sers avec {salade}."
+   "Gratine 8 min au four à 220 °C, sur une plaque, sers avec {salade}."
   ]
  },
  {
@@ -6035,7 +6035,7 @@
    "jambon": 6
   },
   "steps": [
-   "Cuis {pommedeterre} de pommes de terre 20 min, écrase avec {lait} de lait chaud et les deux tiers de {beurre} de beurre.",
+   "Cuis {pommedeterre} de pommes de terre 20 min à l'eau salée, écrase avec {lait} de lait chaud et les deux tiers de {beurre} de beurre.",
    "Cuis {carotte} en rondelles avec le reste du beurre, {sucre} de sucre et un fond d'eau à couvert 15 min, puis à découvert pour les glacer.",
    "Sers avec {jambon}."
   ]
@@ -6144,7 +6144,7 @@
    "salade": 1
   },
   "steps": [
-   "Pique 4 grosses pommes de terre ({pommedeterre}), cuis-les 10 min au micro-ondes puis 20 min au four à 220 °C.",
+   "Pique 4 grosses pommes de terre ({pommedeterre}), cuis-les 10 min au micro-ondes puis 20 min au four à 220 °C, sur une plaque.",
    "Mélange {thon} de thon, {mais} de maïs, {fromageblanc} de fromage blanc et {cebette} émincées.",
    "Ouvre les pommes de terre, garnis, parsème de {cheddar} de cheddar et sers avec {salade}."
   ]
@@ -6217,7 +6217,7 @@
    "pain": 8
   },
   "steps": [
-   "Émince {poireau} et fais-les fondre 15 min à couvert dans {beurre} de beurre.",
+   "Émince {poireau} et fais-les fondre 15 min à couvert, dans une sauteuse, dans {beurre} de beurre.",
    "Ajoute {creme} de crème et {moutarde} de moutarde. Cuis {oeufs} 6 min à l'eau bouillante, écale-les.",
    "Sers les poireaux avec les œufs ouverts et {pain} grillé."
   ]
@@ -6673,7 +6673,7 @@
    "salade": 1
   },
   "steps": [
-   "Fais griller {poivron} 15 min sous le gril du four, pèle-les et mixe avec {amande} de poudre d'amande, 1 gousse d'ail, {paprika} de paprika, {vinaigre} de vinaigre, 2 c.s. d'huile et {creme} de crème.",
+   "Fais griller {poivron} 15 min sur une plaque, sous le gril du four, pèle-les et mixe avec {amande} de poudre d'amande, 1 gousse d'ail, {paprika} de paprika, {vinaigre} de vinaigre, 2 c.s. d'huile et {creme} de crème.",
    "Cuis {patescompletes} de rigatoni et mélange avec la sauce.",
    "Saisis {fauxfilet} de faux-filet 2 min de chaque côté dans le reste de {huile} d'huile, tranche et pose sur les pâtes. Sers avec {salade}."
   ]
@@ -6925,7 +6925,7 @@
   },
   "steps": [
    "Écrase {haricotsblancs} de haricots rincés avec 1 gousse d'ail, le jus de {citron}, {huile} d'huile, sel et poivre.",
-   "Cuis {oeufs} 6 min, écale-les.",
+   "Cuis {oeufs} 6 min à l'eau bouillante, écale-les.",
    "Tartine {pain} grillé, pose un œuf coupé en deux, {parmesan} de parmesan, et sers avec {salade}."
   ]
  },
@@ -7321,7 +7321,7 @@
   "steps": [
    "Cuis {epinardssurg} d'épinards 6 min avec 1 gousse d'ail, presse-les et mélange avec {ricotta} de ricotta.",
    "Tartine sur {pain}, creuse un petit nid, casse {oeufs} dessus (un par tartine), parsème de {parmesan} de parmesan.",
-   "Enfourne 12 min à 200 °C. Sers avec {salade}."
+   "Enfourne sur une plaque 12 min à 200 °C. Sers avec {salade}."
   ]
  },
  {

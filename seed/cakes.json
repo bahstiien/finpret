@@ -201,7 +201,7 @@
    "Cuis {potimarron} de potimarron en cubes 8 min au micro-ondes, puis mixe-le au mixeur plongeant.",
    "Fais fondre {chocolat} de chocolat et mélange-le à la purée.",
    "Robot avec le fouet : {oeufs} et {sucre} de sucre 2 min, ajoute la purée chocolatée, {huileneutre} d'huile, {farine} de farine et {levure} de levure.",
-   "Enfourne 30 min à 180 °C."
+   "Enfourne dans un moule 30 min à 180 °C."
   ],
   "t": "gateau",
   "tm": "50 min"
@@ -741,7 +741,7 @@
   "steps": [
    "Mélange {amande} de poudre d'amande, {sucre} de sucre et {farine} de farine.",
    "Ajoute les blancs de {oeufs} (garde les jaunes pour une crème) et {beurre} de beurre fondu.",
-   "Remplis des moules, ajoute {fruitsrouges} de framboises et enfourne 15 min à 190 °C."
+   "Remplis des moules, ajoute {fruitsrouges} de framboises et enfourne sur une plaque 15 min à 190 °C."
   ]
  },
  {
@@ -814,7 +814,7 @@
   "steps": [
    "Râpe finement {courgette} et presse-la. Fais fondre {chocolat} de chocolat.",
    "Robot avec le fouet : {oeufs} et {sucre} de sucre, puis le chocolat, {huileneutre} d'huile, la courgette, {farine} de farine et {levure} de levure.",
-   "Enfourne 35 min à 180 °C."
+   "Enfourne dans un moule 35 min à 180 °C."
   ]
  },
  {
@@ -927,7 +927,7 @@
   "steps": [
    "Robot avec la feuille : {farine} de farine, {beurre} de beurre mou, {sucre} de sucre, {oeufs} et 2 c.c. de cannelle.",
    "Forme une boule et mets-la 20 min au frais.",
-   "Étale, découpe et enfourne 12 min à 180 °C."
+   "Étale, découpe et enfourne sur une plaque 12 min à 180 °C."
   ]
  },
  {
@@ -994,7 +994,7 @@
   "steps": [
    "Écrase {banane}, ajoute {oeufs}, {lait} de lait, {huileneutre} d'huile et {sucre} de sucre.",
    "Ajoute {farine} de farine, {levure} de levure et {chocolat} de chocolat concassé, sans trop mélanger.",
-   "Répartis dans 12 caissettes et enfourne 20 min à 180 °C."
+   "Répartis dans 12 caissettes et enfourne dans un moule 20 min à 180 °C."
   ]
  },
  {
@@ -1340,7 +1340,7 @@
   "steps": [
    "Préchauffe le four à 180 °C. Mélange {beurre} de beurre mou et {miel} de miel.",
    "Ajoute {oeufs} œuf, {farine} de farine, {levure} de levure et {noix} de noix concassées.",
-   "Forme des boules, aplatis-les et enfourne 12 min."
+   "Forme des boules, aplatis-les et enfourne sur une plaque 12 min."
   ]
  },
  {
@@ -1422,7 +1422,7 @@
   "steps": [
    "Pétris {farine} de farine, {levureboul} de levure, {sucre} de sucre, {lait} de lait tiédi, {oeufs} œufs et {beurre} de beurre mou 10 min.",
    "Laisse lever 1 h 30 à couvert. Divise en 3 boudins, tresse, laisse reposer 30 min.",
-   "Dore au jaune d'œuf et enfourne 25 min à 170 °C."
+   "Dore au jaune d'œuf et enfourne sur une plaque 25 min à 170 °C."
   ]
  },
  {
@@ -1489,7 +1489,7 @@
   "steps": [
    "Préchauffe le four à 180 °C. Coupe {abricots} d'abricots en deux.",
    "Mélange {beurre} de beurre mou, {sucre} de sucre, {oeufs} œufs, {amande} de poudre d'amande et {farine} de farine.",
-   "Verse la pâte, enfonce les abricots côté bombé vers le haut. Enfourne 35 min."
+   "Verse la pâte, enfonce les abricots côté bombé vers le haut. Enfourne dans un moule 35 min."
   ]
  },
  {
@@ -1720,7 +1720,7 @@
    "Préchauffe le four à 165 °C.",
    "Mélange {amande} de poudre d'amande, {sucre} de sucre, {cacao} de cacao, {cannelle} de cannelle et {chocolat} de chocolat haché.",
    "Ajoute les blancs de {oeufs}, sans les monter, et malaxe jusqu'à une pâte dense. Garde les jaunes pour une crème.",
-   "Étale sur 1 cm entre deux feuilles de cuisson, découpe des formes et enfourne 12 à 14 min. Ils durcissent en refroidissant."
+   "Étale sur 1 cm entre deux feuilles de cuisson, découpe des formes et enfourne sur une plaque 12 à 14 min. Ils durcissent en refroidissant."
   ]
  },
  {
@@ -3363,7 +3363,7 @@
   "steps": [
    "Préchauffe le four à 170 °C.",
    "Mélange {beurre} de beurre mou et {sucre} de sucre, ajoute {oeufs} un par un et le zeste de {orange}.",
-   "Incorpore {amande} de poudre d'amande, {polenta} de polenta et {levure} de levure. Enfourne 45 min.",
+   "Incorpore {amande} de poudre d'amande, {polenta} de polenta et {levure} de levure. Enfourne dans un moule 45 min.",
    "Arrose du jus des oranges à la sortie du four."
   ]
  },
@@ -3528,7 +3528,7 @@
   "steps": [
    "Préchauffe le four à 170 °C. Fais fondre {chocolat} de chocolat avec {beurre} de beurre.",
    "Fouette les jaunes de {oeufs} avec {sucre} de sucre, ajoute le chocolat et {amande} de poudre d'amande.",
-   "Monte les blancs en neige, incorpore-les et enfourne 30 min."
+   "Monte les blancs en neige, incorpore-les et enfourne dans un moule 30 min."
   ]
  },
  {
@@ -3628,7 +3628,7 @@
   "steps": [
    "Préchauffe le four à 180 °C. Égoutte {ananas} d'ananas et coupe-le en dés.",
    "Fouette {oeufs} avec {sucre} de sucre et {huileneutre} d'huile, ajoute {coco} de noix de coco râpée, {farine} de farine et {levure} de levure.",
-   "Incorpore l'ananas et enfourne 40 min."
+   "Incorpore l'ananas et enfourne dans un moule 40 min."
   ]
  },
  {
@@ -3713,7 +3713,7 @@
   "steps": [
    "Mélange {farine} de farine, {amande} de poudre d'amande, {sucre} de sucre et {beurre} de beurre mou, ajoute {oeufs}. Laisse 30 min au frais.",
    "Préchauffe le four à 180 °C. Étale la pâte sur 3 mm, découpe 40 ronds et évide le centre de la moitié.",
-   "Enfourne 10 min. Une fois froids, colle-les deux par deux avec {confiture} de confiture."
+   "Enfourne sur une plaque 10 min. Une fois froids, colle-les deux par deux avec {confiture} de confiture."
   ]
  },
  {
@@ -3740,7 +3740,7 @@
   "steps": [
    "Mélange {farine} de farine, {sucre} de sucre, le zeste de {citron} et {beurre} de beurre mou, ajoute {oeufs}.",
    "Forme un boudin et laisse-le 30 min au frais. Préchauffe le four à 180 °C.",
-   "Coupe en rondelles de 1 cm et enfourne 12 min."
+   "Coupe en rondelles de 1 cm et enfourne sur une plaque 12 min."
   ]
  },
  {
@@ -3767,7 +3767,7 @@
   "steps": [
    "Mélange {farine} de farine, {cacao} de cacao, 60 g de sucre et {beurre} de beurre mou, ajoute {oeufs}.",
    "Forme un boudin, roule-le dans le reste du sucre ({sucre} au total) et laisse 30 min au frais. Préchauffe le four à 180 °C.",
-   "Coupe en rondelles et enfourne 12 min."
+   "Coupe en rondelles et enfourne sur une plaque 12 min."
   ]
  },
  {
@@ -3794,7 +3794,7 @@
   "steps": [
    "Fouette les jaunes de {oeufs} avec {sucre} de sucre, ajoute {beurre} de beurre mou, {farine} de farine et {levure} de levure. Laisse 30 min au frais.",
    "Préchauffe le four à 180 °C. Étale sur 1 cm et découpe des ronds.",
-   "Dore au jaune, raye à la fourchette et enfourne 15 min dans des cercles ou des moules à muffins."
+   "Dore au jaune, raye à la fourchette et enfourne sur une plaque 15 min dans des cercles ou des moules à muffins."
   ]
  },
  {
@@ -3850,7 +3850,7 @@
   "steps": [
    "Préchauffe le four à 180 °C. Mélange {beurrecacahuete} de beurre de cacahuète, {sucre} de sucre et {oeufs}.",
    "Ajoute {farine} de farine, {flocons} de flocons d'avoine et {levure} de levure.",
-   "Forme 16 boules, aplatis-les à la fourchette et enfourne 10 min."
+   "Forme 16 boules, aplatis-les à la fourchette et enfourne sur une plaque 10 min."
   ]
  },
  {
@@ -3945,7 +3945,7 @@
   },
   "steps": [
    "Préchauffe le four à 180 °C. Mélange {farine} de farine, {sucre} de sucre, {levure} de levure et {oeufs}, puis {noix} de noix.",
-   "Forme 2 boudins aplatis et enfourne 25 min.",
+   "Forme 2 boudins aplatis et enfourne sur une plaque 25 min.",
    "Coupe-les en tranches obliques de 1 cm et remets 10 min au four. Ils se gardent 2 semaines en boîte."
   ]
  },
@@ -3972,7 +3972,7 @@
   "steps": [
    "Préchauffe le four à 170 °C.",
    "Mélange {amande} de poudre d'amande, 120 g de sucre, le zeste de {citron} et les blancs de {oeufs} montés en neige souple.",
-   "Forme 20 boules, roule-les dans le reste du sucre ({sucre} au total) et enfourne 15 min."
+   "Forme 20 boules, roule-les dans le reste du sucre ({sucre} au total) et enfourne sur une plaque 15 min."
   ]
  },
  {
@@ -3999,7 +3999,7 @@
   "steps": [
    "Mélange {farine} de farine, {noisette} de poudre de noisette, {sucre} de sucre et {beurre} de beurre mou, ajoute {oeufs}. Laisse 30 min au frais.",
    "Préchauffe le four à 180 °C. Étale la pâte et découpe les biscuits.",
-   "Enfourne 12 min."
+   "Enfourne sur une plaque 12 min."
   ]
  },
  {
@@ -4025,7 +4025,7 @@
   "steps": [
    "Préchauffe le four à 200 °C. Mélange {beurre} de beurre mou et {sucre} de sucre.",
    "Ajoute les blancs de {oeufs} un par un, puis {farine} de farine.",
-   "Dresse des bâtonnets de 6 cm bien espacés et enfourne 7 min : les bords doivent dorer."
+   "Dresse des bâtonnets de 6 cm bien espacés et enfourne sur une plaque 7 min : les bords doivent dorer."
   ]
  },
  {
@@ -4053,7 +4053,7 @@
   "steps": [
    "Fouette {oeufs} avec {sucre} de sucre, ajoute le zeste de {citron}, {farine} de farine, {levure} de levure et {beurre} de beurre fondu. Laisse 1 h au frais.",
    "Préchauffe le four à 220 °C. Remplis des moules à madeleines beurrés aux trois quarts.",
-   "Enfourne 4 min, baisse à 180 °C et prolonge 6 min."
+   "Enfourne sur une plaque 4 min, baisse à 180 °C et prolonge 6 min."
   ]
  },
  {
@@ -4082,7 +4082,7 @@
   "steps": [
    "Fais fondre {chocolat} de chocolat avec {beurre} de beurre. Fouette {oeufs} avec {sucre} de sucre.",
    "Ajoute {farine} de farine, {cacao} de cacao, {levure} de levure et le chocolat fondu. Laisse 1 h au frais.",
-   "Préchauffe le four à 220 °C, remplis les moules et enfourne 4 min, puis 6 min à 180 °C."
+   "Préchauffe le four à 220 °C, remplis les moules et enfourne sur une plaque 4 min, puis 6 min à 180 °C."
   ]
  },
  {
@@ -4110,7 +4110,7 @@
   "steps": [
    "Préchauffe le four à 200 °C. Fais cuire {beurre} de beurre jusqu'à ce qu'il sente la noisette.",
    "Mélange {noisette} de poudre de noisette, {sucre} de sucre et {farine} de farine, ajoute les blancs de {oeufs} puis le beurre.",
-   "Remplis des moules, pose un morceau de {chocolat} de chocolat sur chacun et enfourne 12 min."
+   "Remplis des moules, pose un morceau de {chocolat} de chocolat sur chacun et enfourne sur une plaque 12 min."
   ]
  },
  {
@@ -4191,7 +4191,7 @@
   "steps": [
    "Mélange {farine} de farine, {sucre} de sucre et {beurre} de beurre mou, ajoute {oeufs}.",
    "Forme un boudin, roule-le dans {sesame} de graines de sésame et laisse 30 min au frais. Préchauffe le four à 180 °C.",
-   "Coupe en rondelles et enfourne 12 min."
+   "Coupe en rondelles et enfourne sur une plaque 12 min."
   ]
  },
  {
@@ -4219,7 +4219,7 @@
   "steps": [
    "Mélange {beurre} de beurre mou et {sucre} de sucre (cassonade si tu en as), ajoute {oeufs}.",
    "Incorpore {farine} de farine, {levure} de levure et {cannelle} de cannelle. Laisse 30 min au frais.",
-   "Préchauffe le four à 180 °C, étale finement, découpe et enfourne 10 min."
+   "Préchauffe le four à 180 °C, étale finement, découpe et enfourne sur une plaque 10 min."
   ]
  },
  {
@@ -4253,7 +4253,7 @@
   "steps": [
    "Fais tiédir {miel} de miel avec {beurre} de beurre et {sucre} de sucre.",
    "Ajoute {farine} de farine, {levure} de levure, {cannelle} de cannelle et {oeufs}. Laisse 30 min au frais.",
-   "Préchauffe le four à 180 °C, étale sur 5 mm, découpe les bonshommes et enfourne 10 min."
+   "Préchauffe le four à 180 °C, étale sur 5 mm, découpe les bonshommes et enfourne sur une plaque 10 min."
   ]
  },
  {
@@ -4278,7 +4278,7 @@
   "steps": [
    "Préchauffe le four à 180 °C. Monte les blancs de {oeufs} en neige ferme avec la moitié de {sucre} de sucre.",
    "Fouette les jaunes avec le reste du sucre, incorpore délicatement aux blancs puis {farine} de farine tamisée.",
-   "Dresse des bâtonnets à la poche, saupoudre de sucre et enfourne 10 min."
+   "Dresse des bâtonnets à la poche, saupoudre de sucre et enfourne sur une plaque 10 min."
   ]
  },
  {
@@ -4330,7 +4330,7 @@
   },
   "steps": [
    "Préchauffe le four à 180 °C. Mixe {flocons} de flocons d'avoine, mélange avec {farine} de farine, {sucre} de sucre, {levure} de levure, {beurre} de beurre mou et {lait} de lait.",
-   "Étale sur 5 mm, découpe des ronds et enfourne 14 min.",
+   "Étale sur 5 mm, découpe des ronds et enfourne sur une plaque 14 min.",
    "Nappe un côté de {chocolat} de chocolat fondu."
   ]
  },
@@ -4385,7 +4385,7 @@
   "steps": [
    "Fais fondre {chocolat} de chocolat avec {beurre} de beurre. Fouette {oeufs} avec 70 g de sucre et ajoute le chocolat.",
    "Incorpore {farine} de farine, {cacao} de cacao et {levure} de levure. Laisse 1 h au frais.",
-   "Préchauffe le four à 180 °C. Forme 24 boules, roule-les dans le reste du sucre ({sucre} au total) et enfourne 10 min."
+   "Préchauffe le four à 180 °C. Forme 24 boules, roule-les dans le reste du sucre ({sucre} au total) et enfourne sur une plaque 10 min."
   ]
  },
  {
@@ -4475,7 +4475,7 @@
   "steps": [
    "Pétris {farine} de farine, {levureboul}, {sucre} de sucre, {oeufs}, {lait} de lait tiède et le zeste de {orange}, puis {beurre} de beurre mou. Laisse lever 1 h 30.",
    "Forme une couronne (glisse une fève) et laisse pousser 30 min.",
-   "Dore à l'œuf et enfourne 25 min à 180 °C. Badigeonne du jus d'orange à la sortie du four."
+   "Dore à l'œuf et enfourne sur une plaque 25 min à 180 °C. Badigeonne du jus d'orange à la sortie du four."
   ]
  },
  {
@@ -4626,7 +4626,7 @@
   "steps": [
    "Pétris {farine} de farine, {levureboul}, {sucre} de sucre, {oeufs}, {creme} de crème et {lait} de lait tiède, puis {beurre} de beurre mou. Laisse lever 1 h 30.",
    "Forme un pain ovale, laisse pousser 30 min.",
-   "Dore à l'œuf, entaille le dessus et enfourne 30 min à 175 °C."
+   "Dore à l'œuf, entaille le dessus et enfourne sur une plaque 30 min à 175 °C."
   ]
  },
  {
@@ -4654,8 +4654,8 @@
   },
   "steps": [
    "Pétris {farine} de farine, {levureboul}, 50 g de sucre, 2 œufs, 120 ml de lait tiède et {beurre} de beurre mou. Laisse lever 1 h 30.",
-   "Crème : fais épaissir le reste du lait ({lait} au total) avec le reste du sucre ({sucre} au total), 1 œuf ({oeufs} au total) et 25 g de farine.",
-   "Étale la pâte, couvre de crème et de {raisinssecs} de raisins secs, roule, coupe 12 tranches. 30 min de pousse puis 18 min à 180 °C."
+   "Crème : dans une casserole, fais épaissir le reste du lait ({lait} au total) avec le reste du sucre ({sucre} au total), 1 œuf ({oeufs} au total) et 25 g de farine.",
+   "Étale la pâte, couvre de crème et de {raisinssecs} de raisins secs, roule, coupe 12 tranches posées sur une plaque. 30 min de pousse puis 18 min au four à 180 °C."
   ]
  },
  {
@@ -4722,7 +4722,7 @@
   "steps": [
    "Pétris {farine} de farine, {levureboul}, {sucre} de sucre, {oeufs}, {lait} de lait tiède, le zeste et le jus de {orange}, puis {beurre} de beurre mou.",
    "Ajoute {chocolat} de chocolat concassé et laisse lever 1 h 30. Forme une couronne et laisse pousser 30 min.",
-   "Dore à l'œuf et enfourne 30 min à 175 °C."
+   "Dore à l'œuf et enfourne sur une plaque 30 min à 175 °C."
   ]
  },
  {
@@ -4752,7 +4752,7 @@
   "steps": [
    "Pétris {farine} de farine, {levureboul}, {sucre} de sucre, {oeufs}, {lait} de lait tiède et {beurre} de beurre mou. Laisse lever 1 h 30.",
    "Étale en rectangle, couvre de {noix} de noix concassées mêlées à {miel} de miel, roule et coupe en deux dans la longueur.",
-   "Torsade les deux brins, laisse pousser 30 min et enfourne 30 min à 175 °C."
+   "Torsade les deux brins, laisse pousser 30 min et enfourne sur une plaque 30 min à 175 °C."
   ]
  },
  {
@@ -4813,7 +4813,7 @@
    "orange": 3
   },
   "steps": [
-   "Mélange {farine} de farine, 20 g de sucre, {oeufs} et {lait} de lait, laisse reposer 1 h. Cuis les crêpes.",
+   "Mélange {farine} de farine, 20 g de sucre, {oeufs} et {lait} de lait, laisse reposer 1 h. Cuis les crêpes à la poêle.",
    "Fais fondre {beurre} de beurre avec le reste du sucre ({sucre} au total), le zeste et le jus de {orange}, laisse réduire 5 min.",
    "Plie les crêpes en quatre et réchauffe-les dans le beurre d'orange."
   ]
@@ -5063,7 +5063,7 @@
   "steps": [
    "Mélange {farine} de farine, {sucre} de sucre, {levure} de levure, {oeufs} et {lait} de lait.",
    "Épluche {pomme}, retire le cœur et coupe-les en rondelles épaisses.",
-   "Trempe-les dans la pâte et dore-les 2 min de chaque côté dans {huileneutre} d'huile chaude, en plusieurs fois."
+   "Trempe-les dans la pâte et dore-les 2 min de chaque côté dans une poêle avec {huileneutre} d'huile chaude, en plusieurs fois."
   ]
  },
  {
@@ -5240,7 +5240,7 @@
    "sucre": 60
   },
   "steps": [
-   "Mélange {farine} de farine, {oeufs} et {lait} de lait, laisse reposer 1 h. Cuis les crêpes.",
+   "Mélange {farine} de farine, {oeufs} et {lait} de lait, laisse reposer 1 h. Cuis les crêpes à la poêle.",
    "Épluche {pomme}, coupe-les en dés et fais-les dorer 10 min dans {beurre} de beurre avec {sucre} de sucre.",
    "Garnis les crêpes de pommes et plie-les en quatre."
   ]

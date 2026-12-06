@@ -2165,7 +2165,7 @@
     "passive": 20,
     "wait": false,
     "a": [
-     "Rôtis les pois chiches 20 min à 200 °C avec le reste de {huile} d'huile et {paprika} de paprika."
+     "Rôtis les pois chiches 20 min à 200 °C, dans un plat allant au four avec le reste de {huile} d'huile et {paprika} de paprika."
     ]
    }
   ],
@@ -3068,7 +3068,7 @@
     "passive": 20,
     "wait": false,
     "a": [
-     "Rôtis les pois chiches 20 min à 210 °C avec le reste de {huile} d'huile et {paprika} de paprika."
+     "Rôtis les pois chiches 20 min à 210 °C, dans un plat allant au four avec le reste de {huile} d'huile et {paprika} de paprika."
     ]
    }
   ],

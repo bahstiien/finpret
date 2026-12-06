@@ -80,6 +80,7 @@ type Breakfast = {
   type: "sucre" | "sale";
   kcal: number;
   protein: number;
+  photo: RecipePhoto | null;
 };
 
 const normalize = (s: string) =>
@@ -346,6 +347,9 @@ export function DiscoverScreen({
         <ul className="grid gap-3 min-[900px]:grid-cols-2">
           {bfList.map((b) => (
             <Card as="li" padding="cozy" key={b.id} className="flex flex-col gap-2">
+              {b.photo && (
+                <RecipeImage photo={b.photo} sizes="(min-width: 900px) 45vw, 100vw" decorative className="card-photo aspect-[16/10]" />
+              )}
               <span className="pill tone-violet self-start">{t.breakfastTypes[b.type]}</span>
               <h2 className="t-3">{b.name}</h2>
               <p className="muted">{b.description}</p>

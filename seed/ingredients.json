@@ -567,7 +567,8 @@
    "pots de pesto"
   ],
   "showN": true,
-  "c": "epicerie"
+  "c": "epicerie",
+  "half": true
  },
  "moutarde": {
   "l": "Moutarde",
