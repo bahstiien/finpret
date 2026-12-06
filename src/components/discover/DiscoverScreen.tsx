@@ -46,6 +46,8 @@ export type DiscoverRecipe = {
   protein: number;
   freezes: boolean;
   favorite: boolean;
+  /** Déjà cuisinée par le foyer : nombre de fois et dernière date (AAAA-MM-JJ). */
+  cooked: { times: number; last: string } | null;
   imported: boolean;
   /** Recette du foyer : site d'origine (null si saisie à la main). */
   source: { name: string | null; url: string | null } | null;
@@ -88,6 +90,9 @@ const normalize = (s: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
+const byLastCooked = (a: DiscoverRecipe, b: DiscoverRecipe) =>
+  (b.cooked?.last ?? "").localeCompare(a.cooked?.last ?? "");
+
 export function DiscoverScreen({
   recipes,
   breakfasts,
@@ -126,6 +131,7 @@ export function DiscoverScreen({
   const [vegetarian, setVegetarian] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [mine, setMine] = useState(false);
+  const [done, setDone] = useState(false);
   const [target, setTarget] = useState<DiscoverRecipe | null>(
     openPlan && week ? (recipes.find((r) => r.id === openId && !r.excluded) ?? null) : null,
   );
@@ -150,15 +156,25 @@ export function DiscoverScreen({
         (!seasonal || r.seasonal) &&
         (!favorites || r.favorite) &&
         (!mine || r.imported) &&
+        (!done || r.cooked) &&
         (!vegetarian || r.diets.includes("vegetarien")),
     );
-  }, [recipes, query, region, origin, kind, seasonal, favorites, mine, vegetarian, showAll]);
+  }, [recipes, query, region, origin, kind, seasonal, favorites, mine, done, vegetarian, showAll]);
 
   // « Mes recettes » : favoris (« à refaire ») et recettes du foyer, en tête tant qu'aucun filtre n'est actif.
-  const idle = !query.trim() && !region && !origin && !kind && !seasonal && !favorites && !mine && !vegetarian;
+  const idle =
+    !query.trim() && !region && !origin && !kind && !seasonal && !favorites && !mine && !done && !vegetarian;
   const mineList = useMemo(() => recipes.filter((r) => !r.excluded && (r.favorite || r.imported)), [recipes]);
   const mineIds = new Set(mineList.map((r) => r.id));
-  const shown = idle ? list.filter((r) => !mineIds.has(r.id)) : list;
+  // « Déjà faites » : les plats cuisinés hors « Mes recettes », les plus récents d'abord ; la puce montre tout.
+  const doneAll = useMemo(() => recipes.filter((r) => !r.excluded && r.cooked).sort(byLastCooked), [recipes]);
+  const doneList = doneAll.filter((r) => !mineIds.has(r.id)).slice(0, 6);
+  const doneIds = new Set(doneList.map((r) => r.id));
+  const shown = idle
+    ? list.filter((r) => !mineIds.has(r.id) && !doneIds.has(r.id))
+    : done
+      ? [...list].sort(byLastCooked)
+      : list;
 
   const bfList = breakfasts.filter(
     (b) => !query.trim() || normalize(b.name).includes(normalize(query.trim())),
@@ -257,6 +273,11 @@ export function DiscoverScreen({
             <ChipToggle pressed={favorites} onToggle={() => setFavorites(!favorites)}>
               {t.favorites}
             </ChipToggle>
+            {doneAll.length > 0 && (
+              <ChipToggle pressed={done} onToggle={() => setDone(!done)}>
+                {t.done}
+              </ChipToggle>
+            )}
             {recipes.some((r) => r.imported) && (
               <ChipToggle pressed={mine} onToggle={() => setMine(!mine)}>
                 {t.mine}
@@ -296,6 +317,32 @@ export function DiscoverScreen({
               ) : (
                 <p className="callout text-sm">{t.myRecipesEmpty}</p>
               )}
+              {doneList.length > 0 && (
+                <div className="flex flex-col gap-3" data-testid="done-recipes">
+                  <div>
+                    <h2 className="t-2">{t.done}</h2>
+                    <p className="t-small muted">{t.doneHint}</p>
+                  </div>
+                  <ul className="grid gap-3 min-[900px]:grid-cols-2">
+                    {doneList.map((r) => (
+                      <RecipeCard
+                        key={r.id}
+                        recipe={r}
+                        canPlan={!!week}
+                        canEdit={canEdit}
+                        open={r.id === openId}
+                        onPlan={() => setTarget(r)}
+                        onSuggest={() => setSuggest({ id: r.id, name: r.short })}
+                      />
+                    ))}
+                  </ul>
+                  {doneAll.length > doneList.length && (
+                    <Button type="button" className="self-start" onClick={() => setDone(true)}>
+                      {t.doneSeeAll(doneAll.length)}
+                    </Button>
+                  )}
+                </div>
+              )}
               <h2 className="t-2">{t.allRecipes}</h2>
             </section>
           )}
@@ -319,6 +366,7 @@ export function DiscoverScreen({
                     setVegetarian(false);
                     setShowAll(false);
                     setMine(false);
+                    setDone(false);
                   }}
                 >
                   {(favorites && !query.trim() ? empty.discoverNoFavorite : empty.discoverNoResult).action}
@@ -406,6 +454,7 @@ function RecipeCard({
         {r.seasonal && <span className="pill tone-green">{t.inSeason}</span>}
         {r.freezes && <span className="pill tone-blue">{t.freezes}</span>}
         {r.favorite && <span className="pill tone-banane">{t.favorite}</span>}
+        {r.cooked && <span className="pill">{t.doneTimes(r.cooked.times)}</span>}
         {r.imported && <span className="pill tone-violet">{t.mine}</span>}
       </div>
       <h2 className="t-3">

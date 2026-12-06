@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { sql } from "kysely";
 import { DiscoverScreen, type DiscoverRecipe, type PlannedDish } from "@/components/discover/DiscoverScreen";
 import { TipBubble } from "@/components/getting-started/TipBubble";
 import { tipForTab } from "@/server/getting-started";
@@ -50,6 +51,17 @@ export default async function DiscoverPage({
   const rules = toDietRules(ctx.settings);
   const allergenName = (a: string) => ALLERGENS[a as keyof typeof ALLERGENS] ?? a;
 
+  // Recettes déjà cuisinées par le foyer (passeport) : section et puce « Déjà faites ».
+  const cookRows = await withSession((db) =>
+    db
+      .selectFrom("recipe_cooks")
+      .select(["recipe_id", sql<number>`count(*)::int`.as("times"), sql<string>`max(cooked_on)::text`.as("last")])
+      .where("household_id", "=", household.id)
+      .groupBy("recipe_id")
+      .execute(),
+  );
+  const cooks = new Map(cookRows.map((c) => [c.recipe_id, { times: Number(c.times), last: c.last }]));
+
   const inWeek = new Set([current, next].flatMap((w) => (w ? weekRecipeIds(w.plan) : [])));
   const own = (id: string, r: { mu?: true }) => {
     const meta = imported[id];
@@ -57,6 +69,7 @@ export default async function DiscoverPage({
       imported: !!meta,
       source: meta ? { name: meta.sourceName, url: meta.sourceUrl } : null,
       inWeek: inWeek.has(id),
+      cooked: cooks.get(id) ?? null,
       macrosUnknown: r.mu === true,
     };
   };
