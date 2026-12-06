@@ -42,12 +42,22 @@ export default async function DiscoverPage({
     simples: full.simples.filter((r) => !retired.has(r.id)),
     cakes: full.cakes.filter((r) => !retired.has(r.id)),
   };
-  const tip = await tipForTab("discover", { userId: user.id, householdId: household.id, timezone: ctx.timezone });
+  const tip = await tipForTab("discover", {
+    userId: user.id,
+    householdId: household.id,
+    timezone: ctx.timezone,
+  });
   const { current, next, today } = currentAndNext(ctx);
   const week = next ?? current;
   const month = monthOf(week?.start_date ?? today);
   // Environnement sans filtre de régime : Découvrir montre tout, en signalant ce qui est exclu.
-  const env = createEnv({ lib, pantry: ctx.pantry, ratings: ctx.ratings, feedback: ctx.feedback, random: Math.random });
+  const env = createEnv({
+    lib,
+    pantry: ctx.pantry,
+    ratings: ctx.ratings,
+    feedback: ctx.feedback,
+    random: Math.random,
+  });
   const rules = toDietRules(ctx.settings);
   const allergenName = (a: string) => ALLERGENS[a as keyof typeof ALLERGENS] ?? a;
 
@@ -55,7 +65,11 @@ export default async function DiscoverPage({
   const cookRows = await withSession((db) =>
     db
       .selectFrom("recipe_cooks")
-      .select(["recipe_id", sql<number>`count(*)::int`.as("times"), sql<string>`max(cooked_on)::text`.as("last")])
+      .select([
+        "recipe_id",
+        sql<number>`count(*)::int`.as("times"),
+        sql<string>`max(cooked_on)::text`.as("last"),
+      ])
       .where("household_id", "=", household.id)
       .groupBy("recipe_id")
       .execute(),
@@ -213,7 +227,9 @@ export default async function DiscoverPage({
       breakfasts={breakfasts}
       regions={[...new Set(recipes.map((r) => r.region).filter((x): x is string => !!x))]}
       // Semaine figée (session lancée) : plus de « Mettre au menu ».
-      week={week && !week.frozen && household.role !== "viewer" ? { id: week.id, start: week.start_date } : null}
+      week={
+        week && !week.frozen && household.role !== "viewer" ? { id: week.id, start: week.start_date } : null
+      }
       canEdit={household.role !== "viewer"}
       openId={params.open ?? null}
       openPlan={params.plan === "1"}
