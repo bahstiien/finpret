@@ -1,10 +1,10 @@
 import type { Main } from "./catalog/schema";
 import { portionCost, weekCost } from "./cost";
 import { allowed, anyRecipe, bankRecipe, effectiveSettings, type Env, isWorld } from "./env";
-import { isLiked } from "./feedback";
+import { feedbackBias, isLiked } from "./feedback";
 import type { PortionModel } from "./portions";
 import { shuffle } from "./random";
-import { eligible, wshuffle } from "./season";
+import { eligible, pantryScore, resolve, wshuffle } from "./season";
 import { assignGroups, buildSlots, gMax, type WeekSlots } from "./slots";
 import type { BankEntry, MenuSettings, Slot, WeekPlan } from "./types";
 
@@ -234,7 +234,47 @@ export type ComposeInput = {
   bank: readonly BankEntry[];
   /** Portions par créneau : nécessaires pour estimer le coût de la semaine (budget). */
   portions?: PortionModel;
+  /**
+   * Nombre de semaines valides comparées par `weekScore` avant d'en garder une. 1 (défaut) : la première
+   * trouvée, comme le prototype (tests de parité). Au-delà, l'ordre des tirages s'écarte du prototype.
+   */
+  best?: number;
+  /** Ancienneté (en semaines, 1 = la précédente) de chaque recette déjà servie : pénalité de `weekScore`. */
+  ages?: ReadonlyMap<string, number>;
 };
+
+/** Pénalité d'une recette servie il y a `age` semaines : −2 la semaine passée, −1 il y a 2 semaines… */
+export const RECENCY_WEIGHT = 2;
+/** Au-delà, une recette n'est plus pénalisée. */
+export const RECENCY_WEEKS = 8;
+
+/** Catégories d'ingrédients qui se perdent si on n'en achète que pour une recette. */
+const PERISHABLE = ["viande", "frais", "legumes"];
+
+/**
+ * Intérêt d'une semaine valide : ingrédients périssables partagés entre recettes (liste de courses plus
+ * courte, moins de restes), garde-manger utilisé, retours du foyer (mêmes poids que le tirage) et recettes
+ * servies récemment (pénalité qui décroît avec l'ancienneté). Ne tire aucun nombre aléatoire.
+ */
+export function weekScore(env: Env, w: WeekPlan, ages?: ReadonlyMap<string, number>): number {
+  const month = monthOf(w.start);
+  let uses = 0;
+  let pantry = 0;
+  const keys = new Set<string>();
+  for (const id of weekRecipeIds(w)) {
+    const raw = anyRecipe(env, id);
+    if (!raw) continue;
+    pantry += pantryScore(env, raw) - feedbackBias(env, id);
+    const age = ages?.get(id);
+    if (age && age <= RECENCY_WEEKS) pantry -= RECENCY_WEIGHT / age;
+    for (const k of Object.keys(resolve(env, raw, month).ing)) {
+      if (!PERISHABLE.includes(env.lib.ingredients[k]?.c ?? "")) continue;
+      uses++;
+      keys.add(k);
+    }
+  }
+  return uses - keys.size + pantry;
+}
 
 /**
  * Une recette dont la portion coûte plus de PRICEY fois la cible du budget par portion passe après toutes
@@ -292,6 +332,9 @@ export function compose(
     for (const id of pricey) env.bonus[id] = (env.bonus[id] ?? 0) - 1;
   }
   const st: ComposeState = { needCm: 0, pastaNeed: null };
+  const K = Math.max(1, input.best ?? 1);
+  let best: { week: WeekPlan; score: number } | null = null;
+  let found = 0;
   const soupsOk = (strict: boolean) =>
     env.lib.soups.filter(
       (x) => eligible(env, x, month) && allowed(env, x) && (!strict || !exclude.includes(x.id)),
@@ -350,12 +393,19 @@ export function compose(
           continue;
         }
       }
+      if (K > 1) {
+        const score = weekScore(env, week, input.ages);
+        if (!best || score > best.score) best = { week, score };
+        if (++found < K) continue;
+      }
       env.bonus = bonus;
-      return week;
+      return best?.week ?? week;
     }
+    // Moins de K semaines valides à ce niveau : la meilleure trouvée plutôt que d'assouplir les pâtes.
+    if (best) break;
   }
   env.bonus = bonus;
-  return null;
+  return best?.week ?? null;
 }
 
 /** Identifiants des recettes d'une semaine (plats, soupe, soirs simples) : base de l'anti-répétition. */
@@ -399,18 +449,23 @@ export function generateWeek(
         .flatMap((ids, i) => (i === 0 ? ids : ids.filter((id) => !isLiked(env, id)))),
     ]),
   ];
+  const ages = new Map<string, number>();
+  history.slice(0, RECENCY_WEEKS).forEach((ids, i) => {
+    for (const id of ids) if (!ages.has(id)) ages.set(id, i + 1);
+  });
+  const run: ComposeInput = { ...input, ages };
   const T = comfortTarget(s, previous);
   const W = s.world;
   const over: OverBudget = { week: null, cost: Infinity };
   let relaxed: "none" | "history" | "world" | "dislikes" = "none";
-  let w = compose(input, recent, T, W, over);
+  let w = compose(run, recent, T, W, over);
   if (!w) {
     relaxed = "history";
-    w = compose(input, current, T, W, over) ?? compose(input, [], T, W, over);
+    w = compose(run, current, T, W, over) ?? compose(run, [], T, W, over);
   }
   if (!w) {
     relaxed = "world";
-    w = compose(input, [], T, 0, over);
+    w = compose(run, [], T, 0, over);
   }
   let overBudget = false;
   if (!w && over.week) {
@@ -421,7 +476,7 @@ export function generateWeek(
   if (!w) {
     relaxed = "dislikes";
     env.ignoreDislike = true;
-    w = compose(input, [], T, 0, over) ?? over.week;
+    w = compose(run, [], T, 0, over) ?? over.week;
     env.ignoreDislike = false;
     dislikesIgnored = !!w;
     overBudget = !!w && w === over.week;
