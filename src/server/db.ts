@@ -38,6 +38,16 @@ function typeParser(oid: number, format?: string) {
 
 let kysely: Kysely<DB> | undefined;
 
+/**
+ * Sous charge, échouer vite plutôt qu'attendre sans fin : pool plein (10 s), requête trop longue (30 s), transaction
+ * laissée ouverte pendant un appel réseau (60 s entre deux requêtes ; Postgres annule alors la transaction).
+ */
+export const POOL_TIMEOUTS = {
+  connectionTimeoutMillis: 10_000,
+  statement_timeout: 30_000,
+  idle_in_transaction_session_timeout: 60_000,
+} as const;
+
 /** Pool unique par processus (et conservé entre les rechargements à chaud en dev). */
 function database(): Kysely<DB> {
   const globals = globalThis as { __finpretDb?: Kysely<DB> };
@@ -46,7 +56,12 @@ function database(): Kysely<DB> {
 
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL manque (voir .env.example).");
-  const pool = new pg.Pool({ connectionString, max: 10, types: { getTypeParser: typeParser } });
+  const pool = new pg.Pool({
+    connectionString,
+    max: 10,
+    types: { getTypeParser: typeParser },
+    ...POOL_TIMEOUTS,
+  });
   // Par défaut, toute connexion est anonyme : une requête hors withUser/withAdmin ne voit que ce que la RLS ouvre à `anon`.
   // UTC imposé aussi par connexion : les horodatages renvoyés finissent toujours par +00:00.
   pool.on("connect", (client) => void client.query("set role anon; set timezone = 'UTC'"));

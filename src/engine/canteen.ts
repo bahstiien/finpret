@@ -259,6 +259,30 @@ export function plausibleMenus(menus: DatedMenu[], today: string, maxLength = 25
   );
 }
 
+const realDate = (d: string) => {
+  const t = Date.parse(`${d}T00:00:00Z`);
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;
+};
+
+/**
+ * Menus prêts à enregistrer : dates réelles dans la fenêtre de `plausibleMenus`, un seul menu par jour (deux
+ * entrées du même jour, plat normal et plat de remplacement, sont fusionnées), triés. Une date en double ferait
+ * échouer l'enregistrement (`on conflict` ne touche pas deux fois la même ligne).
+ */
+export function cleanMenus(menus: DatedMenu[], today: string): DatedMenu[] {
+  const byDate = new Map<string, string[]>();
+  for (const m of menus) {
+    const text = m.text.trim();
+    if (!text || !realDate(m.date) || m.date < addDays(today, -60) || m.date > addDays(today, 180)) continue;
+    const texts = byDate.get(m.date) ?? [];
+    if (!texts.includes(text)) texts.push(text);
+    byDate.set(m.date, texts);
+  }
+  return [...byDate]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, texts]) => ({ date, text: texts.join(", ").slice(0, 300) }));
+}
+
 /** Plats avec de la viande (le poisson reste) : pour un enfant qui mange « sans viande » à la cantine. */
 const MEAT_RE =
   /(?<!\p{L})(b(œ|oe)uf|porc|poulet|dinde|veau|agneau|mouton|canard|lapin|jambon|saucisses?|saucisson|merguez|chipolatas?|lardons?|knacks?|viande|volaille|cordon bleu|con carne|kebab|chorizo|nuggets? de poulet|steak hach[ée])(?!\p{L})/iu;

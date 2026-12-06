@@ -43,8 +43,14 @@ export function isPrivateIp(host: string): boolean {
   const h = host.toLowerCase();
   if (!h.includes(":")) return false;
   if (h === "::" || h === "::1") return true;
-  const mapped = h.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+  const mapped = h.match(/^::(?:ffff:(?:0:)?)?(\d{1,3}(?:\.\d{1,3}){3})$/);
   if (mapped) return isPrivateIp(mapped[1]!);
+  // IPv4 embarquée en hexadécimal : `new URL` et `dns.lookup` réécrivent `[::ffff:127.0.0.1]` en `::ffff:7f00:1`.
+  const hex = h.match(/^::(?:ffff:(?:0:)?)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (hex) {
+    const [hi, lo] = [parseInt(hex[1]!, 16), parseInt(hex[2]!, 16)];
+    return isPrivateIp(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+  }
   return /^(fc|fd|fe8|fe9|fea|feb)/.test(h);
 }
 
