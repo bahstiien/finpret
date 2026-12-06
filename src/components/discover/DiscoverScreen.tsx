@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { countryLabel } from "@/engine/passport";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useDeferredValue, useEffect, useMemo, useState, useTransition } from "react";
 import { Flag } from "@/components/menu/Flag";
 import { useMenuAction } from "@/components/menu/useMenuAction";
 import { Button } from "@/components/ui/Button";
@@ -90,6 +90,9 @@ const normalize = (s: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
+/** Cartes du catalogue affichées par paquet : tout rendre d'un coup (900+ cartes) faisait ramer la saisie. */
+const PAGE = 24;
+
 const byLastCooked = (a: DiscoverRecipe, b: DiscoverRecipe) =>
   (b.cooked?.last ?? "").localeCompare(a.cooked?.last ?? "");
 
@@ -144,12 +147,18 @@ export function DiscoverScreen({
       document.querySelector(`[data-testid="recipe-${openId}"]`)?.scrollIntoView({ block: "center" });
   }, [openId]);
 
+  // La saisie reste fluide : le filtrage suit avec un temps de retard si besoin.
+  const search = normalize(useDeferredValue(query).trim());
+  const haystack = useMemo(
+    () => new Map(recipes.map((r) => [r.id, normalize([r.name, ...r.ingredients].join("\n"))])),
+    [recipes],
+  );
   const list = useMemo(() => {
-    const q = normalize(query.trim());
+    const q = search;
     return recipes.filter(
       (r) =>
         (showAll || !r.excluded) &&
-        (!q || normalize(r.name).includes(q) || r.ingredients.some((i) => normalize(i).includes(q))) &&
+        (!q || haystack.get(r.id)!.includes(q)) &&
         (!region || r.region === region) &&
         (!origin || r.origin === origin) &&
         (!kind || r.kind === kind) &&
@@ -159,11 +168,11 @@ export function DiscoverScreen({
         (!done || r.cooked) &&
         (!vegetarian || r.diets.includes("vegetarien")),
     );
-  }, [recipes, query, region, origin, kind, seasonal, favorites, mine, done, vegetarian, showAll]);
+  }, [recipes, haystack, search, region, origin, kind, seasonal, favorites, mine, done, vegetarian, showAll]);
 
   // « Mes recettes » : favoris (« à refaire ») et recettes du foyer, en tête tant qu'aucun filtre n'est actif.
   const idle =
-    !query.trim() && !region && !origin && !kind && !seasonal && !favorites && !mine && !done && !vegetarian;
+    !search && !region && !origin && !kind && !seasonal && !favorites && !mine && !done && !vegetarian;
   const mineList = useMemo(() => recipes.filter((r) => !r.excluded && (r.favorite || r.imported)), [recipes]);
   const mineIds = new Set(mineList.map((r) => r.id));
   // « Déjà faites » : les plats cuisinés hors « Mes recettes », les plus récents d'abord ; la puce montre tout.
@@ -175,6 +184,14 @@ export function DiscoverScreen({
     : done
       ? [...list].sort(byLastCooked)
       : list;
+  // Nombre de cartes affichées, remis à un paquet dès qu'un filtre change.
+  const filterKey = [search, region, origin, kind, seasonal, favorites, mine, done, vegetarian, showAll].join(
+    "|",
+  );
+  const [more, setMore] = useState({ key: filterKey, n: PAGE });
+  const limit = more.key === filterKey ? more.n : PAGE;
+  // La recette visée par un lien direct reste rendue même hors du premier paquet.
+  const visible = shown.filter((r, i) => i < limit || r.id === openId);
 
   const bfList = breakfasts.filter(
     (b) => !query.trim() || normalize(b.name).includes(normalize(query.trim())),
@@ -293,7 +310,11 @@ export function DiscoverScreen({
             )}
           </div>
           {idle && (
-            <section className="flex flex-col gap-3" aria-labelledby="my-recipes-title" data-testid="my-recipes">
+            <section
+              className="flex flex-col gap-3"
+              aria-labelledby="my-recipes-title"
+              data-testid="my-recipes"
+            >
               <div>
                 <h2 id="my-recipes-title" className="t-2">
                   {t.myRecipes}
@@ -377,7 +398,7 @@ export function DiscoverScreen({
             </EmptyState>
           )}
           <ul className="stagger grid gap-3 min-[900px]:grid-cols-2" data-testid="discover-list">
-            {shown.map((r) => (
+            {visible.map((r) => (
               <RecipeCard
                 key={r.id}
                 recipe={r}
@@ -389,6 +410,16 @@ export function DiscoverScreen({
               />
             ))}
           </ul>
+          {shown.length > limit && (
+            <Button
+              type="button"
+              variant="outline"
+              className="self-center"
+              onClick={() => setMore({ key: filterKey, n: limit + PAGE })}
+            >
+              {t.showMore(Math.min(PAGE, shown.length - limit))}
+            </Button>
+          )}
         </>
       ) : (
         <ul className="grid gap-3 min-[900px]:grid-cols-2">
@@ -428,6 +459,8 @@ function RecipeCard({
   const router = useRouter();
   const toast = useToast();
   const [removing, startRemove] = useTransition();
+  // Ingrédients et étapes construits seulement à l'ouverture (×900 cartes sinon).
+  const [expanded, setExpanded] = useState(open);
   const remove = () => {
     if (!window.confirm(r.inWeek ? t.confirmRemoveInWeek : t.confirmRemove)) return;
     startRemove(async () => {
@@ -479,31 +512,33 @@ function RecipeCard({
           {t.excluded(r.reasons.join(", ") || t.notYourDiet)}
         </p>
       )}
-      <details open={open || undefined}>
+      <details open={open || undefined} onToggle={(e) => e.currentTarget.open && setExpanded(true)}>
         <summary className="t-ui min-h-11 cursor-pointer content-center">{t.details}</summary>
-        <div className="flex flex-col gap-2 pt-2">
-          <h3 className="t-label">{t.ingredientsFor4}</h3>
-          <ul className="list-disc pl-4 text-sm">
-            {r.ingredients.map((i) => (
-              <li key={i}>{i}</li>
-            ))}
-          </ul>
-          <h3 className="t-label">{fr.menuScreen.steps}</h3>
-          <ol className="list-decimal pl-4 text-sm">
-            {r.steps.map((s, i) => (
-              <li key={i}>{s}</li>
-            ))}
-          </ol>
-          {r.allergens.length > 0 && <p className="t-small muted">{t.allergens(r.allergens.join(", "))}</p>}
-          {r.unverifiedAllergens && (
-            <p className="callout tone-warning text-sm font-bold">{t.unverifiedAllergens}</p>
-          )}
-          {!r.imported && (
-            <Button type="button" variant="ghost" size="sm" className="self-start" onClick={onSuggest}>
-              {fr.suggest.editButton}
-            </Button>
-          )}
-        </div>
+        {expanded && (
+          <div className="flex flex-col gap-2 pt-2">
+            <h3 className="t-label">{t.ingredientsFor4}</h3>
+            <ul className="list-disc pl-4 text-sm">
+              {r.ingredients.map((i) => (
+                <li key={i}>{i}</li>
+              ))}
+            </ul>
+            <h3 className="t-label">{fr.menuScreen.steps}</h3>
+            <ol className="list-decimal pl-4 text-sm">
+              {r.steps.map((s, i) => (
+                <li key={i}>{s}</li>
+              ))}
+            </ol>
+            {r.allergens.length > 0 && <p className="t-small muted">{t.allergens(r.allergens.join(", "))}</p>}
+            {r.unverifiedAllergens && (
+              <p className="callout tone-warning text-sm font-bold">{t.unverifiedAllergens}</p>
+            )}
+            {!r.imported && (
+              <Button type="button" variant="ghost" size="sm" className="self-start" onClick={onSuggest}>
+                {fr.suggest.editButton}
+              </Button>
+            )}
+          </div>
+        )}
       </details>
       <div className="flex flex-wrap gap-2">
         {canPlan && !r.excluded && (

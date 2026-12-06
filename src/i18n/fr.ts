@@ -829,6 +829,7 @@ export const fr = {
     myRecipesHint: "Tes favoris et les recettes que tu as ajoutées.",
     myRecipesEmpty: "Pas encore de favori. Touche « À refaire » sur un plat de ton menu, il apparaîtra ici.",
     allRecipes: "Tout le catalogue",
+    showMore: (n: number) => `Afficher ${n} recette${n > 1 ? "s" : ""} de plus`,
     done: "Déjà faites",
     doneHint: "Les plats que tu as déjà cuisinés, du plus récent au plus ancien.",
     doneTimes: (n: number) => (n > 1 ? `Faite ${n} fois` : "Déjà faite"),
