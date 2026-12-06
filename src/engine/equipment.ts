@@ -23,13 +23,17 @@ const TOOLS: [RegExp, string][] = [
   [/\bcocotte/, "cocotte"],
   [/\bwok\b/, "wok"],
   [/\b(un|le|du|au) moule\b/, "moule"],
-  [/plat à gratin|plat allant au four/, "plat à gratin"],
+  [/plat à gratin|plat allant au four|lasagnes|\b(un|le|du) (grand )?plat\b/, "plat à gratin"],
+  [/\bplaques?\b(?! de cuisson)/, "plaque du four"],
+  [/ramequin/, "ramequins"],
   [/\bsaladier/, "saladier"],
   [/\bfouet/, "fouet"],
   [/\br[âa]pe\b/, "râpe"],
   // Pas de \b devant une lettre accentuée : en JS, \b ne connaît que [A-Za-z0-9_].
   [/égoutt|\bpassoire/, "passoire"],
-  [/papier cuisson/, "papier cuisson"],
+  [/papier cuisson|papillote/, "papier cuisson"],
+  // Chocolat ou beurre fondu, sauf au micro-ondes.
+  [/fais fondre \{(chocolat|beurre)\}(?![^.]*micro-ondes)/, "casserole"],
   [/\bmixe|\bmixeur/, "mixeur plongeant"],
   [/\brobot\b/, "robot de cuisine"],
   [/\bblender\b/, "blender"],
@@ -38,6 +42,10 @@ const TOOLS: [RegExp, string][] = [
   // Féculent cuit à l'eau : « Cuis {riz} de riz », « cuis les pâtes ».
   [
     /\bcuis \{(pates\w*|riz\w*|lentilles\w*|quinoa|boulgour|nouilles\w*|vermicelles|gnocchis|poiscasses)\}|\bcuis les (pâtes|vermicelles|nouilles)/,
+    "casserole",
+  ],
+  [
+    /porte\b[^.]*ébullition|béchamel|à frémir|\bchauffe \{(creme|lait)\}|réchauffe \{haricots\w*\}|fais cuire \{beurre\}|\bcuis (le quinoa|les lentilles|lentilles|\{(oeufs|haricotsverts|petitspois|pommedeterre|carotte|brocoli|epinards|edamame|feves)\})/,
     "casserole",
   ],
 ];
@@ -50,7 +58,9 @@ export function equipmentOf(modes: string[], texts: string[]): string[] {
   // « Fais revenir », « saisis »… sans récipient nommé : une poêle.
   if (
     !out.some((x) => PAN.includes(x)) &&
-    /fais (revenir|dorer|sauter)|\bsaisis|\bsaute\b|\bbrouille/.test(text)
+    /fais (revenir|dorer|sauter|suer|blondir)|fais(-les)? fondre (l'|les?\b|la\b)|\bsaisis|\bsaute\b|\bbrouille|\bdore (l'|les?\b|la\b)/.test(
+      text,
+    )
   )
     out.push("poêle");
   return out;

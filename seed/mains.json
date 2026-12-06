@@ -4805,7 +4805,7 @@
     "active": 6,
     "passive": 35,
     "a": [
-     "Mélange viande et riz, farcis les poivrons, parsème {emmental} d'emmental. Enfourne 35 min à 180 °C."
+     "Mélange viande et riz, farcis les poivrons, parsème {emmental} d'emmental. Enfourne dans un plat allant au four 35 min à 180 °C."
     ]
    }
   ],
@@ -7755,7 +7755,7 @@
     "active": 6,
     "passive": 22,
     "a": [
-     "Arrose les escalopes d'un filet d'huile (1 c.s.). Enfourne 22 min à 200 °C en les retournant à mi-cuisson."
+     "Arrose les escalopes d'un filet d'huile (1 c.s.). Enfourne dans un plat allant au four 22 min à 200 °C en les retournant à mi-cuisson."
     ]
    },
    {
@@ -9251,8 +9251,8 @@
   "id": "pr_pie_poireaux",
   "o": "gb",
   "grp": "tarte",
-  "n": "Pie aux poireaux et champignons sous pâte feuilletée",
-  "s": "Pie poireaux-champignons",
+  "n": "Pie aux poireaux, champignons et crème aux herbes sous pâte feuilletée",
+  "s": "Pie poireaux-crème",
   "p": "veg",
   "m": [
    560,
@@ -13765,7 +13765,7 @@
     "passive": 54,
     "a": [
      "Dans un grand plat, mélange pommes de terre, champignons, oignons, ail, {chataigne} de châtaignes, 2 c.s. d'huile, sel et poivre. Pose les cuisses par-dessus, peau vers le haut.",
-     "Enfourne 50 min à 200 °C, en arrosant avec le jus de cuisson à mi-cuisson. La peau doit être bien dorée et la chair se détacher facilement."
+     "Enfourne dans un plat allant au four 50 min à 200 °C, en arrosant avec le jus de cuisson à mi-cuisson. La peau doit être bien dorée et la chair se détacher facilement."
     ]
    }
   ],
@@ -14944,7 +14944,7 @@
     "passive": 12,
     "wait": false,
     "a": [
-     "Badigeonne {saumon} de saumon de moutarde au citron, enfourne 12 min à 200 °C."
+     "Badigeonne {saumon} de saumon de moutarde au citron, enfourne dans un plat allant au four 12 min à 200 °C."
     ]
    }
   ],
@@ -16135,7 +16135,7 @@
     "active": 3,
     "passive": 30,
     "a": [
-     "Enfourne tofu et carottes avec 2 c.s. d'huile 30 min à 200 °C, en retournant à mi-cuisson. Parsème de {sesame} de sésame."
+     "Enfourne tofu et carottes avec 2 c.s. d'huile 30 min à 200 °C, dans un plat allant au four, en retournant à mi-cuisson. Parsème de {sesame} de sésame."
     ]
    },
    {
@@ -16197,7 +16197,7 @@
     "active": 4,
     "passive": 30,
     "a": [
-     "Enfourne patate douce et pois chiches avec 2 c.s. d'huile et 2 c.c. de paprika 30 min à 200 °C."
+     "Enfourne patate douce et pois chiches avec 2 c.s. d'huile et 2 c.c. de paprika 30 min à 200 °C, dans un plat allant au four."
     ]
    },
    {
@@ -16257,7 +16257,7 @@
     "active": 3,
     "passive": 25,
     "a": [
-     "Rôtis les pois chiches 25 min à 200 °C avec 2 c.s. d'huile et 2 c.c. d'origan."
+     "Rôtis les pois chiches 25 min à 200 °C, dans un plat allant au four avec 2 c.s. d'huile et 2 c.c. d'origan."
     ]
    },
    {
@@ -16821,7 +16821,7 @@
     "active": 3,
     "passive": 25,
     "a": [
-     "Enfourne les aubergines 25 min à 200 °C, côté chair vers le haut."
+     "Enfourne les aubergines dans un plat allant au four 25 min à 200 °C, côté chair vers le haut."
     ]
    },
    {
@@ -16881,7 +16881,7 @@
     "active": 10,
     "passive": 20,
     "a": [
-     "Découpe {pizza} en 4 disques, nappe une moitié de ricotta-épinards et de {mozzarella} de mozzarella en dés, replie, soude les bords. Enfourne 20 min à 220 °C."
+     "Découpe {pizza} en 4 disques, nappe une moitié de ricotta-épinards et de {mozzarella} de mozzarella en dés, replie, soude les bords. Enfourne sur une plaque 20 min à 220 °C."
     ]
    },
    {
@@ -16945,7 +16945,7 @@
     "active": 3,
     "passive": 28,
     "a": [
-     "Enfourne 28 min à 210 °C en retournant à mi-cuisson."
+     "Enfourne dans un plat allant au four 28 min à 210 °C en retournant à mi-cuisson."
     ]
    },
    {
@@ -17382,7 +17382,7 @@
     "active": 5,
     "passive": 30,
     "a": [
-     "Enfourne légumes et pois chiches avec 3 c.s. d'huile, 2 c.c. de ras el-hanout et 1 c.c. de cumin 30 min à 210 °C."
+     "Enfourne légumes et pois chiches avec 3 c.s. d'huile, 2 c.c. de ras el-hanout et 1 c.c. de cumin 30 min à 210 °C, dans un plat allant au four."
     ]
    },
    {
@@ -17442,7 +17442,7 @@
     "active": 3,
     "passive": 55,
     "a": [
-     "Enfourne les pommes de terre 55 min à 200 °C."
+     "Enfourne les pommes de terre dans un plat allant au four 55 min à 200 °C."
     ]
    },
    {
@@ -17503,7 +17503,7 @@
     "active": 3,
     "passive": 45,
     "a": [
-     "Enfourne les patates douces 45 min à 200 °C."
+     "Enfourne les patates douces dans un plat allant au four 45 min à 200 °C."
     ]
    },
    {
@@ -17569,7 +17569,7 @@
     "active": 4,
     "passive": 35,
     "a": [
-     "Enfourne le potimarron 35 min à 200 °C, face coupée vers le haut, huilé."
+     "Enfourne le potimarron dans un plat allant au four 35 min à 200 °C, face coupée vers le haut, huilé."
     ]
    },
    {
@@ -18025,7 +18025,7 @@
     "active": 3,
     "passive": 25,
     "a": [
-     "Rôtis les pois chiches 25 min à 200 °C avec 2 c.s. d'huile, 2 c.c. de paprika et 2 c.c. de cumin."
+     "Rôtis les pois chiches 25 min à 200 °C, sur une plaque avec 2 c.s. d'huile, 2 c.c. de paprika et 2 c.c. de cumin."
     ]
    },
    {
@@ -18204,7 +18204,7 @@
     "active": 3,
     "passive": 30,
     "a": [
-     "Enfourne les potatoes 30 min à 210 °C."
+     "Enfourne les potatoes sur une plaque 30 min à 210 °C."
     ]
    },
    {
@@ -18521,7 +18521,7 @@
     "active": 3,
     "passive": 25,
     "a": [
-     "Enfourne le poulet 25 min à 220 °C, en retournant à mi-cuisson."
+     "Enfourne le poulet dans un plat allant au four 25 min à 220 °C, en retournant à mi-cuisson."
     ]
    },
    {
@@ -18891,7 +18891,7 @@
     "active": 6,
     "passive": 28,
     "a": [
-     "Enfourne poulet, tomates, {olives} d'olives, 2 c.c. d'origan et 2 c.s. d'huile 28 min à 200 °C. Ajoute {feta} de feta 5 min avant la fin."
+     "Enfourne poulet, tomates, {olives} d'olives, 2 c.c. d'origan et 2 c.s. d'huile 28 min à 200 °C, dans un plat allant au four. Ajoute {feta} de feta 5 min avant la fin."
     ]
    },
    {
@@ -18944,7 +18944,7 @@
     "active": 5,
     "passive": 30,
     "a": [
-     "Mélange le tout avec 2 c.s. d'huile, 2 c.c. de ras el-hanout et 1 c.c. de paprika. Enfourne 30 min à 210 °C."
+     "Mélange le tout avec 2 c.s. d'huile, 2 c.c. de ras el-hanout et 1 c.c. de paprika. Enfourne dans un plat allant au four 30 min à 210 °C."
     ]
    },
    {
@@ -19101,7 +19101,7 @@
     "active": 3,
     "passive": 18,
     "a": [
-     "Enfourne les boulettes 18 min à 200 °C."
+     "Enfourne les boulettes sur une plaque 18 min à 200 °C."
     ]
    },
    {
@@ -19410,7 +19410,7 @@
     "active": 3,
     "passive": 22,
     "a": [
-     "Enfourne la dinde 22 min à 210 °C."
+     "Enfourne la dinde dans un plat allant au four 22 min à 210 °C."
     ]
    },
    {
@@ -19831,7 +19831,7 @@
     "active": 3,
     "passive": 18,
     "a": [
-     "Enfourne les boulettes 18 min à 200 °C."
+     "Enfourne les boulettes sur une plaque 18 min à 200 °C."
     ]
    },
    {
@@ -19959,7 +19959,7 @@
     "active": 3,
     "passive": 14,
     "a": [
-     "Enfourne le saumon 14 min à 200 °C, parsème de {sesame} de sésame."
+     "Enfourne le saumon dans un plat allant au four 14 min à 200 °C, parsème de {sesame} de sésame."
     ]
    },
    {
@@ -20267,7 +20267,7 @@
     "passive": 14,
     "wait": false,
     "a": [
-     "Enfourne {saumon} de saumon 14 min à 200 °C."
+     "Enfourne {saumon} de saumon dans un plat allant au four 14 min à 200 °C."
     ]
    }
   ],
@@ -20311,7 +20311,7 @@
     "active": 3,
     "passive": 30,
     "a": [
-     "Coupe {pommedeterre} de pommes de terre en quartiers et enfourne 30 min à 200 °C avec 1 c.s. d'huile."
+     "Coupe {pommedeterre} de pommes de terre en quartiers et enfourne sur une plaque 30 min à 200 °C avec 1 c.s. d'huile."
     ]
    },
    {
@@ -21689,7 +21689,7 @@
     "active": 5,
     "passive": 45,
     "a": [
-     "Enfourne le tout avec 2 c.s. d'huile, 2 c.c. d'origan, jus des citrons et ail, 45 min à 200 °C en arrosant à mi-cuisson."
+     "Enfourne le tout avec 2 c.s. d'huile, 2 c.c. d'origan, jus des citrons et ail, 45 min à 200 °C, dans un plat allant au four en arrosant à mi-cuisson."
     ]
    }
   ],
@@ -22805,7 +22805,7 @@
     "active": 3,
     "passive": 30,
     "a": [
-     "Enfourne 30 min à 200 °C en arrosant de marinade."
+     "Enfourne dans un plat allant au four 30 min à 200 °C en arrosant de marinade."
     ]
    },
    {
@@ -23635,7 +23635,7 @@
     "active": 3,
     "passive": 15,
     "a": [
-     "Enfourne le saumon 15 min à 200 °C."
+     "Enfourne le saumon sur une plaque 15 min à 200 °C."
     ]
    },
    {
@@ -24427,7 +24427,7 @@
     "active": 5,
     "passive": 25,
     "a": [
-     "Préchauffe à 190 °C. Remplis les courgettes, émiette {feta} de feta dessus et enfourne 25 min."
+     "Préchauffe à 190 °C. Remplis les courgettes, émiette {feta} de feta dessus et enfourne dans un plat allant au four 25 min."
     ]
    },
    {
@@ -24487,7 +24487,7 @@
     "active": 3,
     "passive": 30,
     "a": [
-     "Préchauffe à 210 °C. Badigeonne les aubergines de 3 c.s. d'huile, sale peu et enfourne 30 min, face coupée vers le haut."
+     "Préchauffe à 210 °C. Badigeonne les aubergines de 3 c.s. d'huile, sale peu et enfourne dans un plat allant au four 30 min, face coupée vers le haut."
     ]
    },
    {
@@ -24635,7 +24635,7 @@
     "active": 3,
     "passive": 25,
     "a": [
-     "Préchauffe à 200 °C. Mélange les bouquets et l'oignon avec 2 c.s. d'huile, {paprika} de paprika, 1 gousse d'ail râpée et du sel. Rôtis 25 min, laisse tiédir."
+     "Préchauffe à 200 °C. Sur une plaque, mélange les bouquets et l'oignon avec 2 c.s. d'huile, {paprika} de paprika, 1 gousse d'ail râpée et du sel. Rôtis 25 min, laisse tiédir."
     ]
    },
    {
@@ -24980,7 +24980,7 @@
     "active": 3,
     "passive": 30,
     "a": [
-     "Préchauffe à 200 °C. Mélange les bâtonnets avec 2 c.s. d'huile, {harissa} de harissa et 1 c.s. de miel. Rôtis 30 min en remuant une fois."
+     "Préchauffe à 200 °C. Sur une plaque, mélange les bâtonnets avec 2 c.s. d'huile, {harissa} de harissa et 1 c.s. de miel. Rôtis 30 min en remuant une fois."
     ]
    },
    {
@@ -25052,7 +25052,7 @@
     "active": 3,
     "passive": 30,
     "a": [
-     "Préchauffe à 210 °C. Mélange la butternut avec 2 c.s. d'huile, {paprika} de paprika et du sel, rôtis 30 min."
+     "Préchauffe à 210 °C. Sur une plaque, mélange la butternut avec 2 c.s. d'huile, {paprika} de paprika et du sel, rôtis 30 min."
     ]
    },
    {
@@ -25239,7 +25239,7 @@
     "active": 3,
     "passive": 50,
     "a": [
-     "Enfourne les pommes de terre entières 50 min à 200 °C."
+     "Enfourne les pommes de terre entières dans un plat allant au four 50 min à 200 °C."
     ]
    },
    {
@@ -25312,7 +25312,7 @@
     "active": 3,
     "passive": 50,
     "a": [
-     "Enfourne les pommes de terre entières 50 min à 200 °C."
+     "Enfourne les pommes de terre entières dans un plat allant au four 50 min à 200 °C."
     ]
    },
    {
@@ -25439,7 +25439,7 @@
     "active": 3,
     "passive": 28,
     "a": [
-     "Badigeonne les aubergines de 2 c.s. d'huile, enfourne 20 min à 210 °C. Nappe-les de la moitié de la sauce et remets 8 min."
+     "Badigeonne les aubergines de 2 c.s. d'huile, enfourne dans un plat allant au four 20 min à 210 °C. Nappe-les de la moitié de la sauce et remets 8 min."
     ]
    },
    {
@@ -25502,7 +25502,7 @@
     "active": 3,
     "passive": 25,
     "a": [
-     "Mélange les carottes avec 2 c.s. d'huile et {cumin} de cumin, enfourne 25 min à 210 °C."
+     "Mélange les carottes avec 2 c.s. d'huile et {cumin} de cumin, enfourne dans un plat allant au four 25 min à 210 °C."
     ]
    },
    {
@@ -25713,7 +25713,7 @@
     "active": 3,
     "passive": 25,
     "a": [
-     "Mélange les aubergines avec 2 c.s. d'huile, {cumin} de cumin et du sel. Enfourne 25 min à 210 °C en remuant à mi-cuisson."
+     "Mélange les aubergines avec 2 c.s. d'huile, {cumin} de cumin et du sel. Enfourne dans un plat allant au four 25 min à 210 °C en remuant à mi-cuisson."
     ]
    },
    {
@@ -26177,7 +26177,7 @@
     "active": 3,
     "passive": 45,
     "a": [
-     "Frotte {cuisse} avec {huile} d'huile, sel et poivre. Enfourne 45 min à 200 °C."
+     "Frotte {cuisse} avec {huile} d'huile, sel et poivre. Enfourne dans un plat allant au four 45 min à 200 °C."
     ]
    },
    {
@@ -26896,7 +26896,7 @@
     "active": 3,
     "passive": 20,
     "a": [
-     "Mélange les pommes de terre et l'oignon avec 2 c.s. d'huile, sel et poivre. Enfourne 20 min à 200 °C."
+     "Mélange les pommes de terre et l'oignon avec 2 c.s. d'huile, sel et poivre. Enfourne dans un plat allant au four 20 min à 200 °C."
     ]
    },
    {
@@ -30427,7 +30427,7 @@
     "active": 4,
     "passive": 35,
     "a": [
-     "Préchauffe à 210 °C. Rôtis les pommes de terre 35 min avec 2 c.s. d'huile ({huile} en tout) et {herbes} d'herbes. Ajoute le brocoli les 15 dernières minutes."
+     "Préchauffe à 210 °C. Sur une plaque, rôtis les pommes de terre 35 min avec 2 c.s. d'huile ({huile} en tout) et {herbes} d'herbes. Ajoute le brocoli les 15 dernières minutes."
     ]
    },
    {
@@ -30531,7 +30531,7 @@
     "active": 3,
     "passive": 30,
     "a": [
-     "Préchauffe à 200 °C. Rôtis les carottes 30 min avec 1 c.s. d'huile et {miel} de miel."
+     "Préchauffe à 200 °C. Sur une plaque, rôtis les carottes 30 min avec 1 c.s. d'huile et {miel} de miel."
     ]
    },
    {
@@ -31224,7 +31224,7 @@
     "active": 3,
     "passive": 20,
     "a": [
-     "Préchauffe à 200 °C. Lentilles au fond, purée dessus, {emmental} d'emmental. Gratine 20 min."
+     "Préchauffe à 200 °C. Dans un plat allant au four, lentilles au fond, purée dessus, {emmental} d'emmental. Gratine 20 min."
     ]
    }
   ],
@@ -31623,7 +31623,7 @@
     "active": 3,
     "passive": 25,
     "a": [
-     "Préchauffe à 210 °C. Rôtis les pois chiches 25 min avec {huile} d'huile, {cumin} de cumin et {paprika} de paprika."
+     "Préchauffe à 210 °C. Sur une plaque, rôtis les pois chiches 25 min avec {huile} d'huile, {cumin} de cumin et {paprika} de paprika."
     ]
    },
    {
@@ -31681,7 +31681,7 @@
     "active": 3,
     "passive": 20,
     "a": [
-     "Préchauffe à 210 °C. Badigeonne les boulettes avec 1 c.s. d'huile, cuis-les 20 min."
+     "Préchauffe à 210 °C. Sur une plaque, badigeonne les boulettes avec 1 c.s. d'huile, cuis-les 20 min."
     ]
    },
    {
@@ -31749,7 +31749,7 @@
     "active": 3,
     "passive": 30,
     "a": [
-     "Préchauffe à 190 °C. Pâtes, lentilles puis béchamel et reste de parmesan. Enfourne 30 min."
+     "Préchauffe à 190 °C. Pâtes, lentilles puis béchamel et reste de parmesan. Enfourne dans un plat allant au four 30 min."
     ]
    }
   ],
@@ -31804,7 +31804,7 @@
     "active": 6,
     "passive": 15,
     "a": [
-     "Préchauffe à 200 °C. Garnis {tortilla} de farce et de {cheddar} de cheddar, roule, dore 15 min."
+     "Préchauffe à 200 °C. Dans un plat allant au four, garnis {tortilla} de farce et de {cheddar} de cheddar, roule, dore 15 min."
     ]
    }
   ],

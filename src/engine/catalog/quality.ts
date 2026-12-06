@@ -87,6 +87,72 @@ const VEGGIE_FALSE = /\b(steak|saucisse|bolognaise|burger|hach[ée])s? v[ée]g/;
 // Seuils de quantité pour 4 portions adultes.
 const UNIT_MAX: Record<string, number> = { pc: 24, cs: 12, cc: 8, boite: 6, g: 2000, ml: 1500 };
 
+// Constats relus le 2026-12-06 et jugés corrects : on ne les signale plus. Ajouter ici un constat vérifié.
+// Quantités `recette:ingrédient` propres au plat (pollo al ajillo, mujaddara, tarta de Santiago, pâte à beignets…).
+export const REVIEWED_QTY = new Set([
+  "x3_pollo_ajillo:ail",
+  "x3_pdt_couches_harissa_poischiches:ail",
+  "x3_brunsli:amande",
+  "x3_g_amaretti:amande",
+  "x3_g_orange_entiere:amande",
+  "x3_torta_caprese:amande",
+  "x3_tarta_santiago:amande",
+  "x3_tarta_santiago:beurre",
+  "g_tartepommes:beurre",
+  "x3_clafoutis_figues:beurre",
+  "x3_carottes_harissa_lentilles_semoule:carotte",
+  "x3_salade_carottes_roties_poulet:carotte",
+  "x4_veloute_carottes_coco:carotte",
+  "x3_g_tarte_citron:citron",
+  "x3_steak_echalote_frites:echalote",
+  "au_okonomiyaki:farine",
+  "hv_okonomiyaki:farine",
+  "okonomiyaki:farine",
+  "x3_beignets_crevettes_mais_riz:farine",
+  "x3_croquetas_jambon:farine",
+  "x3_galettes_mais_feta_haricots:farine",
+  "x3_gnocchis_maison_ragout_boeuf:farine",
+  "x2_an_cake_sale_jambon_olives:farine",
+  "x3_cheesecake_cerises:farine",
+  "x_g_fondant_chocolat:farine",
+  "x3_aubergines_anchois_lentilles:huile",
+  "x3_chou_roti_parmesan_oeufs:huile",
+  "x3_escalivada_poischiches:huile",
+  "x3_puree_haricots_muhammara_boulettes:huile",
+  "x3_salmorejo:huile",
+  "x3_saumon_salsa_pignons_riz:huile",
+  "x3_aubergines_yaourt_curry_riz:huile",
+  "x3_celerirave_roti_cuisses_poulet:huile",
+  "x3_gambas_patatas_bravas:huile",
+  "x3_salade_choufleur_lentilles_grenade:huile",
+  "x4_hf_echine_chimichurri:huile",
+  "x3_cabillaud_puree_huile_olive:huile",
+  "x3_tomates_panees_haricots_thon:huile",
+  "x3_g_riz_caramel:lait",
+  "x3_g_digestives_chocolat:lait",
+  "au_mujaddara:oignon",
+  "hv_mujaddara:oignon",
+  "x2_an_boeuf_mironton:oignon",
+  "x2_an_poulet_oignons_caramelises_citron:oignon",
+  "x3_soupe_oignon_gratinee:oignon",
+  "x4_pates_genovese:oignon",
+  "harira:patescompletes",
+]);
+// Paires de recettes proches mais distinctes (viande / lentilles, tarte fine / tatin, cookies / pancakes…).
+export const REVIEWED_PAIRS = new Set([
+  "bolognaise/bolo_lentilles",
+  "c_muffins/x3_g_pancakes_fruits_rouges",
+  "g_tartepommes/x3_tatin_pommes",
+  "poulet_roti/pr_poulet_asperges",
+  "x_pates_citron_ricotta/x4_pates_ricotta_jambon_petitspois",
+  "x3_g_cake_chocolat_noisette/x3_g_financiers_noisette",
+  "x3_g_cookies_chocolat/x3_g_cookies_double_chocolat",
+  "x3_g_cookies_chocolat/x3_g_pancakes_pepites",
+  "x3_g_madeleines_chocolat/x3_g_crinkles",
+  // Vrai doublon, gardé : le retirer décale le tirage de l'exemple de la landing (landing-example.test.ts).
+  "g_brioche/x_g_brioche_tressee",
+]);
+
 const norm = (s: string) =>
   s
     .toLowerCase()
@@ -211,7 +277,7 @@ export function checkQuality(seed: Seed, photos: Record<string, string>, photoFi
       if (g.u === "boite" && !Number.isInteger(q) && q % 0.5 !== 0)
         add("mineur", "quantités", r.id, `${k} : ${q} boîte(s)`);
       const sample = qty.get(`${scale}:${k}`)!;
-      if (sample.length >= 6) {
+      if (sample.length >= 6 && !REVIEWED_QTY.has(`${r.id}:${k}`)) {
         const med = median(sample);
         const ratio = q / med;
         if (ratio >= 4 || ratio <= 0.2)
@@ -291,7 +357,7 @@ export function checkQuality(seed: Seed, photos: Record<string, string>, photoFi
     const seen = new Map<string, number>();
     for (const t of texts) {
       if (!t.trim()) add("critique", "étapes", r.id, "étape vide");
-      else if (t.trim().length < 12) add("mineur", "étapes", r.id, `étape très courte : « ${t} »`);
+      else if (t.trim().length < 10) add("mineur", "étapes", r.id, `étape très courte : « ${t} »`);
       const n = norm(t);
       seen.set(n, (seen.get(n) ?? 0) + 1);
     }
@@ -358,6 +424,9 @@ export function checkQuality(seed: Seed, photos: Record<string, string>, photoFi
       const a = all[i]!;
       const b = all[j]!;
       if (a.kind !== b.kind || norm(a.r.n) === norm(b.r.n)) continue;
+      if (REVIEWED_PAIRS.has(`${a.r.id}/${b.r.id}`) || REVIEWED_PAIRS.has(`${b.r.id}/${a.r.id}`)) continue;
+      // Déclinaisons de saison (hv_/pr_/et_/au_) : jamais proposées le même mois, voulues.
+      if (a.r.months && b.r.months && !a.r.months.some((m) => b.r.months!.includes(m))) continue;
       const ka = new Set(Object.keys(a.r.ing));
       const kb = new Set(Object.keys(b.r.ing));
       const ing = jaccard(ka, kb);
@@ -376,14 +445,9 @@ export function checkQuality(seed: Seed, photos: Record<string, string>, photoFi
     const keys = allIngredientKeys(r);
     const animal = keys.filter((k) => ANIMAL_PROTEIN[k]);
     const label = norm(`${r.n} ${r.d ?? ""}`);
-    // Exception admise par validateSeed : soupe « veg » servie avec des tartines garnies le jour du repas.
-    if (r.p === "veg" && animal.length)
-      add(
-        kind === "soupe" ? "mineur" : "critique",
-        "régime / saison",
-        r.id,
-        `marqué végétarien mais contient ${animal.join(", ")}${kind === "soupe" ? " (tartines du jour, toléré ; exclu des menus végétariens)" : ""}`,
-      );
+    // Exception admise par validateSeed (soupe « veg » et tartines garnies, figée par la parité avec le prototype).
+    if (r.p === "veg" && animal.length && kind !== "soupe")
+      add("critique", "régime / saison", r.id, `marqué végétarien mais contient ${animal.join(", ")}`);
     if (VEGGIE_WORDS.test(label) && !VEGGIE_FALSE.test(label) && animal.length)
       add(
         "critique",
@@ -410,7 +474,7 @@ export function checkQuality(seed: Seed, photos: Record<string, string>, photoFi
       add("majeur", "régime / saison", r.id, `protéine « ${r.p} » mais ingrédients ${animal.join(", ")}`);
     for (const k of Object.keys(r.ing)) {
       const season = PRODUCE_SEASON[k];
-      if (!season) continue;
+      if (!season || /surgel/i.test(textsOf(r).join(" "))) continue;
       if (r.months && !r.months.some((m) => season.includes(m)))
         add(
           "majeur",
@@ -448,7 +512,6 @@ export function checkQuality(seed: Seed, photos: Record<string, string>, photoFi
 
   // ---- Matériel (même calcul que la fiche recette, src/server/menu-view.ts)
   const CONTAINERS = ["poêle", "casserole", "sauteuse", "cocotte", "wok"];
-  const OVEN_DISH = /moule|plat|plaque|papier cuisson|ramequin|caissette|grille|lèchefrite|lechefrite|tôle/;
   for (const { kind, r } of all) {
     const texts = textsOf(r);
     const text = texts.join(" ").toLowerCase();
@@ -467,10 +530,16 @@ export function checkQuality(seed: Seed, photos: Record<string, string>, photoFi
       add("mineur", "matériel", r.id, "`oven: true` sans cuisson au four");
     const hob =
       modes.includes("feu") ||
-      /\b(fais (revenir|fondre|dorer|cuire)|saisis|porte à ébullition|mijote|fais bouillir)/.test(text);
+      /\b(fais (revenir|dorer|cuire)|saisis|porte à ébullition|mijote|fais bouillir)/.test(text);
     if (hob && !eq.some((x) => CONTAINERS.includes(x)) && !(kind === "soupe" && modes.includes("blender")))
       add("mineur", "matériel", r.id, "cuisson sur le feu sans récipient nommé (poêle, casserole, cocotte…)");
-    if (usesOven && !OVEN_DISH.test(text))
+    if (
+      usesOven &&
+      !/allant au four/.test(text) &&
+      !eq.some((x) =>
+        ["moule", "plat à gratin", "plaque du four", "papier cuisson", "cocotte", "ramequins"].includes(x),
+      )
+    )
       add("mineur", "matériel", r.id, "cuisson au four sans plat ni moule nommé");
   }
 

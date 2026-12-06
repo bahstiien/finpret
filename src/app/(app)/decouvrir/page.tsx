@@ -147,13 +147,16 @@ export default async function DiscoverPage({
   );
   const breakfasts = bf.map((b) => {
     const d = b.data as { n: string; d: string; t: "sucre" | "sale"; m: [number, number] };
+    const id = b.id ?? breakfastId(d.n);
+    const name = d.n.replace("{fruit}", fr.discover.seasonalFruit);
     return {
-      id: b.id ?? breakfastId(d.n),
-      name: d.n.replace("{fruit}", fr.discover.seasonalFruit),
+      id,
+      name,
       description: d.d,
       type: d.t,
       kcal: d.m[0],
       protein: d.m[1],
+      photo: recipePhoto(id, name),
     };
   });
 
