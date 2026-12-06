@@ -1759,7 +1759,7 @@
    "pomme": 2
   },
   "steps": [
-   "Pose {chevre} de chèvre en rondelles sur {pain} de pain, filet de miel : 8 min à 200 °C.",
+   "Pose {chevre} de chèvre en rondelles sur {pain} de pain, filet de miel : 8 min au four à 200 °C.",
    "Coupe {pomme} en lamelles, concasse {noix} de noix, mélange avec {salade}.",
    "Assaisonne d'huile, de vinaigre et de moutarde, pose les tartines chaudes dessus."
   ]
@@ -2331,7 +2331,7 @@
    "pain": 8
   },
   "steps": [
-   "Émince {poireau} et fais-les fondre 10 min dans {huile} d'huile avec {cumin} de cumin.",
+   "Émince {poireau} et fais-les fondre 10 min dans une sauteuse avec {huile} d'huile avec {cumin} de cumin.",
    "Ajoute {epinards} d'épinards, {petitspois} de petits pois et 10 cl d'eau. Laisse cuire 5 min, jusqu'à ce que tout soit tendre.",
    "Creuse des puits, casse-y {oeufs}, couvre et cuis 6 min. Émiette {feta} de feta et sers avec {pain}."
   ]
@@ -5918,7 +5918,7 @@
   "steps": [
    "Bats {oeufs} avec {lait} de lait, sel et poivre.",
    "Monte 4 sandwichs avec {painmie}, {jambon} et {emmental} d'emmental. Trempe-les dans le mélange.",
-   "Dore-les 3 min de chaque côté dans {beurre} de beurre. Sers avec {salade}."
+   "Dore-les 3 min de chaque côté à la poêle dans {beurre} de beurre. Sers avec {salade}."
   ]
  },
  {
@@ -5945,7 +5945,7 @@
   "steps": [
    "Mélange {thon} de thon, {fromageblanc} de fromage blanc et {moutarde} de moutarde.",
    "Tartine sur {pain}, pose des rondelles de {tomatefraiche} et {emmental} d'emmental.",
-   "Gratine 8 min à 220 °C, sers avec {salade}."
+   "Gratine 8 min au four à 220 °C, sers avec {salade}."
   ]
  },
  {
@@ -6035,7 +6035,7 @@
    "jambon": 6
   },
   "steps": [
-   "Cuis {pommedeterre} de pommes de terre 20 min, écrase avec {lait} de lait chaud et les deux tiers de {beurre} de beurre.",
+   "Cuis {pommedeterre} de pommes de terre 20 min à l'eau salée, écrase avec {lait} de lait chaud et les deux tiers de {beurre} de beurre.",
    "Cuis {carotte} en rondelles avec le reste du beurre, {sucre} de sucre et un fond d'eau à couvert 15 min, puis à découvert pour les glacer.",
    "Sers avec {jambon}."
   ]
@@ -6217,7 +6217,7 @@
    "pain": 8
   },
   "steps": [
-   "Émince {poireau} et fais-les fondre 15 min à couvert dans {beurre} de beurre.",
+   "Émince {poireau} et fais-les fondre 15 min à couvert, dans une sauteuse, dans {beurre} de beurre.",
    "Ajoute {creme} de crème et {moutarde} de moutarde. Cuis {oeufs} 6 min à l'eau bouillante, écale-les.",
    "Sers les poireaux avec les œufs ouverts et {pain} grillé."
   ]
@@ -6925,7 +6925,7 @@
   },
   "steps": [
    "Écrase {haricotsblancs} de haricots rincés avec 1 gousse d'ail, le jus de {citron}, {huile} d'huile, sel et poivre.",
-   "Cuis {oeufs} 6 min, écale-les.",
+   "Cuis {oeufs} 6 min à l'eau bouillante, écale-les.",
    "Tartine {pain} grillé, pose un œuf coupé en deux, {parmesan} de parmesan, et sers avec {salade}."
   ]
  },

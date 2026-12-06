@@ -4654,8 +4654,8 @@
   },
   "steps": [
    "Pétris {farine} de farine, {levureboul}, 50 g de sucre, 2 œufs, 120 ml de lait tiède et {beurre} de beurre mou. Laisse lever 1 h 30.",
-   "Crème : fais épaissir le reste du lait ({lait} au total) avec le reste du sucre ({sucre} au total), 1 œuf ({oeufs} au total) et 25 g de farine.",
-   "Étale la pâte, couvre de crème et de {raisinssecs} de raisins secs, roule, coupe 12 tranches. 30 min de pousse puis 18 min à 180 °C."
+   "Crème : dans une casserole, fais épaissir le reste du lait ({lait} au total) avec le reste du sucre ({sucre} au total), 1 œuf ({oeufs} au total) et 25 g de farine.",
+   "Étale la pâte, couvre de crème et de {raisinssecs} de raisins secs, roule, coupe 12 tranches posées sur une plaque. 30 min de pousse puis 18 min au four à 180 °C."
   ]
  },
  {
@@ -4813,7 +4813,7 @@
    "orange": 3
   },
   "steps": [
-   "Mélange {farine} de farine, 20 g de sucre, {oeufs} et {lait} de lait, laisse reposer 1 h. Cuis les crêpes.",
+   "Mélange {farine} de farine, 20 g de sucre, {oeufs} et {lait} de lait, laisse reposer 1 h. Cuis les crêpes à la poêle.",
    "Fais fondre {beurre} de beurre avec le reste du sucre ({sucre} au total), le zeste et le jus de {orange}, laisse réduire 5 min.",
    "Plie les crêpes en quatre et réchauffe-les dans le beurre d'orange."
   ]
@@ -5063,7 +5063,7 @@
   "steps": [
    "Mélange {farine} de farine, {sucre} de sucre, {levure} de levure, {oeufs} et {lait} de lait.",
    "Épluche {pomme}, retire le cœur et coupe-les en rondelles épaisses.",
-   "Trempe-les dans la pâte et dore-les 2 min de chaque côté dans {huileneutre} d'huile chaude, en plusieurs fois."
+   "Trempe-les dans la pâte et dore-les 2 min de chaque côté dans une poêle avec {huileneutre} d'huile chaude, en plusieurs fois."
   ]
  },
  {
@@ -5240,7 +5240,7 @@
    "sucre": 60
   },
   "steps": [
-   "Mélange {farine} de farine, {oeufs} et {lait} de lait, laisse reposer 1 h. Cuis les crêpes.",
+   "Mélange {farine} de farine, {oeufs} et {lait} de lait, laisse reposer 1 h. Cuis les crêpes à la poêle.",
    "Épluche {pomme}, coupe-les en dés et fais-les dorer 10 min dans {beurre} de beurre avec {sucre} de sucre.",
    "Garnis les crêpes de pommes et plie-les en quatre."
   ]

@@ -9526,7 +9526,7 @@
     "active": 10,
     "passive": 6,
     "a": [
-     "Dore le tofu 6 min dans 1 c.s. d'huile, ajoute 1 c.s. de soja et laisse caraméliser 1 min. Cuis les vermicelles selon le paquet, rince-les à l'eau froide et égoutte."
+     "Dore le tofu 6 min dans 1 c.s. d'huile, ajoute 1 c.s. de soja et laisse caraméliser 1 min. Cuis {nouillesriz} de vermicelles de riz selon le paquet, rince-les à l'eau froide et égoutte."
     ]
    },
    {
@@ -17978,7 +17978,7 @@
    }
   ],
   "box": "2 galettes par boîte, salade à part ({salade})",
-  "jj": "Réchauffe à la poêle ou au micro-ondes.",
+  "jj": "Réchauffe à la poêle ou au micro-ondes. Sers avec {salade}.",
   "o": "fr"
  },
  {
@@ -18675,7 +18675,7 @@
    }
   ],
   "box": "riz, poulet, edamame",
-  "jj": "Réchauffe 2 min au micro-ondes.",
+  "jj": "Réchauffe 2 min au micro-ondes, parsème de {sesame} de sésame.",
   "o": "jp"
  },
  {
@@ -19617,7 +19617,7 @@
    }
   ],
   "box": "riz, bœuf, edamame",
-  "jj": "Réchauffe 2 min au micro-ondes.",
+  "jj": "Réchauffe 2 min au micro-ondes, parsème de {sesame} de sésame.",
   "o": "jp"
  },
  {
@@ -20829,7 +20829,7 @@
    }
   ],
   "box": "riz et curry, skyr à part",
-  "jj": "Réchauffe 2 min au micro-ondes.",
+  "jj": "Réchauffe 2 min au micro-ondes, sers avec {skyr} de skyr.",
   "o": "in"
  },
  {
@@ -21274,7 +21274,7 @@
    }
   ],
   "box": "riz, dahl, œuf dur, skyr à part",
-  "jj": "Réchauffe 2 min au micro-ondes.",
+  "jj": "Réchauffe 2 min au micro-ondes, sers avec {skyr} de skyr.",
   "o": "in"
  },
  {
@@ -22995,7 +22995,7 @@
    }
   ],
   "box": "tranches de cake, salade à part ({salade})",
-  "jj": "Se mange tiède ou froid.",
+  "jj": "Se mange tiède ou froid, avec {salade}.",
   "o": "fr"
  },
  {
@@ -31648,7 +31648,7 @@
   "p": "veg",
   "fridge": 3,
   "freeze": true,
-  "oven": false,
+  "oven": true,
   "diff": 2,
   "m": [
    676,
