@@ -240,7 +240,8 @@ export function MenuScreen({
       <ul className="flex flex-col gap-3" data-testid="dishes">
         {view.dishes.map((d, i) => (
           <DishRow
-            key={`${d.kind}-${d.index}`}
+            // Les plats du jour même ont tous l'index 0 : leur créneau les distingue.
+            key={`${d.kind}-${d.kind === "weekend" ? d.fresh?.keys[0] : d.index}`}
             dish={d}
             letter={letterOf(i)}
             onOpen={recipeOf(d.recipeId) ? () => open(d.recipeId) : undefined}
@@ -1079,7 +1080,7 @@ function DishRow({
     </>
   );
   return (
-    <li className="nb tone-surface flex flex-wrap items-center gap-3 p-3">
+    <li className={`nb flex flex-wrap items-center gap-3 p-3 ${dish.kind === "weekend" ? "tone-banane" : "tone-surface"}`}>
       {onOpen ? (
         <button
           type="button"
@@ -1162,13 +1163,12 @@ function DishActions({
       {dish.fresh?.canToggle && (
         <button
           type="button"
-          aria-pressed={dish.fresh.on}
-          aria-label={t.freshLabel(dish.name)}
+          aria-label={dish.fresh.on ? t.batchLabel(dish.name) : t.freshLabel(dish.name)}
           disabled={pending}
           onClick={onFresh}
           className="chiptg"
         >
-          {t.fresh}
+          {dish.fresh.on ? t.toBatch : t.toFresh}
         </button>
       )}
       {dish.canDouble && (

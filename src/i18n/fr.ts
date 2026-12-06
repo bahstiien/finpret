@@ -594,7 +594,9 @@ export const fr = {
       `≈ ${eur.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })} la portion${partial ? " (hors ingrédients sans prix)" : ""}`,
     soup: "Soupe du soir, sur 2 soirs",
     simpleOn: (day: string) => `Soir simple, ${day}`,
-    freshOn: (slot: string) => `Le jour même, ${slot}`,
+    freshOn: (slot: string) => `À cuisiner ${slot}, hors session`,
+    /** Plat du jour même qui ne peut pas passer dans la session : il ne se garde pas jusqu'au repas. */
+    freshKeeps: "Ne se garde pas jusque-là : à cuisiner le jour même.",
     bankOn: (slot: string) => `Du congélateur, ${slot}`,
     recipeKinds: {
       main: "Plat de batch",
@@ -680,8 +682,10 @@ export const fr = {
     dislike: (name: string) => `Ne plus proposer ${name}`,
     dishes: "Plats de la semaine",
     dishCount: (n: number) => `${n} plat${n > 1 ? "s" : ""}`,
-    fresh: "Le jour même",
+    toFresh: "Cuisiner le jour même",
+    toBatch: "Remettre dans la session",
     freshLabel: (name: string) => `Cuisiner ${name} le jour même, hors session`,
+    batchLabel: (name: string) => `Préparer ${name} pendant la session`,
     ingredients: "Ingrédients",
     equipment: "Matériel",
     facts: { for: "Pour", cost: "Coût", difficulty: "Difficulté" },
