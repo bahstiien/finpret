@@ -9,7 +9,8 @@ import { RecipeImage } from "@/components/ui/RecipeImage";
 import { ORIGINS } from "@/engine/origins";
 import { displayName, getRecipe, KIND_LABEL, RECIPES } from "@/seo/catalog";
 import { CONTENT_LASTMOD } from "@/seo/config";
-import { hubFor } from "@/seo/hubs";
+import { examplesFor } from "@/seo/exemples";
+import { hubsFor } from "@/seo/hubs";
 import { abs, breadcrumbJsonLd, recipeJsonLd, type Crumb } from "@/seo/jsonld";
 import { menusContaining } from "@/seo/menus";
 import { pageMetadata, recipeDescription, recipeTitle } from "@/seo/meta";
@@ -57,7 +58,8 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
   const r = getRecipe(slug);
   if (!r) notFound();
 
-  const hub = hubFor(r);
+  const hubs = hubsFor(r);
+  const examples = examplesFor(r);
   const menus = menusContaining(r.id);
   const crumbs: Crumb[] = [
     { name: "Accueil", path: "/" },
@@ -230,7 +232,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
         </div>
       </article>
 
-      {(menus.length > 0 || hub) && (
+      {(menus.length > 0 || examples.length > 0 || hubs.length > 0) && (
         <aside aria-labelledby="liens" className="flex flex-col gap-3.5">
           <SectionHead id="liens" title="À découvrir aussi" />
           <ul className="grid gap-4 min-[900px]:grid-cols-3">
@@ -244,8 +246,13 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
                 />
               </li>
             ))}
-            {hub && (
-              <li className="flex">
+            {examples.map((e) => (
+              <li key={e.slug} className="flex">
+                <LinkCard href={e.path} kicker="Menu de la semaine" tone="tone-menu" title={e.h1} />
+              </li>
+            ))}
+            {hubs.map((hub) => (
+              <li key={hub.slug} className="flex">
                 <LinkCard
                   href={`/batch-cooking/${hub.slug}`}
                   kicker="Batch cooking"
@@ -253,7 +260,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
                   title={hub.label}
                 />
               </li>
-            )}
+            ))}
           </ul>
         </aside>
       )}

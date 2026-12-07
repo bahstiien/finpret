@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { RECIPES } from "./catalog";
 import { COMBINATIONS, MIN_RECIPES_PER_MENU, menuSlug } from "./config";
-import { HUBS } from "./hubs";
+import { EXAMPLES, examplesFor } from "./exemples";
+import { HUBS, hubsFor } from "./hubs";
 import { breadcrumbJsonLd, faqJsonLd, isoDuration, itemListJsonLd, recipeJsonLd } from "./jsonld";
 import { MENUS } from "./menus";
 import { clamp, DESCRIPTION_MAX, hubDescription, hubTitle, menuDescription, menuTitle, recipeDescription, recipeTitle, TITLE_MAX } from "./meta";
@@ -67,6 +68,26 @@ describe("hubs", () => {
     expect(seoPaths().map((p) => p.path)).toEqual(
       expect.arrayContaining(["/batch-cooking", ...HUBS.map((h) => `/batch-cooking/${h.slug}`)]),
     );
+  });
+});
+
+describe("maillage recette → hubs et exemples de semaine", () => {
+  it("donne des liens entrants à chaque hub et à chaque exemple", () => {
+    const toHub = new Map<string, number>();
+    const toExample = new Map<string, number>();
+    for (const r of RECIPES) {
+      const hubs = hubsFor(r);
+      expect(hubs.length, r.slug).toBeLessThanOrEqual(2);
+      for (const h of hubs) toHub.set(h.slug, (toHub.get(h.slug) ?? 0) + 1);
+      const ex = examplesFor(r);
+      expect(ex.length, r.slug).toBeGreaterThan(0);
+      for (const e of ex) toExample.set(e.slug, (toExample.get(e.slug) ?? 0) + 1);
+    }
+    for (const h of HUBS) expect(toHub.get(h.slug) ?? 0, h.slug).toBeGreaterThanOrEqual(5);
+    for (const e of EXAMPLES) expect(toExample.get(e.slug) ?? 0, e.slug).toBeGreaterThanOrEqual(5);
+  });
+  it("lie chaque recette d'un exemple à cet exemple", () => {
+    for (const e of EXAMPLES) for (const s of e.slots) expect(examplesFor(s.recipe), s.recipe.slug).toContain(e);
   });
 });
 

@@ -115,5 +115,11 @@ export const HUBS: readonly HubView[] = HUB_DEFS.map(build);
 export const getHub = (slug: string) => HUBS.find((h) => h.slug === slug) ?? null;
 export const INDEXABLE_HUBS = HUBS.filter((h) => h.indexable);
 
-/** Hub principal d'une recette, pour le maillage recette → hub. */
-export const hubFor = (r: RecipeView) => INDEXABLE_HUBS.find((h) => h.recipe(r)) ?? null;
+/**
+ * Hubs d'une recette pour le maillage recette → hub : 2 au plus, les plus spécifiques (moins de recettes) d'abord.
+ * Prendre seulement le premier hub laissait « famille » sans aucun lien, masqué par « pour-debutant ».
+ */
+export const hubsFor = (r: RecipeView) =>
+  INDEXABLE_HUBS.filter((h) => h.recipe(r))
+    .sort((a, b) => a.recipeCount - b.recipeCount)
+    .slice(0, 2);

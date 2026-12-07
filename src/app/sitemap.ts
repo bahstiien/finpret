@@ -17,7 +17,7 @@ export const PUBLIC_PATHS = [
 ] as const;
 
 /**
- * Un seul sitemap (moins de 500 URL, très en dessous de la limite de 50 000) : pages publiques et couche SEO
+ * Un seul sitemap (environ 1 050 URL, très en dessous de la limite de 50 000) : pages publiques et couche SEO
  * (recettes, menus, hubs). Seules les pages indexables y figurent ; les menus et hubs sous le seuil en sont exclus.
  */
 export default function sitemap(): MetadataRoute.Sitemap {

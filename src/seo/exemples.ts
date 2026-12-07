@@ -13,6 +13,7 @@ import {
   type Line,
   type RecipeView,
 } from "./catalog";
+import { CONTENT_LASTMOD } from "./config";
 import { pick, type Faq } from "./menus";
 
 /**
@@ -23,8 +24,8 @@ import { pick, type Faq } from "./menus";
  */
 
 export const EXAMPLES_BASE = "/menu-de-la-semaine";
-/** Date de dernière mise à jour du contenu de ces pages (lastmod du sitemap). */
-export const EXAMPLES_LASTMOD = "2026-11-03";
+/** Date de dernière mise à jour du contenu de ces pages (lastmod du sitemap) : elles sont composées à partir du catalogue. */
+export const EXAMPLES_LASTMOD = CONTENT_LASTMOD;
 export const DAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi"] as const;
 
 export type Household = { adults: number; childAges: readonly number[] };
@@ -264,5 +265,15 @@ export function buildExamples(): ExampleView[] {
 
 export const EXAMPLES: readonly ExampleView[] = buildExamples();
 export const getExample = (slug: string) => EXAMPLES.find((e) => e.slug === slug) ?? null;
+
+/** Exemples de semaine à lier depuis une recette : celui qui la contient, puis le plus proche de son profil. */
+export function examplesFor(r: RecipeView): ExampleView[] {
+  const containing = EXAMPLES.find((e) => e.snack?.id === r.id || e.slots.some((s) => s.recipe.id === r.id));
+  const closest = getExample(
+    // Goûters et recettes avec astuce enfant d'abord : les goûters sont tous végétariens.
+    r.kind === "gouter" || r.kidTip ? "2-adultes-2-enfants" : r.vegetarian ? "vegetarien" : "avec-liste-de-courses",
+  );
+  return [...new Set([containing, closest])].filter((e): e is ExampleView => !!e);
+}
 
 export type { Line };

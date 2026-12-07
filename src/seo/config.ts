@@ -10,7 +10,7 @@ export const CTA_LABEL = "Génère ton menu personnalisé";
  * Date de dernière mise à jour du contenu du catalogue (seed/*.json et gabarits de ce dossier).
  * À avancer à chaque changement de contenu : elle alimente `lastmod` du sitemap et `dateModified`.
  */
-export const CONTENT_LASTMOD = "2026-10-26";
+export const CONTENT_LASTMOD = "2026-12-07";
 
 /**
  * Les menus générés ne diffèrent que par un filtre et l'échelle : ils restent accessibles (anciens liens) mais en `noindex`.
