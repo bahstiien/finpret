@@ -229,7 +229,7 @@ export const legalDocs = {
         title: "11. Réclamations et litiges",
         blocks: [
           { p: `Toute réclamation peut être adressée à ${EMAIL} ou à l'adresse professionnelle de l'éditeur.` },
-          { p: "Le consommateur peut recourir gratuitement à un médiateur de la consommation dans les conditions prévues à l'article 11 des [CGV](/cgv)." },
+          { p: "Le consommateur peut recourir gratuitement à un médiateur de la consommation dans les conditions prévues à l'article 12 des [CGV](/cgv)." },
           {
             p: "Les présentes CGU sont soumises au droit français, sous réserve des dispositions impératives plus protectrices du pays de résidence du consommateur. La juridiction compétente est déterminée par les règles légales applicables.",
           },
@@ -239,7 +239,7 @@ export const legalDocs = {
   },
 
   cgv: {
-    version: "6 novembre 2026",
+    version: "7 décembre 2026",
     sections: [
       {
         title: "1. Vendeur et champ d'application",
@@ -249,6 +249,9 @@ export const legalDocs = {
           },
           {
             p: "Les présentes conditions générales de vente (« CGV ») s'appliquent à la souscription de l'abonnement **Fin Prêt Famille** sur [finpret.app](https://finpret.app) par des consommateurs résidant en France. Elles complètent les [conditions générales d'utilisation](/cgu), qui régissent l'usage du service. Le client les accepte en cochant la case prévue à cet effet avant le paiement.",
+          },
+          {
+            p: "Le client est une personne physique majeure, capable de contracter, qui agit à des fins n'entrant pas dans le cadre de son activité commerciale, industrielle, artisanale, libérale ou agricole. Le contrat est conclu en langue française. Les présentes CGV sont accessibles à tout moment sur cette page et peuvent être enregistrées ou imprimées.",
           },
         ],
       },
@@ -341,20 +344,20 @@ export const legalDocs = {
             p: "L'abonnement est **sans engagement au-delà de la période payée** : un mois pour la formule mensuelle, un an pour la formule annuelle. Il se renouvelle automatiquement pour une période identique, au prix en vigueur, sauf résiliation.",
           },
           {
-            p: "Pour la formule annuelle, le client est informé par e-mail, au plus tôt trois mois et au plus tard un mois avant le renouvellement, de la date de reconduction et de sa faculté de ne pas reconduire l'abonnement (article L215-1 du Code de la consommation).",
+            p: "Pour la formule annuelle, le client est informé par un e-mail dédié, au plus tôt trois mois et au plus tard un mois avant le renouvellement, de la date de reconduction et de sa faculté de ne pas reconduire l'abonnement ; la date limite de non-reconduction figure dans un encadré apparent (article L215-1 du Code de la consommation). À défaut de cette information, le client peut mettre fin gratuitement à l'abonnement à tout moment à compter de la date de reconduction ; les sommes versées pour la période postérieure à la résiliation lui sont alors remboursées dans un délai de trente jours. Ces articles sont reproduits en annexe.",
           },
           {
-            p: `**Résiliation.** Le client peut résilier à tout moment, en quelques clics, depuis Réglages › Abonnement, sans avoir à se justifier. La résiliation prend effet à la fin de la période déjà payée : l'accès complet reste ouvert jusqu'à cette date, puis le foyer repasse à l'accès gratuit, données conservées. Le client peut aussi résilier par e-mail à ${EMAIL}.`,
+            p: `**Résiliation.** Le client peut résilier à tout moment, gratuitement et sans avoir à se justifier, grâce au bouton « Résilier l'abonnement » de Réglages › Abonnement (article L215-1-1 du Code de la consommation). Il peut aussi résilier par e-mail à ${EMAIL} ou par courrier à l'adresse du vendeur. La résiliation prend effet à la fin de la période déjà payée : l'accès complet reste ouvert jusqu'à cette date, puis le foyer repasse à l'accès gratuit, données conservées. Le vendeur confirme par e-mail la réception de la résiliation, la date à laquelle l'abonnement prend fin et ses effets. Tant que la période payée n'est pas terminée, le client peut annuler sa résiliation depuis le même écran.`,
           },
           { p: "**Changement de formule.** Le passage du mensuel à l'annuel (ou l'inverse) est possible à tout moment ; la différence est calculée au prorata du temps restant." },
-          { p: "**Suppression du compte.** Si l'administrateur unique d'un foyer abonné supprime son compte, l'abonnement est résilié avec la suppression du foyer." },
+          { p: "**Suppression du compte.** Si l'administrateur unique d'un foyer abonné supprime son compte, l'abonnement est résilié avec la suppression du foyer, sans remboursement de la période en cours, sauf exercice du droit de rétractation (article 8) ou mise en œuvre de la garantie légale de conformité (article 9)." },
         ],
       },
       {
         title: "8. Droit de rétractation",
         blocks: [
           {
-            p: `Le client consommateur dispose d'un délai de **14 jours** à compter de la souscription pour se rétracter, sans avoir à motiver sa décision. Il notifie sa décision par une déclaration dénuée d'ambiguïté envoyée à ${EMAIL} ou par courrier à l'adresse du vendeur, ou au moyen du formulaire ci-dessous. Un accusé de réception lui est adressé par e-mail.`,
+            p: `Le client consommateur dispose d'un délai de **14 jours** à compter du jour de la conclusion du contrat (article 5) pour se rétracter, sans avoir à motiver sa décision. Il notifie sa décision par une déclaration dénuée d'ambiguïté envoyée à ${EMAIL} ou par courrier à l'adresse du vendeur, ou au moyen du formulaire ci-dessous. Un accusé de réception lui est adressé par e-mail.`,
           },
           { h3: "Exécution immédiate" },
           {
@@ -439,10 +442,24 @@ export const legalDocs = {
           {
             p: "Chaque partie répond de ses obligations dans les conditions prévues par la loi. Le coût par portion affiché sur les recettes est indicatif et ne constitue pas un engagement de prix (voir l'annexe). Les précautions relatives aux allergènes figurent à l'article 7 des [CGU](/cgu). Aucune disposition des présentes CGV ne limite les droits impératifs du consommateur.",
           },
+          {
+            p: "Le service est accessible en continu, sous réserve des opérations de maintenance, annoncées autant que possible à l'avance, et des interruptions indépendantes de la volonté du vendeur (panne du réseau internet, de l'hébergeur ou du prestataire de paiement). Une indisponibilité qui rend le service non conforme ouvre droit à la garantie légale de conformité (article 9).",
+          },
+          {
+            p: "Aucune partie n'est responsable d'un manquement causé par un cas de force majeure au sens de l'article 1218 du Code civil. Si l'empêchement dure plus d'un mois, chaque partie peut résilier l'abonnement par e-mail ; la part du prix correspondant à la période non fournie est alors remboursée au client.",
+          },
         ],
       },
       {
-        title: "11. Réclamations et médiation",
+        title: "11. Modification des CGV",
+        blocks: [
+          {
+            p: "Le vendeur peut faire évoluer les présentes CGV. La nouvelle version est notifiée par e-mail au client abonné au moins 30 jours avant de s'appliquer, à compter de la période suivante. Le client qui la refuse peut résilier avant cette date dans les conditions de l'article 7. Les modifications imposées par la loi s'appliquent à leur date d'entrée en vigueur.",
+          },
+        ],
+      },
+      {
+        title: "12. Réclamations et médiation",
         blocks: [
           { p: `Le client peut adresser une réclamation écrite à ${EMAIL} ou à l'adresse du vendeur.` },
           {
@@ -451,13 +468,65 @@ export const legalDocs = {
         ],
       },
       {
-        title: "12. Données personnelles et droit applicable",
+        title: "13. Données personnelles et droit applicable",
         blocks: [
           {
             p: "Les données nécessaires à la souscription (e-mail, adresse de facturation, historique des paiements) sont traitées par le vendeur et par Stripe comme décrit dans la [politique de confidentialité](/confidentialite). Les données de facturation sont conservées 10 ans, durée imposée par les obligations comptables.",
           },
           {
             p: "Les présentes CGV sont soumises au droit français, sous réserve des protections impératives dont bénéficie le consommateur dans son pays de résidence. La compétence des tribunaux résulte des règles légales applicables ; aucune compétence exclusive n'est imposée au consommateur.",
+          },
+        ],
+      },
+      {
+        title: "Annexe — Articles L215-1 à L215-3 et L241-3 du Code de la consommation",
+        blocks: [
+          { p: "Reproduits intégralement en application de l'article L215-4 du Code de la consommation, dans leur version en vigueur au 7 décembre 2026." },
+          {
+            box: {
+              title: "Article L215-1",
+              blocks: [
+                { p: "Pour les contrats de prestations de services conclus pour une durée déterminée avec une clause de reconduction tacite, le professionnel prestataire de services informe le consommateur par écrit, par lettre nominative ou courrier électronique dédiés, au plus tôt trois mois et au plus tard un mois avant le terme de la période autorisant le rejet de la reconduction, de la possibilité de ne pas reconduire le contrat qu'il a conclu avec une clause de reconduction tacite. Cette information, délivrée dans des termes clairs et compréhensibles, mentionne, dans un encadré apparent, la date limite de non-reconduction." },
+                { p: "Lorsque cette information ne lui a pas été adressée conformément aux dispositions du premier alinéa, le consommateur peut mettre gratuitement un terme au contrat, à tout moment à compter de la date de reconduction." },
+                { p: "Les avances effectuées après la dernière date de reconduction ou, s'agissant des contrats à durée indéterminée, après la date de transformation du contrat initial à durée déterminée, sont dans ce cas remboursées dans un délai de trente jours à compter de la date de résiliation, déduction faite des sommes correspondant, jusqu'à celle-ci, à l'exécution du contrat." },
+                { p: "Les dispositions du présent article s'appliquent sans préjudice de celles qui soumettent légalement certains contrats à des règles particulières en ce qui concerne l'information du consommateur." },
+                { p: "Par exception au premier alinéa du présent article, pour les contrats de fourniture de service de télévision au sens de l'article 2 de la loi n° 86-1067 du 30 septembre 1986 relative à la liberté de communication et pour les contrats de fourniture de services de médias audiovisuels à la demande, le consommateur peut mettre gratuitement un terme au contrat, à tout moment à compter de la première reconduction, dès lors qu'il change de domicile ou que son foyer fiscal évolue." },
+              ],
+            },
+          },
+          {
+            box: {
+              title: "Article L215-1-1",
+              blocks: [
+                { p: "Lorsqu'un contrat a été conclu par voie électronique ou a été conclu par un autre moyen et que le professionnel, au jour de la résiliation par le consommateur, offre au consommateur la possibilité de conclure des contrats par voie électronique, la résiliation est rendue possible selon cette modalité." },
+                { p: "A cet effet, le professionnel met à la disposition du consommateur une fonctionnalité gratuite permettant d'accomplir, par voie électronique, la notification et les démarches nécessaires à la résiliation du contrat. Lorsque le consommateur notifie la résiliation du contrat, le professionnel lui confirme la réception de la notification et l'informe, sur un support durable et dans des délais raisonnables, de la date à laquelle le contrat prend fin et des effets de la résiliation." },
+                { p: "Un décret fixe notamment les modalités techniques de nature à garantir une identification du consommateur et un accès facile, direct et permanent à la fonctionnalité mentionnée au deuxième alinéa, telles que ses modalités de présentation et d'utilisation. Il détermine les informations devant être fournies par le consommateur." },
+              ],
+            },
+          },
+          {
+            box: {
+              title: "Article L215-2",
+              blocks: [
+                { p: "Les dispositions du présent chapitre, à l'exception de l'article L. 215-1-1, ne sont pas applicables aux exploitants des services d'eau potable et d'assainissement." },
+              ],
+            },
+          },
+          {
+            box: {
+              title: "Article L215-3",
+              blocks: [
+                { p: "Les dispositions du présent chapitre sont également applicables aux contrats conclus entre des professionnels et des non-professionnels." },
+              ],
+            },
+          },
+          {
+            box: {
+              title: "Article L241-3",
+              blocks: [
+                { p: "Lorsque le professionnel n'a pas procédé au remboursement dans les conditions prévues à l'article L. 215-1, les sommes dues sont productives d'intérêts au taux légal." },
+              ],
+            },
           },
         ],
       },

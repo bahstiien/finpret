@@ -41,3 +41,9 @@ test("le service worker s'enregistre", async ({ page }) => {
   });
   expect(scope).toMatch(/\/$/);
 });
+
+test("les offres et le parcours associations sont ouverts sur la landing", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Prochainement")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: landingV2.pricing.asso.cta })).toHaveAttribute("href", "/associations");
+});

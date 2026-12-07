@@ -26,10 +26,10 @@ export const FEATURES = {
   realPurchases: false,
   /** Connexion Google : bouton affiché avec l'étiquette « Prochainement » tant que le drapeau est à `false`. */
   googleSignIn: false,
-  /** Paiement en ligne (Stripe Checkout) : offres affichées avec « Prochainement » tant que le drapeau est à `false`. */
-  onlinePayment: false,
-  /** Parcours associations (liens d'entrée, code d'association) : « Prochainement » tant que le drapeau est à `false`. */
-  associations: false,
+  /** Paiement en ligne (Stripe Checkout), ouvert sur le web (roadmap-stores 1.2) : `false` réaffiche « Prochainement » sur les offres. */
+  onlinePayment: true,
+  /** Parcours associations (liens d'entrée, code d'association), ouvert sur le web (roadmap-stores 1.2) : `false` réaffiche « Prochainement ». */
+  associations: true,
   /** Cantine saisie par enfant ou par lien (M10) : remplacée par les menus d'école publiés par l'association. */
   householdCanteen: true,
 } as const;

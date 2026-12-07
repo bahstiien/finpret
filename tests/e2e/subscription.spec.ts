@@ -44,6 +44,11 @@ test("l'ancienne adresse redirige vers Réglages et l'essai propose les deux for
   await expect(page.getByText("Merci ! Ton abonnement est en cours d'activation.")).toBeVisible();
   await expect(page.getByTestId("choose-monthly")).toBeVisible();
   await expect(page.getByTestId("choose-yearly")).toBeVisible();
+  // Paiement et parcours associations ouverts : offres cliquables, code d'association proposé.
+  await expect(page.getByTestId("choose-monthly")).toBeEnabled();
+  await expect(page.getByTestId("choose-yearly")).toBeEnabled();
+  await expect(page.getByText("Prochainement")).toHaveCount(0);
+  await expect(page.getByLabel("J'ai un code d'association")).toBeVisible();
   const legal = page.getByTestId("legal-links");
   await expect(legal.getByRole("link", { name: "Conditions générales de vente" })).toHaveAttribute(
     "href",

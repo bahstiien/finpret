@@ -263,7 +263,7 @@ export const howItWorksFr = {
 /** Pages légales : titres et plans. Le texte des mentions légales, CGU et CGV est dans src/i18n/legal.ts. */
 export const legalFr = {
   todo: "TODO(juriste) : texte juridique à fournir avant l'ouverture. Aucun contenu juridique n'est inventé dans ce gabarit.",
-  pending: "Document en cours de finalisation : les informations surlignées seront complétées avant l'ouverture du paiement en ligne.",
+  pending: "Document en cours de finalisation : les informations surlignées sont en cours de confirmation.",
   /** CGV : provenance du coût indicatif par portion affiché sur les recettes (seule page qui la mentionne). */
   prices: {
     title: "Annexe — Coût indicatif des recettes",
