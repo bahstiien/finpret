@@ -258,6 +258,29 @@ describe("webhook Stripe", () => {
     expect(await subscription(w.householdId)).toMatchObject({ cancel_at_period_end: false });
   });
 
+  it("résiliation programmée : une seule confirmation (L215-1-1), avec la date de fin, et une nouvelle après reprise", async () => {
+    const w = await world();
+    const calls: [string, string][] = [];
+    const hooks = { cancellationScheduled: async (h: string, end: string) => void calls.push([h, end]) };
+    const sub = (cancel: boolean) =>
+      event("customer.subscription.updated", {
+        id: "sub_3",
+        customer: w.customer,
+        status: "active",
+        metadata: { household_id: w.householdId },
+        items: { data: [{ price: { id: "price_m" } }] },
+        current_period_end: 1_800_000_000,
+        cancel_at_period_end: cancel,
+      });
+    const run = (e: StripeEventLike) => db.admin((tx) => handleStripeEvent(tx, e, cfg, hooks));
+    await run(sub(true));
+    await run(sub(true)); // autre mise à jour (carte, etc.) : pas de nouvel e-mail
+    expect(calls).toEqual([[w.householdId, new Date(1_800_000_000 * 1000).toISOString()]]);
+    await run(sub(false));
+    await run(sub(true));
+    expect(calls).toHaveLength(2);
+  });
+
   it("échec de paiement : l'abonnement passe en impayé", async () => {
     const w = await world();
     await handle(event("invoice.payment_failed", { id: "in_7", customer: w.customer }));

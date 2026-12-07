@@ -13,6 +13,7 @@ import {
   MagicLinkEmail,
   PasswordResetEmail,
   PaymentFailedEmail,
+  CancellationConfirmedEmail,
   RenewalNoticeEmail,
   StatementEmail,
   TrialEndingEmail,
@@ -172,6 +173,17 @@ export async function sendRenewalNotice(to: string, renewalDate: string, priceCe
         price: formatCents(priceCents),
         url: `${appUrl()}/settings/subscription`,
       }),
+    ),
+  );
+}
+
+/** Confirmation de résiliation (L215-1-1) : transactionnel, sans lien de désinscription. */
+export async function sendCancellationConfirmed(to: string, receivedOn: string, endDate: string): Promise<SendResult> {
+  return sendEmail(
+    await build(
+      to,
+      `Résiliation confirmée : ton abonnement Fin Prêt prend fin le ${endDate}`,
+      createElement(CancellationConfirmedEmail, { receivedOn, endDate, url: `${appUrl()}/settings/subscription` }),
     ),
   );
 }

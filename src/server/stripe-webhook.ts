@@ -90,7 +90,11 @@ async function householdOfCustomer(
   return data?.household_id ?? null;
 }
 
-export type WebhookHooks = { paymentFailed?: (householdId: string) => Promise<void> };
+export type WebhookHooks = {
+  paymentFailed?: (householdId: string) => Promise<void>;
+  /** Résiliation programmée (Réglages ou portail) : confirmation sur support durable (L215-1-1). `endsAt` : fin de l'accès payé. */
+  cancellationScheduled?: (householdId: string, endsAt: string) => Promise<void>;
+};
 
 export async function handleStripeEvent(
   db: Db,
@@ -151,9 +155,10 @@ async function process(db: Db, event: StripeEventLike, cfg: StripeConfig, hooks:
         iso(obj.current_period_end) ?? iso(asObj(Array.isArray(items) ? items[0] : {}).current_period_end);
       const before = await db
         .selectFrom("subscriptions")
-        .select(["plan", "status"])
+        .select(["plan", "status", "cancel_at_period_end"])
         .where("household_id", "=", householdId)
         .executeTakeFirst();
+      const cancelScheduled = obj.cancel_at_period_end === true || obj.cancel_at != null;
       await db
         .updateTable("subscriptions")
         .set({
@@ -163,7 +168,7 @@ async function process(db: Db, event: StripeEventLike, cfg: StripeConfig, hooks:
           status,
           current_period_end: periodEnd,
           // Résiliation programmée (Réglages ou portail) : pas de rappel de reconduction (L215-1).
-          cancel_at_period_end: obj.cancel_at_period_end === true || obj.cancel_at != null,
+          cancel_at_period_end: cancelScheduled,
           updated_at: new Date().toISOString(),
         })
         .where("household_id", "=", householdId)
@@ -174,6 +179,10 @@ async function process(db: Db, event: StripeEventLike, cfg: StripeConfig, hooks:
         !(before && before.plan === plan && ["active", "trialing", "past_due"].includes(before.status))
       ) {
         await trackEvent("subscribed", { householdId, props: { plan } });
+      }
+      const endsAt = iso(obj.cancel_at) ?? periodEnd;
+      if (active && cancelScheduled && !before?.cancel_at_period_end && endsAt) {
+        await hooks.cancellationScheduled?.(householdId, endsAt);
       }
       return;
     }

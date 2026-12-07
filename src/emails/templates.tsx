@@ -555,6 +555,47 @@ export function RenewalNoticeEmail({
   );
 }
 
+/**
+ * Confirmation de résiliation (art. L215-1-1 du Code de la consommation) : réception de la demande, date de fin et
+ * effets, sur support durable. E-mail transactionnel, toujours envoyé.
+ */
+export function CancellationConfirmedEmail({
+  receivedOn,
+  endDate,
+  url,
+}: {
+  /** Date de réception de la résiliation en toutes lettres. */
+  receivedOn: string;
+  /** Dernier jour de l'accès payé, en toutes lettres. */
+  endDate: string;
+  url: string;
+}) {
+  return (
+    <Layout
+      preview={`Ton abonnement prendra fin le ${endDate}`}
+      badge="RÉSILIATION"
+      title="Ta résiliation est bien enregistrée"
+    >
+      <Text style={p}>
+        Nous avons bien reçu, le {receivedOn}, ta demande de résiliation de l&apos;abonnement Fin Prêt Famille.
+      </Text>
+      <Note title={`Fin de l'abonnement : ${endDate}`}>
+        Ton accès complet reste ouvert jusqu&apos;à cette date et aucun nouveau prélèvement ne sera effectué. Ensuite,
+        ton foyer repasse à l&apos;accès gratuit : ton menu, ta liste de courses et toutes tes données sont conservés.
+      </Note>
+      <Text style={p}>
+        Tu as changé d&apos;avis ? Tu peux annuler la résiliation jusqu&apos;au {endDate} depuis Réglages ›
+        Abonnement.
+      </Text>
+      <Cta href={url}>Gérer mon abonnement</Cta>
+      <Text style={{ ...p, margin: "24px 0 0" }}>
+        Tu reçois cet e-mail parce que la loi nous demande de confirmer chaque résiliation (article L215-1-1 du Code de
+        la consommation).
+      </Text>
+    </Layout>
+  );
+}
+
 export function PaymentFailedEmail({ url }: { url: string }) {
   return (
     <Layout preview="Ton paiement n'a pas abouti" badge="PAIEMENT" title="Ton paiement n'a pas abouti">
