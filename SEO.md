@@ -38,9 +38,15 @@ Ajouter un hub : une entrée dans `HUB_DEFS` (`src/seo/hubs.ts`) avec introducti
 
 Proxys de contrainte (le seed n'a pas de prix) : « pas cher » = 8 ingrédients au plus, ni poisson ni bœuf ; « enfants » = difficulté ≤ 2 ; « rapide » = 25 min de travail actif au plus. La page « pas cher » ne chiffre jamais le prix.
 
+## Maillage interne
+
+Chaque page recette lie, dans son contenu (« À découvrir aussi ») : l'exemple de semaine qui la contient puis le plus proche de son profil (`examplesFor`, `src/seo/exemples.ts`), et jusqu'à 2 hubs, les plus spécifiques d'abord (`hubsFor`, `src/seo/hubs.ts`). Les ancres sont le h1 de la cible. Un test vérifie que chaque hub et chaque exemple reçoivent au moins 5 liens.
+
+**À chaque import ou correction de recettes** (`seed/*.json`), avancer `CONTENT_LASTMOD` : il alimente la `lastmod` du sitemap pour les recettes, les hubs et les exemples de semaine.
+
 ## Photos
 
-Le seed ne contient aucune photo. Tant qu'une recette n'a pas de photo, la page n'en affiche pas et `image` (JSON-LD, Open Graph) pointe vers l'image générée `/og/recettes/{slug}`. Google attend de vraies photos pour les résultats enrichis Recipe : à renseigner dans `src/seo/images.ts` (`public/recettes/{slug}.webp`, dimensions et `alt`). Next.js sert alors WebP/AVIF avec `priority` (LCP).
+Toutes les recettes publiées ont une photo (`src/seo/photos.json`, produite par `scripts/recipe-photos.mjs`). Pour une nouvelle recette sans photo, la page n'en affiche pas et `image` (JSON-LD, Open Graph) pointe vers l'image générée `/og/recettes/{slug}`. Google attend de vraies photos pour les résultats enrichis Recipe : à renseigner dans `src/seo/images.ts` (`public/recettes/{slug}.webp`, dimensions et `alt`). Next.js sert alors WebP/AVIF avec `priority` (LCP).
 
 ## Données structurées
 
