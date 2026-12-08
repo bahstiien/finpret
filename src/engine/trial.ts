@@ -24,3 +24,12 @@ export function trialReminderDue(
   const days = trialDaysLeft(trialEndsAt, timeZone, now);
   return (TRIAL_REMINDER_DAYS as readonly number[]).includes(days) ? days : null;
 }
+
+/** Fin d'essai à reporter sur l'abonnement Stripe (secondes Unix), ou null : Stripe exige au moins 48 h d'avance et au plus 730 jours. */
+export function checkoutTrialEnd(trialEndsAt: string | Date | null | undefined, now: Date = new Date()): number | null {
+  if (!trialEndsAt) return null;
+  const end = new Date(trialEndsAt).getTime();
+  const ahead = end - now.getTime();
+  if (!(ahead >= 49 * 3600_000) || ahead > 730 * 86400_000) return null; // 1 h de marge sur les 48 h
+  return Math.floor(end / 1000);
+}

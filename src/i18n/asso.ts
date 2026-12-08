@@ -189,6 +189,8 @@ export const subscriptionFr = {
   yearlyAssociation: "39,99 € la première année, puis 49,99 €",
   associationBadge: (name: string) => `Avantage ${name}`,
   choose: "Choisir",
+  checkoutReassurance:
+    "Résiliable en deux clics depuis Réglages › Abonnement. Pour l'annuel, un e-mail te prévient avant chaque renouvellement.",
   portal: "Gérer mon abonnement",
   portalHint: "Changer de formule, mettre à jour ta carte, résilier ou télécharger tes factures.",
   pastDue:

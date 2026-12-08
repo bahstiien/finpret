@@ -7,6 +7,7 @@ import { normalizeCode } from "@/lib/association-code";
 import { fr } from "@/i18n/fr";
 import { approvedAssociation, attachHousehold } from "@/server/associations";
 import { FEATURES } from "@/lib/features";
+import { checkoutTrialEnd } from "@/engine/trial";
 import { stripeAvailable, stripeClient, stripeConfig } from "@/server/stripe";
 import { requireHousehold, withSession } from "@/server/session";
 
@@ -20,7 +21,7 @@ const appUrl = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\
 
 /**
  * Stripe Checkout (mode abonnement) : e-mail du compte, foyer en `client_reference_id`, coupon d'association
- * appliqué automatiquement à l'annuel d'un foyer rattaché, adresse de facturation demandée. Franchise en base de TVA
+ * appliqué automatiquement à l'annuel d'un foyer rattaché, jours d'essai restants conservés. Franchise en base de TVA
  * (art. 293 B du CGI) : pas de taxe calculée ; la mention figure dans le pied de facture par défaut du compte Stripe.
  */
 export async function createCheckoutSession(formData: FormData) {
@@ -37,11 +38,13 @@ export async function createCheckoutSession(formData: FormData) {
       db.selectFrom("households").select("association_id").where("id", "=", household.id).executeTakeFirst(),
       db
         .selectFrom("subscriptions")
-        .select("stripe_customer_id")
+        .select(["stripe_customer_id", "plan", "trial_ends_at"])
         .where("household_id", "=", household.id)
         .executeTakeFirst(),
     ]),
   );
+  // S'abonner pendant l'essai ne fait pas perdre les jours restants : premier prélèvement à la fin de l'essai.
+  const trialEnd = sub?.plan === "trial" ? checkoutTrialEnd(sub.trial_ends_at) : null;
   const useCoupon = !!h?.association_id && plan.data === "yearly" && !!cfg.associationCoupon;
 
   let url: string | null = null;
@@ -51,13 +54,18 @@ export async function createCheckoutSession(formData: FormData) {
       line_items: [{ price: plan.data === "yearly" ? cfg.yearlyPrice : cfg.monthlyPrice, quantity: 1 }],
       ...(sub?.stripe_customer_id ? { customer: sub.stripe_customer_id } : { customer_email: user.email }),
       client_reference_id: household.id,
-      subscription_data: { metadata: { household_id: household.id } },
+      subscription_data: {
+        metadata: { household_id: household.id },
+        ...(trialEnd ? { trial_end: trialEnd } : {}),
+      },
       // Stripe n'accepte pas `discounts` et `allow_promotion_codes` ensemble : le coupon d'association prime.
       ...(useCoupon ? { discounts: [{ coupon: cfg.associationCoupon }] } : { allow_promotion_codes: true }),
       automatic_tax: { enabled: false },
-      billing_address_collection: "required",
+      // Pays et code postal seulement quand la carte l'exige : moins de champs, la franchise 293 B ne calcule pas de TVA.
+      billing_address_collection: "auto",
       // Case « J'accepte les CGV et demande l'exécution immédiate » : URL des CGV et texte réglés dans le tableau de bord Stripe.
       consent_collection: { terms_of_service: "required" },
+      custom_text: { submit: { message: t.checkoutReassurance } },
       locale: "fr",
       success_url: `${appUrl()}${BASE}?ok=1`,
       cancel_url: `${appUrl()}${BASE}`,
