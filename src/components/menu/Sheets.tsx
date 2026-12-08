@@ -519,10 +519,6 @@ export function RecipeSheet({
   actions?: React.ReactNode;
   onClose: () => void;
 }) {
-  const f = r.feedback;
-  // Classes écrites en entier : Tailwind ne voit pas une classe construite à l'exécution.
-  const chip = (on: boolean, tone: "green" | "peach") =>
-    `chiptg ${on ? (tone === "green" ? "[background:var(--green)]" : "[background:var(--peach)]") : ""}`;
   // « Riz : 210 g » → nom à gauche, quantité en Space Mono à droite.
   const split = (line: string) => {
     const i = line.lastIndexOf(" : ");
@@ -652,52 +648,7 @@ export function RecipeSheet({
             </aside>
           )}
           {onFeedback && (
-            <section className="flex flex-col gap-2" role="group" aria-label={ts.feedbackHint}>
-              <h3 className="t-3">{ts.feedbackTitle}</h3>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  aria-pressed={f.rating === 1}
-                  aria-label={ts.like(r.name)}
-                  disabled={pending}
-                  onClick={() => onFeedback("redo")}
-                  className={chip(f.rating === 1, "green")}
-                >
-                  <Icon name="thumbUp" className="size-5" />
-                  {ts.likeShort}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={f.kids}
-                  aria-label={ts.kids(r.name)}
-                  disabled={pending}
-                  onClick={() => onFeedback("kids")}
-                  className={chip(f.kids, "green")}
-                >
-                  {ts.kidsShort}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={f.long}
-                  aria-label={ts.tooLong(r.name)}
-                  disabled={pending}
-                  onClick={() => onFeedback("long")}
-                  className={chip(f.long, "peach")}
-                >
-                  {ts.tooLongShort}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={f.rating === -1}
-                  aria-label={ts.dislike(r.name)}
-                  disabled={pending}
-                  onClick={() => onFeedback("refuse")}
-                  className={`iconbtn ${f.rating === -1 ? "[background:var(--peach)]" : ""}`}
-                >
-                  <Icon name="thumbDown" className="size-5" />
-                </button>
-              </div>
-            </section>
+            <FeedbackChips name={r.name} feedback={r.feedback} pending={pending} onFeedback={onFeedback} />
           )}
           {actions && (
             <div className="flex flex-wrap items-center gap-2 border-t-[length:var(--bw)] border-line pt-4">
@@ -707,5 +658,74 @@ export function RecipeSheet({
         </div>
       </div>
     </Sheet>
+  );
+}
+
+/** Retour rapide sur un plat (👍, enfants, trop long, 👎) : fiche de la semaine et cartes Découvrir. */
+export function FeedbackChips({
+  name,
+  feedback: f,
+  pending,
+  onFeedback,
+  title = ts.feedbackTitle,
+  small = false,
+}: {
+  name: string;
+  feedback: RecipeDetail["feedback"];
+  pending: boolean;
+  onFeedback: (a: FeedbackAction) => void;
+  title?: string;
+  small?: boolean;
+}) {
+  // Classes écrites en entier : Tailwind ne voit pas une classe construite à l'exécution.
+  const chip = (on: boolean, tone: "green" | "peach") =>
+    `chiptg ${on ? (tone === "green" ? "[background:var(--green)]" : "[background:var(--peach)]") : ""}`;
+  return (
+    <section className="flex flex-col gap-2" role="group" aria-label={ts.feedbackHint}>
+      <h3 className={small ? "t-label" : "t-3"}>{title}</h3>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={f.rating === 1}
+          aria-label={ts.like(name)}
+          disabled={pending}
+          onClick={() => onFeedback("redo")}
+          className={chip(f.rating === 1, "green")}
+        >
+          <Icon name="thumbUp" className="size-5" />
+          {ts.likeShort}
+        </button>
+        <button
+          type="button"
+          aria-pressed={f.kids}
+          aria-label={ts.kids(name)}
+          disabled={pending}
+          onClick={() => onFeedback("kids")}
+          className={chip(f.kids, "green")}
+        >
+          {ts.kidsShort}
+        </button>
+        <button
+          type="button"
+          aria-pressed={f.long}
+          aria-label={ts.tooLong(name)}
+          disabled={pending}
+          onClick={() => onFeedback("long")}
+          className={chip(f.long, "peach")}
+        >
+          {ts.tooLongShort}
+        </button>
+        <button
+          type="button"
+          aria-pressed={f.rating === -1}
+          aria-label={ts.dislike(name)}
+          disabled={pending}
+          onClick={() => onFeedback("refuse")}
+          className={`iconbtn ${f.rating === -1 ? "[background:var(--peach)]" : ""}`}
+        >
+          <Icon name="thumbDown" className="size-5" />
+        </button>
+      </div>
+    </section>
   );
 }

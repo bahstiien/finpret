@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { countryLabel } from "@/engine/passport";
 import { useDeferredValue, useEffect, useMemo, useState, useTransition } from "react";
 import { Flag } from "@/components/menu/Flag";
+import { FeedbackChips } from "@/components/menu/Sheets";
 import { useMenuAction } from "@/components/menu/useMenuAction";
 import { Button } from "@/components/ui/Button";
 import { ChipToggle } from "@/components/ui/Controls";
@@ -16,7 +17,7 @@ import { fr } from "@/i18n/fr";
 import { formatShort } from "@/lib/dates";
 import { FEATURES } from "@/lib/features";
 import { deleteImportedRecipe } from "@/server/actions/imports";
-import { replaceDishAction, setCakeAction, setWeekendAction } from "@/server/actions/menu";
+import { feedbackAction, replaceDishAction, setCakeAction, setWeekendAction } from "@/server/actions/menu";
 import type { Flag as FlagData } from "@/server/menu-view";
 import { buttonClass } from "@/components/ui/Button";
 import { EmptyState, PageHeader } from "@/components/ui/Layout";
@@ -46,6 +47,8 @@ export type DiscoverRecipe = {
   protein: number;
   freezes: boolean;
   favorite: boolean;
+  /** Avis du foyer (même retour rapide que la fiche de la semaine). */
+  feedback: { rating: 1 | -1 | null; kids: boolean; long: boolean };
   /** Déjà cuisinée par le foyer : nombre de fois et dernière date (AAAA-MM-JJ). */
   cooked: { times: number; last: string } | null;
   imported: boolean;
@@ -427,7 +430,12 @@ export function DiscoverScreen({
           {bfList.map((b) => (
             <Card as="li" padding="cozy" key={b.id} className="flex flex-col gap-2">
               {b.photo && (
-                <RecipeImage photo={b.photo} sizes="(min-width: 900px) 45vw, 100vw" decorative className="card-photo aspect-[16/10]" />
+                <RecipeImage
+                  photo={b.photo}
+                  sizes="(min-width: 900px) 45vw, 100vw"
+                  decorative
+                  className="card-photo aspect-[16/10]"
+                />
               )}
               <span className="pill tone-violet self-start">{t.breakfastTypes[b.type]}</span>
               <h2 className="t-3">{b.name}</h2>
@@ -463,6 +471,7 @@ function RecipeCard({
   const router = useRouter();
   const toast = useToast();
   const [removing, startRemove] = useTransition();
+  const { run, pending } = useMenuAction();
   // Ingrédients et étapes construits seulement à l'ouverture (×900 cartes sinon).
   const [expanded, setExpanded] = useState(open);
   const remove = () => {
@@ -510,6 +519,21 @@ function RecipeCard({
             t.manualSource
           )}
         </p>
+      )}
+      {canEdit && (
+        <FeedbackChips
+          name={r.name}
+          feedback={r.feedback}
+          pending={pending}
+          title={r.cooked ? fr.menuScreen.feedbackTitle : t.rateTitle}
+          small
+          onFeedback={(a) =>
+            run(
+              () => feedbackAction(null, r.id, a),
+              () => router.refresh(),
+            )
+          }
+        />
       )}
       {r.excluded && (
         <p className="callout tone-warning text-sm font-bold" data-testid="excluded">

@@ -76,6 +76,11 @@ export default async function DiscoverPage({
   );
   const cooks = new Map(cookRows.map((c) => [c.recipe_id, { times: Number(c.times), last: c.last }]));
 
+  const feedbackOf = (id: string) => ({
+    rating: (ctx.ratings[id] ?? null) as 1 | -1 | null,
+    kids: !!ctx.feedback[id]?.kids,
+    long: !!ctx.feedback[id]?.long,
+  });
   const inWeek = new Set([current, next].flatMap((w) => (w ? weekRecipeIds(w.plan) : [])));
   const own = (id: string, r: { mu?: true }) => {
     const meta = imported[id];
@@ -136,6 +141,7 @@ export default async function DiscoverPage({
     protein: r.m[1],
     freezes: "freeze" in r ? r.freeze : false,
     favorite: ctx.ratings[r.id] === 1,
+    feedback: feedbackOf(r.id),
     ...own(r.id, r),
     ingredients: ingredients(r.ing),
     steps: steps.map((s) => fill(lib, s, r.ing, 1)),
@@ -157,6 +163,7 @@ export default async function DiscoverPage({
     protein: c.m[1],
     freezes: false,
     favorite: false,
+    feedback: feedbackOf(c.id),
     ...own(c.id, c),
     ingredients: ingredients(c.ing),
     steps: c.steps.map((s) => fill(lib, s, c.ing, 1)),
