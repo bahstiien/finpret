@@ -29,7 +29,7 @@ export const assoFr = {
     schoolCity: "Commune",
     schoolUai: "Code UAI (facultatif)",
     addSchool: "Ajouter une école",
-    partnershipPrefix: "J'ai lu et j'accepte, au nom de l'association, le ",
+    partnershipPrefix: "Pour notre association, j'ai lu et j'accepte le ",
     partnership: "contrat de partenariat",
     submit: "Envoyer ma demande",
     errors: {
