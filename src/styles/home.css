@@ -1,5 +1,5 @@
 /*
- * Accueil « tête vide, frigo plein » (typographie géante, aplats du DS, téléphone animé).
+ * Accueil « Ce soir ? Déjà prêt. » (typographie géante, aplats du DS, téléphone animé).
  * Mobile d'abord, desktop à 900 px. Mouvement Néo : transform seul, par paliers ; les mots « se remplissent »
  * par saut de couleur, jamais en fondu. Tout s'arrête avec prefers-reduced-motion.
  */
@@ -18,13 +18,13 @@
 .only-d{display:none}
 .hero-word{font-size:min(12vw,64px)}
 
-/* Hero : une seule grille ; mobile « Tête vide. / Frigo plein. » sur deux lignes, desktop en trois colonnes autour du téléphone. */
+/* Hero : une seule grille ; mobile « Ce soir ? / Déjà prêt. » sur deux lignes, desktop en trois colonnes autour du téléphone. */
 .hero{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"st" "p1" "p2" "ph" "ld" "ct";row-gap:14px;padding:14px 0 24px}
 .hero>.sticker{grid-area:st;justify-self:start}
 .hw-p1{grid-area:p1}.hw-p2{grid-area:p2}
 .hw-out{color:transparent;-webkit-text-stroke:2px var(--ink)}
-.hw-2.on{color:var(--on-violet);-webkit-text-stroke:0}
-.hw-4.on{color:var(--ink);-webkit-text-stroke:0}
+.hw-2.on{color:var(--ink);-webkit-text-stroke:0}
+.hw-4.on{color:var(--on-violet);-webkit-text-stroke:0}
 .hero-ph{grid-area:ph;justify-self:center;width:210px;height:420px}
 .hero-ph>.phone{transform:scale(.75);transform-origin:top left}
 .hero-load{grid-area:ld;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh-lg)}

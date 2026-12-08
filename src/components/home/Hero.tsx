@@ -27,8 +27,9 @@ export function Hero({ copy, photos, href }: { copy: HeroCopy; photos: PhonePhot
   const [ref, t] = useStoryClock(0, 12, 11);
   const load = 1 - EVENTS.filter((at) => live(t, at)).length / EVENTS.length;
   const level = load > 0.66 ? 0 : load > 0.33 ? 1 : load > 0 ? 2 : 3;
-  const vide = live(t, 10.2);
-  const plein = live(t, 8.8);
+  // « Soir ? » se remplit quand les boîtes sont rangées ; « Prêt. » s'encadre avec le rappel du soir.
+  const soir = live(t, 8.8);
+  const pret = live(t, 10.2);
   const [w1, w2, w3, w4] = copy.words;
 
   return (
@@ -38,15 +39,15 @@ export function Hero({ copy, photos, href }: { copy: HeroCopy; photos: PhonePhot
       </span>
       <p className="lp-giant hero-word hw-p1" aria-hidden="true">
         <span className="lp-giant hero-word hw-1">{w1}</span>{" "}
-        <span className={`lp-giant hero-word lp-box hw-2 ${vide ? "on" : "hw-out"}`}>
-          <i className={`m-strike ${vide ? "on" : ""}`} style={{ background: "var(--violet-strong)" }} />
+        <span className={`lp-giant hero-word lp-box hw-2 ${soir ? "on" : "hw-out"}`}>
+          <i className={`m-strike ${soir ? "on" : ""}`} style={{ background: "var(--blue)" }} />
           {w2}
         </span>
       </p>
       <p className="lp-giant hero-word hw-p2" aria-hidden="true">
         <span className="lp-giant hero-word hw-3">{w3}</span>{" "}
-        <span className={`lp-giant hero-word lp-box hw-4 ${plein ? "on" : "hw-out"}`}>
-          <i className={`m-strike ${plein ? "on" : ""}`} style={{ background: "var(--blue)" }} />
+        <span className={`lp-giant hero-word lp-box hw-4 ${pret ? "on" : "hw-out"}`}>
+          <i className={`m-strike ${pret ? "on" : ""}`} style={{ background: "var(--violet-strong)" }} />
           {w4}
         </span>
       </p>

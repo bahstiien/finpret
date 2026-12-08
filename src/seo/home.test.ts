@@ -16,12 +16,12 @@ describe("accueil", () => {
     expect(metaTitle).toMatch(/familles/i);
   });
 
-  it("le hero annonce la catégorie et le bénéfice : batch cooking en famille, tête vide, frigo plein", () => {
+  it("le hero annonce la catégorie et le bénéfice : batch cooking en famille, ce soir déjà prêt", () => {
     const { sticker, h1, words } = home.hero;
     expect(sticker).toMatch(/batch cooking en famille/i);
     expect(h1).toMatch(/^batch cooking en famille/i);
     // Les mots géants (masqués aux lecteurs d'écran) disent la même chose que le h1.
-    expect(h1.toLowerCase()).toContain(`${words[0]} ${words[1]}`.toLowerCase().replace(/\.$/, ""));
+    for (const [a, b] of [words.slice(0, 2), words.slice(2)]) expect(h1.toLowerCase()).toContain(`${a} ${b}`.toLowerCase());
   });
 
   it("JSON-LD : aucune note, avis ni prix", () => {

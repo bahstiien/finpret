@@ -1,5 +1,5 @@
 /**
- * Textes de l'accueil (« tête vide, frigo plein »). Tutoiement, espaces insécables avant « ? : ; ! ».
+ * Textes de l'accueil (« Ce soir ? Déjà prêt. »). Tutoiement, espaces insécables avant « ? : ; ! ».
  *
  * Règle éditoriale : chaque chiffre ou fonction annoncé ici doit exister dans le produit. Les chiffres de
  * l'exemple de semaine (`example`) et du catalogue sont vérifiés par `src/engine/landing-example.test.ts`,
@@ -190,13 +190,14 @@ export const faqEssentiel = [
 
 const faqHome = [1, 4, 5, 7].map((i) => faqEssentiel[i]!);
 
-/** Accueil « tête vide, frigo plein » : typographie géante, téléphone animé, aplats du DS. */
+/** Accueil « Ce soir ? Déjà prêt. » : typographie géante, téléphone animé, aplats du DS. */
 export const home = {
   nav: { pill: "Ta semaine, en quatre écrans", login: "Connexion", start: "Commencer" },
   hero: {
-    h1: "Batch cooking en famille : tête vide, frigo plein.",
+    h1: "Batch cooking en famille : ce soir ? Déjà prêt.",
     sticker: "Batch cooking en famille",
-    words: ["Tête", "Vide.", "Frigo", "Plein."],
+    /** Deux lignes géantes ; le mot de droite se remplit pendant l'histoire du téléphone (insécable avant « ? »). */
+    words: ["Ce", "Soir ?", "Déjà", "Prêt."],
     lead: "Fin Prêt choisit le menu de saison de ton foyer, trie les courses par rayon et te guide pendant une seule session. En semaine, plus rien à décider.",
     cta: "Préparer ma semaine",
     load: "Ta charge mentale",
