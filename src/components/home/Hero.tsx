@@ -41,14 +41,14 @@ export function Hero({ copy, photos, href }: { copy: HeroCopy; photos: PhonePhot
         <span className="lp-giant hero-word hw-1">{w1}</span>{" "}
         <span className={`lp-giant hero-word lp-box hw-2 ${soir ? "on" : "hw-out"}`}>
           <i className={`m-strike ${soir ? "on" : ""}`} style={{ background: "var(--blue)" }} />
-          {w2}
+          <span className="lp-t">{w2}</span>
         </span>
       </p>
       <p className="lp-giant hero-word hw-p2" aria-hidden="true">
         <span className="lp-giant hero-word hw-3">{w3}</span>{" "}
         <span className={`lp-giant hero-word lp-box hw-4 ${pret ? "on" : "hw-out"}`}>
           <i className={`m-strike ${pret ? "on" : ""}`} style={{ background: "var(--violet-strong)" }} />
-          {w4}
+          <span className="lp-t">{w4}</span>
         </span>
       </p>
       <div className="hero-cta">

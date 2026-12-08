@@ -10,8 +10,10 @@
 .lp-out{color:transparent;-webkit-text-stroke:2px var(--ink)}
 .lp-giant .mono{font-weight:700}
 .lp-out-light{color:transparent;-webkit-text-stroke:2px var(--on-violet)}
-.lp-box{position:relative;z-index:0;display:inline-block}
-.lp-box>i{position:absolute;inset:-.02em -.1em 0;z-index:-1;border:var(--bw) solid var(--line);transform-origin:left}
+.lp-box{position:relative;display:inline-block}
+.lp-box>i{position:absolute;inset:-.02em -.1em 0;border:var(--bw) solid var(--line);transform-origin:left}
+/* Texte au-dessus de l'aplat : l'aplat est alors lu comme son fond (contrastes, axe). */
+.lp-t{position:relative;display:inline-block}
 .lp-lead{font-size:18px;font-weight:500;max-width:560px;margin:0}
 .lp-head{background:var(--banane)}
 .lp-head>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:8px}
@@ -25,6 +27,8 @@
 .hw-out{color:transparent;-webkit-text-stroke:2px var(--ink)}
 .hw-2.on{color:var(--ink);-webkit-text-stroke:0}
 .hw-4.on{color:var(--on-violet);-webkit-text-stroke:0}
+/* La couleur pleine arrive quand l'aplat a fini de glisser (180 ms) : jamais de blanc sur banane. */
+.hw-2.on,.hw-4.on{transition:color 0s 180ms}
 .hero-ph{grid-area:ph;justify-self:center;width:210px;height:420px}
 .hero-ph>.phone{transform:scale(.75);transform-origin:top left}
 .hero-load{grid-area:ld;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh-lg)}
@@ -68,7 +72,7 @@
 .kit>p{padding:8px 10px;background:var(--kit-band);color:var(--on-kit-band)}
 .kit>div{padding:10px;display:flex;flex-direction:column;gap:8px}
 .lp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
-.foot a{color:var(--on-violet)}
+.foot a:not(.btn){color:var(--on-violet)}
 .foot nav{display:flex;flex-wrap:wrap;gap:12px 28px}
 .cta-bar{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--nav);color:var(--on-nav);border-top:var(--bw) solid var(--line)}
 .foot-word{font-family:var(--font-display);text-transform:uppercase;letter-spacing:-.03em;line-height:.8;font-size:15vw;white-space:nowrap;color:var(--banane);margin:0 0 -3vw}
@@ -187,6 +191,8 @@
 @supports (animation-timeline: view()){
   .kin .w{animation:lp-fill steps(1,end) both;animation-timeline:view();animation-range:entry calc(20% + var(--i) * 4%) entry calc(22% + var(--i) * 4%)}
   .kin .lp-box>i{animation:lp-wipe steps(4,end) both;animation-timeline:view();animation-range:entry calc(20% + var(--i) * 4%) entry calc(40% + var(--i) * 4%)}
+  /* Mot encadré : il prend sa couleur quand son aplat est entier. */
+  .kin .lp-box.w{animation-range:entry calc(38% + var(--i) * 4%) entry calc(40% + var(--i) * 4%)}
   .lp-rise{animation:lp-rise steps(6,end) both;animation-timeline:view();animation-range:entry 0% entry 70%}
   .lp-slide{animation:lp-slide steps(6,end) both;animation-timeline:view();animation-range:entry 0% entry 80%}
   .foot-word .fl{animation:fl-drop steps(3,end) both;animation-timeline:view();animation-range:entry calc(var(--i) * 6%) entry calc(30% + var(--i) * 6%)}
