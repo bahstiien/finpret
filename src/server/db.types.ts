@@ -223,6 +223,7 @@ export interface AuthUsers {
   id: Generated<string>;
   image: string | null;
   instance_id: string | null;
+  last_login_at: string | null;
   name: string | null;
   raw_user_meta_data: Generated<Json>;
   role: string | null;

@@ -87,7 +87,7 @@ export default async function AdminContactSheetPage({
         description={
           d.user
             ? `${d.user.name ?? "Sans nom"} · inscrit le ${formatShort(d.user.created_at.slice(0, 10))}${
-                d.user.last_seen ? ` · vu le ${formatShort(d.user.last_seen.slice(0, 10))}` : ""
+                d.user.last_seen ? ` · dernière connexion le ${dateTime.format(new Date(d.user.last_seen))}` : " · jamais connecté"
               }`
             : "Pas de compte avec cette adresse."
         }

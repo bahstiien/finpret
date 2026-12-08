@@ -1,5 +1,6 @@
 import "server-only";
 import { sql } from "kysely";
+import { lastSeen } from "@/server/crm";
 import { withAdmin } from "@/server/db";
 import type {
   ContactStatus,
@@ -338,9 +339,7 @@ export async function contactSheet(email: string) {
         "u.email_verified",
         "u.banned_at",
         sql<string | null>`coalesce(p.display_name, u.name)`.as("name"),
-        sql<string | null>`(select max(se.updated_at) from auth.sessions se where se.user_id = u.id)`.as(
-          "last_seen",
-        ),
+        lastSeen.as("last_seen"),
       ])
       .where(sql<boolean>`lower(u.email) = lower(${email})`)
       .executeTakeFirst();
