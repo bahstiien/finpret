@@ -47,3 +47,26 @@ test("les offres et le parcours associations sont ouverts sur la landing", async
   await expect(page.getByText("Prochainement")).toHaveCount(0);
   await expect(page.getByRole("link", { name: home.asso.cta })).toHaveAttribute("href", "/associations");
 });
+
+// Régression : en grand écran, les lettres du logo géant du pied de page captaient les clics des liens légaux.
+test("tous les liens de l'accueil sont cliquables, jusqu'en grand écran", async ({ page, isMobile }) => {
+  for (const size of isMobile ? [null] : [null, { width: 1920, height: 1080 }]) {
+    if (size) await page.setViewportSize(size);
+    await page.goto("/");
+    // Sections basses rendues d'emblée (`content-visibility`) : pas de saut de mise en page après le défilement.
+    await page.addStyleTag({ content: "* { content-visibility: visible !important; }" });
+    const blocked = await page.evaluate(async () => {
+      const out: string[] = [];
+      for (const el of document.querySelectorAll<HTMLElement>("header a, main a, footer a")) {
+        el.scrollIntoView({ block: "center" });
+        await new Promise((r) => setTimeout(r, 100));
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (top && top !== el && !el.contains(top)) out.push(`${el.textContent?.trim()} ← ${top.className}`);
+      }
+      return out;
+    });
+    expect(blocked, `${size?.width ?? "taille du projet"} px`).toEqual([]);
+  }
+});
