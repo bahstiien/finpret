@@ -5,7 +5,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 
-type Item = { href: string; label: string; icon: IconName; badge?: "inbox" | "tasks" | "recipes" };
+type Item = {
+  href: string;
+  label: string;
+  icon: IconName;
+  badge?: "inbox" | "tasks" | "recipes";
+  ownerOnly?: true;
+};
 
 const GROUPS: { title: string; items: Item[] }[] = [
   {
@@ -13,6 +19,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { href: "/admin", label: "Tableau de bord", icon: "dashboard" },
       { href: "/admin/usage", label: "Usage et communauté", icon: "pot" },
+      { href: "/admin/avis", label: "Avis des comptes", icon: "thumbUp", ownerOnly: true },
       { href: "/admin/actions", label: "Actions à mener", icon: "todo", badge: "tasks" },
     ],
   },
@@ -64,7 +71,14 @@ const isActive = (pathname: string, href: string) =>
   href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
 
 /** Menu latéral du back-office : fixe à gauche sur grand écran, tiroir sous la barre du haut sur mobile. */
-export function AdminNav({ badges }: { badges: { inbox: number; tasks: number; recipes: number } }) {
+export function AdminNav({
+  badges,
+  owner,
+}: {
+  badges: { inbox: number; tasks: number; recipes: number };
+  /** Rôle `owner` : voit aussi les pages réservées (avis des comptes). */
+  owner: boolean;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   // Le tiroir mobile se referme à chaque changement de page.
@@ -76,38 +90,40 @@ export function AdminNav({ badges }: { badges: { inbox: number; tasks: number; r
         <div key={g.title} className="flex flex-col gap-1">
           <p className="t-label px-3 text-[11px] opacity-70">{g.title}</p>
           <ul className="flex flex-col gap-1">
-            {g.items.map((item) => {
-              const active = isActive(pathname, item.href);
-              const count = item.badge ? badges[item.badge] : 0;
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-11 items-center gap-3 rounded-[var(--r1)] border-[length:var(--bw)] px-3 text-[15px] font-bold ${
-                      active
-                        ? "border-[var(--on-nav)] bg-[var(--banane)] text-[var(--on-banane)] shadow-[var(--sh-sm)]"
-                        : "border-transparent hover:border-[var(--on-nav)]"
-                    }`}
-                  >
-                    <Icon name={item.icon} className="size-5" />
-                    <span className="flex-1">{item.label}</span>
-                    {count > 0 && (
-                      <span
-                        className={`mono min-w-6 rounded-full border-[length:var(--bw)] px-1.5 text-center text-xs ${
-                          item.badge === "inbox" || item.badge === "recipes"
-                            ? "border-[var(--ink-fixed)] bg-[var(--pink)] text-[var(--on-fill)]"
-                            : "border-current"
-                        }`}
-                        aria-label={`${count} en attente`}
-                      >
-                        {count}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
+            {g.items
+              .filter((item) => owner || !item.ownerOnly)
+              .map((item) => {
+                const active = isActive(pathname, item.href);
+                const count = item.badge ? badges[item.badge] : 0;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-11 items-center gap-3 rounded-[var(--r1)] border-[length:var(--bw)] px-3 text-[15px] font-bold ${
+                        active
+                          ? "border-[var(--on-nav)] bg-[var(--banane)] text-[var(--on-banane)] shadow-[var(--sh-sm)]"
+                          : "border-transparent hover:border-[var(--on-nav)]"
+                      }`}
+                    >
+                      <Icon name={item.icon} className="size-5" />
+                      <span className="flex-1">{item.label}</span>
+                      {count > 0 && (
+                        <span
+                          className={`mono min-w-6 rounded-full border-[length:var(--bw)] px-1.5 text-center text-xs ${
+                            item.badge === "inbox" || item.badge === "recipes"
+                              ? "border-[var(--ink-fixed)] bg-[var(--pink)] text-[var(--on-fill)]"
+                              : "border-current"
+                          }`}
+                          aria-label={`${count} en attente`}
+                        >
+                          {count}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
           </ul>
         </div>
       ))}

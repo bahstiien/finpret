@@ -288,6 +288,15 @@ export interface Events {
   user_id: string | null;
 }
 
+export interface FeedbackAnswers {
+  answers: Json;
+  created_at: Generated<string>;
+  id: Generated<number>;
+  key: string;
+  updated_at: Generated<string>;
+  user_id: string;
+}
+
 export interface Freezer {
   frozen_at: Generated<string>;
   household_id: string;
@@ -713,6 +722,7 @@ export interface DB {
   contact_messages: ContactMessages;
   coverage_confirmations: CoverageConfirmations;
   events: Events;
+  feedback_answers: FeedbackAnswers;
   freezer: Freezer;
   household_ingredients: HouseholdIngredients;
   household_settings: HouseholdSettings;

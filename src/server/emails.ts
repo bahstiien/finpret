@@ -21,7 +21,7 @@ import {
   WelcomeEmail,
 } from "@/emails/templates";
 import type { MessageKey } from "@/engine/getting-started-messages";
-import type { FeedbackKey } from "@/engine/feedback-emails";
+import { FEEDBACK_KEYS, type FeedbackKey } from "@/engine/feedback-emails";
 import { feedbackFr } from "@/i18n/feedback-emails";
 import { type MessageVars, messagesFr } from "@/i18n/getting-started-messages";
 import { CONTACT_EMAIL } from "@/lib/tuto";
@@ -47,6 +47,34 @@ export function verifyUnsubscribeToken(userId: string, token: string, secret?: s
 export const unsubscribeUrl = (userId: string) =>
   `${appUrl()}/api/unsubscribe?u=${userId}&t=${unsubscribeToken(userId)}`;
 
+/** Lien du formulaire d'avis (docs/EMAILS_AVIS.md) : HMAC du compte et de l'e-mail, ouvert sans connexion. */
+export function feedbackToken(
+  userId: string,
+  key: FeedbackKey,
+  secret = process.env.UNSUBSCRIBE_SECRET ?? process.env.CRON_SECRET ?? "",
+): string {
+  return createHmac("sha256", secret).update(`feedback:${userId}:${key}`).digest("hex");
+}
+
+export function verifyFeedbackToken(
+  userId: string,
+  key: FeedbackKey,
+  token: string,
+  secret?: string,
+): boolean {
+  const expected = feedbackToken(userId, key, secret);
+  return token.length === expected.length && timingSafeEqual(Buffer.from(token), Buffer.from(expected));
+}
+
+/** Lien de formulaire d'avis valide : clé connue, compte au bon format, signature correcte. */
+export const isFeedbackLink = (key: string, userId: string, token: string): key is FeedbackKey =>
+  (FEEDBACK_KEYS as readonly string[]).includes(key) &&
+  /^[0-9a-f-]{36}$/.test(userId) &&
+  verifyFeedbackToken(userId, key as FeedbackKey, token);
+
+export const feedbackFormUrl = (userId: string, key: FeedbackKey) =>
+  `${appUrl()}/avis/${key}?u=${userId}&t=${feedbackToken(userId, key)}`;
+
 async function build(
   to: string,
   subject: string,
@@ -59,7 +87,9 @@ async function build(
 
 /** Lien magique de connexion (Better Auth). */
 export async function sendMagicLink(to: string, url: string): Promise<SendResult> {
-  return sendEmail(await build(to, "Ton lien de connexion à Fin Prêt", createElement(MagicLinkEmail, { url })));
+  return sendEmail(
+    await build(to, "Ton lien de connexion à Fin Prêt", createElement(MagicLinkEmail, { url })),
+  );
 }
 
 /** Confirmation de l'adresse à l'inscription par mot de passe (Better Auth). */
@@ -163,7 +193,11 @@ export async function sendTrialEnding(to: string, userId: string, days: number):
 }
 
 /** Reconduction de l'abonnement annuel (L215-1) : transactionnel, sans lien de désinscription. */
-export async function sendRenewalNotice(to: string, renewalDate: string, priceCents: number): Promise<SendResult> {
+export async function sendRenewalNotice(
+  to: string,
+  renewalDate: string,
+  priceCents: number,
+): Promise<SendResult> {
   return sendEmail(
     await build(
       to,
@@ -178,12 +212,20 @@ export async function sendRenewalNotice(to: string, renewalDate: string, priceCe
 }
 
 /** Confirmation de résiliation (L215-1-1) : transactionnel, sans lien de désinscription. */
-export async function sendCancellationConfirmed(to: string, receivedOn: string, endDate: string): Promise<SendResult> {
+export async function sendCancellationConfirmed(
+  to: string,
+  receivedOn: string,
+  endDate: string,
+): Promise<SendResult> {
   return sendEmail(
     await build(
       to,
       `Résiliation confirmée : ton abonnement Fin Prêt prend fin le ${endDate}`,
-      createElement(CancellationConfirmedEmail, { receivedOn, endDate, url: `${appUrl()}/settings/subscription` }),
+      createElement(CancellationConfirmedEmail, {
+        receivedOn,
+        endDate,
+        url: `${appUrl()}/settings/subscription`,
+      }),
     ),
   );
 }
@@ -269,7 +311,7 @@ export async function sendFeedbackEmail(
         title: copy.subject,
         name,
         intro: copy.intro,
-        questions: copy.questions,
+        form: { label: copy.formLabel, url: feedbackFormUrl(userId, key) },
         outro: copy.outro,
         cta: copy.cta && { label: copy.cta.label, url: `${appUrl()}${copy.cta.url}` },
         unsubscribeUrl: unsub,

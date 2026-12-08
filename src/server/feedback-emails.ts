@@ -1,5 +1,5 @@
 import "server-only";
-import { CATCH_UP_DAYS, type FeedbackKey, feedbackDue } from "@/engine/feedback-emails";
+import { CATCH_UP_DAYS, type FeedbackKey, feedbackDue, NO_SESSION_LATE_DAYS } from "@/engine/feedback-emails";
 import { todayIn } from "@/lib/dates";
 import { notificationsSchema } from "@/lib/settings";
 import { json, withAdmin } from "@/server/db";
@@ -12,8 +12,8 @@ import { sendFeedbackEmail } from "@/server/emails";
  */
 
 const DAY_MS = 86_400_000;
-/** Marge d'un jour au-delà de la fenêtre la plus longue (inscription + 3 jours + rattrapage), pour les fuseaux. */
-const LOOKBACK_DAYS = 3 + CATCH_UP_DAYS + 1;
+/** Marge d'un jour au-delà de la fenêtre la plus longue (inscription + 30 jours + rattrapage), pour les fuseaux. */
+const LOOKBACK_DAYS = NO_SESSION_LATE_DAYS + CATCH_UP_DAYS + 1;
 
 const iso = (d: string | Date) => new Date(d).toISOString();
 
@@ -83,7 +83,11 @@ export async function runFeedbackEmails(now = new Date()): Promise<{ considered:
       signupAt: iso(user.created_at),
       sessionStarted: data.events.some((e) => e.name === "session_started"),
       sessionsDone: data.events.filter((e) => e.name === "session_done").map((e) => iso(e.created_at)),
-      sent: new Set(data.log.map((r) => (r.payload as { key?: FeedbackKey } | null)?.key).filter((k) => !!k) as FeedbackKey[]),
+      sent: new Set(
+        data.log
+          .map((r) => (r.payload as { key?: FeedbackKey } | null)?.key)
+          .filter((k) => !!k) as FeedbackKey[],
+      ),
     });
     if (!key) continue;
 

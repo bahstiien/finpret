@@ -33,12 +33,22 @@ async function account(email: string, createdAt: string, sessionsDone: string[] 
       .values({ email, name: "Camille Martin", created_at: createdAt })
       .returning("id")
       .executeTakeFirstOrThrow();
-    const h = await db.insertInto("households").values({ name: email, created_by: u.id }).returning("id").executeTakeFirstOrThrow();
+    const h = await db
+      .insertInto("households")
+      .values({ name: email, created_by: u.id })
+      .returning("id")
+      .executeTakeFirstOrThrow();
     await db.insertInto("memberships").values({ household_id: h.id, user_id: u.id, role: "admin" }).execute();
     for (const [k, at] of sessionsDone.entries()) {
       await db
         .insertInto("events")
-        .values({ name: "session_done", user_id: u.id, household_id: h.id, created_at: at, props: json({ key: `w${k}` }) })
+        .values({
+          name: "session_done",
+          user_id: u.id,
+          household_id: h.id,
+          created_at: at,
+          props: json({ key: `w${k}` }),
+        })
         .execute();
     }
     return u.id;
@@ -92,19 +102,21 @@ describe("runFeedbackEmails", () => {
 });
 
 describe("gabarits", () => {
-  it.each(FEEDBACK_KEYS)("%s : rendu avec questions numérotées et désinscription", async (key) => {
+  it.each(FEEDBACK_KEYS)("%s : rendu avec bouton vers le formulaire et désinscription", async (key) => {
     const copy = feedbackFr[key];
     const element = createElement(FeedbackEmail, {
       ...copy,
       title: copy.subject,
       name: "Camille",
+      form: { label: copy.formLabel, url: `https://finpret.app/avis/${key}?u=1&t=2` },
       cta: copy.cta && { label: copy.cta.label, url: `https://finpret.app${copy.cta.url}` },
       unsubscribeUrl: "https://finpret.app/api/unsubscribe?u=1&t=2",
     });
     const [html, text] = await Promise.all([render(element), render(element, { plainText: true })]);
     expect(text).toContain("Bonjour Camille,");
     expect(html).toContain("/api/unsubscribe");
-    expect(text).toContain(copy.questions[0]!.slice(0, 20));
+    expect(html).toContain(`/avis/${key}?u=1`);
+    expect(text).toContain(copy.formLabel);
     expect(copy.subject.length).toBeLessThanOrEqual(50);
     expect(`${html}${text}`).not.toMatch(/undefined|NaN/);
   });
