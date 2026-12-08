@@ -3,8 +3,11 @@ import { notFound } from "next/navigation";
 import { sql } from "kysely";
 import { z } from "zod";
 import { AdminForm } from "@/components/admin/AdminForm";
+import { CopyBlock } from "@/components/asso/CopyBlock";
 import { ActionForm } from "@/components/ui/ActionForm";
+import { buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { fr } from "@/i18n/fr";
 import { PageHeader } from "@/components/ui/Layout";
 import { Pill } from "@/components/ui/Pill";
 import { MONTHLY_CENTS, YEARLY_CENTS } from "@/engine/payouts";
@@ -22,6 +25,7 @@ import {
 import { requireAdmin } from "@/server/admin";
 import { withAdmin } from "@/server/db";
 
+const kit = fr.asso.kit;
 const eur = (cents: number) => `${(cents / 100).toFixed(2).replace(".", ",")} €`;
 const euroValue = (cents: number | null) => (cents === null ? "" : String(cents / 100));
 const day = (iso: string | null) => (iso ? formatShort(iso.slice(0, 10)) : "—");
@@ -58,7 +62,9 @@ export default async function AdminAssociationPage({ params }: { params: Promise
           "s.plan",
           "s.status",
           sql<string | null>`(select u.email from memberships m join auth.users u on u.id = m.user_id
-            where m.household_id = h.id and m.role = 'admin' order by m.created_at limit 1)`.as("owner_email"),
+            where m.household_id = h.id and m.role = 'admin' order by m.created_at limit 1)`.as(
+            "owner_email",
+          ),
           sql<string | null>`(select m.user_id from memberships m
             where m.household_id = h.id and m.role = 'admin' order by m.created_at limit 1)`.as("owner_id"),
         ])
@@ -133,7 +139,13 @@ export default async function AdminAssociationPage({ params }: { params: Promise
               { name: "name", label: "Nom", required: true, defaultValue: a.name },
               { name: "rna", label: "RNA / SIREN", required: true, defaultValue: a.rna_or_siren },
               { name: "managerName", label: "Responsable", required: true, defaultValue: a.manager_name },
-              { name: "email", label: "E-mail de l'association", type: "email", required: true, defaultValue: a.email },
+              {
+                name: "email",
+                label: "E-mail de l'association",
+                type: "email",
+                required: true,
+                defaultValue: a.email,
+              },
               {
                 name: "yearly",
                 label: `Par abonnement annuel (€, vide = ${eur(YEARLY_CENTS)})`,
@@ -161,15 +173,15 @@ export default async function AdminAssociationPage({ params }: { params: Promise
             : "Contrat de partenariat : aucune acceptation enregistrée"}
         </p>
         <p className="t-small muted mt-2">
-          La rétribution s&apos;applique aux factures payées après la modification. Les lignes déjà comptées ne changent pas.
+          La rétribution s&apos;applique aux factures payées après la modification. Les lignes déjà comptées
+          ne changent pas.
         </p>
       </Card>
 
       <h2 className="t-label">Code association</h2>
       <Card className="flex flex-wrap items-end gap-4">
         <p className="t-small">
-          Code actuel : <b className="mono">{a.code}</b> · lien{" "}
-          <span className="mono">/ecole/{a.code}</span>
+          Code actuel : <b className="mono">{a.code}</b> · lien <span className="mono">/ecole/{a.code}</span>
         </p>
         {canWrite && (
           <AdminForm
@@ -181,6 +193,27 @@ export default async function AdminAssociationPage({ params }: { params: Promise
           />
         )}
       </Card>
+
+      <h2 className="t-label">Kit de communication</h2>
+      <Card className="flex flex-col gap-3">
+        <p className="t-small muted">
+          Le kit que l&apos;association retrouve dans son espace : fiche tuto avec son QR code, e-mail type et
+          message pour les groupes de parents.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <a href={`/admin/associations/${a.id}/tuto`} className={buttonClass()}>
+            {kit.tutoDownload}
+          </a>
+          <Link href={`/ecole/${a.code}/comment-ca-marche`} className={buttonClass({ variant: "outline" })}>
+            {kit.tutoWeb}
+          </Link>
+        </div>
+      </Card>
+      <CopyBlock
+        title={`${kit.emailTitle} : ${kit.emailSubject(a.name)}`}
+        text={kit.emailBody(a.name, a.code)}
+      />
+      <CopyBlock title={kit.groupTitle} text={kit.groupBody(a.name, a.code)} />
 
       <h2 className="t-label">Écoles</h2>
       <Card as="ul" className="!shadow-none">
@@ -270,7 +303,14 @@ export default async function AdminAssociationPage({ params }: { params: Promise
           <AdminForm
             action={attachMemberHousehold}
             hidden={{ id: a.id }}
-            inputs={[{ name: "email", label: "Rattacher le foyer du compte (e-mail)", type: "email", required: true }]}
+            inputs={[
+              {
+                name: "email",
+                label: "Rattacher le foyer du compte (e-mail)",
+                type: "email",
+                required: true,
+              },
+            ]}
             submit="Rattacher"
             resetOnSuccess
           />
@@ -315,7 +355,8 @@ export default async function AdminAssociationPage({ params }: { params: Promise
         {lines.map((l) => (
           <li key={l.kind} className="row flex-wrap justify-between gap-2">
             <span>
-              {{ yearly: "Abonnements annuels", monthly: "Mois payés", refund: "Remboursements" }[l.kind]} · {l.n}
+              {{ yearly: "Abonnements annuels", monthly: "Mois payés", refund: "Remboursements" }[l.kind]} ·{" "}
+              {l.n}
             </span>
             <span className="mono">{eur(Number(l.total))}</span>
           </li>
@@ -331,7 +372,9 @@ export default async function AdminAssociationPage({ params }: { params: Promise
             </span>
           </li>
         ))}
-        {!lines.length && !payouts.length && <li className="muted">Aucune rétribution pour l&apos;instant.</li>}
+        {!lines.length && !payouts.length && (
+          <li className="muted">Aucune rétribution pour l&apos;instant.</li>
+        )}
       </Card>
     </>
   );
