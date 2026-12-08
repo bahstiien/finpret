@@ -26,7 +26,7 @@ export function Simulator() {
   const amount = estimateAnnualAmount(families, share);
   return (
     <Card as="div" className="flex flex-col gap-6 min-[900px]:p-8">
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="flex flex-col gap-6">
         <label className="flex flex-col gap-2">
           <span className="t-label">
             {t.families} : <span className="mono">{families}</span>

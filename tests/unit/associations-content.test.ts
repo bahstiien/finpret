@@ -15,7 +15,7 @@ describe("landing /associations : SEO", () => {
     expect(associationsFr.hero.title).toBe("Financez les projets de votre APE, sans vendre de chocolats");
     expect(associationsFr.how.steps).toHaveLength(4);
     expect(associationsFr.faq.items).toHaveLength(6);
-    expect(associationsFr.problem.cards).toHaveLength(3);
+    expect(associationsFr.faq.shown).toHaveLength(3);
   });
   it("la page satellite fait environ 1 200 mots", () => {
     const text = [
