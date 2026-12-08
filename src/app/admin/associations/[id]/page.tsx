@@ -156,6 +156,11 @@ export default async function AdminAssociationPage({ params }: { params: Promise
           </p>
         )}
         <p className="t-small muted mt-2">
+          {a.partnership_version
+            ? `Contrat de partenariat (version ${a.partnership_version}) accepté le ${day(a.partnership_accepted_at)}`
+            : "Contrat de partenariat : aucune acceptation enregistrée"}
+        </p>
+        <p className="t-small muted mt-2">
           La rétribution s&apos;applique aux factures payées après la modification. Les lignes déjà comptées ne changent pas.
         </p>
       </Card>

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { codeFromName, isValidCode, normalizeCode, withSuffix } from "@/lib/association-code";
 import { todayIn } from "@/lib/dates";
+import { PARTNERSHIP_VERSION } from "@/lib/legal";
 import { fr } from "@/i18n/fr";
 import { requireManager, requireAssociation } from "@/server/asso-session";
 import {
@@ -88,12 +89,14 @@ export async function createAssociationAction(_prev: SignupState, formData: Form
     schools: schoolsFrom(formData),
   });
   if (!parsed.success) return { error: t.signup.errors.invalid };
+  if (formData.get("partnership") !== "on") return { error: t.signup.errors.partnership };
   const base = codeFromName(parsed.data.name);
   for (let n = 1; n <= 10; n++) {
     const code = n === 1 ? base : withSuffix(base, n);
     let error: { code?: string; message?: string } | null = null;
+    let id: string | null = null;
     try {
-      await withSession((db) =>
+      id = await withSession((db) =>
         rpc<string>(db, "create_association", {
           p_name: parsed.data.name,
           p_rna: parsed.data.rna,
@@ -107,6 +110,16 @@ export async function createAssociationAction(_prev: SignupState, formData: Form
       error = pgError(e);
     }
     if (!error) {
+      // Colonnes hors des droits du compte (grant update limité) : écrites par le serveur, version non falsifiable.
+      const aid = id;
+      if (aid)
+        await withAdmin((db) =>
+          db
+            .updateTable("associations")
+            .set({ partnership_accepted_at: new Date().toISOString(), partnership_version: PARTNERSHIP_VERSION })
+            .where("id", "=", aid)
+            .execute(),
+        );
       await trackEvent("asso_signup_started", { userId: user.id, props: { stage: "created" } });
       await sendAssociationReceived(parsed.data.email, parsed.data.name).catch(() => null);
       revalidatePath("/asso", "layout");

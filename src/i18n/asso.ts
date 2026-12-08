@@ -29,8 +29,11 @@ export const assoFr = {
     schoolCity: "Commune",
     schoolUai: "Code UAI (facultatif)",
     addSchool: "Ajouter une école",
+    partnershipPrefix: "J'ai lu et j'accepte, au nom de l'association, le ",
+    partnership: "contrat de partenariat",
     submit: "Envoyer ma demande",
     errors: {
+      partnership: "Acceptez le contrat de partenariat pour envoyer la demande.",
       invalid:
         "Vérifiez les champs : le numéro RNA ou SIREN, l'e-mail et au moins une école sont nécessaires.",
       too_many_associations: "Vous avez déjà créé 3 associations aujourd'hui. Réessayez demain.",

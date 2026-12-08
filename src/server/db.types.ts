@@ -165,6 +165,8 @@ export interface Associations {
   id: Generated<string>;
   manager_name: string;
   name: string;
+  partnership_accepted_at: string | null;
+  partnership_version: string | null;
   reject_reason: string | null;
   retribution_monthly_cents: number | null;
   retribution_yearly_cents: number | null;

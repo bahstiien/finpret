@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormMessage, TextField } from "@/components/ui/Field";
@@ -63,6 +64,16 @@ export function SignupForm() {
           </Button>
         )}
       </fieldset>
+      <label className="inline-flex min-h-[var(--touch-min)] items-start gap-3">
+        <input type="checkbox" name="partnership" className="cb mt-0.5 shrink-0" required data-testid="partnership" />
+        <span className="t-small">
+          {t.partnershipPrefix}
+          <Link href="/partenariat-associations" className="lnk" target="_blank">
+            {t.partnership}
+          </Link>
+          .
+        </span>
+      </label>
       {state.error && <FormMessage tone="error">{state.error}</FormMessage>}
       <Button type="submit" busy={pending}>
         {t.submit}

@@ -20,7 +20,7 @@ const docOf = (slug: LegalSlug): LegalDoc | null =>
 
 /**
  * Page légale : texte de `src/i18n/legal.ts` (mentions légales, CGU, CGV). Les pages encore sans texte
- * (confidentialité, partenariat) gardent leur plan et le marqueur TODO(juriste).
+ * (confidentialité) gardent leur plan et le marqueur TODO(juriste).
  */
 export function LegalPage({ slug }: { slug: LegalSlug }) {
   const page = legalFr.pages[slug];

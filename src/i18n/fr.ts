@@ -537,6 +537,7 @@ export const fr = {
     today: (name: string) => `Cantine de ${name}`,
     courses: { starter: "Entrée", main: "Plat", dessert: "Dessert" },
     edited: "Menu modifié par l'association depuis sa publication.",
+    allergens: "Menu indicatif : pour les allergènes, fie-toi à l'information de la mairie ou de la cantine.",
     duplicate: (groups: string) =>
       `Même base qu'à la cantine ce midi : ${groups}. Tu peux changer le plat du soir.`,
   },
