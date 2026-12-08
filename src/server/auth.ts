@@ -150,6 +150,10 @@ function createAuth() {
             );
             return banned?.banned_at ? false : { data: session };
           },
+          after: async (session) =>
+            void (await withAdmin((db) =>
+              db.updateTable("auth.users").set({ last_login_at: new Date().toISOString() }).where("id", "=", session.userId).execute(),
+            )),
         },
       },
       user: { create: { after: async (user) => void (await trackEvent("signup", { userId: user.id })) } },

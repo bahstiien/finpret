@@ -17,6 +17,9 @@ export type AccountRow = {
 };
 
 /** Échappe `%`, `_` et `\` d'une saisie utilisée dans un ILIKE. */
+/** Dernière connexion (colonne posée à chaque session) ; repli sur les sessions encore ouvertes pour les comptes d'avant. */
+export const lastSeen = sql<string | null>`coalesce(u.last_login_at, (select max(se.updated_at) from auth.sessions se where se.user_id = u.id))`;
+
 const likePattern = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 /** Tous les comptes (auth.users) avec foyers, dernière activité et offre du foyer actif : recherche, filtres et pagination. */
@@ -52,7 +55,7 @@ export async function listAccounts(opts: { q?: string; plan?: string; tag?: stri
         "u.created_at",
         "u.email_verified",
         sql<string | null>`coalesce(p.display_name, u.name)`.as("name"),
-        sql<string | null>`(select max(se.updated_at) from auth.sessions se where se.user_id = u.id)`.as("last_seen"),
+        lastSeen.as("last_seen"),
         sql<number>`(select count(*) from memberships m where m.user_id = u.id)`.as("households"),
         "s.plan",
         "s.status",
@@ -80,6 +83,7 @@ export async function accountDetail(id: string) {
         "u.banned_at",
         "u.ban_reason",
         "p.display_name",
+        lastSeen.as("last_seen"),
       ])
       .where("u.id", "=", id)
       .executeTakeFirst();

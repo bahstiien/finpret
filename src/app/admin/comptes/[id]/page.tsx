@@ -69,6 +69,10 @@ export default async function AdminAccountPage({ params }: { params: Promise<{ i
           <dd>{day(user.created_at)}</dd>
         </div>
         <div>
+          <dt className="t-label">Dernière connexion</dt>
+          <dd>{user.last_seen ? new Date(user.last_seen).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }) : "—"}</dd>
+        </div>
+        <div>
           <dt className="t-label">E-mail vérifié</dt>
           <dd>{user.email_verified ? "oui" : "non"}</dd>
         </div>
