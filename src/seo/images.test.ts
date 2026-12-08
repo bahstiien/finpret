@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { landingV2 } from "@/i18n/landing";
+import { home, landingExample } from "@/i18n/landing";
 import { getRecipe, RECIPES, slugOf } from "./catalog";
 import { recipePhoto } from "./images";
 
@@ -18,7 +18,8 @@ describe("photos des recettes", () => {
     expect(recipePhoto("inconnue", "x")).toBeNull();
   });
 
-  it("couvrent le top 5 de l'accueil", () => {
-    for (const id of landingV2.top.ids) expect(getRecipe(slugOf(id))?.photo, id).toBeTruthy();
+  it("couvrent les cartes du catalogue et la semaine du téléphone de l'accueil", () => {
+    for (const { id } of [...home.catalogue.cards, ...landingExample.recipesList])
+      expect(getRecipe(slugOf(id))?.photo, id).toBeTruthy();
   });
 });

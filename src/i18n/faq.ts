@@ -1,5 +1,5 @@
 import type { Faq } from "@/seo/menus";
-import { landingV2 } from "./landing";
+import { faqEssentiel } from "./landing";
 
 /**
  * Page /faq : questions fréquentes sur le fonctionnement du menu, tirées des fiches de règles métier
@@ -14,7 +14,7 @@ export const faqFr = {
   contact: "Nous écrire",
   toc: "Sommaire",
   sections: [
-    { id: "essentiel", title: "L'essentiel", items: landingV2.faq.items },
+    { id: "essentiel", title: "L'essentiel", items: faqEssentiel },
     {
       id: "menu",
       title: "Le menu de la semaine",

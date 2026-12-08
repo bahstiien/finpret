@@ -1,22 +1,9 @@
 import type { Metadata } from "next";
-import {
-  Catalogue,
-  ExampleWeek,
-  Examples,
-  Faq,
-  Features,
-  FinalCta,
-  Hero,
-  Households,
-  HowItWorks,
-  Pricing,
-  SiteFooter,
-  SiteHeader,
-  TopRecipes,
-} from "@/components/landing/Landing";
+import { Home } from "@/components/home/Home";
 import { JsonLd } from "@/components/associations/JsonLd";
 import { fr } from "@/i18n/fr";
 import { homeJsonLd } from "@/seo/jsonld";
+import "@/styles/home.css";
 
 const t = fr.landing;
 
@@ -46,21 +33,7 @@ export default function HomePage() {
       >
         {t.skip}
       </a>
-      <SiteHeader />
-      <main id="contenu" className="lp-defer">
-        <Hero />
-        <TopRecipes />
-        <ExampleWeek />
-        <Catalogue />
-        <HowItWorks />
-        <Examples />
-        <Features />
-        <Households />
-        <Pricing />
-        <Faq />
-        <FinalCta />
-      </main>
-      <SiteFooter />
+      <Home />
     </>
   );
 }

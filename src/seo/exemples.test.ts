@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { landingV2 } from "@/i18n/landing";
+import { home, plusRound } from "@/i18n/landing";
 import { portionForAge } from "@/engine/portions";
 import { RECIPES } from "./catalog";
 import { DAYS, EXAMPLES, schedule } from "./exemples";
@@ -59,10 +59,12 @@ describe("exemples de semaine", () => {
     }
   });
   it("annonce sur l'accueil les volumes réels du catalogue", () => {
-    const n = (label: string) => Number(landingV2.catalogue.items.find((i) => i.label === label)!.n.replace("+", ""));
-    const kinds = (...k: string[]) => RECIPES.filter((r) => k.includes(r.kind)).length;
-    expect(n("recettes de repas")).toBeLessThanOrEqual(kinds("plat", "soupe", "simple"));
-    expect(n("goûters")).toBeLessThanOrEqual(kinds("gouter"));
+    const n = (s: string) => Number(s.replace(/\D/g, ""));
+    for (const card of home.catalogue.cards) {
+      const count = RECIPES.filter((r) => r.kind === card.kind).length;
+      expect(count, card.kind).toBeGreaterThan(0);
+      expect(n(plusRound(count))).toBeLessThanOrEqual(count);
+    }
   });
   it("entre au sitemap avec son URL canonique", () => {
     const paths = seoPaths().map((p) => p.path);
