@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { landingExample, landingV2 } from "@/i18n/landing";
+import { homePhone, landingExample, plusRound } from "@/i18n/landing";
 import { RECIPES } from "@/seo/catalog";
 import { libraryFromSeed } from "@/engine/catalog/library";
 import { rawSeed } from "@/engine/catalog/seed-files";
@@ -88,15 +88,14 @@ const plain = (s: string) => s.replace(/[  ]/g, " ");
 const example = weekFor(landingExample.weekStart, 1);
 
 describe("landing : catalogue", () => {
-  it("annonce les vrais effectifs du catalogue, en comptes ronds", () => {
-    const [recipes, snacks, breakfasts] = landingV2.catalogue.items;
-    // Compte rond par défaut : à la centaine au-delà de 100, sinon à la dizaine (521 → « 500+ »).
-    const round = (n: number) => `${n - (n % (n >= 100 ? 100 : 10))}+`;
+  it("annonce les vrais effectifs du catalogue, en comptes ronds par défaut", () => {
+    expect([59, 249, 542, 1020].map((n) => plain(plusRound(n)))).toEqual(["+50", "+200", "+500", "+1 000"]);
     // Recettes distinctes par nom (le seed contient un doublon exact), comme le catalogue public.
-    const kinds = (...k: string[]) => RECIPES.filter((r) => k.includes(r.kind)).length;
-    expect(recipes.n).toBe(round(kinds("plat", "soupe", "simple")));
-    expect(snacks.n).toBe(round(kinds("gouter")));
-    expect(breakfasts.n).toBe(round(seed!.breakfasts.length));
+    const n = (s: string) => Number(s.replace(/\D/g, ""));
+    for (const count of [RECIPES.length, ...["plat", "soupe", "simple", "gouter"].map((k) => RECIPES.filter((r) => r.kind === k).length)]) {
+      expect(n(plusRound(count))).toBeLessThanOrEqual(count);
+      expect(count - n(plusRound(count))).toBeLessThan(count < 100 ? 10 : 50);
+    }
   });
 });
 
@@ -138,7 +137,12 @@ describe("landing : exemple de semaine", () => {
     // La landing affiche des personnes à table, pas des portions : 4 le soir (2 adultes + 0,75 + 0,5), 2 le midi.
     const pd = (ages: number[]) => 2 + ages.reduce((sum, a) => sum + portionForAge(a), 0);
     for (const [, p] of rows.flatMap((r) => r.meals)) expect([pd([]), pd([7, 4])]).toContain(p);
-    expect(landingV2.hero.menuCard.people).toMatch(/^4\sà table$/); // mercredi soir : toute la famille
+    // Le téléphone de l'accueil place chaque recette sur ses vrais repas.
+    const days = ["lundi", "mardi", "mercredi", "jeudi", "vendredi"];
+    homePhone.semaine.week.forEach(([, midi, soir], d) => {
+      expect(landingExample.recipesList[midi[0]].meals.map((m) => m[0])).toContain(`${days[d]} midi`);
+      expect(landingExample.recipesList[soir[0]].meals.map((m) => m[0])).toContain(`${days[d]} soir`);
+    });
   });
 
   it("gestes du jour J : décongélation et plats décrits par les recettes", () => {
@@ -153,8 +157,8 @@ describe("landing : exemple de semaine", () => {
     expect(jj("x2_an_agneau_confit_pommes_de_terre")).toMatch(/^Réchauffe 2 min au micro-ondes/);
     expect(jj("x_curry_pois_chiches_epinards")).toMatch(/^Réchauffe 2 min au micro-ondes/);
     expect(env.soupById.get(week.soup!.id)!.jj).toMatch(/^Réchauffe, ajoute les pois chiches/);
-    // La carte du hero reprend une recette de l'exemple.
-    expect(landingV2.hero.menuCard.title).toBe(landingExample.recipesList[1]!.name);
+    // Le dîner du téléphone (« Ce soir », rappel de décongélation) est la bolognaise de l'exemple.
+    expect(homePhone.semaine.tonight).toBe(landingExample.recipesList[1]!.name.toLowerCase());
   });
 
   it("courses : articles par rayon, identiques à la landing", () => {

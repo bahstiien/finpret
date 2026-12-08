@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { landingV2 } from "../../src/i18n/landing";
+import { home } from "../../src/i18n/landing";
 
-const { legalLinks, explore } = landingV2.footer;
+const { legalLinks, explore } = home.footer;
 const faq = explore.find((l) => l.href === "/faq")!;
 
 test("pages légales et FAQ : liées depuis le pied de l'accueil et affichées", async ({ page }) => {

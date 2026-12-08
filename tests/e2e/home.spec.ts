@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { landingV2 } from "../../src/i18n/landing";
+import { home } from "../../src/i18n/landing";
 import { FEATURES } from "../../src/lib/features";
 
 test("la page d'accueil s'affiche en français", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/^Fin Prêt/);
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(landingV2.hero.titleMark);
-  // « Connexion » n'apparaît qu'à partir de 900 px ; sur mobile, « Commencer » mène aussi à /login.
-  await expect(page.getByRole("banner").locator('a[href="/login"]:visible').first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(home.hero.h1);
+  // « Connexion » n'apparaît qu'à partir de 900 px ; sur mobile, « Commencer » mène à l'inscription (/login).
+  await expect(page.getByRole("banner").locator('a[href^="/login"]:visible').first()).toBeVisible();
 });
 
 test("aucun défilement horizontal", async ({ page }) => {
@@ -45,5 +45,5 @@ test("le service worker s'enregistre", async ({ page }) => {
 test("les offres et le parcours associations sont ouverts sur la landing", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Prochainement")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: landingV2.pricing.asso.cta })).toHaveAttribute("href", "/associations");
+  await expect(page.getByRole("link", { name: home.asso.cta })).toHaveAttribute("href", "/associations");
 });
