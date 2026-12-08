@@ -297,9 +297,14 @@ export function MagicLinkEmail({ url }: { url: string }) {
 
 export function VerifyEmail({ url }: { url: string }) {
   return (
-    <Layout preview="Confirme ton adresse e-mail pour finir ton inscription" badge="INSCRIPTION" title="Confirme ton adresse">
+    <Layout
+      preview="Confirme ton adresse e-mail pour finir ton inscription"
+      badge="INSCRIPTION"
+      title="Confirme ton adresse"
+    >
       <Text style={p}>
-        Encore un pas : confirme ton adresse e-mail pour ouvrir ton compte Fin Prêt. Le lien est valable 24 heures.
+        Encore un pas : confirme ton adresse e-mail pour ouvrir ton compte Fin Prêt. Le lien est valable 24
+        heures.
       </Text>
       <Cta href={url}>Confirmer mon adresse</Cta>
       <Text style={small}>Tu n&apos;as pas créé de compte ? Ignore cet e-mail, rien ne sera ouvert.</Text>
@@ -309,7 +314,11 @@ export function VerifyEmail({ url }: { url: string }) {
 
 export function PasswordResetEmail({ url }: { url: string }) {
   return (
-    <Layout preview="Choisis un nouveau mot de passe pour Fin Prêt" badge="MOT DE PASSE" title="Un nouveau mot de passe">
+    <Layout
+      preview="Choisis un nouveau mot de passe pour Fin Prêt"
+      badge="MOT DE PASSE"
+      title="Un nouveau mot de passe"
+    >
       <Text style={p}>
         Tu as demandé à changer ton mot de passe. Le lien est valable 1 heure et ne sert qu&apos;une fois.
       </Text>
@@ -408,8 +417,8 @@ export function WelcomeEmail({
       reason="Tu reçois cet e-mail car tu as créé un compte Fin Prêt."
     >
       <Text style={p}>
-        Fin Prêt organise les repas autour de la vraie semaine de ta famille. Tu prépares plusieurs repas en une
-        session ; ensuite, il reste à réchauffer ou à assembler. Commence par choisir ton premier menu.
+        Fin Prêt organise les repas autour de la vraie semaine de ta famille. Tu prépares plusieurs repas en
+        une session ; ensuite, il reste à réchauffer ou à assembler. Commence par choisir ton premier menu.
       </Text>
       <Cta href={url}>Choisir mon premier menu</Cta>
 
@@ -539,17 +548,18 @@ export function RenewalNoticeEmail({
       title="Ton abonnement se renouvelle bientôt"
     >
       <Text style={p}>
-        Ton abonnement annuel Fin Prêt sera reconduit automatiquement le <strong>{renewalDate}</strong>, pour un an,
-        au prix de <strong>{price}</strong> (TVA non applicable, art. 293 B du CGI).
+        Ton abonnement annuel Fin Prêt sera reconduit automatiquement le <strong>{renewalDate}</strong>, pour
+        un an, au prix de <strong>{price}</strong> (TVA non applicable, art. 293 B du CGI).
       </Text>
       <Note title="Tu peux ne pas le reconduire">
-        Il suffit de résilier avant le {renewalDate} depuis Réglages › Abonnement. Ton accès complet reste ouvert
-        jusqu&apos;à cette date, puis ton foyer repasse à l&apos;accès gratuit, sans perdre ses données.
+        Il suffit de résilier avant le {renewalDate} depuis Réglages › Abonnement. Ton accès complet reste
+        ouvert jusqu&apos;à cette date, puis ton foyer repasse à l&apos;accès gratuit, sans perdre ses
+        données.
       </Note>
       <Cta href={url}>Gérer mon abonnement</Cta>
       <Text style={{ ...p, margin: "24px 0 0" }}>
-        Tu reçois cet e-mail parce que la loi nous demande de te prévenir avant chaque reconduction (article L215-1 du
-        Code de la consommation).
+        Tu reçois cet e-mail parce que la loi nous demande de te prévenir avant chaque reconduction (article
+        L215-1 du Code de la consommation).
       </Text>
     </Layout>
   );
@@ -577,11 +587,13 @@ export function CancellationConfirmedEmail({
       title="Ta résiliation est bien enregistrée"
     >
       <Text style={p}>
-        Nous avons bien reçu, le {receivedOn}, ta demande de résiliation de l&apos;abonnement Fin Prêt Famille.
+        Nous avons bien reçu, le {receivedOn}, ta demande de résiliation de l&apos;abonnement Fin Prêt
+        Famille.
       </Text>
       <Note title={`Fin de l'abonnement : ${endDate}`}>
-        Ton accès complet reste ouvert jusqu&apos;à cette date et aucun nouveau prélèvement ne sera effectué. Ensuite,
-        ton foyer repasse à l&apos;accès gratuit : ton menu, ta liste de courses et toutes tes données sont conservés.
+        Ton accès complet reste ouvert jusqu&apos;à cette date et aucun nouveau prélèvement ne sera effectué.
+        Ensuite, ton foyer repasse à l&apos;accès gratuit : ton menu, ta liste de courses et toutes tes
+        données sont conservés.
       </Note>
       <Text style={p}>
         Tu as changé d&apos;avis ? Tu peux annuler la résiliation jusqu&apos;au {endDate} depuis Réglages ›
@@ -589,8 +601,8 @@ export function CancellationConfirmedEmail({
       </Text>
       <Cta href={url}>Gérer mon abonnement</Cta>
       <Text style={{ ...p, margin: "24px 0 0" }}>
-        Tu reçois cet e-mail parce que la loi nous demande de confirmer chaque résiliation (article L215-1-1 du Code de
-        la consommation).
+        Tu reçois cet e-mail parce que la loi nous demande de confirmer chaque résiliation (article L215-1-1
+        du Code de la consommation).
       </Text>
     </Layout>
   );
@@ -725,7 +737,7 @@ export function FeedbackEmail({
   title,
   name,
   intro,
-  questions,
+  form,
   outro,
   cta,
   unsubscribeUrl,
@@ -735,7 +747,8 @@ export function FeedbackEmail({
   title: string;
   name: string;
   intro: string[];
-  questions: string[];
+  /** Bouton principal : formulaire d'avis signé (/avis/[clé]). */
+  form: { label: string; url: string };
   outro: string[];
   cta?: { label: string; url: string };
   unsubscribeUrl: string;
@@ -754,11 +767,7 @@ export function FeedbackEmail({
           {text}
         </Text>
       ))}
-      {questions.map((text, i) => (
-        <Text key={`q${i}`} style={{ ...p, margin: "8px 0 0", paddingLeft: 8 }}>
-          <strong>{i + 1}.</strong> {text}
-        </Text>
-      ))}
+      <Cta href={form.url}>{form.label}</Cta>
       {outro.map((text, i) => (
         <Text key={`o${i}`} style={p}>
           {text}

@@ -1,10 +1,14 @@
 # E-mails de collecte d'avis
 
-Trois e-mails courts, signés d'une personne, pensés pour qu'on **réponde directement** (pas de formulaire : une réponse avec un chiffre suffit). Ton Fin Prêt : tutoiement, phrases courtes.
+Quatre e-mails courts, signés d'une personne. Chacun mène, par un bouton, à un **formulaire d'avis** (`/avis/[clé]`) : lien signé (HMAC du compte et de l'e-mail), ouvert sans connexion, une réponse par compte et par e-mail, modifiable (table `feedback_answers`). Répondre à l'e-mail reste possible (Reply-To). Ton Fin Prêt : tutoiement, phrases courtes.
 
-**Branchement** : `runFeedbackEmails` (`src/server/feedback-emails.ts`), appelé par le planificateur `/api/cron/notify` toutes les 15 min ; règle d'envoi pure dans `src/engine/feedback-emails.ts`, textes dans `src/i18n/feedback-emails.ts`. Envoi à partir de 10 h (heure du foyer), une fois par compte et par message (`notification_log`, type `feedback`), seulement si le compte accepte les e-mails. Rattrapage limité à 4 jours : les comptes anciens ne reçoivent rien au déploiement. Reply-To : `CONTACT_EMAIL` (par défaut bonjour@finpret.app).
+**Questions** : `src/lib/feedback-form.ts` (les réponses stockent des identifiants d'option stables). **Synthèse** : `/admin/avis`, réservé au rôle `owner` : envois, réponses et taux par e-mail, NPS, réponse la plus fréquente par question, comptes à recontacter (appel ou aide acceptés), puis détail question par question avec les réponses écrites.
+
+**Branchement** : `runFeedbackEmails` (`src/server/feedback-emails.ts`), appelé par le planificateur `/api/cron/notify` toutes les 15 min ; règle d'envoi pure dans `src/engine/feedback-emails.ts`, textes dans `src/i18n/feedback-emails.ts`, formulaires dans `src/lib/feedback-form.ts`. Envoi à partir de 10 h (heure du foyer), une fois par compte et par message (`notification_log`, type `feedback`), seulement si le compte accepte les e-mails. Rattrapage limité à 4 jours : les comptes anciens ne reçoivent rien au déploiement. Reply-To : `CONTACT_EMAIL` (par défaut bonjour@finpret.app).
 
 ---
+
+Les listes de réponses ci-dessous sont désormais les options du formulaire (le texte de l'e-mail résume les questions).
 
 ## 1. Compte créé, aucune session commencée
 
@@ -87,5 +91,16 @@ Trois e-mails courts, signés d'une personne, pensés pour qu'on **réponde dire
 
 ---
 
-Pied de page commun (e-mails 1 à 3) :
+## 4. Un mois après l'inscription, toujours aucune session (no_session_30)
+
+**Déclencheur** : 30 jours après la création du compte, aucune session commencée dans ses foyers (rattrapage 4 jours, une seule fois).
+
+**Objet** : Un mois déjà : on t'aide à démarrer ?
+**Pré-en-tête** : Ton avis, et un coup de main si tu veux.
+
+Formulaire « Qu'est-ce qui coince ? » : ce qui a tenu éloigné de la première session (choix, obligatoire : temps, recettes, durée, pas compris, prix, autre solution trouvée, autre), ce qui donnerait envie de s'y mettre (texte), « Veux-tu qu'on prépare ta première semaine ensemble ? » (oui/non : apparaît dans « À recontacter »). Bouton secondaire « Choisir mon premier menu ».
+
+---
+
+Pied de page commun (e-mails 1 à 4) :
 > Tu reçois cet e-mail car tu as un compte Fin Prêt. [Se désinscrire]({lien_desinscription})
