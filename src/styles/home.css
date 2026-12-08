@@ -75,7 +75,8 @@
 .foot a:not(.btn){color:var(--on-violet)}
 .foot nav{display:flex;flex-wrap:wrap;gap:12px 28px}
 .cta-bar{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--nav);color:var(--on-nav);border-top:var(--bw) solid var(--line)}
-.foot-word{font-family:var(--font-display);text-transform:uppercase;letter-spacing:-.03em;line-height:.8;font-size:15vw;white-space:nowrap;color:var(--banane);margin:0 0 -3vw}
+/* Logo géant décoratif : ses lettres débordent de leur boîte (interligne .8) et ne doivent pas capter les clics des liens au-dessus. */
+.foot-word{font-family:var(--font-display);text-transform:uppercase;letter-spacing:-.03em;line-height:.8;font-size:15vw;white-space:nowrap;color:var(--banane);margin:0 0 -3vw;pointer-events:none}
 .foot-word .fl{display:inline-block}
 .ticket{width:100%;box-sizing:border-box;background:var(--surface);color:var(--ink);border:var(--bw) solid var(--line);box-shadow:var(--sh-lg);padding:22px 24px;display:flex;flex-direction:column;gap:4px;font-family:var(--font-mono);font-size:13px;line-height:1.5}
 .ticket p{margin:0}
