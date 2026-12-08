@@ -124,7 +124,7 @@ export function Home() {
                   ) : (
                     <span className="w lp-box" style={vars({ "--i": i, color: w[2] })}>
                       <i style={{ background: w[1] }} />
-                      {w[0]}
+                      <span className="lp-t">{w[0]}</span>
                     </span>
                   )}{" "}
                 </Fragment>
