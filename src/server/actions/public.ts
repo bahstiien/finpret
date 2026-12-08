@@ -22,12 +22,8 @@ export async function recordPublicEvent(name: string): Promise<void> {
 export type LeadState = { error?: string; ok?: boolean };
 
 const leadSchema = z.object({
-  name: z.string().trim().min(2).max(120),
   email: z.email().max(254),
   association: z.string().trim().min(2).max(160),
-  school: z.string().trim().max(160).optional(),
-  city: z.string().trim().max(80).optional(),
-  families: z.coerce.number().int().min(0).max(100_000).optional(),
   consent: z.literal("on"),
 });
 
@@ -42,12 +38,10 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
   const raw = Object.fromEntries(formData);
   const parsed = leadSchema.safeParse({
     ...raw,
-    families: String(raw.families ?? "").trim() === "" ? undefined : raw.families,
-    school: String(raw.school ?? "").trim() || undefined,
-    city: String(raw.city ?? "").trim() || undefined,
   });
   if (!parsed.success) return { error: t.errors.invalid };
-  const l = parsed.data;
+  // Le formulaire ne demande plus de nom de contact : la colonne reste obligatoire, on y met le nom de l'association.
+  const l = { ...parsed.data, name: parsed.data.association };
   try {
     await withAdmin((db) =>
       db
@@ -56,9 +50,9 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
           name: l.name,
           email: l.email,
           association_name: l.association,
-          school: l.school ?? null,
-          city: l.city ?? null,
-          families_estimate: l.families ?? null,
+          school: null,
+          city: null,
+          families_estimate: null,
           consent: true,
         })
         .execute(),
@@ -74,8 +68,8 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
   await sendEmail({
     to: l.email,
     subject: "Fin Prêt : la présentation pour votre association",
-    text: `Bonjour ${l.name},\n\nVoici la fiche de présentation de Fin Prêt pour ${l.association}, en pièce jointe. Pour créer le compte de votre association : https://finpret.app/asso/inscription\n\nL'équipe Fin Prêt · bonjour@finpret.app`,
-    html: `<p>Bonjour ${escape(l.name)},</p><p>Voici la fiche de présentation de Fin Prêt pour ${escape(l.association)}, en pièce jointe.</p><p><a href="https://finpret.app/asso/inscription">Créer le compte de votre association</a></p><p>L'équipe Fin Prêt · bonjour@finpret.app</p>`,
+    text: `Bonjour,\n\nVoici la fiche de présentation de Fin Prêt pour ${l.association}, en pièce jointe. Pour créer le compte de votre association : https://finpret.app/asso/inscription\n\nL'équipe Fin Prêt · bonjour@finpret.app`,
+    html: `<p>Bonjour,</p><p>Voici la fiche de présentation de Fin Prêt pour ${escape(l.association)}, en pièce jointe.</p><p><a href="https://finpret.app/asso/inscription">Créer le compte de votre association</a></p><p>L'équipe Fin Prêt · bonjour@finpret.app</p>`,
     attachments: pdf ? [{ filename: "fin-pret-presentation.pdf", content: pdf }] : undefined,
   }).catch(() => null);
   const admin = process.env.ALERT_EMAIL;
@@ -83,8 +77,8 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
     await sendEmail({
       to: admin,
       subject: `[Fin Prêt] Nouveau prospect : ${l.association}`,
-      text: `${l.name} <${l.email}> · ${l.association} · ${l.school ?? ""} ${l.city ?? ""} · ~${l.families ?? "?"} familles`,
-      html: `<p>${escape(l.name)} &lt;${escape(l.email)}&gt; · ${escape(l.association)}</p>`,
+      text: `${l.association} <${l.email}>`,
+      html: `<p>${escape(l.association)} &lt;${escape(l.email)}&gt;</p>`,
     }).catch(() => null);
   }
   return { ok: true };

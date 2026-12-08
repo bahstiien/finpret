@@ -1,0 +1,12 @@
+/* Page /associations allégée : compléments aux classes du hero de la homepage (home.css). */
+.asso-steps{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));list-style:none;padding:0;margin:0}
+.asso-step{display:flex;flex-direction:column;gap:10px;padding:20px;border:var(--bw) solid currentColor;border-radius:var(--r-md,12px);background:var(--bg)}
+.asso-num{font-family:var(--font-display);font-size:40px;line-height:.9}
+.asso-2col{display:grid;gap:40px;align-items:start}
+@media(min-width:900px){.asso-2col{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hero .hero-word{font-size:clamp(40px,4.2vw,66px);white-space:nowrap}
+.asso-ph{display:flex;flex-direction:column;gap:14px;padding:20px 16px}
+.asso-ph-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.asso-ph-amount{font-size:56px;line-height:1}
+.hero-cta .lnk{align-self:flex-start}
+.asso-final{font-size:clamp(34px,4.2vw,56px)!important;line-height:1}

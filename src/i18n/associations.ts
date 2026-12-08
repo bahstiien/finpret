@@ -26,26 +26,34 @@ export const associationsFr = {
     skip: "Aller au contenu",
   },
   hero: {
-    proofs: ["Sans stock", "Sans engagement", "Données hébergées en Europe"],
     title: "Financez les projets de votre APE, sans vendre de chocolats",
+    // Reprise par la fiche PDF de présentation.
     lead: "Fin Prêt aide les familles de votre école à organiser leurs repas de la semaine. Votre association reçoit 8 € pour chaque famille abonnée, chaque année.",
-    cta: "Créer le compte de notre association",
-    secondary: "Voir comment ça marche",
-    visualAlt: "Capture du programme du jour de Fin Prêt avec le menu de la cantine et l'alerte doublon",
-    cantine: "Cantine : poulet, riz",
-    alert: "Même base qu'à la cantine ce midi : riz. Tu peux changer le plat du soir.",
-    today: "Aujourd'hui",
-  },
-  // Phrase de fond de la page : s'allume mot à mot au défilement (TaglineReveal).
-  tagline:
-    "Une semaine de repas plus simple pour les familles. Un financement régulier pour les projets de votre association. Aucune commande à gérer.",
-  problem: {
-    title: "Les ventes de chocolats, ça va un moment",
-    cards: [
-      "Des heures de bénévolat pour gérer les commandes",
-      "Du stock, des livraisons, des impayés",
-      "Toujours les mêmes familles qui s'investissent",
-    ],
+    sticker: "Associations de parents",
+    words: ["Vos", "projets ?", "Financés."],
+    intro:
+      "Fin Prêt aide les familles de votre école à organiser leurs repas. Votre association reçoit 8 € par famille abonnée, chaque année. Sans vendre de chocolats.",
+    cta: "Créer notre compte",
+    secondary: "Pas encore prêts ? Recevoir la présentation",
+    load: "Votre charge bénévole",
+    loadLevel: "Envolée",
+    worries: ["Commander les chocolats", "Gérer le stock", "Livrer les cartons", "Relancer les impayés"],
+    phone: {
+      kicker: "Espace association",
+      name: "APE Jules-Ferry",
+      code: "Code famille : ",
+      codeValue: "APE-JULESFERRY",
+      families: "Familles inscrites",
+      familiesValue: "42",
+      subscribed: "Abonnées",
+      subscribedValue: "18",
+      payout: "Reversement du trimestre",
+      payoutValue: "144 €",
+      payoutDate: "Virement le 31 mars",
+      menus: "Menus de la cantine",
+      menusValue: "Avril publié",
+      menusNote: "10 minutes ce mois-ci",
+    },
   },
   how: {
     title: "Une action qui tourne toute seule",
@@ -65,7 +73,8 @@ export const associationsFr = {
       { icon: "pot", text: "Une semaine de repas préparée en une session le dimanche" },
       { icon: "basket", text: "Une liste de courses partagée" },
     ] satisfies Illustrated[],
-    benefit: "Avantage réservé : 30 jours d'essai et 39,99 € la première année au lieu de 49,99 €.",
+    benefit:
+      "Pour les familles : les menus de la cantine sur le téléphone, une alerte quand le dîner ressemble au déjeuner, 30 jours d'essai puis 39,99 € la première année au lieu de 49,99 €.",
   },
   simulator: {
     title: "Combien votre association peut-elle recevoir ?",
@@ -93,13 +102,17 @@ export const associationsFr = {
       "Contrat de partenariat clair, sans engagement de durée",
     ],
   },
-  testimonial: {
-    // Témoignage de l'association pilote : à renseigner après la bêta ; la section reste masquée tant que c'est vide.
-    quote: "",
-    author: "",
-  },
+  /** Réassurance affichée à côté du simulateur (la fiche PDF garde « zero » et « trust »). */
+  reassure: [
+    "Pas de stock, pas de commandes, pas d'argent à manipuler",
+    "Vos familles restent anonymes : vous ne voyez que des chiffres globaux",
+    "Communication par vos canaux, jamais par l'école",
+    "Contrat clair, sans engagement de durée",
+  ],
   faq: {
     title: "Vos questions",
+    /** Questions affichées dans l'ordre de `items` ; le JSON-LD FAQPage garde les six. */
+    shown: [1, 2, 0], // index dans `items` : temps bénévoles, calcul du reversement, accord de l'école
     items: [
       {
         q: "Est-ce que l'école doit donner son accord ?",
@@ -130,23 +143,18 @@ export const associationsFr = {
   final: {
     title: "Prêts à lancer votre action ?",
     cta: "Créer le compte de notre association",
-    lead: "Pas encore prêts ? Recevez la présentation par e-mail",
+    note: "5 minutes, sans engagement.",
   },
   lead: {
-    title: "Recevez la présentation par e-mail",
-    intro: "Pour en parler en réunion de bureau : une fiche de présentation de deux pages, par e-mail.",
-    name: "Votre nom",
+    title: "Pas encore prêts ? Recevez la présentation",
+    intro: "Une fiche de deux pages pour en parler en réunion de bureau.",
     email: "Votre e-mail",
     association: "Nom de l'association",
-    school: "École",
-    city: "Commune",
-    families: "Nombre approximatif de familles (facultatif)",
-    consent:
-      "J'accepte que Fin Prêt me contacte au sujet de ce partenariat et me conserve ces informations le temps de la discussion.",
+    consent: "J'accepte que Fin Prêt me contacte au sujet de ce partenariat.",
     submit: "Recevoir la présentation",
     sent: "C'est envoyé. Regardez votre boîte de réception (et vos courriers indésirables).",
     errors: {
-      invalid: "Vérifiez les champs : nom, e-mail, association et le consentement sont nécessaires.",
+      invalid: "Vérifiez les champs : e-mail, nom de l'association et consentement sont nécessaires.",
       tooMany: "Trop de demandes depuis cette adresse. Réessayez dans une heure.",
       generic: "La demande n'a pas pu être envoyée. Réessayez dans un instant.",
     },
