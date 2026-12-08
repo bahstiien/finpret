@@ -39,12 +39,17 @@ export default async function AdminLeadsPage({
           partners > 1 ? "s" : ""
         } · ${lost} perdue${lost > 1 ? "s" : ""}`}
         actions={
-          <Link
-            href={showLost ? "/admin/prospects" : "/admin/prospects?perdues=1"}
-            className="btn btn--outline btn--sm"
-          >
-            {showLost ? "Masquer les perdues" : "Voir les perdues"}
-          </Link>
+          <>
+            <Link href="/admin/prospects/kit" className="btn btn--sm">
+              Kit de démarchage
+            </Link>
+            <Link
+              href={showLost ? "/admin/prospects" : "/admin/prospects?perdues=1"}
+              className="btn btn--outline btn--sm"
+            >
+              {showLost ? "Masquer les perdues" : "Voir les perdues"}
+            </Link>
+          </>
         }
       />
       <div className="-mx-4 overflow-x-auto px-4 pb-2">
