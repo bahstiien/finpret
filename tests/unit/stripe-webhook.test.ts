@@ -43,7 +43,7 @@ const invoice = (
 });
 
 /** Foyer en essai (abonnement créé par trigger), rattaché ou non à une association, client Stripe connu. */
-async function world(withAssociation = true): Promise<World> {
+async function world(withAssociation = true, status: "approved" | "suspended" = "approved"): Promise<World> {
   const k = ++n;
   const customer = `cus_${k}`;
   return db.admin(async (tx) => {
@@ -56,7 +56,7 @@ async function world(withAssociation = true): Promise<World> {
             email: `asso${k}@test.fr`,
             manager_name: "Camille",
             code: `ASSO-${k}`,
-            status: "approved",
+            status,
           })
           .returning("id")
           .executeTakeFirstOrThrow()
@@ -124,6 +124,12 @@ describe("webhook Stripe", () => {
     const w = await world(false);
     await handle(event("invoice.paid", invoice(w, "in_3", "price_y", 4999)));
     expect(await payoutLines("in_3")).toHaveLength(0);
+  });
+
+  it("association suspendue (partenariat terminé) : plus de ligne de reversement", async () => {
+    const w = await world(true, "suspended");
+    await handle(event("invoice.paid", invoice(w, "in_3b", "price_y", 4999)));
+    expect(await payoutLines("in_3b")).toHaveLength(0);
   });
 
   it("webhook rejoué : réponse sans effet et aucune ligne créée", async () => {

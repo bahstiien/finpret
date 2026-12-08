@@ -226,9 +226,11 @@ async function process(db: Db, event: StripeEventLike, cfg: StripeConfig, hooks:
       if (!associationId || !invoiceId) return;
       const asso = await db
         .selectFrom("associations")
-        .select(["retribution_yearly_cents", "retribution_monthly_cents"])
+        .select(["status", "retribution_yearly_cents", "retribution_monthly_cents"])
         .where("id", "=", associationId)
         .executeTakeFirst();
+      // Partenariat terminé ou suspendu : plus de reversement sur les paiements encaissés ensuite (contrat, art. 10.5).
+      if (asso?.status !== "approved") return;
       const line = lineForInvoice(planOfPrice(invoicePriceId(obj), cfg), num(obj.amount_paid), {
         yearly: asso?.retribution_yearly_cents,
         monthly: asso?.retribution_monthly_cents,

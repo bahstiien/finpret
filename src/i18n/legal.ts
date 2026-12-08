@@ -1,5 +1,5 @@
 /**
- * Texte des pages légales (mentions légales, CGU, CGV), rendu par `LegalPage`.
+ * Texte des pages légales (mentions légales, CGU, CGV, contrat de partenariat associations), rendu par `LegalPage`.
  * Mise en forme dans les chaînes : `**gras**`, `[libellé](/lien)` et `{{à confirmer}}` pour une information encore
  * manquante (surlignée à l'écran, et un bandeau prévient que le document est en cours de finalisation).
  * Toute modification substantielle des CGU ou CGV change aussi `TERMS_VERSION` (src/lib/legal.ts).
@@ -529,6 +529,198 @@ export const legalDocs = {
             },
           },
         ],
+      },
+    ],
+  },
+  "partenariat-associations": {
+    version: "8 décembre 2026",
+    sections: [
+      {
+        title: "1. Parties et objet",
+        blocks: [
+          { p: "Le présent contrat est conclu entre :" },
+          {
+            ul: [
+              `**${EDITOR}**, SIREN 923 927 024, ${ADDRESS}, éditeur du service **Fin Prêt** (ci-après « Fin Prêt ») ;`,
+              "l'**association** déclarée qui crée un compte sur [finpret.app/asso/inscription](/asso/inscription), représentée par la personne qui crée ce compte et qui déclare être habilitée à engager l'association (ci-après « l'Association »).",
+            ],
+          },
+          {
+            p: "Il définit les conditions dans lesquelles l'Association recommande Fin Prêt aux familles de son ou ses écoles, publie les menus de la cantine dans l'application et reçoit en contrepartie une partie du prix des abonnements souscrits par ces familles.",
+          },
+          {
+            p: "Le partenariat n'est pas exclusif : l'Association reste libre de mener d'autres actions de financement, et Fin Prêt de conclure d'autres partenariats, y compris dans la même école.",
+          },
+        ],
+      },
+      {
+        title: "2. Création du compte et validation",
+        blocks: [
+          {
+            p: "**2.1.** Pour créer son compte, l'Association indique son nom, son numéro RNA ou SIREN, l'adresse e-mail du bureau, le nom du responsable et la ou les écoles concernées. Elle garantit l'exactitude de ces informations et signale tout changement (bureau, adresse e-mail, écoles).",
+          },
+          {
+            p: "**2.2.** Fin Prêt vérifie le numéro et l'adresse e-mail, en général sous un à deux jours ouvrés. Il peut refuser une demande, notamment si l'association n'est pas déclarée, si elle n'a pas de lien avec les écoles indiquées ou si les informations sont incomplètes. Le refus est motivé par e-mail.",
+          },
+          {
+            p: "**2.3.** Le présent contrat est accepté en cochant la case prévue lors de la création du compte ; la date et la version acceptées sont conservées. Il prend effet à la validation du compte.",
+          },
+          {
+            p: "**2.4.** Le responsable peut inviter jusqu'à trois éditeurs pour publier les menus. L'Association reste responsable des actions faites depuis ses comptes et en garde les accès confidentiels.",
+          },
+        ],
+      },
+      {
+        title: "3. Code d'association et avantage famille",
+        blocks: [
+          {
+            p: "**3.1.** À la validation, l'Association reçoit un code de la forme APE-NOMDELASSOCIATION. Le responsable peut le modifier une seule fois. Fin Prêt peut refuser ou modifier un code trompeur, injurieux ou reprenant une marque ou le nom d'un tiers.",
+          },
+          { p: "**3.2.** Une famille qui s'inscrit avec ce code est rattachée à l'Association. Elle bénéficie, dans les conditions des [CGV](/cgv) en vigueur :" },
+          {
+            ul: [
+              "d'un essai gratuit de 30 jours au lieu de 14 ;",
+              "d'une réduction de 10 € sur sa première année d'abonnement annuel (39,99 € au lieu de 49,99 €) ;",
+              "de l'accès gratuit aux menus de la cantine publiés par l'Association, qu'elle soit abonnée ou non.",
+            ],
+          },
+          {
+            p: "**3.3.** Ces avantages sont fixés par Fin Prêt et peuvent évoluer pour les nouvelles inscriptions ; l'Association en est informée dans les conditions de l'article 10. Une famille déjà rattachée conserve les avantages obtenus.",
+          },
+        ],
+      },
+      {
+        title: "4. Reversements",
+        blocks: [
+          { p: "**4.1. Montant.** Pour chaque famille rattachée à l'Association, Fin Prêt ajoute au compte de l'Association :" },
+          {
+            ul: [
+              "**8 €** à chaque paiement d'un abonnement annuel (première souscription et renouvellements) ;",
+              "**0,50 €** à chaque mois d'abonnement mensuel payé.",
+            ],
+          },
+          { p: "Des montants différents peuvent être convenus par écrit avec une association ; ils sont alors indiqués dans son espace." },
+          {
+            p: "**4.2.** Seuls les paiements effectivement encaissés comptent. Un paiement remboursé ou contesté par la famille (rétractation, remboursement, litige bancaire) annule la ligne correspondante, y compris après un versement : le montant est alors déduit des reversements suivants. Un litige gagné par Fin Prêt rétablit la ligne.",
+          },
+          {
+            p: "**4.3. Clôture trimestrielle.** Les lignes sont additionnées à la fin de chaque trimestre civil (31 mars, 30 juin, 30 septembre, 31 décembre). Si le total atteint **20 €**, il est versé par virement sur l'IBAN enregistré par l'Association dans son espace, dans les 30 jours suivant la clôture, accompagné d'un relevé en PDF envoyé à l'adresse du bureau. En dessous de 20 €, ou si le total est négatif, le montant est reporté au trimestre suivant.",
+          },
+          {
+            p: "**4.4.** L'IBAN doit être au nom de l'Association. Tant qu'il n'est pas enregistré, les sommes dues restent acquises à l'Association et sont versées dès qu'il l'est. Fin Prêt n'est pas responsable d'un virement envoyé sur un IBAN erroné saisi par l'Association.",
+          },
+          {
+            p: `**4.5.** Les reversements ne coûtent rien aux familles : ils sont pris sur le prix de l'abonnement. Fin Prêt n'est pas assujetti à la TVA (${VAT}) ; les montants indiqués sont nets. Ces sommes ne sont pas des dons et n'ouvrent pas droit à un reçu fiscal. L'Association est seule responsable de leur traitement comptable et fiscal ; le relevé joint à chaque versement en détaille le calcul.`,
+          },
+          {
+            p: "**4.6.** L'espace de l'Association affiche à tout moment le nombre de familles rattachées, le nombre d'abonnés mensuels et annuels, le reversement en cours et le total versé.",
+          },
+        ],
+      },
+      {
+        title: "5. Engagements de l'Association",
+        blocks: [
+          {
+            p: "**5.1. Communication.** L'Association recommande Fin Prêt par ses propres canaux : lettre d'information, groupes de parents, réunions, événements. Elle peut utiliser le kit fourni dans son espace (fiche, QR code, textes types) et adapter les textes, sans attribuer à Fin Prêt des fonctions ou des prix qui ne sont pas les siens.",
+          },
+          {
+            p: "**5.2. Neutralité de l'école.** L'école n'est pas partie au partenariat. L'Association ne présente pas Fin Prêt comme recommandé par l'école ou l'Éducation nationale. Toute diffusion dans les cartables, tout affichage ou toute intervention dans l'école nécessite l'accord préalable du directeur ou du chef d'établissement.",
+          },
+          { p: "**5.3. Enfants.** L'Association ne s'adresse jamais aux enfants pour promouvoir Fin Prêt." },
+          {
+            p: "**5.4. Familles.** L'Association n'impose rien aux familles : l'inscription est libre et l'abonnement facultatif. Elle ne collecte, n'exige ni ne transmet à Fin Prêt aucune information personnelle sur les familles, et n'envoie pas de messages au nom de Fin Prêt à des personnes qui n'ont pas de lien avec l'Association.",
+          },
+          {
+            p: "**5.5. Menus de la cantine.** L'Association publie les menus sous sa responsabilité, à partir des documents de la mairie ou du prestataire de restauration, et les corrige si elle constate une erreur. Les menus peuvent différer des repas réellement servis et ne remplacent pas l'information officielle sur les allergènes, ce que l'application rappelle aux familles. L'Association garantit qu'elle a le droit de reprendre ces menus. Fin Prêt peut dépublier un menu manifestement erroné ou contraire à la loi.",
+          },
+          {
+            p: "**5.6.** Le code ne doit pas être détourné : pas de diffusion sur des sites de codes promo, pas d'inscription de familles fictives, pas d'abonnement souscrit dans le seul but de générer des reversements.",
+          },
+        ],
+      },
+      {
+        title: "6. Engagements de Fin Prêt",
+        blocks: [
+          {
+            p: "**6.1.** Fin Prêt fournit l'espace association, le kit de communication, l'outil d'import et de publication des menus, et calcule et verse les reversements conformément à l'article 4.",
+          },
+          {
+            p: "**6.2.** Fin Prêt fournit le service aux familles dans les conditions des [CGU](/cgu) et des [CGV](/cgv). Il fait ses meilleurs efforts pour que le service soit disponible, sans garantie d'absence d'interruption (maintenance, incident).",
+          },
+          { p: "**6.3.** Fin Prêt ne diffuse pas de publicité dans l'application et ne vend pas les données des familles." },
+          { p: `**6.4.** Fin Prêt répond aux questions de l'Association à ${EMAIL}.` },
+        ],
+      },
+      {
+        title: "7. Données personnelles et confidentialité",
+        blocks: [
+          {
+            p: "**7.1.** Les familles sont clientes de Fin Prêt, seul responsable du traitement de leurs données, décrit dans la [politique de confidentialité](/confidentialite). L'Association n'a accès à aucune donnée individuelle : son espace n'affiche que des chiffres globaux, regroupés sous la mention « moins de 5 » en dessous de cinq familles. Fin Prêt ne communique jamais à l'Association le nom, l'adresse e-mail ou les menus d'une famille.",
+          },
+          {
+            p: "**7.2.** Fin Prêt traite les données des membres du bureau et des éditeurs (nom, adresse e-mail, connexions) pour gérer le partenariat, et l'IBAN de l'Association pour les versements. L'IBAN est chiffré et n'est jamais réaffiché en clair. Ces données sont conservées pendant le partenariat, puis le temps des obligations comptables (dix ans pour les relevés et pièces de paiement).",
+          },
+          { p: "**7.3.** Les données sont hébergées dans l'Union européenne." },
+        ],
+      },
+      {
+        title: "8. Marques et références",
+        blocks: [
+          {
+            p: "**8.1.** Fin Prêt autorise l'Association à utiliser le nom, le logo et les visuels du kit pour les seuls besoins du partenariat et pendant sa durée.",
+          },
+          {
+            p: "**8.2.** L'Association autorise Fin Prêt à afficher son nom et sa commune dans l'application (pages école, menus de la cantine). Toute autre mention publique (liste de références, témoignage, réseaux sociaux) nécessite son accord préalable, par e-mail.",
+          },
+        ],
+      },
+      {
+        title: "9. Responsabilité",
+        blocks: [
+          {
+            p: "**9.1.** Chaque partie est responsable des manquements qui lui sont imputables. L'Association répond du contenu des menus qu'elle publie et de ses communications auprès des familles ; Fin Prêt répond du fonctionnement du service et du calcul des reversements.",
+          },
+          {
+            p: "**9.2.** Fin Prêt n'est pas responsable du nombre de familles qui s'abonnent : les estimations affichées (simulateur, exemples) sont indicatives et ne constituent pas un engagement de montant.",
+          },
+          { p: "**9.3.** Aucune partie n'est responsable d'un manquement dû à un cas de force majeure au sens de l'article 1218 du Code civil." },
+        ],
+      },
+      {
+        title: "10. Durée, modification et fin du partenariat",
+        blocks: [
+          { p: "**10.1.** Le partenariat est conclu **sans durée minimale**." },
+          {
+            p: `**10.2. Fin à l'initiative de l'Association** : à tout moment, par e-mail à ${EMAIL} depuis l'adresse du bureau, avec effet à la date de réception.`,
+          },
+          {
+            p: "**10.3. Fin à l'initiative de Fin Prêt** : à tout moment par e-mail avec un préavis de 30 jours, ou sans préavis en cas de manquement grave de l'Association aux articles 5 ou 8 resté sans correction 8 jours après un e-mail de mise en demeure, ou immédiatement en cas de fraude au code (article 5.6).",
+          },
+          {
+            p: "**10.4. Modification du contrat** : Fin Prêt informe l'Association par e-mail au moins 30 jours avant l'entrée en vigueur d'une nouvelle version. Une baisse des montants de l'article 4.1 ne s'applique qu'aux paiements encaissés après cette date. L'Association qui refuse la modification peut mettre fin au partenariat avant cette date selon l'article 10.2.",
+          },
+          { p: "**10.5. Effets de la fin du partenariat** :" },
+          {
+            ul: [
+              "le code ne permet plus de rattacher de nouvelles familles et l'Association ne publie plus de menus ;",
+              "les familles déjà inscrites gardent leur compte, leur abonnement et les avantages déjà obtenus ;",
+              "les paiements encaissés jusqu'à la date de fin restent dus à l'Association ; les paiements encaissés après cette date n'ouvrent plus droit à reversement ;",
+              "le solde est versé avec la clôture du trimestre en cours, y compris s'il est inférieur à 20 €, sauf fraude au code.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "11. Droit applicable et litiges",
+        blocks: [
+          {
+            p: "Le présent contrat est soumis au droit français. Les parties cherchent d'abord une solution amiable, par écrit, dans un délai de 30 jours. À défaut, la juridiction compétente est déterminée par les règles légales applicables.",
+          },
+        ],
+      },
+      {
+        title: "12. Contact",
+        blocks: [{ p: `${EMAIL} · ${ADDRESS}. Les informations complètes sur l'éditeur figurent dans les [mentions légales](/mentions-legales).` }],
       },
     ],
   },

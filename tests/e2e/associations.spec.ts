@@ -9,6 +9,7 @@ import {
   userIdOf,
 } from "./helpers/auth";
 import { fillHousehold, finishOnboarding } from "./helpers/onboarding";
+import { PARTNERSHIP_VERSION } from "../../src/lib/legal";
 
 // SPEC_JANVIER §5 : inscription par code, code non validé, confidentialité, publication des menus.
 test.skip(!dbConfigured, "Postgres n'est pas configuré (DATABASE_URL, voir .env.example)");
@@ -283,6 +284,7 @@ test("inscription d'une association : demande en attente, puis validée, code ac
   await page.getByLabel("Nom du responsable").fill("Camille Martin");
   await page.getByLabel("Nom de l'école").fill(`École Inscription ${id}`);
   await page.getByLabel("Commune").fill("Lyon");
+  await page.getByTestId("partnership").check();
   await page.getByRole("button", { name: "Envoyer ma demande" }).click();
 
   await expect(page).toHaveURL(/\/asso$/);
@@ -291,10 +293,11 @@ test("inscription d'une association : demande en attente, puis validée, code ac
   expect(code).toMatch(/^APE-[A-Z0-9-]{1,16}$/);
   const a = await db
     .selectFrom("associations")
-    .select(["id", "status"])
+    .select(["id", "status", "partnership_version"])
     .where("code", "=", code)
     .executeTakeFirstOrThrow();
   expect(a.status).toBe("pending");
+  expect(a.partnership_version).toBe(PARTNERSHIP_VERSION);
   try {
     // Code inactif tant que l'association n'est pas validée.
     await page.goto(`/ecole/${code}`);

@@ -95,6 +95,9 @@ function CanteenBlock({ entry, current }: { entry: CanteenEntry; current: boolea
           {fr.canteen.edited}
         </p>
       )}
+      <p className="t-small muted" data-testid="canteen-allergens">
+        {fr.canteen.allergens}
+      </p>
       {entry.duplicates.length > 0 && (
         <p
           className="nb-sm tone-peach t-small px-3 py-2 font-bold"
