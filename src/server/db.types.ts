@@ -143,6 +143,7 @@ export interface AssociationLeads {
   name: string;
   note: string | null;
   school: string | null;
+  source: Generated<"form" | "outreach">;
   stage: Generated<"to_contact" | "contacted" | "presented" | "kit_sent" | "partner" | "lost">;
   stage_changed_at: string | null;
 }
