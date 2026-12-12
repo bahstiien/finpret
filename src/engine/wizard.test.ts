@@ -69,7 +69,9 @@ describe("tunnel nouvelle semaine", () => {
     const main = removeDish(plan, "main", 0)!;
     for (const m of plan.groups[0]!.meals) expect(main.removed).toContain(`${m.day}-${m.meal}`);
     expect(removeDish(plan, "soup", 0)!.soup).toBeNull();
-    expect(removeDish(plan, "simple", 0)!.simples).toHaveLength(plan.simples.length - 1);
+    const withSimple = { ...plan, simples: [{ day: 2, id: "x" }, ...plan.simples] };
+    expect(removeDish(withSimple, "simple", 0)!.simples).toHaveLength(plan.simples.length);
+    expect(removeDish({ ...plan, simples: [] }, "simple", 0)).toBeNull();
     expect(removeDish(plan, "main", 99)).toBeNull();
   });
 });
