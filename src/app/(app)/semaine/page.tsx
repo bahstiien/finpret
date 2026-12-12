@@ -92,18 +92,20 @@ export default async function MenuPage({
   const month = monthOf(row.start_date);
   const quick = (r: { steps?: string[]; prepMin?: number; blocks?: { active: number; passive: number }[] }) =>
     !!r.steps || (r.prepMin ?? 0) + (r.blocks ?? []).reduce((s, b) => s + b.active + b.passive, 0) <= 30;
-  const weekendOptions: PickerOption[] = [...env.lib.simples, ...env.lib.mains].map((r) => ({
-    id: r.id,
-    name: r.n,
-    short: r.s,
-    flag: flagOf(r.o),
-    seasonal: eligible(env, r, month),
-    quick: quick(r),
-    favorite: env.ratings[r.id] === 1,
-    comfort: !!r.comfort,
-    pasta: !!r.pasta,
-    type: "steps" in r ? "simple" : "main",
-  }));
+  const weekendOptions: PickerOption[] = [...env.lib.simples, ...env.lib.mains, ...env.lib.soups].map(
+    (r) => ({
+      id: r.id,
+      name: r.n,
+      short: r.s,
+      flag: flagOf(r.o),
+      seasonal: eligible(env, r, month),
+      quick: quick(r),
+      favorite: env.ratings[r.id] === 1,
+      comfort: "comfort" in r && !!r.comfort,
+      pasta: "pasta" in r && !!r.pasta,
+      type: "steps" in r ? "simple" : env.soupById.has(r.id) ? "soup" : "main",
+    }),
+  );
   const cakeOptions: PickerOption[] = env.lib.cakes.map((c) => ({
     id: c.id,
     name: c.n,

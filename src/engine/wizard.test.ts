@@ -4,6 +4,7 @@ import { generateWeek } from "./compose";
 import { createEnv } from "./env";
 import { seededRandom } from "./random";
 import { DEFAULT_MENU_SETTINGS } from "./types";
+import { removeDish } from "./edit";
 import { applyWizard, skippedSlots, type WizardInput } from "./wizard";
 
 const defaults = { a: 2, c: 2 };
@@ -61,5 +62,14 @@ describe("tunnel nouvelle semaine", () => {
   it("aucun week-end coché : rien n'est ajouté", () => {
     const { env, plan } = week();
     expect(applyWizard(env, plan, { defaults, slots: weekdays }).weekend ?? {}).toEqual(plan.weekend ?? {});
+  });
+
+  it("supprimer un plat retire ses repas, une soupe ou un soir simple sort du plan", () => {
+    const { plan } = week();
+    const main = removeDish(plan, "main", 0)!;
+    for (const m of plan.groups[0]!.meals) expect(main.removed).toContain(`${m.day}-${m.meal}`);
+    expect(removeDish(plan, "soup", 0)!.soup).toBeNull();
+    expect(removeDish(plan, "simple", 0)!.simples).toHaveLength(plan.simples.length - 1);
+    expect(removeDish(plan, "main", 99)).toBeNull();
   });
 });

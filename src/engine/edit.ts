@@ -259,6 +259,23 @@ export function toggleMeal(week: WeekPlan, day: number, meal: Meal): WeekPlan {
   return w;
 }
 
+/**
+ * « Supprimer » un plat de la semaine : ses repas ne sont plus cuisinés ni achetés (plat de batch : repas retirés ;
+ * soupe ou soir simple : le plat sort du plan).
+ */
+export function removeDish(week: WeekPlan, kind: "main" | "soup" | "simple", index: number): WeekPlan | null {
+  const w = clone(week);
+  const id = kind === "soup" ? w.soup?.id : kind === "simple" ? w.simples[index]?.id : w.groups[index]?.id;
+  if (!id) return null;
+  if (kind === "main") {
+    w.removed = [...new Set([...w.removed, ...w.groups[index]!.meals.map((m) => `${m.day}-${m.meal}`)])];
+  } else if (kind === "soup") w.soup = null;
+  else w.simples = w.simples.filter((_, i) => i !== index);
+  w.kept = (w.kept ?? []).filter((x) => x !== id);
+  w.locked = (w.locked ?? []).filter((x) => x !== id);
+  return w;
+}
+
 /** « Doubler » un plat congelable pour la réserve (ou annuler). */
 export function toggleDouble(env: Env, week: WeekPlan, i: number): WeekPlan {
   const w = clone(week);

@@ -18,6 +18,7 @@ import {
   feedbackAction,
   keepDishAction,
   moveAction,
+  removeDishAction,
   setFreshAction,
   suggestWeekendAction,
   swapDish,
@@ -124,6 +125,7 @@ type Sheet =
   | { kind: "weekend"; key: string; batch?: "add" | "restore" }
   | { kind: "cake" }
   | { kind: "add" }
+  | { kind: "replace"; dish: DishCard & { kind: "main" | "soup" | "simple" } }
   | { kind: "recipe"; recipeId: string }
   | { kind: "alt"; dish: DishCard & { kind: "main" | "soup" | "simple" }; avoid?: string[] }
   | null;
@@ -257,6 +259,9 @@ export function MenuScreen({
                     pending={pending}
                     onKeep={() => run(() => keepDishAction(view.weekId, d.recipeId, !d.kept))}
                     onOther={() => setSheet({ kind: "alt", dish: d })}
+                    onRemove={() =>
+                      run(() => removeDishAction(view.weekId, d.kind as "main" | "soup" | "simple", d.index))
+                    }
                   />
                 </span>
               ) : (
@@ -501,6 +506,7 @@ export function MenuScreen({
           weekId={view.weekId}
           dish={sheet.dish}
           avoid={sheet.avoid}
+          onAll={() => setSheet({ kind: "replace", dish: sheet.dish })}
           swapsLeft={swapsLeft}
           onClose={() => setSheet(null)}
         />
@@ -572,6 +578,17 @@ export function MenuScreen({
                 }
               : undefined
           }
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet?.kind === "replace" && (
+        <RecipePickerSheet
+          mode="replace"
+          weekId={view.weekId}
+          slot=""
+          options={weekendOptions.filter((o) => o.type === sheet.dish.kind && o.id !== sheet.dish.recipeId)}
+          current={null}
+          replacing={{ kind: sheet.dish.kind, index: sheet.dish.index, name: sheet.dish.name }}
           onClose={() => setSheet(null)}
         />
       )}
@@ -1113,11 +1130,13 @@ function ReviewActions({
   pending,
   onKeep,
   onOther,
+  onRemove,
 }: {
   dish: DishCard;
   pending: boolean;
   onKeep: () => void;
   onOther: () => void;
+  onRemove: () => void;
 }) {
   return (
     <span className="grid w-full grid-cols-2 gap-2 min-[560px]:max-w-sm">
@@ -1143,6 +1162,18 @@ function ReviewActions({
         onClick={onOther}
       >
         {t.review.other}
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="col-span-2"
+        aria-label={t.review.removeLabel(dish.name)}
+        disabled={pending}
+        onClick={onRemove}
+      >
+        <Icon name="close" className="size-5" />
+        {t.review.remove}
       </Button>
     </span>
   );

@@ -8,6 +8,7 @@ import {
   alternatives,
   moveSlot,
   moveTargets,
+  removeDish,
   replaceDish,
   setFresh,
   setGuests,
@@ -340,6 +341,19 @@ export async function replaceDishAction(
       plan: res.week,
       message: `${t.replaced(shortOf(env, res.replaced), [shortOf(env, recipeId).toLowerCase()])}${warn ? ` ${warn}` : ""}`,
     };
+  });
+}
+
+/** « Supprimer » un plat du menu proposé : courses et session suivent. */
+export async function removeDishAction(weekId: string, kind: "main" | "soup" | "simple", index: number) {
+  if (!["main", "soup", "simple"].includes(kind) || !Number.isInteger(index)) {
+    return { ok: false as const, error: fr.errors.generic };
+  }
+  return editWeek(weekId, ({ env, plan }) => {
+    const id =
+      kind === "soup" ? plan.soup?.id : kind === "simple" ? plan.simples[index]?.id : plan.groups[index]?.id;
+    const next = removeDish(plan, kind, index);
+    return next ? { plan: next, message: t.dishRemoved(id ? shortOf(env, id) : "") } : { error: t.weekGone };
   });
 }
 

@@ -736,6 +736,8 @@ export const fr = {
       keepLabel: (name: string) => `Garder ${name}`,
       other: "Autre idée",
       otherLabel: (name: string) => `Autre idée pour ${name}`,
+      remove: "Supprimer",
+      removeLabel: (name: string) => `Supprimer ${name} du menu`,
       validate: "Valider mon menu",
       validateHint: "Tu pourras encore changer un plat jusqu'à ta session.",
       seeShopping: "Voir les courses",
@@ -765,6 +767,10 @@ export const fr = {
       title: (name: string) => `Déplacer ${name}`,
       legend: "Nouveau créneau",
       confirm: "Déplacer ici",
+    },
+    replace: {
+      title: (name: string) => `Remplacer ${name}`,
+      confirm: (name: string) => `Mettre ${name} à la place`,
     },
     add: {
       cta: "Ajouter une recette",
@@ -1318,6 +1324,7 @@ export const fr = {
       no_main: "Aucun plat de remplacement ne respecte tes réglages. Génère un nouveau menu.",
     },
     removed: "Repas retiré : courses et session recalculées.",
+    dishRemoved: (name: string) => `${name} supprimé du menu : courses et session recalculées.`,
     restored: "Repas remis : courses et session recalculées.",
     kept: (name: string) => `${name} reste au menu.`,
     unkept: (name: string) => `${name} n'est plus marqué comme gardé.`,

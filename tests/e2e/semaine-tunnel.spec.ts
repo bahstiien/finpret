@@ -34,6 +34,23 @@ test("tunnel : repas, garde-manger, menu proposé, ajout d'une recette", async (
   await expect(page).toHaveURL(/\/semaine\?vue=organiser/);
   await expect(page.getByTestId("menu-review")).toContainText("Étape 3 sur 3");
 
+  // Supprimer un plat, puis en remplacer un autre par n'importe quelle recette : les courses suivent.
+  await page
+    .getByTestId("dishes")
+    .getByRole("button", { name: /^Supprimer .* du menu$/ })
+    .first()
+    .click();
+  await expect(toast).toContainText("supprimé du menu");
+  await page
+    .getByTestId("dishes")
+    .getByRole("button", { name: /^Autre idée pour / })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Toutes les recettes" }).click();
+  await page.getByRole("dialog").getByRole("radio").first().check();
+  await page.getByRole("button", { name: /à la place$/ }).click();
+  await expect(toast).toContainText("remplacé par");
+
   // Ajouter une recette à la session : recherche, choix, repas.
   await page.getByTestId("add-recipe").click();
   const sheet = page.getByRole("dialog");
