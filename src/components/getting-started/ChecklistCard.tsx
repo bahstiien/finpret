@@ -7,8 +7,11 @@ import { Checklist, type ChecklistItem } from "@/components/ui/Checklist";
 import { useToast } from "@/components/ui/Toast";
 import { STEPS, type StepKey } from "@/engine/getting-started";
 import { fr } from "@/i18n/fr";
-import { chooseSoloAction, dismissChecklistAction, restartChecklistAction } from "@/server/actions/getting-started";
-import { prepareWeekAction } from "@/server/actions/menu";
+import {
+  chooseSoloAction,
+  dismissChecklistAction,
+  restartChecklistAction,
+} from "@/server/actions/getting-started";
 
 const t = fr.gettingStarted.checklist;
 const STORAGE_KEY = "fp_checklist_collapsed";
@@ -73,13 +76,9 @@ export function ChecklistCard({ data }: { data: ChecklistCardData }) {
         <p>{t.success.text}</p>
         <div className="flex flex-wrap gap-2">
           {data.prepareNextStart && (
-            <Button
-              type="button"
-              disabled={pending}
-              onClick={() => start(async () => void (await prepareWeekAction(data.prepareNextStart!)))}
-            >
+            <LinkButton href={`/semaine/nouvelle?start=${data.prepareNextStart}`}>
               {t.success.next}
-            </Button>
+            </LinkButton>
           )}
           <Button type="button" variant="outline" disabled={pending} onClick={dismiss}>
             {t.success.close}
@@ -93,7 +92,12 @@ export function ChecklistCard({ data }: { data: ChecklistCardData }) {
     const s = t.steps[key];
     const done = data.done[key];
     const hint = "hint" in s ? s.hint : undefined;
-    const cta = key === "finish_session" && data.sessionStarted ? t.steps.finish_session.ctaResume : "cta" in s ? s.cta : null;
+    const cta =
+      key === "finish_session" && data.sessionStarted
+        ? t.steps.finish_session.ctaResume
+        : "cta" in s
+          ? s.cta
+          : null;
     const variant = data.next === key ? "primary" : "outline";
     return {
       key,
@@ -145,7 +149,14 @@ export function ChecklistCard({ data }: { data: ChecklistCardData }) {
       onToggle={toggle}
       toggleLabel={collapsed ? t.expand : t.collapse}
       footer={
-        <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={dismiss} className="self-start">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={pending}
+          onClick={dismiss}
+          className="self-start"
+        >
           {t.dismiss}
         </Button>
       }

@@ -3,7 +3,6 @@ export const APP_PREFIXES = [
   "/semaine",
   "/decouvrir",
   "/courses",
-  "/stock",
   "/session",
   "/progres",
   "/abonnement",

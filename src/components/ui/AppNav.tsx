@@ -10,11 +10,10 @@ const TABS: { href: string; label: keyof typeof fr.nav; icon: IconName }[] = [
   { href: "/semaine", label: "menu", icon: "menu" },
   { href: "/decouvrir", label: "discover", icon: "compass" },
   { href: "/courses", label: "shopping", icon: "basket" },
-  { href: "/stock", label: "stock", icon: "fridge" },
   { href: "/session", label: "session", icon: "timer" },
 ];
 
-/** Entrées de la barre latérale seulement : la barre du bas mobile garde ses cinq onglets. */
+/** Entrées de la barre latérale seulement : la barre du bas mobile garde ses quatre onglets. */
 const SIDE_ONLY: { href: string; label: string; icon: IconName }[] = [
   { href: "/progres", label: fr.progress.nav, icon: "passport" },
 ];
@@ -26,7 +25,8 @@ const SIDE_ONLY: { href: string; label: string; icon: IconName }[] = [
  */
 export function AppNav({ shoppingLeft, userName }: { shoppingLeft: number; userName: string }) {
   const pathname = usePathname();
-  const isActive = (href: string) => (href === "/semaine" ? pathname === "/semaine" : pathname.startsWith(href));
+  const isActive = (href: string) =>
+    href === "/semaine" ? pathname === "/semaine" : pathname.startsWith(href);
   const accountActive = pathname.startsWith("/settings");
   return (
     <>
@@ -43,17 +43,17 @@ export function AppNav({ shoppingLeft, userName }: { shoppingLeft: number; userN
       <nav
         aria-label={fr.nav.label}
         className="tabbar !fixed inset-x-0 bottom-3 z-40 !m-0 mx-3 min-[900px]:hidden"
-        style={{ left: 12, right: 12, paddingBottom: "env(safe-area-inset-bottom)" }}
+        style={{
+          left: 12,
+          right: 12,
+          paddingBottom: "env(safe-area-inset-bottom)",
+          gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))`,
+        }}
       >
         {TABS.map((tab) => {
           const active = isActive(tab.href);
           return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              aria-current={active ? "page" : undefined}
-              className="tab"
-            >
+            <Link key={tab.href} href={tab.href} aria-current={active ? "page" : undefined} className="tab">
               <Icon name={tab.icon} className="ic" />
               <span>{fr.nav[tab.label]}</span>
               {tab.label === "shopping" && shoppingLeft > 0 && !active && (

@@ -15,7 +15,6 @@ import { dur } from "@/engine/format";
 import { fr } from "@/i18n/fr";
 import { formatShort } from "@/lib/dates";
 import {
-  prepareWeekAction,
   feedbackAction,
   keepDishAction,
   moveAction,
@@ -124,9 +123,9 @@ type Sheet =
   | { kind: "move"; from: string }
   | { kind: "weekend"; key: string; batch?: "add" | "restore" }
   | { kind: "cake" }
+  | { kind: "add" }
   | { kind: "recipe"; recipeId: string }
   | { kind: "alt"; dish: DishCard & { kind: "main" | "soup" | "simple" }; avoid?: string[] }
-  | { kind: "regenerate" }
   | null;
 
 const letterOf = (i: number) => String.fromCharCode(65 + i);
@@ -308,14 +307,9 @@ export function MenuScreen({
           <p className="t-kicker">{t.nextBanner.kicker}</p>
           <p className="t-2">{t.nextBanner.title}</p>
         </div>
-        <Button
-          type="button"
-          size="lg"
-          disabled={pending}
-          onClick={() => run(() => prepareWeekAction(weeks.nextStart))}
-        >
+        <LinkButton href={`/semaine/nouvelle?start=${weeks.nextStart}`} size="lg">
           {t.prepareNext}
-        </Button>
+        </LinkButton>
       </Card>
     ) : frozen ? null : (
       // Session déjà lancée : l'inviter à la lancer n'a plus de sens (le minuteur et l'onglet Session restent).
@@ -366,7 +360,7 @@ export function MenuScreen({
           )}
           <MoreMenu
             printHref={`/imprimer?week=${view.start}`}
-            onRegenerate={editable ? () => setSheet({ kind: "regenerate" }) : null}
+            onRegenerate={editable ? () => router.push(`/semaine/nouvelle?start=${view.start}`) : null}
             settings={canEdit}
           />
         </div>
@@ -461,6 +455,17 @@ export function MenuScreen({
             </Card>
           )}
           {reviewing && dishList}
+          {reviewing && editable && (
+            <Button
+              type="button"
+              variant="outline"
+              data-testid="add-recipe"
+              onClick={() => setSheet({ kind: "add" })}
+            >
+              <Icon name="plus" className="ic" />
+              {fr.sheets.add.cta}
+            </Button>
+          )}
           <div className="max-w-3xl">
             <PlanGrid
               view={view}
@@ -570,6 +575,24 @@ export function MenuScreen({
           onClose={() => setSheet(null)}
         />
       )}
+      {sheet?.kind === "add" && (
+        <RecipePickerSheet
+          mode="add"
+          weekId={view.weekId}
+          slot=""
+          options={weekendOptions}
+          current={null}
+          freeSlots={view.grid
+            .filter((c) => c.state !== "on" && c.state !== "set")
+            .map((c) => `${c.day}-${c.meal}`)}
+          replaceable={view.dishes
+            .filter(
+              (d): d is typeof d & { kind: "main" | "simple" } => d.kind === "main" || d.kind === "simple",
+            )
+            .map((d) => ({ kind: d.kind, index: d.index, name: d.name }))}
+          onClose={() => setSheet(null)}
+        />
+      )}
       {sheet?.kind === "cake" && (
         <RecipePickerSheet
           mode="cake"
@@ -579,26 +602,6 @@ export function MenuScreen({
           current={view.cake?.id ?? null}
           onClose={() => setSheet(null)}
         />
-      )}
-      {sheet?.kind === "regenerate" && (
-        <Sheet open busy={pending} onClose={() => setSheet(null)} title={t.regenerateConfirm.title}>
-          <p className="t-ui">{t.regenerateConfirm.body}</p>
-          <Button
-            type="button"
-            disabled={pending}
-            onClick={() =>
-              run(
-                () => prepareWeekAction(view.start),
-                () => setSheet(null),
-              )
-            }
-          >
-            {t.regenerateConfirm.go}
-          </Button>
-          <Button type="button" variant="outline" disabled={pending} onClick={() => setSheet(null)}>
-            {t.regenerateConfirm.cancel}
-          </Button>
-        </Sheet>
       )}
     </>
   );
@@ -1083,7 +1086,9 @@ function DishRow({
     </>
   );
   return (
-    <li className={`nb flex flex-wrap items-center gap-3 p-3 ${dish.kind === "weekend" ? "tone-banane" : "tone-surface"}`}>
+    <li
+      className={`nb flex flex-wrap items-center gap-3 p-3 ${dish.kind === "weekend" ? "tone-banane" : "tone-surface"}`}
+    >
       {onOpen ? (
         <button
           type="button"

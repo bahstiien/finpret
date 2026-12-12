@@ -219,20 +219,31 @@ export function RecipePickerSheet({
   options,
   current,
   batch,
+  freeSlots,
+  replaceable,
   onClose,
 }: {
-  mode: "weekend" | "cake";
+  mode: "weekend" | "cake" | "add";
   weekId: string;
   slot: string;
   options: PickerOption[];
   current: string | null;
+  /** Mode « add » : repas libres où la recette peut aller, et plats que l'on peut remplacer s'il n'y en a plus. */
+  freeSlots?: string[];
+  replaceable?: { kind: "main" | "simple"; index: number; name: string }[];
   /** Créneau de semaine vide ou retiré : le prévoir (ou le remettre) avec le batch au lieu d'une recette. */
   batch?: { label: string; onPick: () => void };
   onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<string>(mode === "weekend" ? "ideas" : "seasonal");
+  const [filter, setFilter] = useState<string>(
+    mode === "weekend" ? "ideas" : mode === "add" ? "all" : "seasonal",
+  );
   const [choice, setChoice] = useState<string | null>(current);
+  // « slot:3-dinner » ou « dish:main:2 » (mode « add »).
+  const [target, setTarget] = useState<string | null>(
+    freeSlots?.length === 1 ? `slot:${freeSlots[0]}` : null,
+  );
   const { run, pending } = useMenuAction();
   const normalize = (s: string) =>
     s
@@ -265,7 +276,7 @@ export function RecipePickerSheet({
   };
   const chosen = options.find((o) => o.id === choice);
   const filters =
-    mode === "weekend"
+    mode !== "cake"
       ? (["ideas", "comfort", "quick", "pasta", "favorites", "all"] as const).map((f) => ({
           key: f,
           label: t.picker.filters[f],
@@ -278,15 +289,36 @@ export function RecipePickerSheet({
           })),
           { key: "all", label: t.picker.filters.all },
         ];
-  const confirm = () =>
-    mode === "weekend"
+  const confirm = () => {
+    if (mode === "add") {
+      const [type, a, b] = target!.split(":") as [string, string, string?];
+      return type === "slot"
+        ? run(() => setWeekendAction(weekId, a, choice), onClose)
+        : run(() => replaceDishAction(weekId, a as "main" | "simple", Number(b), choice!), onClose);
+    }
+    return mode === "weekend"
       ? run(() => setWeekendAction(weekId, slot, choice), onClose)
       : run(() => setCakeAction(weekId, choice!), onClose);
+  };
+  // Remplacer : seulement un plat du même type que la recette choisie.
+  const swaps = (replaceable ?? []).filter((d) => d.kind === chosen?.type);
+  const targets =
+    mode !== "add"
+      ? []
+      : freeSlots?.length
+        ? freeSlots.map((k) => ({ value: `slot:${k}`, label: slotLabel(k) }))
+        : swaps.map((d) => ({ value: `dish:${d.kind}:${d.index}`, label: t.add.replace(d.name) }));
   return (
     <Sheet
       open
       onClose={onClose}
-      title={mode === "weekend" ? t.picker.weekendTitle(slotLabel(slot)) : t.picker.cakeTitle}
+      title={
+        mode === "add"
+          ? t.add.title
+          : mode === "weekend"
+            ? t.picker.weekendTitle(slotLabel(slot))
+            : t.picker.cakeTitle
+      }
     >
       {batch && (
         <Button type="button" variant="outline" disabled={pending} onClick={batch.onPick}>
@@ -338,12 +370,42 @@ export function RecipePickerSheet({
           </label>
         ))}
       </fieldset>
+      {mode === "add" && chosen && (
+        <fieldset className="flex flex-col gap-2" data-testid="add-target">
+          <legend className="field-label mb-1">
+            {freeSlots?.length ? t.add.slotLegend : t.add.replaceLegend}
+          </legend>
+          {targets.map((x) => (
+            <label
+              key={x.value}
+              className={`row cursor-pointer border-[length:var(--bw)] border-line px-3 ${target === x.value ? "tone-violet" : "hover:bg-chip"}`}
+            >
+              <input
+                type="radio"
+                name="target"
+                value={x.value}
+                checked={target === x.value}
+                onChange={() => setTarget(x.value)}
+                className="size-5 accent-ink"
+              />
+              <span className="row-main t-ui">{x.label}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" className="flex-1" disabled={!choice || pending} onClick={confirm}>
+        <Button
+          type="button"
+          className="flex-1"
+          disabled={!choice || pending || (mode === "add" && !target)}
+          onClick={confirm}
+        >
           {chosen
-            ? mode === "weekend"
-              ? t.picker.putOn(chosen.short, slotLabel(slot))
-              : t.picker.chooseCake
+            ? mode === "add"
+              ? t.add.confirm(chosen.short)
+              : mode === "weekend"
+                ? t.picker.putOn(chosen.short, slotLabel(slot))
+                : t.picker.chooseCake
             : t.picker.choose}
         </Button>
         {mode === "weekend" && current && (

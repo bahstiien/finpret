@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+import { dbConfigured, signInFromLoginPage, uniqueEmail } from "./helpers/auth";
+import { completeOnboarding } from "./helpers/onboarding";
+
+// Tunnel « nouvelle semaine » : repas, garde-manger, revue du menu avec ajout d'une recette.
+test.skip(!dbConfigured, "Postgres n'est pas configuré (DATABASE_URL, voir .env.example)");
+test.skip(({ isMobile }) => isMobile, "parcours joué sur le projet desktop");
+
+test("tunnel : repas, garde-manger, menu proposé, ajout d'une recette", async ({ page }) => {
+  test.setTimeout(120_000);
+  const toast = page.getByTestId("toast");
+  await page.goto("/login");
+  await signInFromLoginPage(page, uniqueEmail("tunnel"));
+  await completeOnboarding(page, "Tunnel");
+
+  // L'onglet Stock a disparu : /stock mène au tunnel.
+  await page.goto("/stock");
+  await expect(page).toHaveURL(/\/semaine\/nouvelle/);
+
+  // Écran 1 : le mardi soir est décoché, le mercredi midi se cuisine le jour même.
+  await expect(page.getByRole("heading", { name: "Quels repas prévoir ?" })).toBeVisible();
+  await page.getByRole("button", { name: "mardi soir", exact: true }).click();
+  await page.getByTestId("wiz-3-lunch").getByRole("button", { name: "Cuisiné le jour même" }).click();
+  await page.getByRole("button", { name: "Suivant" }).click();
+
+  // Écran 2 : un ingrédient au garde-manger.
+  await expect(page.getByRole("heading", { name: "Qu'as-tu à finir ?" })).toBeVisible();
+  await page.getByLabel("Ajouter un ingrédient").fill("riz");
+  await page.getByRole("button", { name: /^\+ / }).first().click();
+  await expect(page.getByTestId("pantry").getByRole("listitem")).toHaveCount(1, { timeout: 15_000 });
+  await page.getByTestId("wizard-go").click();
+
+  // Écran 3 : revue du menu, sans le repas décoché.
+  await expect(page).toHaveURL(/\/semaine\?vue=organiser/);
+  await expect(page.getByTestId("menu-review")).toContainText("Étape 3 sur 3");
+
+  // Ajouter une recette à la session : recherche, choix, repas.
+  await page.getByTestId("add-recipe").click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("searchbox").fill("e");
+  await sheet.getByRole("radio").first().check();
+  await sheet.getByTestId("add-target").getByRole("radio").first().check();
+  await sheet.getByRole("button", { name: /^Ajouter / }).click();
+  await expect(toast).toContainText("prévu");
+});

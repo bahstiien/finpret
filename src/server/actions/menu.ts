@@ -29,7 +29,7 @@ import { toMenuSettings } from "@/lib/settings";
 import { sql } from "kysely";
 import { json, withAdmin } from "@/server/db";
 import type { Feature } from "@/server/entitlements";
-import { countSwaps, loadOffer, swapsUsed } from "@/server/entitlements-load";
+import { countSwaps, householdCan, loadOffer, swapsUsed } from "@/server/entitlements-load";
 import { can, FREE_SWAPS_PER_WEEK } from "@/server/entitlements";
 import { type ActionResult, toUserMessage } from "@/server/errors";
 import { trackEvent } from "@/server/events";
@@ -38,6 +38,7 @@ import { type HouseholdContext, loadHouseholdContext, portionModelFor } from "@/
 import { requireHousehold, withSession } from "@/server/session";
 import { syncShoppingItems } from "@/server/shopping";
 import { engineEnvFor, generateAndStore } from "@/server/weeks";
+import { applyWizard, skippedSlots } from "@/engine/wizard";
 import { flagOf } from "@/server/menu-view";
 import { recipePhoto, type RecipePhoto } from "@/seo/images";
 
@@ -606,12 +607,52 @@ export async function feedbackAction(weekId: string | null, recipeId: string, ac
     : { ok: true as const, data: { message: t.dislikedNoReplacement } };
 }
 
-/** « Préparer la semaine suivante » (dès le jeudi) ou « Générer un nouveau menu ». */
-export async function prepareWeekAction(start: string) {
+const wizardSchema = z.object({
+  slots: z.record(
+    slotKey,
+    z.object({ a: z.number().int().min(0).max(20), c: z.number().int().min(0).max(20), fresh: z.boolean() }),
+  ),
+});
+
+/**
+ * Fin des deux premiers écrans du tunnel « nouvelle semaine » : tire le menu avec les repas cochés, puis applique
+ * convives (offre « menu.guests ») et « le jour même ». Les jours cochés sont mémorisés pour les semaines suivantes.
+ */
+export async function startWeekAction(start: string, input: unknown) {
   const { household } = await requireHousehold("/semaine");
   if (household.role === "viewer") return { ok: false as const, error: fr.errors.forbidden };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return { ok: false as const, error: fr.errors.generic };
-  const res = await generateAndStore(household.id, start);
+  const parsed = wizardSchema.safeParse(input);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !parsed.success || !Object.keys(parsed.data.slots).length) {
+    return { ok: false as const, error: fr.errors.generic };
+  }
+  const ctx = await loadHouseholdContext(household.id);
+  const active = ctx.members.filter((m) => !m.archived);
+  const defaults = {
+    a: active.filter((m) => m.kind === "adult").length,
+    c: active.filter((m) => m.kind === "child").length,
+  };
+  // Effectifs par repas : réservés à l'offre payante, le serveur est l'autorité.
+  const slots = (await householdCan(household.id, "menu.guests"))
+    ? parsed.data.slots
+    : Object.fromEntries(Object.entries(parsed.data.slots).map(([k, s]) => [k, { ...s, ...defaults }]));
+  const skip = skippedSlots(slots);
+  if (household.role === "admin") {
+    try {
+      await withSession((db) =>
+        db
+          .updateTable("household_settings")
+          .set({ menu: json({ ...ctx.settings.menu, skip }) })
+          .where("household_id", "=", household.id)
+          .execute(),
+      );
+    } catch (e) {
+      return { ok: false as const, error: toUserMessage(e) };
+    }
+  }
+  const res = await generateAndStore(household.id, start, {
+    skip,
+    adjust: (env, plan) => applyWizard(env, plan, { slots, defaults }),
+  });
   if (!res.ok && res.reason === "frozen") return { ok: false as const, error: t.frozen };
   if (!res.ok && res.reason === "locked") return { ok: false as const, error: t.locked };
   if (!res.ok) return { ok: false as const, error: fr.menu.impossible };

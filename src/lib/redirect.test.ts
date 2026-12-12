@@ -24,7 +24,7 @@ describe("safeNext", () => {
 });
 
 describe("isProtectedPath", () => {
-  it.each(["/semaine", "/stock", "/onboarding", "/settings/household"])("%s demande une session", (p) => {
+  it.each(["/semaine", "/semaine/nouvelle", "/onboarding", "/settings/household"])("%s demande une session", (p) => {
     expect(isProtectedPath(p)).toBe(true);
   });
   it.each(["/", "/login", "/join/abc", "/auth/callback", "/application"])("%s est public", (p) => {

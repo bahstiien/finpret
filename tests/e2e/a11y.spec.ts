@@ -41,7 +41,7 @@ test("écrans de l'application, en clair puis en sombre", async ({ page }) => {
     "/semaine",
     "/decouvrir",
     "/courses",
-    "/stock",
+    "/semaine/nouvelle",
     "/session",
     "/progres",
     "/imprimer",
