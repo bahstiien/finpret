@@ -22,11 +22,14 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
     "true",
   );
 
-  // Générer un nouveau menu (menu ••• de l'en-tête).
+  // Générer un nouveau menu (menu ••• de l'en-tête) : tunnel repas, garde-manger, puis revue.
   await page.getByRole("button", { name: "Plus d'actions" }).click();
   await page.getByRole("button", { name: "Générer un nouveau menu" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Générer", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Quels repas prévoir ?" })).toBeVisible();
+  await page.getByRole("button", { name: "Suivant" }).click();
+  await page.getByTestId("wizard-go").click();
   await expect(toast).toContainText("Nouveau menu prêt");
+  await expect(page).toHaveURL(/\/semaine\?vue=organiser/);
 
   // Toucher un plat ouvre sa fiche : ingrédients, matériel, étapes.
   const firstDish = page.getByTestId("dishes").getByRole("listitem").first();
@@ -40,7 +43,11 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
 
   // Revue du menu proposé : garder un plat, en remplacer un autre par une des idées proposées.
   await expect(page.getByTestId("review-progress")).toHaveText(/^0 sur \d$/);
-  await page.getByTestId("dishes").getByRole("button", { name: /^Garder / }).nth(1).click();
+  await page
+    .getByTestId("dishes")
+    .getByRole("button", { name: /^Garder / })
+    .nth(1)
+    .click();
   await expect(toast).toContainText("reste au menu");
   await expect(page.getByTestId("review-progress")).toHaveText(/^1 sur \d$/);
   const other = firstDish.getByRole("button", { name: /^Autre idée pour / });
@@ -49,14 +56,21 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
   const alts = page.getByTestId("alternatives");
   await expect(alts.getByRole("radio")).toHaveCount(3);
   await alts.getByRole("radio").first().check();
-  await page.getByRole("dialog").getByRole("button", { name: /^Mettre .+ au menu$/ }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Mettre .+ au menu$/ })
+    .click();
   await expect(toast).toContainText(`${before} remplacé par`);
-  await expect(page.getByTestId("dishes").getByRole("button", { name: `Autre idée pour ${before}` })).toHaveCount(0);
+  await expect(
+    page.getByTestId("dishes").getByRole("button", { name: `Autre idée pour ${before}` }),
+  ).toHaveCount(0);
   // Le plat choisi compte comme gardé.
   await expect(page.getByTestId("review-progress")).toHaveText(/^2 sur \d$/);
   // Annuler depuis le toast remet le plat d'origine.
   await toast.getByRole("button", { name: "Annuler" }).click();
-  await expect(page.getByTestId("dishes").getByRole("button", { name: `Autre idée pour ${before}` })).toHaveCount(1);
+  await expect(
+    page.getByTestId("dishes").getByRole("button", { name: `Autre idée pour ${before}` }),
+  ).toHaveCount(1);
 
   // Retirer puis remettre le dîner du lundi depuis la grille.
   await page.getByRole("button", { name: /^lundi soir : .+à table/ }).click();

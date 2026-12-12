@@ -205,7 +205,12 @@ const BEST_OF = 12;
  * Génère et enregistre la semaine qui commence `start` (en brouillon), en remplaçant un plan existant
  * pour cette date. Clôture d'abord la semaine précédente si elle ne l'est pas encore.
  */
-export async function generateAndStore(householdId: string, start: string): Promise<GenerateOutcome> {
+export async function generateAndStore(
+  householdId: string,
+  start: string,
+  /** Tunnel « nouvelle semaine » : créneaux décochés du tirage, puis ajustements du plan tiré (avant courses). */
+  opts: { skip?: string[]; adjust?: (env: Env, plan: WeekPlan) => WeekPlan } = {},
+): Promise<GenerateOutcome> {
   let ctx = await loadHouseholdContext(householdId);
   const env = await engineEnvFor(ctx);
 
@@ -234,7 +239,7 @@ export async function generateAndStore(householdId: string, start: string): Prom
   });
   const res = generateWeek({
     env: freshEnv,
-    settings: toMenuSettings(ctx.settings),
+    settings: { ...toMenuSettings(ctx.settings), ...(opts.skip && { skip: opts.skip }) },
     start,
     previous: previousRow?.plan ?? null,
     bank: ctx.bank,
@@ -248,7 +253,8 @@ export async function generateAndStore(householdId: string, start: string): Prom
   const merged: WeekPlan = existing?.plan.weekend
     ? { ...res.week, weekend: existing.plan.weekend }
     : res.week;
-  const plan = FEATURES.realPurchases ? ensureOccurrenceIds(merged, () => crypto.randomUUID()) : merged;
+  const adjusted = opts.adjust ? opts.adjust(freshEnv, merged) : merged;
+  const plan = FEATURES.realPurchases ? ensureOccurrenceIds(adjusted, () => crypto.randomUUID()) : adjusted;
   const today = todayIn(ctx.timezone);
   const payload = {
     household_id: householdId,

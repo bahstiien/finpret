@@ -26,11 +26,13 @@ const nextConfig: NextConfig = {
       ["print", "imprimer"],
       ["progress", "progres"],
       ["session", "session"],
-      ["stock", "stock"],
       ["abonnement", "abonnement"],
     ];
     return [
       { source: "/app", destination: "/semaine", permanent: true },
+      // L'onglet Stock n'existe plus : le garde-manger se règle dans le tunnel « nouvelle semaine ».
+      { source: "/stock", destination: "/semaine/nouvelle", permanent: true },
+      { source: "/app/stock", destination: "/semaine/nouvelle", permanent: true },
       ...moved.map(([from, to]) => ({
         source: `/app/${from}/:path*`,
         destination: `/${to}/:path*`,

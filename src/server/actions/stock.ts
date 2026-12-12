@@ -17,7 +17,7 @@ const t = fr.stock;
 type Result = ActionResult<{ message: string }>;
 
 async function editor() {
-  const { household } = await requireHousehold("/stock");
+  const { household } = await requireHousehold("/semaine/nouvelle");
   if (household.role === "viewer") return null;
   return household;
 }
