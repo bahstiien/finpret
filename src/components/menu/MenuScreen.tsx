@@ -29,6 +29,7 @@ import {
 import type { DishCard, MenuView } from "@/server/menu-view";
 import { WeekBoard } from "./WeekBoard";
 import { Flag } from "./Flag";
+import { FLASH_KEY } from "./WeekWizard";
 import { AlternativesSheet, GuestsSheet, MoveSheet, RecipePickerSheet, RecipeSheet } from "./Sheets";
 import { useMenuAction } from "./useMenuAction";
 
@@ -125,6 +126,7 @@ type Sheet =
   | { kind: "weekend"; key: string; batch?: "add" | "restore" }
   | { kind: "cake" }
   | { kind: "add" }
+  | { kind: "removeDish"; dish: DishCard & { kind: "main" | "soup" | "simple" } }
   | { kind: "replace"; dish: DishCard & { kind: "main" | "soup" | "simple" } }
   | { kind: "recipe"; recipeId: string }
   | { kind: "alt"; dish: DishCard & { kind: "main" | "soup" | "simple" }; avoid?: string[] }
@@ -191,6 +193,15 @@ export function MenuScreen({
   const { run, pending } = useMenuAction();
   const router = useRouter();
   const toast = useToast();
+  // Message laissé par le tunnel « nouvelle semaine » (budget dépassé, refus ignorés…) avant sa navigation complète.
+  useEffect(() => {
+    try {
+      const flash = sessionStorage.getItem(FLASH_KEY);
+      if (!flash) return;
+      sessionStorage.removeItem(FLASH_KEY);
+      toast(flash);
+    } catch {}
+  }, [toast]);
   const [validating, startValidate] = useTransition();
   // Semaine figée (session lancée) : plus de bouton de modification, seulement la lecture et les retours.
   const editable = canEdit && !frozen;
@@ -259,9 +270,7 @@ export function MenuScreen({
                     pending={pending}
                     onKeep={() => run(() => keepDishAction(view.weekId, d.recipeId, !d.kept))}
                     onOther={() => setSheet({ kind: "alt", dish: d })}
-                    onRemove={() =>
-                      run(() => removeDishAction(view.weekId, d.kind as "main" | "soup" | "simple", d.index))
-                    }
+                    onRemove={() => setSheet({ kind: "removeDish", dish: d })}
                   />
                 </span>
               ) : (
@@ -591,6 +600,32 @@ export function MenuScreen({
           replacing={{ kind: sheet.dish.kind, index: sheet.dish.index, name: sheet.dish.name }}
           onClose={() => setSheet(null)}
         />
+      )}
+      {sheet?.kind === "removeDish" && (
+        <Sheet
+          open
+          onClose={() => setSheet(null)}
+          title={fr.menuScreen.review.removeConfirm(sheet.dish.name)}
+        >
+          <p className="t-small muted">{fr.menuScreen.review.removeHint}</p>
+          <div className="flex flex-col gap-2">
+            <Button
+              type="button"
+              disabled={pending}
+              onClick={() =>
+                run(
+                  () => removeDishAction(view.weekId, sheet.dish.kind, sheet.dish.index),
+                  () => setSheet(null),
+                )
+              }
+            >
+              {fr.menuScreen.review.remove}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setSheet(null)}>
+              {fr.menuScreen.review.removeCancel}
+            </Button>
+          </div>
+        </Sheet>
       )}
       {sheet?.kind === "add" && (
         <RecipePickerSheet

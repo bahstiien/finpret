@@ -248,6 +248,7 @@ export function RecipePickerSheet({
     freeSlots?.length === 1 ? `slot:${freeSlots[0]}` : null,
   );
   const { run, pending } = useMenuAction();
+  const targetBox = useRef<HTMLFieldSetElement>(null);
   const normalize = (s: string) =>
     s
       .normalize("NFD")
@@ -278,6 +279,13 @@ export function RecipePickerSheet({
     if (pool.length) setChoice(pool[Math.floor(Math.random() * pool.length)]!.id);
   };
   const chosen = options.find((o) => o.id === choice);
+  const chosenId = chosen?.id;
+  // Le choix du repas apparaît sous une longue liste : on l'amène à l'écran et on l'annonce.
+  useEffect(() => {
+    if (mode !== "add" || !chosenId) return;
+    targetBox.current?.scrollIntoView({ block: "nearest" });
+    targetBox.current?.focus({ preventScroll: true });
+  }, [mode, chosenId]);
   const filters =
     mode !== "cake"
       ? (["ideas", "comfort", "quick", "pasta", "favorites", "all"] as const).map((f) => ({
@@ -379,7 +387,12 @@ export function RecipePickerSheet({
         ))}
       </fieldset>
       {mode === "add" && chosen && (
-        <fieldset className="flex flex-col gap-2" data-testid="add-target">
+        <fieldset
+          ref={targetBox}
+          tabIndex={-1}
+          className="flex flex-col gap-2 outline-none"
+          data-testid="add-target"
+        >
           <legend className="field-label mb-1">
             {freeSlots?.length ? t.add.slotLegend : t.add.replaceLegend}
           </legend>

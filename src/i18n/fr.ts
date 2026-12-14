@@ -630,6 +630,10 @@ export const fr = {
       plus: (label: string) => `${label} : plus`,
       minus: (label: string) => `${label} : moins`,
       none: "Coche au moins un repas.",
+      edit: "Modifier",
+      editGuests: (slot: string) => `Modifier les convives : ${slot}`,
+      sameDayHint:
+        "« Cuisiné le jour même » concerne les plats de la session ; les soupes et les soirs simples se cuisinent déjà le jour même.",
     },
     stock: {
       title: "Qu'as-tu à finir ?",
@@ -639,6 +643,8 @@ export const fr = {
     next: "Suivant",
     back: "Retour",
     go: "Proposer mon menu",
+    open: "Ouvrir le menu",
+    stuck: "Ton menu est prêt, mais la page ne s'ouvre pas. Vérifie ta connexion puis ouvre-le.",
   },
   menuScreen: {
     morning: "Bonjour",
@@ -738,6 +744,9 @@ export const fr = {
       otherLabel: (name: string) => `Autre idée pour ${name}`,
       remove: "Supprimer",
       removeLabel: (name: string) => `Supprimer ${name} du menu`,
+      removeConfirm: (name: string) => `Supprimer ${name} du menu ?`,
+      removeCancel: "Garder ce plat",
+      removeHint: "Les repas concernés restent libres et les courses sont recalculées.",
       validate: "Valider mon menu",
       validateHint: "Tu pourras encore changer un plat jusqu'à ta session.",
       seeShopping: "Voir les courses",

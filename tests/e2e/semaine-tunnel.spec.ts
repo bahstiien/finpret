@@ -21,7 +21,15 @@ test("tunnel : repas, garde-manger, menu proposé, ajout d'une recette", async (
   await expect(page.getByRole("heading", { name: "Quels repas prévoir ?" })).toBeVisible();
   await page.getByRole("button", { name: "mardi soir", exact: true }).click();
   await page.getByTestId("wiz-3-lunch").getByRole("button", { name: "Cuisiné le jour même" }).click();
+  // Convives repliés par défaut : « Modifier » ouvre les compteurs du repas.
+  await page
+    .getByRole("button", { name: /^Modifier les convives : / })
+    .first()
+    .click();
+  await expect(page.getByRole("button", { name: /Adultes : plus$/ }).first()).toBeVisible();
   await page.getByRole("button", { name: "Suivant" }).click();
+  // Le focus passe au titre de l'étape.
+  await expect(page.getByRole("heading", { name: "Qu'as-tu à finir ?" })).toBeFocused();
 
   // Écran 2 : un ingrédient au garde-manger.
   await expect(page.getByRole("heading", { name: "Qu'as-tu à finir ?" })).toBeVisible();
@@ -40,6 +48,8 @@ test("tunnel : repas, garde-manger, menu proposé, ajout d'une recette", async (
     .getByRole("button", { name: /^Supprimer .* du menu$/ })
     .first()
     .click();
+  // Confirmation avant la suppression, puis courses recalculées.
+  await page.getByRole("dialog").getByRole("button", { name: "Supprimer", exact: true }).click();
   await expect(toast).toContainText("supprimé du menu");
   await page
     .getByTestId("dishes")
