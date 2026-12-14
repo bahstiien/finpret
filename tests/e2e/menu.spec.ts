@@ -28,7 +28,6 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
   await expect(page.getByRole("heading", { name: "Quels repas prévoir ?" })).toBeVisible();
   await page.getByRole("button", { name: "Suivant" }).click();
   await page.getByTestId("wizard-go").click();
-  await expect(toast).toContainText("Nouveau menu prêt");
   await expect(page).toHaveURL(/\/semaine\?vue=organiser/);
 
   // Toucher un plat ouvre sa fiche : ingrédients, matériel, étapes.

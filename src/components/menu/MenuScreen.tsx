@@ -18,6 +18,7 @@ import {
   feedbackAction,
   keepDishAction,
   moveAction,
+  removeDishAction,
   setFreshAction,
   suggestWeekendAction,
   swapDish,
@@ -28,6 +29,7 @@ import {
 import type { DishCard, MenuView } from "@/server/menu-view";
 import { WeekBoard } from "./WeekBoard";
 import { Flag } from "./Flag";
+import { FLASH_KEY } from "./WeekWizard";
 import { AlternativesSheet, GuestsSheet, MoveSheet, RecipePickerSheet, RecipeSheet } from "./Sheets";
 import { useMenuAction } from "./useMenuAction";
 
@@ -124,6 +126,8 @@ type Sheet =
   | { kind: "weekend"; key: string; batch?: "add" | "restore" }
   | { kind: "cake" }
   | { kind: "add" }
+  | { kind: "removeDish"; dish: DishCard & { kind: "main" | "soup" | "simple" } }
+  | { kind: "replace"; dish: DishCard & { kind: "main" | "soup" | "simple" } }
   | { kind: "recipe"; recipeId: string }
   | { kind: "alt"; dish: DishCard & { kind: "main" | "soup" | "simple" }; avoid?: string[] }
   | null;
@@ -189,6 +193,15 @@ export function MenuScreen({
   const { run, pending } = useMenuAction();
   const router = useRouter();
   const toast = useToast();
+  // Message laissé par le tunnel « nouvelle semaine » (budget dépassé, refus ignorés…) avant sa navigation complète.
+  useEffect(() => {
+    try {
+      const flash = sessionStorage.getItem(FLASH_KEY);
+      if (!flash) return;
+      sessionStorage.removeItem(FLASH_KEY);
+      toast(flash);
+    } catch {}
+  }, [toast]);
   const [validating, startValidate] = useTransition();
   // Semaine figée (session lancée) : plus de bouton de modification, seulement la lecture et les retours.
   const editable = canEdit && !frozen;
@@ -257,6 +270,7 @@ export function MenuScreen({
                     pending={pending}
                     onKeep={() => run(() => keepDishAction(view.weekId, d.recipeId, !d.kept))}
                     onOther={() => setSheet({ kind: "alt", dish: d })}
+                    onRemove={() => setSheet({ kind: "removeDish", dish: d })}
                   />
                 </span>
               ) : (
@@ -501,6 +515,7 @@ export function MenuScreen({
           weekId={view.weekId}
           dish={sheet.dish}
           avoid={sheet.avoid}
+          onAll={() => setSheet({ kind: "replace", dish: sheet.dish })}
           swapsLeft={swapsLeft}
           onClose={() => setSheet(null)}
         />
@@ -574,6 +589,43 @@ export function MenuScreen({
           }
           onClose={() => setSheet(null)}
         />
+      )}
+      {sheet?.kind === "replace" && (
+        <RecipePickerSheet
+          mode="replace"
+          weekId={view.weekId}
+          slot=""
+          options={weekendOptions.filter((o) => o.type === sheet.dish.kind && o.id !== sheet.dish.recipeId)}
+          current={null}
+          replacing={{ kind: sheet.dish.kind, index: sheet.dish.index, name: sheet.dish.name }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet?.kind === "removeDish" && (
+        <Sheet
+          open
+          onClose={() => setSheet(null)}
+          title={fr.menuScreen.review.removeConfirm(sheet.dish.name)}
+        >
+          <p className="t-small muted">{fr.menuScreen.review.removeHint}</p>
+          <div className="flex flex-col gap-2">
+            <Button
+              type="button"
+              disabled={pending}
+              onClick={() =>
+                run(
+                  () => removeDishAction(view.weekId, sheet.dish.kind, sheet.dish.index),
+                  () => setSheet(null),
+                )
+              }
+            >
+              {fr.menuScreen.review.remove}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setSheet(null)}>
+              {fr.menuScreen.review.removeCancel}
+            </Button>
+          </div>
+        </Sheet>
       )}
       {sheet?.kind === "add" && (
         <RecipePickerSheet
@@ -1113,11 +1165,13 @@ function ReviewActions({
   pending,
   onKeep,
   onOther,
+  onRemove,
 }: {
   dish: DishCard;
   pending: boolean;
   onKeep: () => void;
   onOther: () => void;
+  onRemove: () => void;
 }) {
   return (
     <span className="grid w-full grid-cols-2 gap-2 min-[560px]:max-w-sm">
@@ -1143,6 +1197,18 @@ function ReviewActions({
         onClick={onOther}
       >
         {t.review.other}
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="col-span-2"
+        aria-label={t.review.removeLabel(dish.name)}
+        disabled={pending}
+        onClick={onRemove}
+      >
+        <Icon name="close" className="size-5" />
+        {t.review.remove}
       </Button>
     </span>
   );

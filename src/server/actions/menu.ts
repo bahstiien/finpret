@@ -8,6 +8,7 @@ import {
   alternatives,
   moveSlot,
   moveTargets,
+  removeDish,
   replaceDish,
   setFresh,
   setGuests,
@@ -343,6 +344,19 @@ export async function replaceDishAction(
   });
 }
 
+/** « Supprimer » un plat du menu proposé : courses et session suivent. */
+export async function removeDishAction(weekId: string, kind: "main" | "soup" | "simple", index: number) {
+  if (!["main", "soup", "simple"].includes(kind) || !Number.isInteger(index)) {
+    return { ok: false as const, error: fr.errors.generic };
+  }
+  return editWeek(weekId, ({ env, plan }) => {
+    const id =
+      kind === "soup" ? plan.soup?.id : kind === "simple" ? plan.simples[index]?.id : plan.groups[index]?.id;
+    const next = removeDish(plan, kind, index);
+    return next ? { plan: next, message: t.dishRemoved(id ? shortOf(env, id) : "") } : { error: t.weekGone };
+  });
+}
+
 const dishKind = z.enum(["main", "soup", "simple"]);
 const recipeIdSchema = z.string().min(1).max(80);
 
@@ -656,7 +670,7 @@ export async function startWeekAction(start: string, input: unknown) {
   if (!res.ok && res.reason === "frozen") return { ok: false as const, error: t.frozen };
   if (!res.ok && res.reason === "locked") return { ok: false as const, error: t.locked };
   if (!res.ok) return { ok: false as const, error: fr.menu.impossible };
-  revalidatePath("/semaine", "layout");
+  // Pas de revalidatePath : le client change de page (navigation complète), le rafraîchissement du tunnel resterait en vol.
   return {
     ok: true as const,
     data: {

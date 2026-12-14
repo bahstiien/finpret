@@ -21,7 +21,15 @@ test("tunnel : repas, garde-manger, menu proposé, ajout d'une recette", async (
   await expect(page.getByRole("heading", { name: "Quels repas prévoir ?" })).toBeVisible();
   await page.getByRole("button", { name: "mardi soir", exact: true }).click();
   await page.getByTestId("wiz-3-lunch").getByRole("button", { name: "Cuisiné le jour même" }).click();
+  // Convives repliés par défaut : « Modifier » ouvre les compteurs du repas.
+  await page
+    .getByRole("button", { name: /^Modifier les convives : / })
+    .first()
+    .click();
+  await expect(page.getByRole("button", { name: /Adultes : plus$/ }).first()).toBeVisible();
   await page.getByRole("button", { name: "Suivant" }).click();
+  // Le focus passe au titre de l'étape.
+  await expect(page.getByRole("heading", { name: "Qu'as-tu à finir ?" })).toBeFocused();
 
   // Écran 2 : un ingrédient au garde-manger.
   await expect(page.getByRole("heading", { name: "Qu'as-tu à finir ?" })).toBeVisible();
@@ -34,6 +42,25 @@ test("tunnel : repas, garde-manger, menu proposé, ajout d'une recette", async (
   await expect(page).toHaveURL(/\/semaine\?vue=organiser/);
   await expect(page.getByTestId("menu-review")).toContainText("Étape 3 sur 3");
 
+  // Supprimer un plat, puis en remplacer un autre par n'importe quelle recette : les courses suivent.
+  await page
+    .getByTestId("dishes")
+    .getByRole("button", { name: /^Supprimer .* du menu$/ })
+    .first()
+    .click();
+  // Confirmation avant la suppression, puis courses recalculées.
+  await page.getByRole("dialog").getByRole("button", { name: "Supprimer", exact: true }).click();
+  await expect(toast).toContainText("supprimé du menu");
+  await page
+    .getByTestId("dishes")
+    .getByRole("button", { name: /^Autre idée pour / })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Toutes les recettes" }).click();
+  await page.getByRole("dialog").getByRole("radio").first().check();
+  await page.getByRole("button", { name: /à la place$/ }).click();
+  await expect(toast).toContainText("remplacé par");
+
   // Ajouter une recette à la session : recherche, choix, repas.
   await page.getByTestId("add-recipe").click();
   const sheet = page.getByRole("dialog");
@@ -42,4 +69,18 @@ test("tunnel : repas, garde-manger, menu proposé, ajout d'une recette", async (
   await sheet.getByTestId("add-target").getByRole("radio").first().check();
   await sheet.getByRole("button", { name: /^Ajouter / }).click();
   await expect(toast).toContainText("prévu");
+});
+
+test("tunnel : un menu existe déjà, on le régénère sans rester bloqué", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/login");
+  await signInFromLoginPage(page, uniqueEmail("tunnel2"));
+  await completeOnboarding(page, "Tunnel2");
+  for (let i = 0; i < 2; i++) {
+    await page.goto("/semaine/nouvelle");
+    await page.getByRole("button", { name: "Suivant" }).click();
+    await page.getByTestId("wizard-go").click();
+    await expect(page).toHaveURL(/\/semaine\?vue=organiser/, { timeout: 30_000 });
+    await expect(page.getByTestId("menu-review")).toBeVisible();
+  }
 });

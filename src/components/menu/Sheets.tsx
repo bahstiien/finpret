@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { Button, LinkButton } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { ChipToggle } from "@/components/ui/Controls";
 import { Difficulty, Sticker } from "@/components/ui/Extras";
@@ -221,9 +221,10 @@ export function RecipePickerSheet({
   batch,
   freeSlots,
   replaceable,
+  replacing,
   onClose,
 }: {
-  mode: "weekend" | "cake" | "add";
+  mode: "weekend" | "cake" | "add" | "replace";
   weekId: string;
   slot: string;
   options: PickerOption[];
@@ -231,13 +232,15 @@ export function RecipePickerSheet({
   /** Mode « add » : repas libres où la recette peut aller, et plats que l'on peut remplacer s'il n'y en a plus. */
   freeSlots?: string[];
   replaceable?: { kind: "main" | "simple"; index: number; name: string }[];
+  /** Mode « replace » : le plat à remplacer par n'importe quelle recette du même type. */
+  replacing?: { kind: "main" | "soup" | "simple"; index: number; name: string };
   /** Créneau de semaine vide ou retiré : le prévoir (ou le remettre) avec le batch au lieu d'une recette. */
   batch?: { label: string; onPick: () => void };
   onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>(
-    mode === "weekend" ? "ideas" : mode === "add" ? "all" : "seasonal",
+    mode === "weekend" ? "ideas" : mode === "add" || mode === "replace" ? "all" : "seasonal",
   );
   const [choice, setChoice] = useState<string | null>(current);
   // « slot:3-dinner » ou « dish:main:2 » (mode « add »).
@@ -245,6 +248,7 @@ export function RecipePickerSheet({
     freeSlots?.length === 1 ? `slot:${freeSlots[0]}` : null,
   );
   const { run, pending } = useMenuAction();
+  const targetBox = useRef<HTMLFieldSetElement>(null);
   const normalize = (s: string) =>
     s
       .normalize("NFD")
@@ -275,6 +279,13 @@ export function RecipePickerSheet({
     if (pool.length) setChoice(pool[Math.floor(Math.random() * pool.length)]!.id);
   };
   const chosen = options.find((o) => o.id === choice);
+  const chosenId = chosen?.id;
+  // Le choix du repas apparaît sous une longue liste : on l'amène à l'écran et on l'annonce.
+  useEffect(() => {
+    if (mode !== "add" || !chosenId) return;
+    targetBox.current?.scrollIntoView({ block: "nearest" });
+    targetBox.current?.focus({ preventScroll: true });
+  }, [mode, chosenId]);
   const filters =
     mode !== "cake"
       ? (["ideas", "comfort", "quick", "pasta", "favorites", "all"] as const).map((f) => ({
@@ -290,6 +301,9 @@ export function RecipePickerSheet({
           { key: "all", label: t.picker.filters.all },
         ];
   const confirm = () => {
+    if (mode === "replace") {
+      return run(() => replaceDishAction(weekId, replacing!.kind, replacing!.index, choice!), onClose);
+    }
     if (mode === "add") {
       const [type, a, b] = target!.split(":") as [string, string, string?];
       return type === "slot"
@@ -315,9 +329,11 @@ export function RecipePickerSheet({
       title={
         mode === "add"
           ? t.add.title
-          : mode === "weekend"
-            ? t.picker.weekendTitle(slotLabel(slot))
-            : t.picker.cakeTitle
+          : mode === "replace"
+            ? t.replace.title(replacing!.name)
+            : mode === "weekend"
+              ? t.picker.weekendTitle(slotLabel(slot))
+              : t.picker.cakeTitle
       }
     >
       {batch && (
@@ -371,7 +387,12 @@ export function RecipePickerSheet({
         ))}
       </fieldset>
       {mode === "add" && chosen && (
-        <fieldset className="flex flex-col gap-2" data-testid="add-target">
+        <fieldset
+          ref={targetBox}
+          tabIndex={-1}
+          className="flex flex-col gap-2 outline-none"
+          data-testid="add-target"
+        >
           <legend className="field-label mb-1">
             {freeSlots?.length ? t.add.slotLegend : t.add.replaceLegend}
           </legend>
@@ -403,9 +424,11 @@ export function RecipePickerSheet({
           {chosen
             ? mode === "add"
               ? t.add.confirm(chosen.short)
-              : mode === "weekend"
-                ? t.picker.putOn(chosen.short, slotLabel(slot))
-                : t.picker.chooseCake
+              : mode === "replace"
+                ? t.replace.confirm(chosen.short)
+                : mode === "weekend"
+                  ? t.picker.putOn(chosen.short, slotLabel(slot))
+                  : t.picker.chooseCake
             : t.picker.choose}
         </Button>
         {mode === "weekend" && current && (
@@ -432,6 +455,7 @@ export function AlternativesSheet({
   dish,
   swapsLeft,
   onClose,
+  onAll,
   avoid = [],
 }: {
   weekId: string;
@@ -441,6 +465,8 @@ export function AlternativesSheet({
   onClose: () => void;
   /** Bases à éviter (repas de la cantine du même jour). */
   avoid?: string[];
+  /** « Toutes les recettes » : ouvre le choix libre, sans les contraintes des suggestions. */
+  onAll: () => void;
 }) {
   const ta = t.alternatives;
   const toast = useToast();
@@ -538,9 +564,9 @@ export function AlternativesSheet({
             {ta.more}
           </Button>
         )}
-        <LinkButton href="/decouvrir" variant="outline" size="sm">
+        <Button type="button" variant="outline" size="sm" onClick={onAll}>
           {ta.all}
-        </LinkButton>
+        </Button>
       </div>
       {swapsLeft !== null && (
         <p className="nb-sm tone-yellow t-small px-3 py-2" data-testid="swap-quota">
