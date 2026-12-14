@@ -60,3 +60,17 @@ test("tunnel : repas, garde-manger, menu proposé, ajout d'une recette", async (
   await sheet.getByRole("button", { name: /^Ajouter / }).click();
   await expect(toast).toContainText("prévu");
 });
+
+test("tunnel : un menu existe déjà, on le régénère sans rester bloqué", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/login");
+  await signInFromLoginPage(page, uniqueEmail("tunnel2"));
+  await completeOnboarding(page, "Tunnel2");
+  for (let i = 0; i < 2; i++) {
+    await page.goto("/semaine/nouvelle");
+    await page.getByRole("button", { name: "Suivant" }).click();
+    await page.getByTestId("wizard-go").click();
+    await expect(page).toHaveURL(/\/semaine\?vue=organiser/, { timeout: 30_000 });
+    await expect(page.getByTestId("menu-review")).toBeVisible();
+  }
+});

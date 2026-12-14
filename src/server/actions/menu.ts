@@ -670,7 +670,7 @@ export async function startWeekAction(start: string, input: unknown) {
   if (!res.ok && res.reason === "frozen") return { ok: false as const, error: t.frozen };
   if (!res.ok && res.reason === "locked") return { ok: false as const, error: t.locked };
   if (!res.ok) return { ok: false as const, error: fr.menu.impossible };
-  revalidatePath("/semaine", "layout");
+  // Pas de revalidatePath : le client change de page (navigation complète), le rafraîchissement du tunnel resterait en vol.
   return {
     ok: true as const,
     data: {

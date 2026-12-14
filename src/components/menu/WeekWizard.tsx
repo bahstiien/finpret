@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { PantryEditor } from "@/components/stock/PantryEditor";
 import { Button } from "@/components/ui/Button";
@@ -34,7 +33,6 @@ export function WeekWizard({
   /** null : garde-manger hors de l'offre, l'écran est sauté. */
   pantry: { rows: ReturnType<typeof pantryRows>; choices: { key: string; label: string }[] } | null;
 }) {
-  const router = useRouter();
   const toast = useToast();
   const [pending, startTransition] = useTransition();
   const [step, setStep] = useState<1 | 2>(1);
@@ -50,8 +48,10 @@ export function WeekWizard({
         slots: Object.fromEntries(chosen.map(([k, s]) => [k, { a: s.a, c: s.c, fresh: s.fresh }])),
       });
       if (!res.ok) return toast(res.error, "error");
-      toast(res.data.message);
-      router.push("/semaine?vue=organiser");
+      // Navigation complète : un router.push pendant le rafraîchissement du tunnel restait bloqué derrière le
+      // service worker (bouton grisé sans fin quand un menu existait déjà). Le bouton reste grisé jusqu'au changement de page.
+      window.location.assign("/semaine?vue=organiser");
+      await new Promise(() => undefined);
     });
 
   const stepper = (k: string, key: "a" | "c", label: string) => (
