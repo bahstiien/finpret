@@ -19,7 +19,10 @@ import {
   withSession,
 } from "@/server/session";
 import { approvedAssociation, attachHousehold } from "@/server/associations";
+import { sessionDateFor } from "@/engine/first-session";
+import { startTrialAtFirstSession } from "@/server/trial-start";
 import { runGettingStartedMessages } from "@/server/getting-started-messages";
+import { loadHouseholdContext } from "@/server/household-context";
 import { trackEvent } from "@/server/events";
 import { generateAndStore } from "@/server/weeks";
 import { fr } from "@/i18n/fr";
@@ -239,8 +242,16 @@ export async function completeOnboarding(raw: OnboardingInput): Promise<Onboardi
   const start = nextMonday(today);
   const generated = await generateAndStore(householdId, start);
   if (!generated.ok) return { ok: false, error: fr.onboarding.generationFailed, retry: true };
+  await startTrial(householdId, start, settings.session.day);
   await welcome(householdId, user.id);
   redirect(`/onboarding/recap?week=${start}`);
+}
+
+/** Essai compté depuis la première session prévue ; un échec est signalé et laisse l'essai compté depuis l'inscription. */
+async function startTrial(householdId: string, weekStart: string, sessionDay: number) {
+  await startTrialAtFirstSession(householdId, sessionDateFor(weekStart, sessionDay)).catch((e) =>
+    Sentry.captureException(e, { extra: { householdId } }),
+  );
 }
 
 /** J0 de la séquence de prise en main (SPEC_PRISE_EN_MAIN §4.5) : bienvenue avec le menu prêt ; ne bloque jamais le parcours. */
@@ -254,12 +265,11 @@ async function welcome(householdId: string, userId: string) {
 /** Relance la génération de la première semaine après un échec (foyer déjà enregistré). */
 export async function retryFirstWeek(): Promise<OnboardingResult | void> {
   const { user, household } = await requireHousehold("/onboarding");
-  const row = await withSession((db) =>
-    db.selectFrom("households").select("timezone").where("id", "=", household.id).executeTakeFirst(),
-  );
-  const start = nextMonday(todayIn(row?.timezone ?? "Europe/Paris"));
+  const ctx = await loadHouseholdContext(household.id);
+  const start = nextMonday(todayIn(ctx.timezone));
   const generated = await generateAndStore(household.id, start);
   if (!generated.ok) return { ok: false, error: fr.onboarding.generationFailed, retry: true };
+  await startTrial(household.id, start, ctx.settings.session.day);
   await welcome(household.id, user.id);
   redirect(`/onboarding/recap?week=${start}`);
 }

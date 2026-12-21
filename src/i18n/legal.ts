@@ -239,7 +239,7 @@ export const legalDocs = {
   },
 
   cgv: {
-    version: "7 décembre 2026",
+    version: "21 décembre 2026",
     sections: [
       {
         title: "1. Vendeur et champ d'application",
@@ -276,7 +276,7 @@ export const legalDocs = {
         title: "3. Essai gratuit",
         blocks: [
           {
-            p: "Chaque nouveau foyer bénéficie d'un **essai gratuit de 14 jours**, porté à **30 jours** pour un foyer inscrit avec le code d'une association partenaire. L'essai démarre à la création du foyer, **ne nécessite aucune carte bancaire** et ne se transforme jamais automatiquement en abonnement payant.",
+            p: "Chaque nouveau foyer bénéficie d'un **essai gratuit de 14 jours**, porté à **30 jours** pour un foyer inscrit avec le code d'une association partenaire. L'essai est ouvert dès la création du foyer. Les 14 jours se comptent à partir de la date de la première session de préparation prévue, fixée une seule fois à la fin de la configuration du foyer, que cette session ait lieu ou non ; les 30 jours se comptent à partir de la création du foyer. La date de fin est affichée dans Réglages › Abonnement. L'essai **ne nécessite aucune carte bancaire** et ne se transforme jamais automatiquement en abonnement payant.",
           },
           {
             p: "Un rappel est envoyé 3 jours avant la fin de l'essai, puis le dernier jour. À la fin de l'essai sans souscription, le foyer passe à l'accès gratuit ; ses données sont conservées.",
@@ -331,7 +331,7 @@ export const legalDocs = {
           {
             p: "Le paiement s'effectue par carte bancaire ou par les autres moyens proposés sur la page de paiement, par l'intermédiaire de **Stripe Payments Europe Ltd.** (Dublin, Irlande). Le vendeur n'a jamais accès aux numéros de carte.",
           },
-          { p: "Le prix est débité à la souscription, puis automatiquement au début de chaque nouvelle période (chaque mois ou chaque année) tant que l'abonnement n'est pas résilié." },
+          { p: "Le prix est débité à la souscription ou, si l'essai gratuit se termine plus de 48 heures après, à la fin de l'essai ; il l'est ensuite automatiquement au début de chaque nouvelle période (chaque mois ou chaque année) tant que l'abonnement n'est pas résilié." },
           {
             p: "En cas d'échec de paiement, le client est prévenu par e-mail et de nouvelles tentatives sont effectuées pendant 7 jours. Faute de régularisation, l'abonnement prend fin et le foyer repasse à l'accès gratuit, sans perte de données. Aucune pénalité ni frais de retard n'est appliqué.",
           },

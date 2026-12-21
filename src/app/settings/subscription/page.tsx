@@ -8,7 +8,8 @@ import { FormMessage } from "@/components/ui/Field";
 import { Pill } from "@/components/ui/Pill";
 import { fr } from "@/i18n/fr";
 import { brandLabel, cardExpired } from "@/lib/billing";
-import { formatLong } from "@/lib/dates";
+import { offerTrialEnd, trialLastDay } from "@/engine/trial";
+import { formatLong, todayIn } from "@/lib/dates";
 import { FEATURES } from "@/lib/features";
 import {
   cancelSubscription,
@@ -21,8 +22,10 @@ import {
 import { getBillingDetails } from "@/server/billing-details";
 import { tierOf } from "@/server/entitlements";
 import { loadOffer } from "@/server/entitlements-load";
+import { loadHouseholdContext } from "@/server/household-context";
 import { listInvoices } from "@/server/invoices";
 import { requireHousehold, withSession } from "@/server/session";
+import { hasAssociationDiscount } from "@/server/stripe";
 
 const t = fr.subscription;
 
@@ -39,6 +42,7 @@ export default async function SubscriptionPage({
   const isAdmin = household.role === "admin";
   const offer = await loadOffer(household.id);
   const tier = tierOf(offer);
+  const { timezone } = await loadHouseholdContext(household.id);
   const { sub, h } = await withSession(async (db) => ({
     sub: await db
       .selectFrom("subscriptions")
@@ -74,13 +78,22 @@ export default async function SubscriptionPage({
       ? t.confirmations[params.ok as keyof typeof t.confirmations]
       : t.success;
 
+  const lastTrialDay = trialLastDay(offer, timezone);
+  // Mêmes règles que `createCheckoutSession` : fin d'essai reprise par Stripe, coupon d'association sur l'annuel.
+  const chargeAt = offerTrialEnd(offer);
+  const chargeDay = chargeAt ? formatLong(todayIn(timezone, new Date(chargeAt * 1000))) : null;
+  const firstCharge = (plan: "monthly" | "yearly") =>
+    t.firstCharge(
+      t.firstChargeAmounts[hasAssociationDiscount(h?.association_id, plan) ? "association" : plan],
+      chargeDay,
+    );
   const renewal = details?.periodEnd ?? sub?.current_period_end ?? new Date().toISOString();
   const status = subscribed
     ? details?.cancelsOn
       ? t.subscribedEnding(t.plans[offer.plan as "monthly" | "yearly"], day(details.cancelsOn))
       : t.subscribed(t.plans[offer.plan as "monthly" | "yearly"], day(renewal))
-    : tier === "trial" && offer.trialEndsAt && new Date(offer.trialEndsAt) > new Date()
-      ? t.trial(day(new Date(offer.trialEndsAt).toISOString()))
+    : lastTrialDay
+      ? t.trial(formatLong(lastTrialDay))
       : tier === "trial"
         ? t.trialExtended
       : offer.plan === "trial"
@@ -117,6 +130,11 @@ export default async function SubscriptionPage({
                 {plan === "yearly" && hasAssociation && (
                   <p>
                     <Pill tone="green">{t.associationBadge("de ton association")}</Pill>
+                  </p>
+                )}
+                {FEATURES.onlinePayment && (
+                  <p className="t-small muted" data-testid={`first-charge-${plan}`}>
+                    {firstCharge(plan)}
                   </p>
                 )}
                 <Button type="submit" data-testid={`choose-${plan}`} disabled={!FEATURES.onlinePayment}>

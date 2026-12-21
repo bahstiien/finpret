@@ -254,6 +254,8 @@ export const fr = {
     pending: "En attente",
     expiresOn: (date: string) => `expire le ${date}`,
     revoke: "Révoquer",
+    showLink: "Voir le lien",
+    hideLink: "Masquer le lien",
     noPending: "Aucune invitation en attente.",
   },
   appShell: {
@@ -270,6 +272,9 @@ export const fr = {
       "Nous n'avons pas pu résilier ton abonnement. Rien n'a été supprimé : réessaie dans un instant ou écris-nous.",
     members_limit:
       "Ton foyer a atteint le nombre de comptes de son offre. Passe à l'offre payante pour en ajouter.",
+    members_max: "Ton foyer a atteint le maximum de 8 comptes.",
+    members_pending:
+      "Une invitation en attente occupe déjà la place. Renvoie son lien, ci-dessous, ou révoque-la pour en créer une autre.",
     upgrade: "Cette option fait partie de l'offre payante. Découvre-la dans Abonnement.",
     last_admin: "Le foyer doit garder au moins un administrateur. Nomme quelqu'un d'autre avant.",
     too_many_households: "Tu fais déjà partie de 5 foyers, c'est le maximum.",
@@ -284,7 +289,7 @@ export const fr = {
   /** Fonction réservée à l'offre payante (SPEC_JANVIER §4). */
   upgrade: {
     title: "Cette option fait partie de l'offre payante",
-    body: "Essaie gratuitement ou abonne-toi pour la débloquer.",
+    body: "Abonne-toi pour la débloquer.",
     cta: "Voir l'abonnement",
   },
   asso: assoFr,
@@ -1582,8 +1587,12 @@ export const fr = {
         title: "Ta semaine est fin prête.",
         lead: (meals: number) =>
           `Voici tes ${meals} repas. C'est un brouillon : si un plat ne te dit rien, tu le remplaces depuis l'app.`,
-        trial: "Essai gratuit de 30 jours activé",
-        trialLead: (date: string, asso: string) => `Jusqu'au ${date}, avec ${asso}.`,
+        trial: "14 jours offerts, sans carte",
+        trialAsso: "30 jours offerts, sans carte",
+        trialLead: (date: string, asso: string | null) =>
+          asso
+            ? `Tout est ouvert jusqu'au ${date}, avec ${asso}.`
+            : `Ils comptent à partir de ta première session : tout est ouvert jusqu'au ${date}.`,
         meals: "Repas",
         mealsHint: "prévus cette semaine",
         shopping: "Courses",

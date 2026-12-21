@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { OnboardingRecap, type RecapDay } from "@/components/onboarding/OnboardingRecap";
+import { sessionDateFor } from "@/engine/first-session";
+import { trialLastDay } from "@/engine/trial";
 import { fr } from "@/i18n/fr";
-import { addDays, formatLong, formatShort, todayIn } from "@/lib/dates";
+import { formatLong, formatShort, todayIn } from "@/lib/dates";
 import { buildMenuView } from "@/server/menu-view";
+import { loadOffer } from "@/server/entitlements-load";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { requireHousehold, withSession } from "@/server/session";
 import { engineEnvFor, summarize } from "@/server/weeks";
@@ -28,7 +31,7 @@ export default async function OnboardingRecapPage({
 
   // Enfants à la cantine (code d'association), essai de l'association.
   const children = ctx.members.filter((m) => m.kind === "child");
-  const { canteen, trial } = await withSession(async (db) => {
+  const { canteen, association } = await withSession(async (db) => {
     const canteen = children.length
       ? await db
           .selectFrom("member_schools")
@@ -40,15 +43,15 @@ export default async function OnboardingRecapPage({
           )
           .execute()
       : [];
-    const trial = await db
+    const association = await db
       .selectFrom("households as h")
       .innerJoin("associations as a", "a.id", "h.association_id")
-      .leftJoin("subscriptions as s", "s.household_id", "h.id")
-      .select(["a.name", "s.trial_ends_at", "s.plan"])
+      .select("a.name")
       .where("h.id", "=", household.id)
       .executeTakeFirst();
-    return { canteen, trial };
+    return { canteen, association };
   });
+  const trialEnd = trialLastDay(await loadOffer(household.id), ctx.timezone);
 
   const days: RecapDay[] = view.days
     .map((d) => ({
@@ -64,11 +67,7 @@ export default async function OnboardingRecapPage({
     .filter((d) => d.meals.length);
 
   const session = ctx.settings.session;
-  // Jour de session (0 = dimanche) : la veille du lundi pour le dimanche, sinon le jour de la semaine.
-  const sessionDate = addDays(
-    week.start_date,
-    session.day === 0 ? -1 : session.day === 6 ? -2 : session.day - 1,
-  );
+  const sessionDate = sessionDateFor(week.start_date, session.day);
 
   return (
     <OnboardingRecap
@@ -77,9 +76,7 @@ export default async function OnboardingRecapPage({
       session={`${formatLong(sessionDate)}, ${session.time.replace(":", " h ")}`}
       days={days}
       trial={
-        trial && trial.plan === "trial" && trial.trial_ends_at
-          ? { association: trial.name, until: formatShort(trial.trial_ends_at.slice(0, 10)) }
-          : null
+        trialEnd ? { association: association?.name ?? null, until: formatLong(trialEnd) } : null
       }
     />
   );

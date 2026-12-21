@@ -676,6 +676,7 @@ export interface Subscriptions {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   trial_ends_at: string | null;
+  trial_starts_on: string | null;
   updated_at: Generated<string>;
 }
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LIB } from "../../tests/legacy/fixtures";
 import { generateWeek } from "./compose";
 import { createEnv } from "./env";
-import { effectiveLevel, endTime, packaging, prepTile } from "./first-session";
+import { effectiveLevel, endTime, packaging, prepTile, sessionDateFor } from "./first-session";
 import { legacyPortions } from "./portions";
 import { totals } from "./quantities";
 import { seededRandom } from "./random";
@@ -57,6 +57,17 @@ describe("boîtes de la session (packaging)", () => {
     const first = plan.groups[0]!.meals[0]!;
     const removed = { ...plan, removed: [...plan.removed, `${first.day}-${first.meal}`] };
     expect(packaging(env, removed, legacyPortions()).boxes.length).toBe(before - 1);
+  });
+});
+
+describe("sessionDateFor", () => {
+  it("dimanche et samedi précèdent le lundi de la semaine, les autres jours tombent dedans", () => {
+    expect([0, 6, 1, 5].map((d) => sessionDateFor("2026-12-28", d))).toEqual([
+      "2026-12-27",
+      "2026-12-26",
+      "2026-12-28",
+      "2027-01-01",
+    ]);
   });
 });
 

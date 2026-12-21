@@ -507,7 +507,8 @@ export function TrialEndingEmail({
     >
       <Text style={p}>
         Abonne-toi pour garder le garde-manger, l&apos;impression et les rappels. Sans abonnement, tu gardes
-        les courses, la session et Découvrir.
+        gratuitement le menu de la semaine, 3 changements de plat par semaine, les courses, la session, Découvrir et
+        Nos progrès.
       </Text>
       <Stats
         items={[

@@ -7,8 +7,8 @@ import { normalizeCode } from "@/lib/association-code";
 import { fr } from "@/i18n/fr";
 import { approvedAssociation, attachHousehold } from "@/server/associations";
 import { FEATURES } from "@/lib/features";
-import { checkoutTrialEnd } from "@/engine/trial";
-import { stripeAvailable, stripeClient, stripeConfig } from "@/server/stripe";
+import { offerTrialEnd } from "@/engine/trial";
+import { hasAssociationDiscount, stripeAvailable, stripeClient, stripeConfig } from "@/server/stripe";
 import { requireHousehold, withSession } from "@/server/session";
 
 const t = fr.subscription;
@@ -44,8 +44,8 @@ export async function createCheckoutSession(formData: FormData) {
     ]),
   );
   // S'abonner pendant l'essai ne fait pas perdre les jours restants : premier prélèvement à la fin de l'essai.
-  const trialEnd = sub?.plan === "trial" ? checkoutTrialEnd(sub.trial_ends_at) : null;
-  const useCoupon = !!h?.association_id && plan.data === "yearly" && !!cfg.associationCoupon;
+  const trialEnd = sub ? offerTrialEnd({ plan: sub.plan, trialEndsAt: sub.trial_ends_at }) : null;
+  const useCoupon = hasAssociationDiscount(h?.association_id, plan.data, cfg);
 
   let url: string | null = null;
   try {

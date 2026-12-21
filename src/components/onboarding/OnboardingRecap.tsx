@@ -32,7 +32,7 @@ export function OnboardingRecap({
   summary: WeekSummary;
   session: string;
   days: RecapDay[];
-  trial: { association: string; until: string } | null;
+  trial: { association: string | null; until: string } | null;
 }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col bg-bg">
@@ -49,7 +49,7 @@ export function OnboardingRecap({
         </div>
 
         {trial && (
-          <Callout tone="success" icon="check" title={t.trial}>
+          <Callout tone="success" icon="check" title={trial.association ? t.trialAsso : t.trial}>
             {t.trialLead(trial.until, trial.association)}
           </Callout>
         )}
