@@ -11,7 +11,7 @@ vi.mock("@/server/db", async (importOriginal) => ({
   withAdmin: (fn: Parameters<TestDb["admin"]>[0]) => testDb.admin(fn),
 }));
 
-import { contactSheet, segmentMembers, tagsFor } from "@/server/admin-board";
+import { contactSheet, dashboardData, segmentMembers, tagsFor } from "@/server/admin-board";
 import { listAccounts } from "@/server/crm";
 import { applyRoadmap, roadmapItemFromPage } from "@/server/notion";
 
@@ -81,6 +81,45 @@ describe("segments", () => {
     expect(await emails("paid_inactive")).toEqual(["payant@test.fr"]);
     // Un compte créé il y a moins de 2 jours n'est pas encore « sans foyer ».
     expect(await emails("no_household")).toEqual(["sans-foyer@test.fr"]);
+  });
+});
+
+describe("offre et dernière visite", () => {
+  const set = (email: string, trialEnds: string) =>
+    testDb.admin((db) =>
+      db
+        .updateTable("subscriptions")
+        .set({ trial_ends_at: trialEnds })
+        .where("household_id", "in", (eb) =>
+          eb.selectFrom("households").select("id").where("name", "=", `Foyer ${email}`),
+        )
+        .execute(),
+    );
+
+  it("ne compte plus un essai échu comme un essai en cours", async () => {
+    await set("essai-engage@test.fr", days(-1));
+    const emails = async (plan: string) => (await listAccounts({ plan, page: 1 })).rows.map((r) => r.email);
+    expect(await emails("trial")).toEqual(["essai-sans-menu@test.fr"]);
+    expect(await emails("expired")).toEqual(["essai-engage@test.fr"]);
+    const { subs } = await dashboardData();
+    expect(Object.fromEntries(subs.map((s) => [s.plan, s.n]))).toEqual({ trial: 1, expired: 1, monthly: 1 });
+    expect((await contactSheet("essai-engage@test.fr")).households[0]?.plan).toBe("expired");
+    expect((await contactSheet("sans-foyer@test.fr")).households).toEqual([]);
+    await set("essai-engage@test.fr", days(10));
+  });
+
+  it("retient la visite, même plus récente que la connexion", async () => {
+    const [login, visit] = [days(-20), days(-1)];
+    const seen = async () => (await contactSheet("payant@test.fr")).user?.last_seen;
+    const put = (v: { last_login_at?: string; last_seen_at?: string | null }) =>
+      testDb.admin((db) => db.updateTable("auth.users").set(v).where("id", "=", ids.paidIdle!).execute());
+    await put({ last_login_at: login });
+    expect(new Date((await seen())!).toISOString()).toBe(login);
+    await put({ last_seen_at: visit });
+    expect(new Date((await seen())!).toISOString()).toBe(visit);
+    // Venu cette semaine : plus à relancer comme « payant inactif ».
+    expect(await segmentMembers("paid_inactive")).toEqual([]);
+    await put({ last_seen_at: null });
   });
 });
 

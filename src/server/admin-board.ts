@@ -2,7 +2,9 @@ import "server-only";
 import { sql } from "kysely";
 import { lastSeen } from "@/server/crm";
 import { withAdmin } from "@/server/db";
+import { effectivePlan } from "@/server/effective-plan";
 import type {
+  AdminPlan,
   ContactStatus,
   LeadStage,
   SegmentKey,
@@ -35,9 +37,9 @@ export async function dashboardData() {
     const n = async (q: { executeTakeFirst: () => Promise<{ n: number | string } | undefined> }) =>
       num(await q.executeTakeFirst());
     const subs = await db
-      .selectFrom("subscriptions")
-      .select(["plan", "status", count])
-      .groupBy(["plan", "status"])
+      .selectFrom("subscriptions as s")
+      .select([effectivePlan.as("plan"), "s.status", count])
+      .groupBy([effectivePlan, "s.status"])
       .execute();
     const signups = await db
       .selectFrom("auth.users")
@@ -353,7 +355,7 @@ export async function contactSheet(email: string) {
               "h.id",
               "h.name",
               "m.role",
-              "s.plan",
+              sql<AdminPlan | null>`${effectivePlan}`.as("plan"),
               "s.status",
               "s.trial_ends_at",
               sql<string | null>`(select max(w.updated_at) from weeks w where w.household_id = h.id)`.as(
@@ -439,7 +441,7 @@ export async function segmentMembers(segment: SegmentKey): Promise<SegmentRow[]>
       .where("u.banned_at", "is", null);
     const hasMenu = sql<boolean>`exists (select 1 from weeks w where w.household_id = p.active_household)`;
     const recentMenu = sql<boolean>`exists (select 1 from weeks w where w.household_id = p.active_household and w.updated_at >= now() - interval '14 days')`;
-    const recentSession = sql<boolean>`exists (select 1 from auth.sessions se where se.user_id = u.id and se.updated_at >= now() - interval '14 days')`;
+    const recentVisit = sql<boolean>`coalesce(${lastSeen} >= now() - interval '14 days', false)`;
     const q = {
       trial_no_menu: () =>
         base
@@ -451,7 +453,7 @@ export async function segmentMembers(segment: SegmentKey): Promise<SegmentRow[]>
           .where("s.plan", "in", ["monthly", "yearly"])
           .where("s.status", "=", "active")
           .where(sql<boolean>`not ${recentMenu}`)
-          .where(sql<boolean>`not ${recentSession}`),
+          .where(sql<boolean>`not ${recentVisit}`),
       no_household: () =>
         base
           .where(sql<boolean>`not exists (select 1 from memberships m where m.user_id = u.id)`)

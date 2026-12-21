@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PLAN_LABEL, planTone } from "@/lib/admin-board";
 import { formatShort } from "@/lib/dates";
 import { requireAdmin } from "@/server/admin";
 import { listAccounts, PAGE_SIZE } from "@/server/crm";
@@ -10,14 +11,14 @@ import { Pagination } from "@/components/ui/Pagination";
 
 const PLANS = [
   ["", "Toutes les offres"],
-  ["trial", "Essai"],
+  ["trial", "Essai en cours"],
+  ["expired", "Essai terminé"],
   ["monthly", "Mensuel"],
   ["yearly", "Annuel"],
   ["free", "Gratuit"],
   ["none", "Sans foyer"],
 ] as const;
 
-const PLAN_LABEL: Record<string, string> = { trial: "Essai", monthly: "Mensuel", yearly: "Annuel", free: "Gratuit" };
 
 /** CRM : tous les comptes créés, avec recherche, filtres par offre et par étiquette, pagination. */
 export default async function AdminAccountsPage({
@@ -101,10 +102,10 @@ export default async function AdminAccountsPage({
                   {t}
                 </Pill>
               ))}
-              {a.plan ? <Pill tone={a.plan === "trial" ? "yellow" : "green"}>{PLAN_LABEL[a.plan] ?? a.plan}</Pill> : <Pill>Sans foyer</Pill>}
+              {a.plan ? <Pill tone={planTone(a.plan)}>{PLAN_LABEL[a.plan]}</Pill> : <Pill>Sans foyer</Pill>}
               <span className="mono muted">
                 {a.households} foyer{a.households > 1 ? "s" : ""} · inscrit le {formatShort(a.created_at.slice(0, 10))}
-                {a.last_seen ? ` · vu le ${formatShort(a.last_seen.slice(0, 10))}` : ""}
+                {a.last_seen ? ` · dernière visite le ${formatShort(a.last_seen.slice(0, 10))}` : ""}
               </span>
             </span>
           </li>

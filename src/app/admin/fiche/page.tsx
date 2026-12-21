@@ -7,6 +7,8 @@ import { Pill } from "@/components/ui/Pill";
 import {
   CONTACT_STATUS_LABEL,
   LEAD_STAGE_LABEL,
+  PLAN_LABEL,
+  planTone,
   SUGGESTED_TAGS,
   type ContactStatus,
   type LeadStage,
@@ -21,12 +23,6 @@ import {
 import { requireAdmin } from "@/server/admin";
 import { allTags, contactSheet } from "@/server/admin-board";
 
-const PLAN_LABEL: Record<string, string> = {
-  trial: "Essai",
-  monthly: "Mensuel",
-  yearly: "Annuel",
-  free: "Gratuit",
-};
 const dateTime = new Intl.DateTimeFormat("fr-FR", {
   dateStyle: "short",
   timeStyle: "short",
@@ -87,7 +83,7 @@ export default async function AdminContactSheetPage({
         description={
           d.user
             ? `${d.user.name ?? "Sans nom"} · inscrit le ${formatShort(d.user.created_at.slice(0, 10))}${
-                d.user.last_seen ? ` · dernière connexion le ${dateTime.format(new Date(d.user.last_seen))}` : " · jamais connecté"
+                d.user.last_seen ? ` · dernière visite le ${dateTime.format(new Date(d.user.last_seen))}` : " · jamais venu"
               }`
             : "Pas de compte avec cette adresse."
         }
@@ -135,9 +131,9 @@ export default async function AdminContactSheetPage({
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
                       {h.plan && (
-                        <Pill tone={h.plan === "trial" ? "yellow" : "green"}>
-                          {PLAN_LABEL[h.plan] ?? h.plan}
-                          {h.status && h.status !== "active" ? ` · ${h.status}` : ""}
+                        <Pill tone={planTone(h.plan)}>
+                          {PLAN_LABEL[h.plan]}
+                          {h.status && h.status !== "active" && h.plan !== "expired" ? ` · ${h.status}` : ""}
                         </Pill>
                       )}
                       <span className="mono muted">
