@@ -92,6 +92,10 @@ test("nouveau foyer : checklist de « 1 sur 6 » à la réussite, puis dispariti
     await expect(page.getByTestId("checklist-success")).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
   await expect(page.getByTestId("checklist-success")).toContainText("Bravo, ta première semaine est bouclée");
+  await expect(page.getByTestId("checklist-success").getByRole("link", { name: "Inclure le week-end" })).toHaveAttribute(
+    "href",
+    "/settings/menu",
+  );
   // La feuille de célébration des tampons (SPEC_PROGRES) peut être ouverte : on la ferme avant d'agir sur la carte.
   // Elle peut s'ouvrir après coup : on la ferme à chaque tentative avant de cliquer sur la carte.
   await expect(async () => {

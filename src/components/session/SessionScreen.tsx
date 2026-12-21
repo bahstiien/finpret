@@ -344,7 +344,9 @@ export function SessionScreen({
                     )}
                     {rest.length > 0 && (
                       <details>
-                        <summary className="t-small cursor-pointer font-bold underline">{t.needsMore(rest.length)}</summary>
+                        <summary className="t-small min-h-[var(--touch-session)] cursor-pointer content-center font-bold underline">
+                          {t.needsMore(rest.length)}
+                        </summary>
                         <ul className="mt-1 grid gap-x-6 gap-y-0.5 min-[1280px]:grid-cols-2">{rest.map(line)}</ul>
                       </details>
                     )}

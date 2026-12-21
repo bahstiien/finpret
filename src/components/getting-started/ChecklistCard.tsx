@@ -74,14 +74,11 @@ export function ChecklistCard({ data }: { data: ChecklistCardData }) {
       <Card tone="green" className="page-enter flex flex-col gap-3" data-testid="checklist-success">
         <h2 className="t-2">{t.success.title}</h2>
         <p>{t.success.text}</p>
-        {/* Divulgation progressive : batch week-end et garde-manger n'apparaissent qu'une fois la 1re session terminée. */}
+        {/* Divulgation progressive : le batch du week-end n'est proposé qu'une fois la 1re session terminée. */}
         <p className="t-small">{t.success.more}</p>
         <div className="flex flex-wrap gap-2">
           <LinkButton href="/settings/menu" variant="secondary" size="sm">
             {t.success.weekend}
-          </LinkButton>
-          <LinkButton href="/stock" variant="secondary" size="sm">
-            {t.success.pantry}
           </LinkButton>
         </div>
         <div className="flex flex-wrap gap-2">
