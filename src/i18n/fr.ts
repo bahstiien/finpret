@@ -265,6 +265,7 @@ export const fr = {
       reload: "Recharger",
     },
     generic: "Oups, ça n'a pas marché. Réessaie dans un instant.",
+    network: "Connexion perdue : rien n'a été enregistré. Réessaie dans un instant.",
     forbidden: "Tu n'as pas les droits pour faire ça.",
     subscriptionCancel:
       "Nous n'avons pas pu résilier ton abonnement. Rien n'a été supprimé : réessaie dans un instant ou écris-nous.",
@@ -643,12 +644,13 @@ export const fr = {
       sameDay: "Cuisiné le jour même",
       off: "Pas de repas",
       on: (slot: string) => `${slot} : prévu`,
-      guests: (a: number, c: number) => `${a} adulte${a > 1 ? "s" : ""}, ${c} enfant${c > 1 ? "s" : ""}`,
+      guests: (a: number, c: number) =>
+        `${a} adulte${a > 1 ? "s" : ""}${c ? `, ${c} enfant${c > 1 ? "s" : ""}` : ""}`,
       plus: (label: string) => `${label} : plus`,
       minus: (label: string) => `${label} : moins`,
       none: "Coche au moins un repas.",
-      edit: "Modifier",
-      editGuests: (slot: string) => `Modifier les convives : ${slot}`,
+      editGuests: (slot: string, guests: string) => `Modifier les convives : ${slot}, ${guests}`,
+      sameDayFor: (slot: string) => `Cuisiné le jour même : ${slot}`,
       sameDayHint:
         "« Cuisiné le jour même » concerne les plats de la session ; les soupes et les soirs simples se cuisinent déjà le jour même.",
     },
@@ -660,6 +662,8 @@ export const fr = {
     next: "Suivant",
     back: "Retour",
     go: "Proposer mon menu",
+    going: "Je compose ton menu…",
+    failed: "Pas de réponse du serveur. Tes choix sont gardés : vérifie ta connexion, puis réessaie.",
     open: "Ouvrir le menu",
     stuck: "Ton menu est prêt, mais la page ne s'ouvre pas. Vérifie ta connexion puis ouvre-le.",
   },
@@ -804,6 +808,7 @@ export const fr = {
       slotLegend: "Pour quel repas ?",
       replaceLegend: "Plus de repas libre : à la place de quel plat ?",
       replace: (name: string) => `À la place de ${name}`,
+      noTarget: "Aucun plat de ce type au menu, et plus de repas libre. Choisis une autre recette.",
       confirm: (name: string) => `Ajouter ${name}`,
     },
     picker: {

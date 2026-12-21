@@ -9,6 +9,7 @@ const ToastContext = createContext<(text: string, tone?: Toast["tone"], action?:
 /** Messages éphémères après une action (« Repas retiré », « Enregistré »…), annoncés aux lecteurs d'écran. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<Toast | null>(null);
+  const [, setNudged] = useState(0);
   const show = useCallback(
     (text: string, tone: Toast["tone"] = "info", action?: ToastAction) =>
       setToast({ id: Date.now(), text, tone, action }),
@@ -16,8 +17,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   );
   useEffect(() => {
     if (!toast) return;
+    // Next 15.5 : après une action serveur, l'écran rafraîchi reste parfois en attente jusqu'au prochain rendu (il
+    // n'arrivait qu'à la disparition du toast, 6 s plus tard). Tout changement d'état le débloque : on en provoque
+    // tant que le toast est là, l'attente ne dépasse donc pas 500 ms.
+    // shortcut: ne couvre que les actions qui affichent un toast, à retirer si une version de Next corrige l'attente.
+    const nudge = setInterval(() => setNudged((n) => n + 1), 500);
     const timer = setTimeout(() => setToast(null), 6000);
-    return () => clearTimeout(timer);
+    return () => {
+      clearInterval(nudge);
+      clearTimeout(timer);
+    };
   }, [toast]);
   return (
     <ToastContext.Provider value={show}>
