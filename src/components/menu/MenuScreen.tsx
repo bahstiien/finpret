@@ -264,7 +264,13 @@ export function MenuScreen({
               reviewing && isSwappable(d) ? (
                 // Pleine largeur sous le nom : les bascules, puis Garder / Autre idée.
                 <span className="flex w-full flex-col gap-2 [&>span]:ml-0">
-                  {dishActions(d, undefined, true)}
+                  {(d.fresh?.canToggle || d.canDouble) && (
+                    // Hick : en revue, seuls Garder et Autre idée sont à vue ; les bascules se replient.
+                    <details>
+                      <summary className="t-small cursor-pointer font-bold underline">{t.review.moreOptions}</summary>
+                      <div className="mt-2">{dishActions(d, undefined, true)}</div>
+                    </details>
+                  )}
                   <ReviewActions
                     dish={d}
                     pending={pending}
@@ -881,12 +887,24 @@ function PlanGrid({
   cakeLine: React.ReactNode;
 }) {
   const cell = (d: number, m: "lunch" | "dinner") => view.grid.find((c) => c.day === d && c.meal === m)!;
-  const { drag, bind, onClickCapture } = useSlotDrag(onMove);
+  // Continuité spatiale : le repas déplacé « saute » sur sa nouvelle case une fois la semaine rechargée.
+  const [landed, setLanded] = useState<string | null>(null);
+  useEffect(() => {
+    if (!landed || pending) return;
+    const id = setTimeout(() => setLanded(null), 400);
+    return () => clearTimeout(id);
+  }, [landed, pending]);
+  const { drag, bind, onClickCapture } = useSlotDrag((from, to) => {
+    setLanded(to);
+    onMove(from, to);
+  });
   const movable = canEdit && !pending;
   // Case saisie (atténuée) ou survolée (cadre pointillé) pendant un glisser-déposer.
   const dragClass = (key: string) =>
     !drag
-      ? ""
+      ? landed === key && !pending
+        ? "slot-land"
+        : ""
       : key === drag.from
         ? "opacity-50"
         : key === drag.over

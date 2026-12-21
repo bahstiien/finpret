@@ -110,6 +110,8 @@ export function ShoppingScreen({
   const queue = useRef<QueuedOp[]>([]);
   const flushing = useRef(false);
   const checkedSent = useRef(false);
+  // Doherty : la coche est déjà affichée ; si le serveur refuse, on relit la liste (annule) et on le dit.
+  const onDropped = useRef<() => void>(() => {});
 
   const apply = useCallback(
     (op: QueuedOp) => {
@@ -148,6 +150,7 @@ export function ShoppingScreen({
         const op = queue.current[0]!;
         const res = await send(op);
         if (res === "failed") break;
+        if (res === "dropped") onDropped.current();
         queue.current = queue.current.slice(1);
         saveQueue(weekId, queue.current);
         setPending(queue.current.length);
@@ -194,6 +197,12 @@ export function ShoppingScreen({
       return next;
     });
   }, [weekId, userId]);
+  useEffect(() => {
+    onDropped.current = () => {
+      toast(t.syncFailed, "error");
+      void refresh();
+    };
+  }, [refresh, toast]);
   const scheduleRefresh = useCallback(() => {
     if (refreshTimer.current) clearTimeout(refreshTimer.current);
     refreshTimer.current = setTimeout(() => void refresh(), 150);

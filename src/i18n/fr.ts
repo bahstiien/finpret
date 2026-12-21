@@ -739,6 +739,7 @@ export const fr = {
           : "Plus de changement gratuit cette semaine",
       keep: "Je garde",
       kept: "Gardé",
+      moreOptions: "Plus d'options",
       keepLabel: (name: string) => `Garder ${name}`,
       other: "Autre idée",
       otherLabel: (name: string) => `Autre idée pour ${name}`,
@@ -1190,6 +1191,7 @@ export const fr = {
     remove: (name: string) => `Retirer ${name}`,
     share: "Envoyer la liste",
     nothingToShare: "Tout est coché : il n'y a rien à envoyer.",
+    syncFailed: "Modification non enregistrée : la liste est revenue à son état précédent.",
     shared: (n: number) => `Liste envoyée (${n} articles).`,
     copied: (n: number) => `Liste copiée (${n} articles) : colle-la dans Notes ou Messages.`,
     copyFailed: "La copie n'a pas fonctionné sur cet appareil.",
@@ -1294,6 +1296,7 @@ export const fr = {
         .filter(Boolean)
         .join(" + "),
     needs: "Il te faut",
+    needsMore: (n: number) => `+ ${n} autres ingrédients`,
     alreadyOut: (names: string[]) => `Déjà préparé : ${names.join(", ")}.`,
     late: (min: number) => `${min} min de retard`,
     ahead: (min: number) => `${min} min d'avance`,
