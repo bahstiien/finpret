@@ -832,7 +832,8 @@ export const fr = {
       quota: (n: number) =>
         n > 0
           ? `Remplacer le plat utilise 1 de tes ${n} changement${n > 1 ? "s" : ""} gratuit${n > 1 ? "s" : ""} de la semaine.`
-          : "Tu as utilisé tes changements gratuits de la semaine. Passe à l'abonnement pour en faire d'autres.",
+          : "Tu as utilisé tes changements gratuits de la semaine.",
+      quotaCta: "Passe à l'abonnement pour en faire d'autres",
       confirm: (name: string) => `Mettre ${name} au menu`,
       choose: "Choisis un plat",
       keep: "Finalement, je garde ce plat",
@@ -1329,6 +1330,7 @@ export const fr = {
     weekGone: "Cette semaine n'existe plus. Recharge la page.",
     weekStarted: "La semaine a commencé : génère un nouveau menu pour ajouter ce repas.",
     unknownRecipe: "Cette recette n'est pas disponible.",
+    nothingToUndo: "Le menu a changé depuis : ce remplacement ne s'annule plus.",
     replaced: (old: string, added: string[]) =>
       `${old} remplacé par ${added.join(" et ") || "un autre plat"}. Courses et session mises à jour.`,
     swapFailed: {
