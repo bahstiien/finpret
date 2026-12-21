@@ -68,7 +68,7 @@ export async function sendTestNotification(): Promise<ActionResult<{ message: st
       claim: async () => true,
     },
     user.id,
-    { push: true, email: false },
+    { push: true, email: false, emailFallback: false },
     payload,
   );
   return { ok: true, data: { message: fr.settings.profile.testSent(push) } };

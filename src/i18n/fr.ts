@@ -551,7 +551,21 @@ export const fr = {
     session: { title: "Session", body: "Ta session commence dans 30 min." },
     test: { title: "Fin Prêt", body: "Les notifications fonctionnent sur cet appareil." },
     emailOpen: "Ouvrir l'application",
-    emailFooter: "Tu reçois cet e-mail parce que tu as activé les rappels par e-mail dans tes réglages.",
+    emailFooter: "Tu reçois cet e-mail parce que tu as activé les rappels dans tes réglages.",
+    emailUnsubscribe: "Se désinscrire",
+  },
+  unsubscribe: {
+    title: "Désinscription",
+    confirm: {
+      news: "Tu ne veux plus recevoir les e-mails d'information de Fin Prêt ?",
+      reminders: "Tu ne veux plus recevoir les rappels de Fin Prêt par e-mail ?",
+    },
+    button: "Me désinscrire",
+    doneTitle: "C'est fait",
+    done: {
+      news: "Tu ne recevras plus d'e-mails d'information de Fin Prêt. Les e-mails indispensables (paiement, invitations) continuent.",
+      reminders: "Tu ne recevras plus de rappels par e-mail. Tu peux les réactiver dans tes réglages.",
+    },
   },
   common: {
     close: "Fermer",
