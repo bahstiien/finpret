@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { FEATURES } from "../../src/lib/features";
-import { dbConfigured, signInFromLoginPage, submitLoginForm, uniqueEmail } from "./helpers/auth";
+import { dbConfigured, signInFromLoginPage, submitLoginForm, uniqueEmail, waitForMagicLink } from "./helpers/auth";
 import { completeOnboarding } from "./helpers/onboarding";
 
 // Parcours des jalons M1 et M4 : nécessite une base Postgres (DATABASE_URL dans .env.local).
@@ -62,12 +62,19 @@ test("connexion par lien magique, invitation et adhésion ; le paramétrage rest
   expect(link).toMatch(/\/join\/[0-9a-f]{48}$/);
   await expect(admin.getByTestId("pending-invitations")).toContainText(guestEmail);
 
-  // 3. La personne invitée ouvre le lien, se connecte puis rejoint le foyer.
+  // 3. La personne invitée ouvre le lien, crée son compte, confirme son adresse et retrouve l'invitation.
+  // (Avec un compte existant, « Se connecter pour rejoindre » : voir shopping.spec.ts.)
   const guest = await (await browser.newContext()).newPage();
   await guest.goto(link);
   await expect(guest.getByRole("heading", { level: 1 })).toHaveText("Rejoindre « Les Martin »");
-  await guest.getByRole("link", { name: "Se connecter pour rejoindre" }).click();
-  await signInFromLoginPage(guest, guestEmail);
+  await guest.getByRole("link", { name: "Créer mon compte pour rejoindre" }).click();
+  await guest.getByLabel("Prénom").fill("Julien");
+  await guest.getByLabel("E-mail", { exact: true }).fill(guestEmail);
+  await guest.getByLabel("Mot de passe", { exact: true }).fill("motdepasse-e2e");
+  await guest.getByTestId("terms").check();
+  await guest.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(guest.getByRole("heading", { name: "Vérifie ta boîte mail" })).toBeVisible();
+  await guest.goto(await waitForMagicLink(guestEmail));
   await expect(guest).toHaveURL(new URL(link).pathname);
   await guest.getByRole("button", { name: "Rejoindre le foyer" }).click();
   await expect(guest).toHaveURL(/\/semaine$/);

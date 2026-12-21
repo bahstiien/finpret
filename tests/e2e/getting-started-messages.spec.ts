@@ -13,6 +13,13 @@ async function signUp(page: Page, name: string) {
   const email = uniqueEmail(name);
   await page.goto("/login");
   await signInFromLoginPage(page, email);
+  // Les messages ne partent qu'avec un accord explicite : on le donne ici, avant la fin de l'onboarding.
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await adminDb()
+    .updateTable("user_settings")
+    .set({ notifications: sql`'{"marketingEmails": true}'::jsonb` })
+    .where("user_id", "=", await userIdOf(email))
+    .execute();
   await completeOnboarding(page, name);
   return { userId: await userIdOf(email), householdId: await householdIdOf(email) };
 }

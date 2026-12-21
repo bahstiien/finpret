@@ -109,6 +109,11 @@ export function NotificationsForm({ initial }: { initial: NotificationSettings }
           }))
         }
       />
+      <Toggle
+        label={t.marketing}
+        checked={v.marketingEmails}
+        onChange={(marketingEmails) => update((d) => ({ ...d, marketingEmails }))}
+      />
       {(["dinner", "thaw"] as const).map((k) => (
         <div key={k} className="flex flex-wrap items-end gap-3">
           <div className="flex-1">

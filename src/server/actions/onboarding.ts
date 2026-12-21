@@ -220,20 +220,27 @@ export async function completeOnboarding(raw: OnboardingInput): Promise<Onboardi
   await trackEvent("trial_started", { userId: user.id, householdId });
 
   // Heures de notification du compte (le consentement aux notifications se donne plus tard, §4).
-  await withSession((db) =>
-    db
+  await withSession(async (db) => {
+    const row = await db
+      .selectFrom("user_settings")
+      .select("notifications")
+      .where("user_id", "=", user.id)
+      .executeTakeFirst();
+    await db
       .updateTable("user_settings")
       .set({
         notifications: json(
           notificationsSchema.parse({
+            // Les choix déjà faits (refus des e-mails d'information…) survivent à l'onboarding.
+            ...(row?.notifications as object | undefined),
             dinner: { enabled: true, time: input.habits.dinnerTime },
             thaw: { enabled: true, time: input.habits.thawTime },
           }),
         ),
       })
       .where("user_id", "=", user.id)
-      .execute(),
-  );
+      .execute();
+  });
 
   // Première semaine.
   const start = nextMonday(today);

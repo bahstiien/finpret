@@ -123,7 +123,10 @@ export const notificationsSchema = z.object({
   sessionStart: z.boolean().default(true),
   /** Date du consentement explicite aux notifications (RGPD). */
   consentAt: z.string().nullable().default(null),
-  /** E-mails de fin d'essai et d'information : faux après un clic sur « Se désinscrire ». */
+  /**
+   * E-mails de fin d'essai et d'information : faux après un clic sur « Se désinscrire ». Les nouveaux comptes
+   * naissent à faux (valeur par défaut de la colonne) ; le vrai ci-dessous ne sert qu'aux anciens comptes sans choix.
+   */
   marketingEmails: z.boolean().default(true),
   /** Série et passeport affichés (SPEC_PROGRES §6.3) : le calcul continue quand c'est masqué. */
   progress_visible: z.boolean().default(true),

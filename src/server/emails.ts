@@ -6,6 +6,7 @@ import {
   AssociationApprovedEmail,
   AssociationReceivedEmail,
   AssociationRejectedEmail,
+  ExistingAccountEmail,
   HouseholdInvitationEmail,
   ContactMessageEmail,
   FeedbackEmail,
@@ -101,6 +102,17 @@ export async function sendVerificationEmail(to: string, url: string): Promise<Se
 export async function sendPasswordReset(to: string, url: string): Promise<SendResult> {
   return sendEmail(
     await build(to, "Choisis un nouveau mot de passe Fin Prêt", createElement(PasswordResetEmail, { url })),
+  );
+}
+
+/** Inscription tentée avec une adresse qui a déjà un compte : lien de connexion et lien de réinitialisation. */
+export async function sendExistingAccount(to: string, url: string): Promise<SendResult> {
+  return sendEmail(
+    await build(
+      to,
+      "Tu as déjà un compte Fin Prêt",
+      createElement(ExistingAccountEmail, { url, resetUrl: `${appUrl()}/login/oublie` }),
+    ),
   );
 }
 

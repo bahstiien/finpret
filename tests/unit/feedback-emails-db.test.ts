@@ -33,6 +33,11 @@ async function account(email: string, createdAt: string, sessionsDone: string[] 
       .values({ email, name: "Camille Martin", created_at: createdAt })
       .returning("id")
       .executeTakeFirstOrThrow();
+    await db
+      .updateTable("user_settings")
+      .set({ notifications: json({ marketingEmails: true }) })
+      .where("user_id", "=", u.id)
+      .execute();
     const h = await db
       .insertInto("households")
       .values({ name: email, created_by: u.id })

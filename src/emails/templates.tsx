@@ -312,6 +312,31 @@ export function VerifyEmail({ url }: { url: string }) {
   );
 }
 
+/** Inscription tentée avec une adresse déjà connue : l'écran ne le dit pas, l'e-mail si. */
+export function ExistingAccountEmail({ url, resetUrl }: { url: string; resetUrl: string }) {
+  return (
+    <Layout
+      preview="Connecte-toi, ou choisis un nouveau mot de passe"
+      badge="INSCRIPTION"
+      title="Tu as déjà un compte"
+    >
+      <Text style={p}>
+        Tu viens de t&apos;inscrire avec cette adresse, mais elle a déjà un compte Fin Prêt. Ce lien te
+        connecte directement. Il est valable 15 minutes et ne sert qu&apos;une fois.
+      </Text>
+      <Cta href={url}>Me connecter</Cta>
+      <Text style={p}>
+        Mot de passe oublié ?{" "}
+        <Link href={resetUrl} style={{ color: INK, fontWeight: 700, textDecoration: "underline" }}>
+          Choisis-en un nouveau
+        </Link>
+        .
+      </Text>
+      <Text style={small}>Tu n&apos;as rien demandé ? Ignore cet e-mail, ton compte ne change pas.</Text>
+    </Layout>
+  );
+}
+
 export function PasswordResetEmail({ url }: { url: string }) {
   return (
     <Layout

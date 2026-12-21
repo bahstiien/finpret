@@ -111,7 +111,7 @@ export async function submitLoginForm(page: Page, email: string) {
 }
 
 /** Lien déposé par l'application dans MAGIC_LINK_DIR (au lieu de l'e-mail), plus récent que `since`. */
-async function waitForMagicLink(email: string, since: number): Promise<string> {
+export async function waitForMagicLink(email: string, since = 0): Promise<string> {
   const file = path.join(MAGIC_LINK_DIR, `${encodeURIComponent(email)}.txt`);
   let link: string | undefined;
   await expect
