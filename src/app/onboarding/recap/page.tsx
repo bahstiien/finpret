@@ -4,9 +4,10 @@ import { ResizeWeek } from "@/components/onboarding/ResizeWeek";
 import { OnboardingRecap, type RecapDay } from "@/components/onboarding/OnboardingRecap";
 import { anyRecipe } from "@/engine/env";
 import { isPlanned, shortSkip } from "@/engine/starter";
+import { plannedSessionDate } from "@/engine/streak";
 import { fr } from "@/i18n/fr";
 import { starterRecipe } from "@/lib/onboarding";
-import { addDays, formatLong, formatShort, todayIn } from "@/lib/dates";
+import { formatLong, formatShort, todayIn } from "@/lib/dates";
 import { buildMenuView } from "@/server/menu-view";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { requireHousehold, withSession } from "@/server/session";
@@ -79,11 +80,7 @@ export default async function OnboardingRecapPage({
     (short || shortSkip(ctx.settings.menu.skip, ctx.settings.menu.light) !== null);
 
   const session = ctx.settings.session;
-  // Jour de session (0 = dimanche) : la veille du lundi pour le dimanche, sinon le jour de la semaine.
-  const sessionDate = addDays(
-    week.start_date,
-    session.day === 0 ? -1 : session.day === 6 ? -2 : session.day - 1,
-  );
+  const sessionDate = plannedSessionDate(week.start_date, session.day);
 
   return (
     <OnboardingRecap

@@ -28,6 +28,8 @@ export type SessionDoneResult = {
   visible: boolean;
   /** Série actuelle après cette session. */
   current: number;
+  /** Session hors de la fenêtre de sa semaine (dates lisibles de cette fenêtre) : elle ne compte pas dans la série. */
+  outsideWindow?: { from: string; to: string } | null;
   /** Dernières semaines de la frise (la semaine en cours en dernier), déjà calculées par la vue. */
   frise?: FriseWeek[];
   /** Tampons obtenus et pas encore célébrés. */
@@ -72,7 +74,7 @@ export async function finishSessionAction(weekId: string): Promise<SessionDoneRe
   );
   if (!data) return NOTHING;
   await trackEvent("session_done", { userId: user.id, householdId: household.id, dedupeKey: weekId });
-  await finishSession(createProgressStore(), { householdId: household.id, weekId });
+  const { outsideWindow } = await finishSession(createProgressStore(), { householdId: household.id, weekId });
   // Anti-gaspi : un échec ici ne doit pas empêcher de célébrer la session.
   try {
     await recordPantrySaves(household.id, weekId);
@@ -93,6 +95,7 @@ export async function finishSessionAction(weekId: string): Promise<SessionDoneRe
   return {
     visible: view.visible,
     current: view.streak.current,
+    outsideWindow: outsideWindow && { from: formatShort(outsideWindow.from), to: formatShort(outsideWindow.to) },
     frise: view.streak.frise.slice(-8),
     stamps: view.pending.flatMap((a) => (a.kind === "streak" ? [] : [{ kind: a.kind, key: a.key, label: a.label }])),
     recap,

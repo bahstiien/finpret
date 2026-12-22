@@ -7,6 +7,7 @@ import {
   PAUSES_PER_QUARTER,
   pausesUsedInQuarter,
   type StreakWeek,
+  sessionWindow,
 } from "@/engine/streak";
 import type { WeekPlan } from "@/engine/types";
 import type { EventName } from "@/lib/events";
@@ -72,6 +73,8 @@ export async function grantAchievements(
 export type FinishResult = {
   milestone: number | null;
   stamps: { kind: "country" | "season"; key: string }[];
+  /** Session faite hors de la fenêtre de la semaine : elle ne compte pas dans la série. Dates de cette fenêtre. */
+  outsideWindow: { from: string; to: string } | null;
 };
 
 /**
@@ -83,7 +86,7 @@ export async function finishSession(
   input: { householdId: string; weekId: string; now?: Date },
 ): Promise<FinishResult> {
   const week = await store.week(input.weekId);
-  if (!week || week.householdId !== input.householdId) return { milestone: null, stamps: [] };
+  if (!week || week.householdId !== input.householdId) return { milestone: null, stamps: [], outsideWindow: null };
   const tz = await store.timezone(input.householdId);
   const doneAt = await store.setDoneAt(week.id, input.now ?? new Date());
   const sessionDate = todayIn(tz, doneAt);
@@ -92,7 +95,8 @@ export async function finishSession(
   const stamps = await grantAchievements(store, input.householdId);
 
   let milestone: number | null = null;
-  if (isInSessionWindow(doneAt, week.startDate, tz)) {
+  const inWindow = isInSessionWindow(doneAt, week.startDate, tz);
+  if (inWindow) {
     const [history, ach] = await Promise.all([
       store.streakWeeks(input.householdId),
       store.achievements(input.householdId),
@@ -118,7 +122,7 @@ export async function finishSession(
       }
     }
   }
-  return { milestone, stamps };
+  return { milestone, stamps, outsideWindow: inWindow ? null : sessionWindow(week.startDate) };
 }
 
 /** Dernier lundi dont la fenêtre (mercredi 23:59 local) est close à la date locale `today`. */

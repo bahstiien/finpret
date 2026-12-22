@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PrintSheet, type PrintData } from "@/components/print/PrintSheet";
+import { adaptFreeText } from "@/engine/appliances";
 import { canteenDays, withoutMeat } from "@/engine/canteen";
 import { breakfastId } from "@/engine/catalog/derive";
 import { dur, fmtQ } from "@/engine/format";
@@ -7,6 +8,7 @@ import { dayTotals, mealAverages, type DayTotal } from "@/engine/nutrition";
 import { isRemoved, slotMap } from "@/engine/week";
 import { fr } from "@/i18n/fr";
 import { addDays, formatLong } from "@/lib/dates";
+import { toEquipment } from "@/lib/settings";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { buildMenuView } from "@/server/menu-view";
 import { LinkButton } from "@/components/ui/Button";
@@ -82,7 +84,10 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
   const pick = (type: "sucre" | "sale") => {
     const list = breakfasts
       .map((b) => ({ id: b.id ?? "", ...(b.data as { n: string; d: string; t: string }) }))
-      .filter((b) => b.t === type);
+      .flatMap((b) => {
+        const d = b.t === type && adaptFreeText(b.d, toEquipment(ctx.settings));
+        return d ? [{ ...b, d }] : [];
+      });
     const b = list[Math.floor(Math.random() * list.length)];
     return b
       ? {

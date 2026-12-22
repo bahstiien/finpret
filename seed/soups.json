@@ -297,7 +297,7 @@
   "id": "veloute_courgette",
   "n": "Velouté courgette et tartines jambon-emmental",
   "s": "Velouté courgette",
-  "p": "veg",
+  "p": "porc",
   "months": [
    6,
    7,
@@ -1059,7 +1059,7 @@
   "o": "gr",
   "n": "Soupe froide concombre-skyr et tartines au thon",
   "s": "Soupe froide concombre",
-  "p": "veg",
+  "p": "poisson",
   "months": [
    6,
    7,
