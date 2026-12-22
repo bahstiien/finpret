@@ -2,8 +2,11 @@
 
 export const SITE_URL = (process.env.APP_URL ?? "https://finpret.app").replace(/\/$/, "");
 export const BRAND = "Fin Prêt";
-/** Page d'inscription / connexion vers laquelle pointent tous les CTA. */
-export const SIGNUP_PATH = "/login";
+/** Inscription (et non connexion) : cible de tous les CTA des pages publiques. */
+export const SIGNUP_PATH = "/login?mode=inscription";
+/** Inscription qui met une recette dans la première semaine : l'identifiant suit le lien de confirmation. */
+export const signupWithRecipe = (id: string) =>
+  `${SIGNUP_PATH}&next=${encodeURIComponent(`/onboarding?recette=${id}`)}`;
 export const CTA_LABEL = "Génère ton menu personnalisé";
 
 /**

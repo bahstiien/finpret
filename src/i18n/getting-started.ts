@@ -119,6 +119,13 @@ export const gettingStartedFr = {
       next: (day: string, text: string) => `Ton prochain dîner, ${day} : ${text}`,
       closing: "Les soirs de semaine, il te suffit de sortir la boîte du jour et de la réchauffer.",
       cta: "Voir ce soir",
+      offer: {
+        title: "On garde ce rythme ?",
+        text: "Avec l'abonnement, tu gardes les repas à déplacer, le garde-manger, l'impression et les rappels.",
+        price: "49,99 € par an, soit 4,17 € par mois.",
+        noCharge: (date: string) => `Ton essai continue : rien à payer avant le ${date}.`,
+        cta: "Voir l'abonnement",
+      },
     },
   },
   empty: {
