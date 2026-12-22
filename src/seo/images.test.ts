@@ -20,7 +20,8 @@ describe("photos des recettes", () => {
 
   it("existent, détourées, pour les plats de l'accueil, qui mènent à une vraie page de recette", () => {
     for (const [dish, { id }] of Object.entries(home.week.dishes)) {
-      expect(existsSync(path.join("public/accueil", `${dish}.webp`)), dish).toBe(true);
+      for (const file of [`${dish}.webp`, ...[400, 500, 800].map((w) => `${dish}-${w}.avif`)])
+        expect(existsSync(path.join("public/accueil", file)), file).toBe(true);
       expect(getRecipe(slugOf(id)), id).toBeTruthy();
     }
   });

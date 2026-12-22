@@ -158,6 +158,7 @@
 .ac .soir{background:var(--blue)}
 .ac .soir h2 span{display:block}
 /* L'assiette tourne comme au micro-ondes ; l'ombre est portée par le cadre, elle reste du même côté. */
+.ac .tour{display:block}
 .ac .tourne{--w:min(72vw,300px);width:var(--w);margin:28px auto 0;filter:drop-shadow(calc(.05*var(--w)) calc(.038*var(--w)) 0 var(--ombre))}
 @media(min-width:600px){
   .ac .soir{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:48px}

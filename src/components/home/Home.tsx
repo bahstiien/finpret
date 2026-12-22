@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 import { buttonClass } from "@/components/ui/Button";
 import { home } from "@/i18n/landing";
 import { FEATURES } from "@/lib/features";
@@ -95,10 +95,22 @@ function Week() {
   );
 }
 
-function Plate({ dish }: { dish: Dish }) {
+/**
+ * Photo de `public/accueil`, déjà déclinée en 400, 500 et 800 px (AVIF, sinon WebP). Pas de `next/image` ici : dans
+ * Next 15, un visiteur qui part pendant la première préparation d'une photo la bloque pour tous jusqu'au redémarrage.
+ */
+function Photo({ name, alt, className, sizes, ...img }: ComponentProps<"img"> & { name: string; alt: string }) {
+  const srcSet = [400, 500, 800].map((w) => `/accueil/${name}-${w}.avif ${w}w`).join(", ");
   return (
-    <Image src={`/accueil/${dish}.webp`} alt="" width={1000} height={1000} sizes="(max-width: 899px) 60vw, 26vw" loading="eager" />
+    <picture className={className}>
+      <source type="image/avif" srcSet={srcSet} sizes={sizes} />
+      <img src={`/accueil/${name}.webp`} alt={alt} loading="lazy" decoding="async" {...img} />
+    </picture>
   );
+}
+
+function Plate({ dish }: { dish: Dish }) {
+  return <Photo name={dish} alt="" width={1000} height={1000} sizes="(max-width: 899px) 60vw, 26vw" loading="eager" />;
 }
 
 export function Home() {
@@ -147,18 +159,18 @@ export function Home() {
           </div>
           <div className="ecrans" data-anime>
             <div className="ecran">
-              <Image src="/accueil/ecran-courses.webp" alt={sunday.shopping} width={840} height={1818} sizes="(max-width: 767px) 50vw, 250px" />
+              <Photo name="ecran-courses" alt={sunday.shopping} width={840} height={1818} sizes="(max-width: 767px) 50vw, 250px" />
               <i className="coches" />
             </div>
-            <Image
+            <Photo
               className="ecran"
-              src="/accueil/ecran-session.webp"
+              name="ecran-session"
               alt={sunday.session}
               width={840}
               height={1595}
               sizes="(max-width: 767px) 50vw, 250px"
             />
-            <Image className="assiette" src="/accueil/pates.webp" alt={sunday.dish} width={1000} height={1000} sizes="(max-width: 767px) 37vw, 185px" />
+            <Photo className="assiette" name="pates" alt={sunday.dish} width={1000} height={1000} sizes="(max-width: 767px) 37vw, 185px" />
           </div>
         </section>
 
@@ -171,7 +183,7 @@ export function Home() {
             </p>
           </div>
           <div className="tourne" data-anime>
-            <Image className="tour" src="/accueil/bolo-seul.webp" alt={evening.dish} width={1000} height={1000} sizes="(max-width: 599px) 72vw, 29vw" />
+            <Photo className="tour" name="bolo-seul" alt={evening.dish} width={1000} height={1000} sizes="(max-width: 599px) 72vw, 29vw" />
           </div>
         </section>
 
