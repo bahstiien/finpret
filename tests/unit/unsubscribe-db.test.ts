@@ -65,7 +65,10 @@ it("ouvrir le lien ne désinscrit pas ; confirmer coupe la bonne liste", async (
   });
 
   await POST(new Request(unsubscribeUrl(userId), { method: "POST" }));
-  expect(await prefs()).toMatchObject({ marketingEmails: false });
+  expect(await prefs()).toMatchObject({ marketingEmails: false, trialEmail: true });
+
+  await POST(new Request(unsubscribeUrl(userId, "trial"), { method: "POST" }));
+  expect(await prefs()).toMatchObject({ marketingEmails: false, trialEmail: false });
 });
 
 it("refuse un jeton faux", async () => {

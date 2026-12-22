@@ -27,14 +27,18 @@ async function signUp(page: Page, email: string) {
   await expect(page.getByRole("heading", { name: "Vérifie ta boîte mail" })).toBeVisible();
 }
 
-async function marketingOf(email: string) {
+async function mailPrefs(email: string) {
   const row = await adminDb()
     .selectFrom("user_settings")
     .select("notifications")
     .where("user_id", "=", await userIdOf(email))
     .executeTakeFirstOrThrow();
-  return (row.notifications as { marketingEmails: boolean }).marketingEmails;
+  const { marketingEmails, trialEmail } = row.notifications as Record<string, boolean>;
+  return { marketingEmails, trialEmail };
 }
+
+// Le rappel de fin d'essai, message de service, ne dépend pas de l'accord aux nouveautés.
+const WITHOUT_NEWS = { marketingEmails: false, trialEmail: true };
 
 test("nouveautés : décochées par défaut, le refus survit à l'onboarding, réglable dans le Profil", async ({
   page,
@@ -48,13 +52,15 @@ test("nouveautés : décochées par défaut, le refus survit à l'onboarding, r�
   await signUp(page, email);
   await page.goto(await waitForMagicLink(email));
   await completeOnboarding(page, "Les Discrets");
-  expect(await marketingOf(email)).toBe(false);
+  expect(await mailPrefs(email)).toEqual(WITHOUT_NEWS);
 
   await page.goto("/settings/profile");
-  const toggle = page.getByRole("switch", { name: /Nouveautés, conseils/ });
+  const toggle = page.getByRole("switch", { name: /Nouveautés et conseils/ });
   await expect(toggle).not.toBeChecked();
-  await page.getByText(/Nouveautés, conseils/).click();
-  await expect.poll(() => marketingOf(email)).toBe(true);
+  await page.getByText(/Nouveautés et conseils/).click();
+  await expect.poll(() => mailPrefs(email)).toEqual({ marketingEmails: true, trialEmail: true });
+  await page.getByText(/Rappel de fin d’essai/).click();
+  await expect.poll(() => mailPrefs(email)).toEqual({ marketingEmails: true, trialEmail: false });
 });
 
 test("compte ouvert par lien magique : pas d'e-mails d'information sans accord", async ({ page }) => {
@@ -62,7 +68,7 @@ test("compte ouvert par lien magique : pas d'e-mails d'information sans accord",
   await page.goto("/login");
   await signInFromLoginPage(page, email);
   await expect(page).toHaveURL(/\/onboarding$/);
-  expect(await marketingOf(email)).toBe(false);
+  expect(await mailPrefs(email)).toEqual(WITHOUT_NEWS);
 });
 
 test("compte non confirmé : le dit et renvoie le lien ; mauvais mot de passe : autre message", async ({ page }) => {

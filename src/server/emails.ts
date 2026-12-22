@@ -45,8 +45,8 @@ export function verifyUnsubscribeToken(userId: string, token: string, secret?: s
   return token.length === expected.length && timingSafeEqual(Buffer.from(token), Buffer.from(expected));
 }
 
-/** `news` : e-mails d'information ; `reminders` : rappels du planificateur. */
-export type UnsubscribeList = "news" | "reminders";
+/** `news` : e-mails d'information ; `reminders` : rappels du planificateur ; `trial` : fin d'essai. */
+export type UnsubscribeList = "news" | "reminders" | "trial";
 
 export const unsubscribeUrl = (userId: string, list: UnsubscribeList = "news") =>
   `${appUrl()}/api/unsubscribe?u=${userId}&t=${unsubscribeToken(userId)}${list === "news" ? "" : `&l=${list}`}`;
@@ -194,7 +194,7 @@ export async function sendGettingStartedEmail(
 }
 
 export async function sendTrialEnding(to: string, userId: string, days: number): Promise<SendResult> {
-  const unsub = unsubscribeUrl(userId);
+  const unsub = unsubscribeUrl(userId, "trial");
   return sendEmail(
     await build(
       to,

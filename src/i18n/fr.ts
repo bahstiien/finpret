@@ -491,7 +491,8 @@ export const fr = {
       notifications: "Mes notifications",
       push: "Notifications sur cet appareil",
       email: "Recevoir aussi par e-mail",
-      marketing: "Nouveautés, conseils et rappel de fin d’essai par e-mail",
+      marketing: "Nouveautés et conseils par e-mail",
+      trialEmail: "Rappel de fin d’essai par e-mail",
       dinner: "Le plat du soir",
       thaw: "Avant de dormir : à sortir du congélateur",
       shoppingReady: "Courses prêtes",
@@ -570,12 +571,14 @@ export const fr = {
     confirm: {
       news: "Tu ne veux plus recevoir les e-mails d'information de Fin Prêt ?",
       reminders: "Tu ne veux plus recevoir les rappels de Fin Prêt par e-mail ?",
+      trial: "Tu ne veux plus être prévenu·e par e-mail de la fin de ton essai ?",
     },
     button: "Me désinscrire",
     doneTitle: "C'est fait",
     done: {
-      news: "Tu ne recevras plus d'e-mails d'information de Fin Prêt. Les e-mails indispensables (paiement, invitations) continuent.",
+      news: "Tu ne recevras plus d'e-mails d'information de Fin Prêt. Les e-mails indispensables (paiement, fin d'essai, invitations) continuent.",
       reminders: "Tu ne recevras plus de rappels par e-mail. Tu peux les réactiver dans tes réglages.",
+      trial: "Tu ne recevras plus d'e-mail de fin d'essai. Tu peux le réactiver dans tes réglages.",
     },
   },
   common: {
