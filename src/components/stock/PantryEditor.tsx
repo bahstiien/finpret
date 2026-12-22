@@ -39,7 +39,11 @@ export function PantryEditor({
           title={fr.gettingStarted.empty.pantry.title}
           action={
             canEdit ? (
-              <Button type="button" onClick={() => document.getElementById("refused-search")?.focus()}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => document.getElementById("refused-search")?.focus()}
+              >
                 {fr.gettingStarted.empty.pantry.action}
               </Button>
             ) : undefined

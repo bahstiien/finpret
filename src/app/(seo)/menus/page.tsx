@@ -3,6 +3,7 @@ import { Breadcrumbs, LinkCard, PageFrame } from "@/components/seo/Shell";
 import { breadcrumbJsonLd, type Crumb } from "@/seo/jsonld";
 import { EXAMPLES } from "@/seo/exemples";
 import { pageMetadata } from "@/seo/meta";
+import { nb } from "@/lib/typography";
 
 const DESCRIPTION = "Trois exemples de semaine : avec liste de courses, pour 2 adultes et 2 enfants, végétarien. Plats, portions, quantités et organisation.";
 
@@ -25,10 +26,10 @@ export default function MenusIndex() {
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <Breadcrumbs crumbs={crumbs} />
       <header className="flex flex-col gap-4">
-        <h1 className="t-hero" style={{ fontSize: "clamp(40px, 7vw, 88px)" }}>
+        <h1 className="t-hero t-hero--page">
           Exemples de menus de la semaine
         </h1>
-        <p className="t-body max-w-[640px] text-[19px]">{DESCRIPTION}</p>
+        <p className="t-body max-w-[640px] text-lg">{nb(DESCRIPTION)}</p>
       </header>
       <ul className="grid gap-4 min-[900px]:grid-cols-3">
         {EXAMPLES.map((e) => (

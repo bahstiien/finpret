@@ -97,6 +97,19 @@ const hardQty = (a: string[]) =>
       .replace(/#(\s?)gousses?/g, "#$1gousse"),
   );
 
+/**
+ * Écarts voulus avec le prototype : la température du four est celle des plats (il disait toujours 180 °C), et le
+ * rangement a une ligne par boîte (il mettait tout dans une phrase).
+ */
+const wanted = (a: string[]) =>
+  hardQty(a)
+    .filter((x) => !/^(Passe le four à|Attends que « .* » sorte du four)/.test(x))
+    .map((x) => x.replace(/^(Préchauffe le four à) \d+/, "$1 #"))
+    .flatMap((x) => {
+      const [, where, list] = x.match(/^(Au frigo|Au congélateur) : (.*)\.$/) ?? [];
+      return where ? list!.split(" ; ").map((box) => `${where} : ${box}.`) : [x];
+    });
+
 describe("génération identique au prototype", () => {
   for (const { name, state } of CASES) {
     it.each(SEEDS)(`${name} (graine %i)`, (seed) => {
@@ -138,7 +151,7 @@ describe("quantités et session identiques au prototype", () => {
           start: s.start,
           n: s.name,
           w: s.where,
-          a: hardQty(s.tasks),
+          a: wanted(s.tasks),
           timer: s.timer?.minutes ?? 0,
         })),
       ).toEqual(
@@ -146,7 +159,7 @@ describe("quantités et session identiques au prototype", () => {
           start: s.start,
           n: s.n,
           w: s.w,
-          a: hardQty(s.a as string[]),
+          a: wanted(s.a as string[]),
           timer: s.timer ?? 0,
         })),
       );

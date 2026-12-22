@@ -109,12 +109,12 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
               )}
             </div>
             <h1
-              className="t-hero break-words"
-              style={{ fontSize: r.photo ? "clamp(40px, 5vw, 72px)" : "clamp(40px, 7vw, 88px)" }}
+              className="t-hero t-hero--page break-words"
+              style={r.photo ? { fontSize: "clamp(40px, 5vw, 72px)" } : undefined}
             >
               {r.name}
             </h1>
-            {r.description && <p className="t-body max-w-[640px] text-[19px]">{r.description}</p>}
+            {r.description && <p className="t-body max-w-[640px] text-lg">{r.description}</p>}
 
             <dl
               className="bento flex flex-wrap"

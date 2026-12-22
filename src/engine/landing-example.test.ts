@@ -192,7 +192,7 @@ describe("landing : exemple de semaine", () => {
     const portioning = session.steps.find((s) => s.name === "Portionnage")!;
     expect(portioning.tasks.join(" ").match(/1 boîte de/g)).toHaveLength(landingExample.boxes);
     const storage = session.steps.at(-1)!.tasks;
-    const count = (prefix: string) => storage.find((t) => t.startsWith(prefix))!.split(" ; ").length;
+    const count = (prefix: string) => storage.filter((t) => t.startsWith(prefix)).length;
     expect(count("Au frigo")).toBe(landingExample.fridgeMeals);
     expect(count("Au congélateur")).toBe(landingExample.freezerMeals);
     // La durée totale est la fin de cuisson plus 25 min de refroidissement, 15 de portionnage, 10 de rangement.

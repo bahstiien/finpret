@@ -335,6 +335,71 @@ describe("garde-manger, totaux et session", () => {
     expect(shortAction(["Émince 650 g d'échine finement et laisse mariner avec la sauce soja et le miel"])).toHaveLength(48);
   });
 
+  it("action courte : une durée seule reprend le geste de sa phrase", () => {
+    expect(shortAction(["Fais dorer 500 g de bœuf haché avec l'ail, 3 c.s. de soja et 1 c.s. de miel, 6 min."])).toBe(
+      "Fais dorer 500 g de bœuf haché avec l'ail, 6 min",
+    );
+    expect(shortAction(["Mets les légumes dans l'air fryer avec du sel et du paprika, poivre : 18 à 20 min à 190 °C."])).toBe(
+      "Mets les légumes dans l'air fryer…, 18 à 20 min",
+    );
+    expect(shortAction(["Dore le poulet 6 min, verse la sauce, puis laisse caraméliser 4 min."])).toBe(
+      "Laisse caraméliser 4 min",
+    );
+  });
+
+  it("four : préchauffé pour le premier plat, chaque changement de température annoncé", () => {
+    const setting = /^(Passe le four à|Attends que « .* » sorte du four)/;
+    const seen = { change: 0, wait: 0 };
+    for (let seed = 1; seed <= 60; seed++) {
+      const { e, week } = generate(seed);
+      const pm = legacyPortions();
+      const { steps } = buildSession({
+        env: e,
+        week,
+        pm,
+        pantry: {},
+        totals: totals(e, week, pm, true),
+        equipment: DEFAULT_EQUIPMENT,
+      });
+      const temps = (tasks: string[]) => [...tasks.join(" ").matchAll(/(\d{3})\s°C/g)].map((m) => Number(m[1]));
+      let oven = temps(steps[0]!.tasks)[0];
+      const inOven: { name: string; end: number }[] = [];
+      for (const s of steps.filter((x) => x.where.startsWith("Four"))) {
+        const own = temps(s.tasks.filter((x) => !setting.test(x)));
+        const first = s.tasks[0]!;
+        if (setting.test(first)) {
+          oven = temps([first])[0];
+          expect(oven).toBe(own[0]);
+          const waited = first.match(/« (.*) »/)?.[1];
+          seen[waited ? "wait" : "change"]++;
+          if (waited) expect(inOven.some((o) => o.name === waited && o.end > s.start)).toBe(true);
+        }
+        // Une consigne sans température garde celle du four.
+        if (own.length) expect(Math.abs(own[0]! - oven!), `graine ${seed}, ${s.name}`).toBeLessThanOrEqual(10);
+        inOven.push({ name: s.name, end: s.start + s.recipe!.active + s.recipe!.passive });
+      }
+    }
+    expect(seen.change).toBeGreaterThan(0);
+    expect(seen.wait).toBeGreaterThan(0);
+  });
+
+  it("rangement : une ligne à cocher par boîte", () => {
+    const { e, week } = generate(6);
+    const pm = legacyPortions();
+    const { steps } = buildSession({
+      env: e,
+      week,
+      pm,
+      pantry: {},
+      totals: totals(e, week, pm, true),
+      equipment: DEFAULT_EQUIPMENT,
+    });
+    const boxes = steps.at(-1)!.tasks.filter((x) => /^Au (frigo|congélateur) : /.test(x));
+    const portioned = steps.find((s) => s.name === "Portionnage")!.tasks.join(" ").match(/1 boîte de/g)!;
+    expect(boxes).toHaveLength(portioned.length);
+    expect(boxes.join()).not.toContain(" ; ");
+  });
+
   it("chaque étape de plat rappelle la recette et les ingrédients à utiliser", () => {
     const { e, week } = generate(6);
     const pm = legacyPortions();

@@ -7,7 +7,6 @@ import { groupsFor } from "@/lib/settings-sections";
 import { loadHouseholdContext } from "@/server/household-context";
 import { requireHousehold, withSession } from "@/server/session";
 import { currentAndNext } from "@/server/weeks";
-import { PageHeader } from "@/components/ui/Layout";
 
 const help = fr.settings.help;
 
@@ -30,7 +29,6 @@ export default async function SettingsLayout({ children }: { children: React.Rea
   }
   return (
     <AppFrame shoppingLeft={left} userName={ctx.members.find((m) => m.userId === user.id)?.name || user.email}>
-      <PageHeader title={fr.settings.title} />
       <SettingsShell groups={groupsFor(household.role)}>{children}</SettingsShell>
       {/* Sous toutes les sections : un membre n'a pas l'accueil des réglages. */}
       <section className="flex max-w-3xl flex-col gap-2" aria-labelledby="settings-help">

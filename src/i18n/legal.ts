@@ -1,3 +1,5 @@
+import { nbAll } from "@/lib/typography";
+
 /**
  * Texte des pages légales (mentions légales, CGU, CGV, contrat de partenariat associations), rendu par `LegalPage`.
  * Mise en forme dans les chaînes : `**gras**`, `[libellé](/lien)` et `{{à confirmer}}` pour une information encore
@@ -29,7 +31,7 @@ const EMAIL = "[bonjour@finpret.app](mailto:bonjour@finpret.app)";
 const PHONE = "{{numéro de téléphone à confirmer}}";
 const VAT = "TVA non applicable, art. 293 B du CGI";
 
-export const legalDocs = {
+export const legalDocs = nbAll({
   "mentions-legales": {
     version: "6 novembre 2026",
     sections: [
@@ -724,7 +726,7 @@ export const legalDocs = {
       },
     ],
   },
-} satisfies Record<string, LegalDoc>;
+} satisfies Record<string, LegalDoc>);
 
 export type LegalDocSlug = keyof typeof legalDocs;
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/auth/AuthShell";
 import { Icon } from "@/components/ui/Icon";
 import { RecipeImage } from "@/components/ui/RecipeImage";
 import type { RecipePhoto } from "@/seo/images";
@@ -16,31 +17,33 @@ const NAV = [
   ["/batch-cooking", "Batch cooking"],
 ] as const;
 
-function Logo() {
-  return (
-    <Link href="/" className="logo" aria-label="Fin Prêt, accueil">
-      <span className="logo-mark" aria-hidden="true">
-        <Icon name="pot" className="ic" />
-      </span>
-      Fin Prêt
-    </Link>
-  );
-}
-
-export function SeoHeader() {
+/** En-tête des pages publiques : logo, liens (au pied de page sur mobile), connexion et une action jaune. */
+export function SeoHeader({
+  nav = NAV,
+  cta = { href: SIGNUP_PATH, label: "Commencer" },
+}: {
+  nav?: readonly (readonly [href: string, label: string])[];
+  cta?: { href: string; label: string } | null;
+}) {
   return (
     <header className="border-b-[length:var(--bw)] border-line bg-surface">
       <div className={`${WRAP} flex items-center justify-between gap-4 !py-3`}>
-        <Logo />
+        <BrandLogo />
         <nav aria-label="Navigation principale" className="flex items-center gap-1 sm:gap-2">
-          {NAV.map(([href, label]) => (
+          {nav.map(([href, label]) => (
             <Link key={href} href={href} className="btn btn--ghost btn--sm hidden md:inline-flex">
               {label}
             </Link>
           ))}
-          <Link href={SIGNUP_PATH} className="btn btn--primary btn--sm">
-            Commencer
+          <Link href="/login" className="btn btn--ghost btn--sm">
+            <Icon name="user" className="size-5 sm:hidden" />
+            <span className="max-sm:sr-only">Se connecter</span>
           </Link>
+          {cta && (
+            <Link href={cta.href} className="btn btn--primary btn--sm">
+              {cta.label}
+            </Link>
+          )}
         </nav>
       </div>
     </header>

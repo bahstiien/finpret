@@ -56,13 +56,27 @@ export type SessionInput = {
  */
 export function shortAction(tasks: string[]): string {
   // Coupe aux virgules et aux fins de phrase (pas dans « 1 c.s. d'huile »).
-  const parts = tasks
-    .flatMap((x) => x.split(/,\s+|(?<=[.;!])\s+(?=[A-ZÀ-Ý])/))
-    .map((x) => x.trim().replace(/[.;]$/, ""))
-    .filter(Boolean);
-  const pick = parts.findLast((x) => /\d+\s*min\b/.test(x)) ?? parts[0] ?? "";
-  return pick.length > 48 ? `${pick.slice(0, 47).trimEnd()}…` : pick;
+  const sentences = tasks
+    .flatMap((x) => x.split(/(?<=[.;!])\s+(?=[A-ZÀ-Ý])/))
+    .map((x) => x.split(/,\s+/).map((p) => p.trim().replace(/[.;]$/, "")).filter(Boolean))
+    .filter((x) => x.length);
+  const timed = /\d+\s*min\b/;
+  const sentence = sentences.findLast((x) => x.some((p) => timed.test(p)));
+  const pick = sentence?.findLast((p) => timed.test(p)) ?? sentences[0]?.[0] ?? "";
+  // « … avec l'ail, 6 min » : une durée seule ne dit pas quoi faire, on reprend le geste qui ouvre la phrase.
+  const alone = pick !== sentence?.[0] && /^\d|: \d/.test(pick) && pick.match(/\d+(?: à \d+)?\s*min\b/)?.[0];
+  if (alone) return `${cut(sentence![0]!, 46 - alone.length)}, ${alone}`;
+  const verb = pick.replace(/^puis /, "");
+  return cut(verb.charAt(0).toUpperCase() + verb.slice(1), 48);
 }
+
+const cut = (x: string, max: number) => (x.length > max ? `${x.slice(0, max - 1).trimEnd()}…` : x);
+
+/** Écart de four sans effet sur la cuisson : deux plats à 190 et 200 °C cuisent ensemble. */
+const OVEN_MARGIN = 10;
+
+/** Températures de four citées dans une consigne (« enfourne 20 min à 200 °C »). */
+const ovenTemps = (tasks: string[]) => [...tasks.join(" ").matchAll(/(\d{3})\s?°C/g)].map((m) => Number(m[1]));
 
 export function buildSession(input: SessionInput): Session {
   const { env, week, pm, equipment } = input;
@@ -119,6 +133,17 @@ export function buildSession(input: SessionInput): Session {
   // Postes et consignes sont déjà adaptés aux appareils du foyer (`createEnv`, option `equipment`).
   const hasOven = items.some((it) => it.blocks.some((b) => b.mode === "four"));
   const racks = Math.max(1, equipment.ovenRacks);
+  // Température à l'entrée et à la fin de chaque passage au four ; une consigne sans température (« enfourne 12 min de
+  // plus ») garde celle du passage précédent du même plat.
+  const oven = items.map((it) => {
+    let last = 180;
+    return it.blocks.map((b) => {
+      const temps = b.mode === "four" ? ovenTemps(b.a) : [];
+      const from = temps[0] ?? last;
+      last = temps.at(-1) ?? last;
+      return { from, to: last };
+    });
+  });
 
   // Ingrédients de la session, sans ceux servis uniquement le jour du repas (jj).
   const sess: Record<string, number> = {};
@@ -151,7 +176,8 @@ export function buildSession(input: SessionInput): Session {
       name: t.setup.name,
       where: t.setup.where,
       tasks: [
-        hasOven ? t.setup.preheat(racks) : t.setup.noOven,
+        // Remplacé après l'ordonnancement par la température du premier plat au four.
+        hasOven ? t.setup.preheat(180, racks) : t.setup.noOven,
         ...(items.some((it) => it.blocks.some((b) => b.mode === "airfryer"))
           ? [t.setup.airfryer]
           : []),
@@ -178,6 +204,7 @@ export function buildSession(input: SessionInput): Session {
     blender: [5],
     micro: [5],
   };
+  const baked: { step: SessionStep; from: number; to: number; end: number }[] = [];
   const where: Record<string, string> = {
     airfryer: t.where.airfryer,
     blender: t.where.blender,
@@ -231,7 +258,7 @@ export function buildSession(input: SessionInput): Session {
     }));
     for (const k of cited) seen[i]!.add(k);
     const tasks = b.a.map((x) => fill(lib, scaleText(x, it.sc), it.r.ing, it.sc));
-    steps.push({
+    const step: SessionStep = {
       start: e,
       name: it.r.s,
       where: label,
@@ -246,10 +273,27 @@ export function buildSession(input: SessionInput): Session {
       },
       ...(ingredients.length ? { ingredients } : {}),
       ...(minutes ? { timer: { label: it.r.s, minutes } } : {}),
-    });
+    };
+    steps.push(step);
+    if (mode === "four") baked.push({ step, ...oven[i]![ptr[i]!]!, end });
     ptr[i]!++;
   }
   steps.sort((a, b) => a.start - b.start);
+  // Four : préchauffé pour le premier plat, puis réglé quand un plat demande une autre température.
+  // shortcut: l'attente n'est pas comptée dans la durée si un autre plat cuit encore, à compter dans l'ordonnancement
+  // le jour où les durées annoncées (accueil compris) peuvent changer.
+  baked.sort((a, b) => a.step.start - b.step.start);
+  let temp = baked[0]?.from ?? 0;
+  if (baked[0]) steps[0]!.tasks[0] = t.setup.preheat(temp, racks);
+  baked.forEach(({ step, from, to }, k) => {
+    if (Math.abs(from - temp) > OVEN_MARGIN) {
+      const inside = baked.slice(0, k).findLast((o) => o.end > step.start && Math.abs(o.to - from) > OVEN_MARGIN);
+      if (inside) step.tasks.unshift(t.ovenAfter(inside.step.name, from));
+      else if (!step.tasks[0]!.startsWith("Préchauffe")) step.tasks.unshift(t.ovenTo(from));
+      temp = from;
+    }
+    if (to !== from) temp = to;
+  });
   const endCook = Math.max(time, ...ready);
   steps.push({
     start: endCook,
@@ -293,7 +337,8 @@ export function buildSession(input: SessionInput): Session {
 
   // Rangement : frigo, congélateur, réserve, restes du garde-manger.
   const st: string[] = [];
-  if (fridge.length) st.push(t.storage.fridge(fridge.join(" ; ")));
+  // Une ligne à cocher par boîte.
+  st.push(...fridge.map(t.storage.fridge));
   const dbl = mains.filter((x) => x.doubled && x.meals.length);
   if (dbl.length)
     st.push(
@@ -312,7 +357,7 @@ export function buildSession(input: SessionInput): Session {
       ),
     );
   }
-  if (freezer.length) st.push(t.storage.freezer(freezer.join(" ; ")));
+  st.push(...freezer.map(t.storage.freezer));
   const sim = activeSimples(env, week).filter((s) => s.on);
   if (sim.length)
     st.push(t.storage.simples(sim.map((s) => `${s.r.s.toLowerCase()} ${dayShort(week, s.day)}`).join(", ")));

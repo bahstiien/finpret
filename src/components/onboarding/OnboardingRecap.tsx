@@ -48,7 +48,7 @@ export function OnboardingRecap({
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col bg-bg">
       <header className="flex min-h-11 items-center px-4 py-3">
-        <Logo className="size-10 text-xl" />
+        <Logo />
       </header>
       <main className="flex flex-1 flex-col gap-6 px-4 pt-2 pb-8">
         <div className="flex flex-col items-start gap-3">
