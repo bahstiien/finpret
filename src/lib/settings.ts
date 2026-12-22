@@ -125,8 +125,10 @@ export const notificationsSchema = z.object({
   sessionStart: z.boolean().default(true),
   /** Date du consentement explicite aux notifications (RGPD). */
   consentAt: z.string().nullable().default(null),
-  /** E-mails de fin d'essai et d'information : faux après un clic sur « Se désinscrire ». */
-  marketingEmails: z.boolean().default(true),
+  /** E-mails d'information : seulement après un accord explicite ; faux après « Se désinscrire ». */
+  marketingEmails: z.boolean().default(false),
+  /** Rappel de fin d'essai par e-mail (message de service). */
+  trialEmail: z.boolean().default(true),
   /** Série et passeport affichés (SPEC_PROGRES §6.3) : le calcul continue quand c'est masqué. */
   progress_visible: z.boolean().default(true),
   /** Information « ta série est en pause » (SPEC_PROGRES §3.7), seule notification liée à la série. */

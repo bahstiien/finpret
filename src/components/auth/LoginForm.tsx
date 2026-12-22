@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { Pill } from "@/components/ui/Pill";
 import { Segmented } from "@/components/ui/Segmented";
 import { FormMessage } from "@/components/ui/Field";
 import { AuthField } from "@/components/auth/AuthField";
@@ -14,6 +13,8 @@ import { FEATURES } from "@/lib/features";
 import {
   type LoginState,
   type PasswordState,
+  resendSignupLink,
+  type SignupFields,
   signInWithEmail,
   signInWithPassword,
   signInWithProvider,
@@ -57,6 +58,17 @@ export function LoginForm({
   );
 }
 
+/** Réponse du serveur : prend le focus à chaque nouvelle réponse, ce qui l'amène aussi à l'écran. */
+function Answer({ state, children }: { state: PasswordState; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => ref.current?.focus(), [state]);
+  return (
+    <div ref={ref} tabIndex={-1} className="scroll-mt-24">
+      {children}
+    </div>
+  );
+}
+
 function PasswordLogin({ next, initialError }: { next: string; initialError?: string }) {
   const [state, action, pending] = useActionState<PasswordState, FormData>(signInWithPassword, { status: "idle" });
   const error =
@@ -73,7 +85,9 @@ function PasswordLogin({ next, initialError }: { next: string; initialError?: st
         <p className="t-small muted">{t.welcomeBackLead}</p>
       </div>
       {error && (
-        <FormMessage tone="error">{error}</FormMessage>
+        <Answer state={state}>
+          <FormMessage tone="error">{error}</FormMessage>
+        </Answer>
       )}
       <form action={action} className="flex flex-col gap-5">
         <input type="hidden" name="next" value={next} />
@@ -115,14 +129,16 @@ function Signup({ next }: { next: string }) {
   const [state, action, pending] = useActionState<PasswordState, FormData>(signUpWithPassword, { status: "idle" });
   const failure = (field: string) => (state.status === "error" && state.field === field ? state : undefined);
 
-  if (state.status === "verify") {
+  // « Changer d'adresse » : retour au formulaire, déjà rempli.
+  const [corrected, setCorrected] = useState<PasswordState>();
+  const fields: SignupFields = (state.status === "error" || state.status === "verify" ? state.fields : null) ?? {};
+
+  if (state.status === "verify" && state !== corrected)
     return (
-      <div className="flex flex-col gap-4">
-        <h2 className="t-2">{t.verifyTitle}</h2>
-        <FormMessage tone="success">{t.verifySent(state.email)}</FormMessage>
-      </div>
+      <Answer state={state}>
+        <VerifyScreen email={state.email} next={state.next} onChangeEmail={() => setCorrected(state)} />
+      </Answer>
     );
-  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -130,7 +146,11 @@ function Signup({ next }: { next: string }) {
         <h2 className="t-2">{t.createTitle}</h2>
         <p className="t-small muted">{t.createLead}</p>
       </div>
-      {state.status === "error" && !state.field && <FormMessage tone="error">{state.message}</FormMessage>}
+      {state.status === "error" && !state.field && (
+        <Answer state={state}>
+          <FormMessage tone="error">{state.message}</FormMessage>
+        </Answer>
+      )}
       <form action={action} className="flex flex-col gap-5">
         <input type="hidden" name="next" value={next === "/semaine" ? "/onboarding" : next} />
         <AuthField
@@ -142,7 +162,8 @@ function Signup({ next }: { next: string }) {
           placeholder={t.emailPlaceholder}
           autoComplete="email"
           inputMode="email"
-          defaultValue={state.status === "error" ? state.fields?.email : undefined}
+          defaultValue={fields.email}
+          autoFocus={state.status === "verify"}
           required
         />
         <AuthField
@@ -169,12 +190,13 @@ function Signup({ next }: { next: string }) {
             autoCapitalize="characters"
             autoComplete="off"
             maxLength={20}
+            defaultValue={fields.code}
             help={t.assoCodeHelp}
             helpIcon="users"
           />
         </details>
-        <TermsCheckbox />
-        <Checkbox name="news" label={t.news} defaultChecked />
+        <TermsCheckbox defaultChecked={fields.terms} />
+        <Checkbox name="news" label={t.news} defaultChecked={fields.news} />
         <Button type="submit" variant="primary" className="btn--block" busy={pending}>
           {submitLabel(t.create)}
         </Button>
@@ -183,11 +205,40 @@ function Signup({ next }: { next: string }) {
   );
 }
 
+function VerifyScreen({ email, next, onChangeEmail }: { email: string; next: string; onChangeEmail: () => void }) {
+  const [state, action, pending] = useActionState<LoginState, FormData>(resendSignupLink, { status: "idle" });
+  return (
+    <div className="flex flex-col gap-4">
+      <h2 className="t-2">{t.verifyTitle}</h2>
+      <FormMessage tone="success">{state.status === "sent" ? t.resent(email) : t.verifySent(email)}</FormMessage>
+      {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
+      <p className="t-small muted">{t.verifyHint}</p>
+      <form action={action}>
+        <input type="hidden" name="email" value={email} />
+        <input type="hidden" name="next" value={next} />
+        <Button type="submit" variant="secondary" className="btn--block" busy={pending}>
+          {t.resend}
+        </Button>
+      </form>
+      <Button type="button" variant="outline" className="btn--block" onClick={onChangeEmail}>
+        {t.changeEmail}
+      </Button>
+    </div>
+  );
+}
+
 /** Case obligatoire d'acceptation des CGU (et de la politique de confidentialité), liens ouverts dans un nouvel onglet. */
-export function TermsCheckbox() {
+export function TermsCheckbox({ defaultChecked }: { defaultChecked?: boolean }) {
   return (
     <label className="inline-flex min-h-[var(--touch-min)] items-start gap-3">
-      <input type="checkbox" name="terms" className="cb mt-0.5 shrink-0" required data-testid="terms" />
+      <input
+        type="checkbox"
+        name="terms"
+        className="cb mt-0.5 shrink-0"
+        defaultChecked={defaultChecked}
+        required
+        data-testid="terms"
+      />
       <span className="t-small">
         {t.termsPrefix}
         <Link href="/cgu" className="lnk" target="_blank">
@@ -203,9 +254,15 @@ export function TermsCheckbox() {
   );
 }
 
-/** Google (et Apple, reporté) pour les deux onglets ; le lien magique reste proposé à la connexion. */
+const providers = [
+  ...(FEATURES.appleSignIn ? (["apple"] as const) : []),
+  ...(FEATURES.googleSignIn ? (["google"] as const) : []),
+];
+
+/** Google et Apple (selon leurs drapeaux) pour les deux onglets ; le lien magique reste proposé à la connexion. */
 function Alternatives({ next, mode }: { next: string; mode: AuthMode }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(signInWithEmail, { status: "idle" });
+  if (mode === "signup" && !providers.length) return null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -215,22 +272,15 @@ function Alternatives({ next, mode }: { next: string; mode: AuthMode }) {
         <span className="h-[var(--bw)] flex-1 bg-line" />
       </div>
 
-      {(FEATURES.appleSignIn ? (["apple", "google"] as const) : (["google"] as const)).map((provider) =>
-        provider === "google" && !FEATURES.googleSignIn ? (
-          <Button key={provider} type="button" variant="outline" className="btn--block" disabled>
+      {providers.map((provider) => (
+        <form key={provider} action={signInWithProvider}>
+          <input type="hidden" name="provider" value={provider} />
+          <input type="hidden" name="next" value={next} />
+          <Button type="submit" variant="outline" className="btn--block">
             {t[provider]}
-            <Pill tone="banane">{fr.common.comingSoon}</Pill>
           </Button>
-        ) : (
-          <form key={provider} action={signInWithProvider}>
-            <input type="hidden" name="provider" value={provider} />
-            <input type="hidden" name="next" value={next} />
-            <Button type="submit" variant="outline" className="btn--block">
-              {t[provider]}
-            </Button>
-          </form>
-        ),
-      )}
+        </form>
+      ))}
 
       {mode === "login" &&
         (state.status === "sent" ? (
