@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Allergen } from "./allergens";
 import { CAKE_TYPES } from "./cake-types";
 
 /** Schémas des fichiers `seed/*.json` (format décrit dans seed/README.md). Stricts : un champ inconnu est une erreur. */
@@ -173,7 +174,10 @@ export const pricesSchema = z
   })
   .strict();
 
-export type Ingredient = z.infer<typeof ingredientSchema>;
+export type Ingredient = z.infer<typeof ingredientSchema> & {
+  /** Ingrédient créé par un foyer : allergènes qu'il a déclarés, null s'il ne sait pas. Absent : voir la table du catalogue. */
+  al?: readonly Allergen[] | null;
+};
 export type Price = z.infer<typeof priceSchema>;
 export type Pack = z.infer<typeof packSchema>;
 export type Main = z.infer<typeof mainSchema>;

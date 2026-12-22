@@ -59,7 +59,8 @@ export type DiscoverRecipe = {
   /** Macros inconnues (import sans nutrition). */
   macrosUnknown: boolean;
   /** Contient des ingrédients créés à l'import, sans table d'allergènes. */
-  unverifiedAllergens: boolean;
+  /** Ingrédients du foyer dont on ignore les allergènes. */
+  unverifiedAllergens: string[];
   ingredients: string[];
   steps: string[];
   allergens: string[];
@@ -164,7 +165,8 @@ export function DiscoverScreen({
     const q = search;
     return recipes.filter(
       (r) =>
-        (showAll || !r.excluded) &&
+        // Une recette du foyer reste visible même exclue : c'est là qu'on la corrige.
+        (showAll || !r.excluded || r.imported) &&
         (!q || haystack.get(r.id)!.includes(q)) &&
         (!region || r.region === region) &&
         (!origin || r.origin === origin) &&
@@ -180,7 +182,7 @@ export function DiscoverScreen({
   // « Mes recettes » : favoris (« à refaire ») et recettes du foyer, en tête tant qu'aucun filtre n'est actif.
   const idle =
     !search && !region && !origin && !kind && !seasonal && !favorites && !mine && !done && !vegetarian;
-  const mineList = useMemo(() => recipes.filter((r) => r.dietOk && (r.favorite || r.imported)), [recipes]);
+  const mineList = useMemo(() => recipes.filter((r) => r.imported || (r.dietOk && r.favorite)), [recipes]);
   const mineIds = new Set(mineList.map((r) => r.id));
   // « Déjà faites » : les plats cuisinés hors « Mes recettes », les plus récents d'abord ; la puce montre tout.
   const doneAll = useMemo(() => recipes.filter((r) => r.dietOk && r.cooked).sort(byLastCooked), [recipes]);
@@ -561,8 +563,10 @@ function RecipeCard({
               ))}
             </ol>
             {r.allergens.length > 0 && <p className="t-small muted">{t.allergens(r.allergens.join(", "))}</p>}
-            {r.unverifiedAllergens && (
-              <p className="callout tone-warning text-sm font-bold">{t.unverifiedAllergens}</p>
+            {r.unverifiedAllergens.length > 0 && (
+              <p className="callout tone-warning text-sm font-bold">
+                {t.unverifiedAllergens(r.unverifiedAllergens.join(", "))}
+              </p>
             )}
             {!r.imported && (
               <Button type="button" variant="ghost" size="sm" className="self-start" onClick={onSuggest}>

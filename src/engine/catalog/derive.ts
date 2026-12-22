@@ -49,20 +49,28 @@ export function allIngredientKeys(recipe: WithIngredients): string[] {
   return [...keys];
 }
 
+type Ingredients = Record<string, Pick<Ingredient, "al">>;
+
+/** Allergènes d'un ingrédient ; null : inconnus (créé par un foyer qui ne sait pas). */
+export const ingredientAllergens = (key: string, ingredients?: Ingredients): readonly Allergen[] | null =>
+  INGREDIENT_ALLERGENS[key] ?? ingredients?.[key]?.al ?? null;
+
+/** Ingrédients dont on ignore les allergènes : la recette ne se propose pas à un foyer allergique. */
+export const unknownAllergens = (keys: readonly string[], ingredients: Ingredients): string[] =>
+  keys.filter((key) => ingredientAllergens(key, ingredients) === null);
+
 /**
  * Allergènes d'une recette : union de ceux de ses ingrédients, dans l'ordre réglementaire.
- * `strict` (catalogue) : un ingrédient absent de la table est une erreur. Sinon (ingrédients créés par un foyer
- * lors d'un import, allergènes inconnus) il est ignoré. TODO(spec) : allergènes des ingrédients du foyer.
+ * Sans `ingredients` (catalogue), un ingrédient absent de la table est une erreur. Avec (recettes d'un foyer),
+ * les allergènes inconnus ne sont pas dans la liste : à lire avec `unknownAllergens`.
  */
-export function recipeAllergens(keys: readonly string[], strict = true): Allergen[] {
+export function recipeAllergens(keys: readonly string[], ingredients?: Ingredients): Allergen[] {
   const found = new Set<Allergen>();
   for (const key of keys) {
-    const allergens = INGREDIENT_ALLERGENS[key];
-    if (!allergens) {
-      if (!strict) continue;
+    const allergens = ingredientAllergens(key, ingredients);
+    if (!allergens && !ingredients)
       throw new Error(`Ingrédient sans entrée dans la table des allergènes : ${key}`);
-    }
-    for (const allergen of allergens) found.add(allergen);
+    for (const allergen of allergens ?? []) found.add(allergen);
   }
   return (Object.keys(ALLERGENS) as Allergen[]).filter((a) => found.has(a));
 }

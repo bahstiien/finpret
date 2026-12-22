@@ -1,5 +1,8 @@
+import { ingredientAllergens } from "../catalog/derive";
 import type { Ingredient } from "../catalog/schema";
+import { wrongMatch } from "./allergen-words";
 import type { ParsedLine } from "./ingredient-line";
+import { normalize } from "./normalize";
 
 /**
  * Rapprochement d'une ligne avec le catalogue (§8.8, étape 4) : correspondance exacte, puis synonymes, puis
@@ -80,57 +83,6 @@ export const BUILTIN_SYNONYMS: Record<string, string> = {
   "concentre de tomate": "tomates",
 };
 
-/** Mots qui ne changent pas l'ingrédient acheté. */
-const STOP = new Set([
-  "de",
-  "d",
-  "du",
-  "des",
-  "la",
-  "le",
-  "les",
-  "l",
-  "a",
-  "au",
-  "aux",
-  "en",
-  "bio",
-  "frais",
-  "fraiche",
-  "fraiches",
-  "gros",
-  "grosse",
-  "petit",
-  "petits",
-  "petite",
-  "bien",
-  "mur",
-  "murs",
-  "mure",
-  "mures",
-  "entier",
-  "entiers",
-  "extra",
-  "vierge",
-  "surgele",
-  "surgeles",
-]);
-
-export function normalize(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/œ/gi, "oe")
-    .replace(/æ/gi, "ae")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .split(" ")
-    .filter((w) => w && !STOP.has(w))
-    .map((w) => (w.length > 3 ? w.replace(/(s|x)$/, "") : w))
-    .join(" ")
-    .trim();
-}
-
 /** Similarité de Dice sur les bigrammes de lettres (0 à 1). */
 export function dice(a: string, b: string): number {
   if (a === b) return 1;
@@ -166,7 +118,7 @@ export const SIMILARITY_THRESHOLD = 0.85;
  */
 export function matchIngredient(
   line: Pick<ParsedLine, "label">,
-  ingredients: Record<string, Pick<Ingredient, "l">>,
+  ingredients: Record<string, Pick<Ingredient, "l" | "al">>,
   synonyms: Record<string, string> = BUILTIN_SYNONYMS,
 ): MatchResult {
   const target = normalize(line.label);
@@ -196,12 +148,19 @@ export function matchIngredient(
 
   const exact = entries.find((e) => e.norm === target || e.keyNorm === target.replace(/ /g, ""));
   if (exact) return { key: exact.key, method: "exact", score: 1, candidates };
-  const bySyn =
-    syn.find(([k]) => k === target) ??
-    syn.find(([k]) => target.startsWith(`${k} `) || target.endsWith(` ${k}`));
-  if (bySyn && ingredients[bySyn[1]]) return { key: bySyn[1], method: "synonym", score: 0.95, candidates };
+  // « Lait d'amande » n'est pas du lait : un rapprochement qui fausse les allergènes devient un nouvel ingrédient.
+  const safe = (key: string, name: string) => {
+    const allergens = ingredientAllergens(key, ingredients);
+    return allergens === null || !wrongMatch(line.label, name, allergens);
+  };
+  // Le synonyme le plus long l'emporte : « lait de coco allégé » → « lait de coco » avant « lait ».
+  const bySyn = syn
+    .filter(([k]) => k === target || target.startsWith(`${k} `) || target.endsWith(` ${k}`))
+    .sort((a, b) => b[0].length - a[0].length)[0];
+  if (bySyn && ingredients[bySyn[1]] && safe(bySyn[1], bySyn[0]))
+    return { key: bySyn[1], method: "synonym", score: 0.95, candidates };
   const best = scored[0];
-  if (best && best.score >= SIMILARITY_THRESHOLD)
+  if (best && best.score >= SIMILARITY_THRESHOLD && safe(best.key, best.label))
     return { key: best.key, method: "similarity", score: best.score, candidates };
   return { key: null, method: null, score: best?.score ?? 0, candidates };
 }

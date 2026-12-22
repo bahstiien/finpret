@@ -947,7 +947,9 @@ export const fr = {
     confirmRemoveInWeek:
       "Cette recette est au menu de la semaine. La supprimer quand même ? Le plat restera affiché jusqu'à la prochaine génération.",
     removed: "Recette supprimée.",
-    unverifiedAllergens: "Allergènes à vérifier : certains ingrédients ont été créés à l'import.",
+    unknownAllergens: (names: string) => `allergènes inconnus (${names})`,
+    unverifiedAllergens: (names: string) =>
+      `Allergènes inconnus : ${names}. Touche « Modifier » pour les préciser.`,
   },
   suggest: {
     editButton: "Suggérer une modification",
@@ -990,9 +992,15 @@ export const fr = {
       network: "Impossible de joindre ce site.",
       no_recipe:
         "On n'a pas trouvé de recette exploitable sur cette page (contenu payant ou bloqué ?). Tu peux la saisir à la main.",
-      quota: "Ton foyer a atteint la limite d'imports de ce mois-ci.",
+      quota: "Ton foyer a atteint sa limite d'imports pour ce mois-ci.",
+      tooMany: "Tu as lu beaucoup de liens d'un coup. Réessaie dans une heure.",
       invalid: "Vérifie les champs surlignés.",
     },
+    left: (n: number, limit: number) =>
+      n > 0
+        ? `Il te reste ${n} import${n > 1 ? "s" : ""} sur ${limit} ce mois-ci.`
+        : `Tu as utilisé tes ${limit} imports du mois. Tu peux toujours saisir une recette à la main.`,
+    leftUpgrade: (limit: number) => `Avec l'abonnement, tu en as ${limit} par mois.`,
     review: "Vérifie la recette",
     quality: (n: number, total: number) =>
       `${n} ingrédient${n > 1 ? "s" : ""} reconnu${n > 1 ? "s" : ""} sur ${total}`,
@@ -1013,6 +1021,19 @@ export const fr = {
     uncertain: "À vérifier",
     addLine: "Ajouter un ingrédient",
     removeLine: (label: string) => `Retirer ${label}`,
+    allergens: {
+      question: "Contient un allergène ?",
+      unknown: "Je ne sais pas",
+      none: "Aucun",
+      some: "Oui",
+      which: (label: string) => `Allergènes : ${label}`,
+      likely: (names: string) => `D'après son nom : ${names}. Vérifie sur l'emballage.`,
+      found: (names: string) => `Allergènes repérés : ${names || "aucun"}.`,
+      missing: (names: string) => `Allergènes inconnus : ${names}.`,
+      blocked: "Avec les allergies de ton foyer, cette recette ne te sera pas proposée.",
+      blockedUnknown:
+        "Ton foyer a une allergie : cette recette ne te sera pas proposée tant que tu ne sais pas pour ces ingrédients.",
+    },
     classify: "Classement",
     kind: "Type",
     kinds: { main: "Plat de batch", soup: "Soupe", simple: "Soir simple", cake: "Goûter" },
