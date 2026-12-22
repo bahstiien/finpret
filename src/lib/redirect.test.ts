@@ -16,6 +16,9 @@ describe("safeNext", () => {
     "https://evil.example/app",
     "//evil.example",
     "/\\evil.example",
+    "/.//evil.example",
+    "/x/..//evil.example",
+    "/./\\evil.example",
     "javascript:alert(1)",
     "app",
   ])("refuse %s et revient au menu", (input) => {

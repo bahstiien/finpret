@@ -1,5 +1,13 @@
 import { expect, type Page, test } from "@playwright/test";
-import { adminDb, dbConfigured, signInFromLoginPage, uniqueEmail, userIdOf, waitForMagicLink } from "./helpers/auth";
+import {
+  adminDb,
+  dbConfigured,
+  randomIp,
+  signInFromLoginPage,
+  uniqueEmail,
+  userIdOf,
+  waitForMagicLink,
+} from "./helpers/auth";
 import { fr } from "../../src/i18n/fr";
 import { completeOnboarding } from "./helpers/onboarding";
 
@@ -7,10 +15,7 @@ import { completeOnboarding } from "./helpers/onboarding";
 test.skip(!dbConfigured, "DATABASE_URL n'est pas configurée (voir .env.example)");
 
 // Une adresse IP par test : l'inscription est limitée à 10 par heure et par adresse.
-test.beforeEach(async ({ context }) => {
-  const byte = () => Math.floor(Math.random() * 256);
-  await context.setExtraHTTPHeaders({ "x-forwarded-for": `10.${byte()}.${byte()}.${byte()}` });
-});
+test.beforeEach(async ({ context }) => context.setExtraHTTPHeaders(randomIp()));
 
 const PASSWORD = "motdepasse-e2e";
 
@@ -126,6 +131,36 @@ test("écran « Vérifie ta boîte mail » : renvoyer le lien, changer d'adresse
   await expect(page.getByLabel("E-mail", { exact: true })).toBeFocused();
   await expect(page.getByLabel("E-mail", { exact: true })).toHaveValue(email);
   await expect(page.getByTestId("terms")).toBeChecked();
+});
+
+test("nouveau mot de passe : les appareils déjà connectés sont déconnectés", async ({ page, browser }) => {
+  const email = uniqueEmail("reset");
+  await signUp(page, email);
+  await page.goto(await waitForMagicLink(email));
+  await expect(page).toHaveURL(/\/onboarding$/);
+
+  const other = await browser.newContext({ extraHTTPHeaders: randomIp() });
+  const device = await other.newPage();
+  await device.goto("/login/oublie");
+  const since = Date.now();
+  await device.getByLabel("E-mail", { exact: true }).fill(email);
+  await device.getByRole("button", { name: "Recevoir le lien" }).click();
+  await expect(device.getByRole("status")).toContainText("un lien vient de partir");
+  await device.goto(await waitForMagicLink(email, since + 1000));
+  await device.getByLabel("Mot de passe", { exact: true }).fill("un-autre-mot-de-passe");
+  await device.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(device.getByRole("status")).toContainText("tous tes appareils sont déconnectés");
+  await other.close();
+
+  await page.goto("/onboarding");
+  await expect(page).toHaveURL(/\/login\?next=/);
+});
+
+test("l'API de connexion n'est pas ouverte à côté des formulaires et de leurs limites", async ({ request }) => {
+  for (const path of ["sign-in/email", "sign-up/email", "sign-in/magic-link", "request-password-reset"]) {
+    const res = await request.post(`/api/auth/${path}`, { data: { email: uniqueEmail("api"), password: PASSWORD } });
+    expect(res.status(), path).toBe(404);
+  }
 });
 
 test("pas de bouton Google tant qu'il ne marche pas", async ({ page }) => {
