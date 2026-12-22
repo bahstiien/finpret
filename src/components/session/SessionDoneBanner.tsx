@@ -41,6 +41,16 @@ export function SessionDoneBanner({ weekId }: { weekId: string }) {
   }, [weekId, router]);
   if (!result) return null;
   const recap = result.recap && <FirstRecapCard recap={result.recap} />;
+  if (result.visible && result.outsideWindow)
+    return (
+      <>
+        {recap}
+        <section className="card flex flex-col gap-2" data-testid="session-outside-window">
+          <p className="t-kicker">{t.streak.sessionEndKicker}</p>
+          <p className="t-ui">{t.streak.outsideWindow(result.outsideWindow.from, result.outsideWindow.to)}</p>
+        </section>
+      </>
+    );
   if (!result.visible || result.current < 1) return recap;
   const stamp = result.stamps?.[0];
   return (
@@ -98,6 +108,19 @@ function FirstRecapCard({ recap }: { recap: NonNullable<SessionDoneResult["recap
       <LinkButton href="/semaine" className="self-start">
         {t.cta}
       </LinkButton>
+      {recap.offer && (
+        <div className="nb-flat tone-surface mt-2 flex flex-col gap-2 p-4" data-testid="first-session-offer">
+          <h3 className="t-ui">{t.offer.title}</h3>
+          <p>{t.offer.text}</p>
+          <p className="font-bold">
+            {recap.offer.association ? `${fr.subscription.yearlyAssociation}.` : t.offer.price}
+          </p>
+          {recap.offer.until && <p className="t-small">{t.offer.noCharge(recap.offer.until)}</p>}
+          <LinkButton href="/abonnement" variant="outline" size="sm" className="self-start">
+            {t.offer.cta}
+          </LinkButton>
+        </div>
+      )}
     </section>
   );
 }

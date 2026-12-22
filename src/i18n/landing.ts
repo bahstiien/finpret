@@ -10,7 +10,7 @@ const hm = (minutes: number) => `${Math.floor(minutes / 60)} h ${String(minute
 /** Personnes à table à un repas de l'exemple : 4 le soir (3,25 portions), 2 le midi (les enfants sont à la cantine). */
 export const atTable = (portions: number) => (portions > 2 ? 4 : 2);
 
-/** Exemple de semaine : sortie du moteur (graine 1, semaine du 1er mars 2027, réglages et équipement par défaut). */
+/** Exemple de semaine : sortie du moteur (graine 1, semaine du 1er mars 2027, réglages par défaut, plus un mixeur plongeant). */
 export const landingExample = {
   weekStart: "2027-03-01",
   household: "2 adultes et 2 enfants de 7 et 4 ans, qui mangent à la cantine le midi en semaine",
@@ -19,7 +19,7 @@ export const landingExample = {
   portions: 26.25,
   /** Durée estimée par l'application (minutes) : niveau « à l'aise », puis niveau « débutant » (+20 % par étape). */
   sessionMinutes: 163,
-  beginnerMinutes: 167,
+  beginnerMinutes: 166,
   /** Fourchette des estimations sur 24 semaines générées pour ce foyer (4 dates × 6 graines). */
   rangeMinutes: [130, 232],
   boxes: 10,
@@ -128,10 +128,10 @@ export const landingExample = {
   sessionSteps: [
     { at: 0, text: "Mise en place : four préchauffé, boîtes et pots prêts." },
     { at: 5, text: "Agneau confit-pommes de terre : découpe, puis four (90 min)." },
-    { at: 23, text: "Velouté chou-fleur : découpe, puis deux fournées de 25 min." },
+    { at: 23, text: "Velouté chou-fleur : découpe, cuisson (25 min), mixage." },
     { at: 34, text: "Bolognaise dinde-lentilles : découpe, mijotage (25 min), pâtes." },
-    { at: 60, text: "Curry pois chiches-épinards : découpe, curry (20 min), riz." },
-    { at: 75, text: "Pâtes saumon-poireaux : découpe, poireaux, saumon." },
+    { at: 57, text: "Curry pois chiches-épinards : découpe, curry (20 min), riz." },
+    { at: 72, text: "Pâtes saumon-poireaux : découpe, poireaux, saumon." },
     { at: 113, text: "Refroidissement : minuteur de 25 min." },
     { at: 138, text: "Portionnage : 10 boîtes étiquetées." },
     { at: 153, text: "Rangement : 7 repas au frigo, 3 au congélateur." },
@@ -158,7 +158,7 @@ export const faqEssentiel = [
   },
   {
     q: "Faut-il une carte bancaire pour essayer ?",
-    a: "Non. Tu te connectes avec ton e-mail et tout est ouvert. Les 14 jours comptent à partir de ta première session prévue. Tu ne donnes une carte que si tu choisis de t'abonner.",
+    a: "Non. Tu crées ton compte avec ton e-mail et les 14 jours se comptent à partir du lundi de ton premier menu. Tu ne donnes une carte que si tu choisis de t'abonner.",
   },
   {
     q: "« 10 repas », ça veut dire 10 recettes ?",

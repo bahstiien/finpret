@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { buttonClass } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
+import { FormMessage } from "@/components/ui/Field";
 import { Callout } from "@/components/ui/Layout";
 import { Pill } from "@/components/ui/Pill";
 import { dur } from "@/engine/format";
@@ -27,12 +29,21 @@ export function OnboardingRecap({
   session,
   days,
   trial,
+  recipe,
+  failed,
+  resize,
 }: {
   start: string;
   summary: WeekSummary;
   session: string;
   days: RecapDay[];
   trial: { association: string | null; until: string } | null;
+  /** Recette choisie avant l'inscription : placée dans la semaine ou non. */
+  recipe: { name: string; planned: boolean } | null;
+  /** La semaine n'a pas pu être recomposée. */
+  failed: boolean;
+  /** Choix de la session courte ou complète. */
+  resize: ReactNode;
 }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col bg-bg">
@@ -54,6 +65,17 @@ export function OnboardingRecap({
           </Callout>
         )}
 
+        {recipe && (
+          <Callout
+            tone={recipe.planned ? "success" : "info"}
+            icon={recipe.planned ? "check" : "info"}
+            title={recipe.planned ? t.recipeIn(recipe.name) : t.recipeOut(recipe.name)}
+          >
+            {recipe.planned ? t.recipeInLead : t.recipeOutLead}
+          </Callout>
+        )}
+        {failed && <FormMessage tone="error">{t.resizeFailed}</FormMessage>}
+
         <ul className="nb m-0 grid list-none grid-cols-2 p-0" data-testid="onboarding-recap">
           <li className="tone-menu flex flex-col gap-1 border-r-[length:var(--bw)] border-b-[length:var(--bw)] border-line px-4 py-3">
             <span className="t-kicker">{t.meals}</span>
@@ -74,6 +96,8 @@ export function OnboardingRecap({
             </span>
           </li>
         </ul>
+
+        {resize}
 
         {days.map((d) => (
           <section key={d.label} aria-label={d.label} className="flex flex-col gap-3">

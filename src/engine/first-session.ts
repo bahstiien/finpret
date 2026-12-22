@@ -58,10 +58,6 @@ export function packaging(env: Env, week: WeekPlan, pm: PortionModel): Packaging
   return { boxes, fridge: boxes.length - freezer, freezer };
 }
 
-/** Date de la session qui prépare la semaine du lundi `weekStart` : la veille ou l'avant-veille le week-end (0 = dimanche). */
-export const sessionDateFor = (weekStart: string, sessionDay: number): string =>
-  addDays(weekStart, sessionDay === 0 ? -1 : sessionDay === 6 ? -2 : sessionDay - 1);
-
 export type PrepTileState = "eve" | "today" | null;
 
 /**

@@ -227,6 +227,7 @@ export interface AuthUsers {
   image: string | null;
   instance_id: string | null;
   last_login_at: string | null;
+  last_seen_at: string | null;
   name: string | null;
   raw_user_meta_data: Generated<Json>;
   role: string | null;
@@ -676,7 +677,6 @@ export interface Subscriptions {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   trial_ends_at: string | null;
-  trial_starts_on: string | null;
   updated_at: Generated<string>;
 }
 

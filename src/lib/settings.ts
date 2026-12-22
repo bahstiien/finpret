@@ -117,14 +117,18 @@ export const canteenSchema = z.object({
 export const notificationsSchema = z.object({
   push: z.boolean().default(false),
   email: z.boolean().default(false),
+  /** Rappel par e-mail quand aucun appareil ne reçoit le push : faux après « Se désinscrire » dans un rappel. */
+  emailFallback: z.boolean().default(true),
   dinner: z.object({ enabled: z.boolean(), time: hhmm }).default({ enabled: true, time: "17:30" }),
   thaw: z.object({ enabled: z.boolean(), time: hhmm }).default({ enabled: true, time: "20:30" }),
   shoppingReady: z.boolean().default(true),
   sessionStart: z.boolean().default(true),
   /** Date du consentement explicite aux notifications (RGPD). */
   consentAt: z.string().nullable().default(null),
-  /** E-mails de fin d'essai et d'information : faux après un clic sur « Se désinscrire ». */
-  marketingEmails: z.boolean().default(true),
+  /** E-mails d'information : seulement après un accord explicite ; faux après « Se désinscrire ». */
+  marketingEmails: z.boolean().default(false),
+  /** Rappel de fin d'essai par e-mail (message de service). */
+  trialEmail: z.boolean().default(true),
   /** Série et passeport affichés (SPEC_PROGRES §6.3) : le calcul continue quand c'est masqué. */
   progress_visible: z.boolean().default(true),
   /** Information « ta série est en pause » (SPEC_PROGRES §3.7), seule notification liée à la série. */

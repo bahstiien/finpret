@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { fr } from "@/i18n/fr";
 
 const t = fr.settingsHousehold;
@@ -10,7 +11,6 @@ const t = fr.settingsHousehold;
 /** Lien d'invitation à copier ou partager. Rendu seulement après une action : l'adresse vient du navigateur. */
 export function InviteLink({ token, householdName }: { token: string; householdName: string }) {
   const id = useId();
-  const [copied, setCopied] = useState(false);
   const link = `${window.location.origin}/join/${token}`;
   return (
     <Card as="div" tone="banane" padding="cozy" className="flex w-full flex-col gap-3">
@@ -25,16 +25,7 @@ export function InviteLink({ token, householdName }: { token: string; householdN
         className="input mono"
       />
       <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="dark"
-          onClick={async () => {
-            await navigator.clipboard.writeText(link);
-            setCopied(true);
-          }}
-        >
-          {copied ? t.copied : t.copy}
-        </Button>
+        <CopyButton text={link} label={t.copy} copiedLabel={t.copied} variant="dark" />
         {"share" in navigator && (
           <Button
             type="button"

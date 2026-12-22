@@ -6,12 +6,14 @@ import { Bento } from "@/components/ui/Extras";
 import { Segmented } from "@/components/ui/Segmented";
 import { ChipToggle } from "@/components/ui/Controls";
 import { Icon } from "@/components/ui/Icon";
+import { NumberTicker } from "@/components/ui/NumberTicker";
 import { useToast } from "@/components/ui/Toast";
+import { SwipeRow } from "./SwipeRow";
 import { baseAisle, shoppingText } from "@/engine/shopping";
 import { classify, type Habit, normalize } from "@/engine/extras";
 import { fr } from "@/i18n/fr";
 import { FEATURES } from "@/lib/features";
-import { enqueue, loadQueue, type NewItem, type QueuedOp, saveQueue } from "@/lib/offline-queue";
+import { drainQueue, enqueue, loadQueue, type NewItem, type QueuedOp, saveQueue } from "@/lib/offline-queue";
 import { useHouseholdEvents } from "@/lib/use-household-events";
 import { applyShoppingOp, listShoppingItems } from "@/server/actions/shopping-sync";
 import { useRouter } from "next/navigation";
@@ -110,6 +112,8 @@ export function ShoppingScreen({
   const queue = useRef<QueuedOp[]>([]);
   const flushing = useRef(false);
   const checkedSent = useRef(false);
+  // Doherty : la coche est déjà affichée ; si le serveur refuse, on relit la liste (annule) et on le dit.
+  const onDropped = useRef<() => void>(() => {});
 
   const apply = useCallback(
     (op: QueuedOp) => {
@@ -143,18 +147,18 @@ export function ShoppingScreen({
   const flush = useCallback(async () => {
     if (flushing.current || !navigator.onLine) return;
     flushing.current = true;
+    let dropped = false;
     try {
-      while (queue.current.length) {
-        const op = queue.current[0]!;
-        const res = await send(op);
-        if (res === "failed") break;
-        queue.current = queue.current.slice(1);
-        saveQueue(weekId, queue.current);
-        setPending(queue.current.length);
-      }
+      ({ dropped } = await drainQueue(() => queue.current, send, (rest) => {
+        queue.current = rest;
+        saveQueue(weekId, rest);
+        setPending(rest.length);
+      }));
     } finally {
       flushing.current = false;
     }
+    // Une seule relecture et un seul toast pour toute une série de refus, une fois la file à jour.
+    if (dropped) onDropped.current();
   }, [send, weekId]);
 
   const run = useCallback(
@@ -179,7 +183,7 @@ export function ShoppingScreen({
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refresh = useCallback(async () => {
     const data = await listShoppingItems(weekId).catch(() => null);
-    if (!data) return;
+    if (!data) return false;
     setItems(() => {
       const next = new Map(data.map((row) => [row.id, row as Item]));
       for (const op of queue.current) {
@@ -193,7 +197,14 @@ export function ShoppingScreen({
       }
       return next;
     });
+    return true;
   }, [weekId, userId]);
+  useEffect(() => {
+    onDropped.current = () => {
+      // Le retour à l'état précédent n'est affirmé que si la relecture a réussi.
+      void refresh().then((ok) => toast(ok ? t.syncFailed : t.syncFailedNoRefresh, "error"));
+    };
+  }, [refresh, toast]);
   const scheduleRefresh = useCallback(() => {
     if (refreshTimer.current) clearTimeout(refreshTimer.current);
     refreshTimer.current = setTimeout(() => void refresh(), 150);
@@ -414,6 +425,7 @@ export function ShoppingScreen({
       items: g.items.filter((i) => (filter === "all" ? true : filter === "done" ? i.checked : !i.checked)),
     }))
     .filter((g) => g.items.length);
+  const order = new Map(shownGroups.flatMap((g) => g.items).map((i, n) => [i.id, n]));
   const lineList = purchases ? Object.values(purchases.lines) : [];
   const toConfirmCount = lineList.filter((l) => l.status === "to_verify").length;
   const flaggedCount = lineList.filter((l) => l.issue).length;
@@ -476,7 +488,7 @@ export function ShoppingScreen({
             </h2>
             <p className="flex items-baseline gap-2">
               <span aria-hidden="true" className="mono text-[52px] leading-[.85] font-bold tracking-[-.04em]">
-                {done}
+                <NumberTicker value={String(done)} />
               </span>
               <span className="t-ui mono" data-testid="shopping-progress">
                 {t.progress(done, visible.length)}
@@ -606,7 +618,7 @@ export function ShoppingScreen({
                       {g.all.filter((i) => i.checked).length}/{g.all.length}
                     </span>
                   </h2>
-                  <ul className="flex flex-col divide-y-[length:var(--bw)] divide-line px-3.5">
+                  <ul className="stagger flex flex-col divide-y-[length:var(--bw)] divide-line px-3.5">
                     {g.items.map((i) => {
                       const key = i.ingredient_key;
                       const line = purchases && key ? purchases.lines[key] : undefined;
@@ -660,51 +672,64 @@ export function ShoppingScreen({
                         </>
                       );
                       return (
-                        <li key={i.id} className="flex flex-col" data-testid="shopping-item">
-                          <div className="flex items-center gap-3 py-1">
-                            {/* Zone de 44 px autour de la case de 28 px : on coche d'une main au rayon. */}
-                            <label className="-ml-2 grid size-11 shrink-0 cursor-pointer place-items-center">
-                              <input
-                                type="checkbox"
-                                checked={i.checked}
-                                disabled={readOnly}
-                                aria-label={t.taken(name)}
-                                onChange={(e) => void onCheck(i, e.target.checked)}
-                                className="cb"
-                              />
-                            </label>
-                            {line || manual ? (
-                              <button
-                                type="button"
-                                aria-expanded={isOpen}
-                                aria-controls={`pb-${i.id}`}
-                                aria-label={line ? t.toggleLine(name) : t.editItem(name)}
-                                onClick={() => toggleRow(i.id)}
-                                className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left"
-                              >
-                                {summary}
-                                <Icon
-                                  name="chevronDown"
-                                  className={`size-4 shrink-0 ${isOpen ? "rotate-180" : ""}`}
+                        <li
+                          key={i.id}
+                          className="flex flex-col"
+                          style={{
+                            animationDelay: `calc(var(--t-stagger) * ${Math.min(order.get(i.id) ?? 0, 7)})`,
+                          }}
+                          data-testid="shopping-item"
+                        >
+                          <SwipeRow
+                            label={t.swipeDelete}
+                            disabled={!manual || readOnly}
+                            onDelete={() => run({ op: "delete", id: i.id })}
+                          >
+                            <div className="flex items-center gap-3 py-1">
+                              {/* Zone de 44 px autour de la case de 28 px : on coche d'une main au rayon. */}
+                              <label className="-ml-2 grid size-11 shrink-0 cursor-pointer place-items-center">
+                                <input
+                                  type="checkbox"
+                                  checked={i.checked}
+                                  disabled={readOnly}
+                                  aria-label={t.taken(name)}
+                                  onChange={(e) => void onCheck(i, e.target.checked)}
+                                  className="cb"
                                 />
-                              </button>
-                            ) : (
-                              <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5">
-                                {summary}
-                              </div>
-                            )}
-                            {i.source === "manual" && (
-                              <button
-                                type="button"
-                                aria-label={t.remove(name)}
-                                disabled={readOnly}
-                                onClick={() => run({ op: "delete", id: i.id })}
-                                className="iconbtn"
-                              >
-                                <Icon name="close" className="size-5" />
-                              </button>
-                            )}
-                          </div>
+                              </label>
+                              {line || manual ? (
+                                <button
+                                  type="button"
+                                  aria-expanded={isOpen}
+                                  aria-controls={`pb-${i.id}`}
+                                  aria-label={line ? t.toggleLine(name) : t.editItem(name)}
+                                  onClick={() => toggleRow(i.id)}
+                                  className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left"
+                                >
+                                  {summary}
+                                  <Icon
+                                    name="chevronDown"
+                                    className={`size-4 shrink-0 ${isOpen ? "rotate-180" : ""}`}
+                                  />
+                                </button>
+                              ) : (
+                                <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5">
+                                  {summary}
+                                </div>
+                              )}
+                              {i.source === "manual" && (
+                                <button
+                                  type="button"
+                                  aria-label={t.remove(name)}
+                                  disabled={readOnly}
+                                  onClick={() => run({ op: "delete", id: i.id })}
+                                  className="iconbtn"
+                                >
+                                  <Icon name="close" className="size-5" />
+                                </button>
+                              )}
+                            </div>
+                          </SwipeRow>
                           {isOpen && manual && (
                             <div id={`pb-${i.id}`} className="flex flex-wrap items-end gap-3 pb-4 pl-10">
                               <label className="flex min-w-40 flex-[2] flex-col gap-1">

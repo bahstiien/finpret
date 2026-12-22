@@ -105,13 +105,17 @@ export async function signInFromLoginPage(page: Page, email: string) {
 }
 
 export async function submitLoginForm(page: Page, email: string) {
+  // Les parcours publics ouvrent l'onglet Inscription ; le lien magique est sur l'onglet Connexion.
+  if (new URL(page.url()).searchParams.get("mode") === "inscription") {
+    await page.getByRole("radio", { name: "Connexion" }).click();
+  }
   await page.getByLabel("Ton adresse e-mail").fill(email);
   await page.getByRole("button", { name: "Recevoir le lien" }).click();
   await expect(page.getByRole("status")).toContainText(email);
 }
 
 /** Lien déposé par l'application dans MAGIC_LINK_DIR (au lieu de l'e-mail), plus récent que `since`. */
-async function waitForMagicLink(email: string, since: number): Promise<string> {
+export async function waitForMagicLink(email: string, since = 0): Promise<string> {
   const file = path.join(MAGIC_LINK_DIR, `${encodeURIComponent(email)}.txt`);
   let link: string | undefined;
   await expect

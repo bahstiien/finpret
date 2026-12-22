@@ -2,14 +2,16 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { sql } from "kysely";
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ASSOCIATION_COOKIE } from "@/lib/association-code";
 import { mondayOf, nextMonday, todayIn } from "@/lib/dates";
 import { dietPreset, sportifMinProtein } from "@/engine/onboarding";
-import { type OnboardingInput, onboardingSchema } from "@/lib/onboarding";
+import { type OnboardingInput, onboardingSchema, starterRecipe } from "@/lib/onboarding";
 import { defaultSettings, notificationsSchema, SETTINGS_VERSION } from "@/lib/settings";
-import { json, rpc } from "@/server/db";
+import { pinRecipe, shortSkip, withoutWeekdayPicks } from "@/engine/starter";
+import { json, rpc, withAdmin } from "@/server/db";
 import { toUserMessage } from "@/server/errors";
 import {
   ACTIVE_HOUSEHOLD_COOKIE,
@@ -19,12 +21,11 @@ import {
   withSession,
 } from "@/server/session";
 import { approvedAssociation, attachHousehold } from "@/server/associations";
-import { sessionDateFor } from "@/engine/first-session";
-import { startTrialAtFirstSession } from "@/server/trial-start";
 import { runGettingStartedMessages } from "@/server/getting-started-messages";
-import { loadHouseholdContext } from "@/server/household-context";
 import { trackEvent } from "@/server/events";
+import { startTrial } from "@/server/trial-start";
 import { generateAndStore } from "@/server/weeks";
+import { loadHouseholdContext } from "@/server/household-context";
 import { fr } from "@/i18n/fr";
 
 /**
@@ -37,7 +38,10 @@ export type OnboardingResult = { ok: false; error: string; retry?: true };
  * Fin de l'onboarding (§5) : foyer (créé ou complété), membres, présence, réglages, puis génération
  * de la première semaine, en brouillon, pour le lundi suivant.
  */
-export async function completeOnboarding(raw: OnboardingInput): Promise<OnboardingResult | void> {
+export async function completeOnboarding(
+  raw: OnboardingInput,
+  recipe?: string,
+): Promise<OnboardingResult | void> {
   const user = await requireUser("/onboarding");
   const parsed = onboardingSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: fr.onboarding.invalid };
@@ -117,6 +121,24 @@ export async function completeOnboarding(raw: OnboardingInput): Promise<Onboardi
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
+  // Prénom absent de l'inscription : celui du premier adulte nomme le compte (e-mails, partage du foyer).
+  const first = input.household.members[0]!;
+  if (first.kind === "adult")
+    await withAdmin(async (db) => {
+      await db
+        .updateTable("auth.users")
+        .set({ name: first.name })
+        .where("id", "=", user.id)
+        .where((eb) => eb.or([eb("name", "is", null), eb("name", "=", "")]))
+        .execute();
+      // Sans prénom, le profil a reçu la partie locale de l'e-mail (déclencheur `handle_new_user`).
+      await db
+        .updateTable("profiles")
+        .set({ display_name: first.name })
+        .where("user_id", "=", user.id)
+        .where("display_name", "=", (user.email ?? "").split("@")[0]!.slice(0, 60))
+        .execute();
+    }).catch((e) => Sentry.captureException(e, { extra: { householdId } }));
   // Code d'association (cookie fp_asso) : rattachement du foyer, essai de 30 jours, puis enfants reliés à leur école.
   const jar = await cookies();
   const association = await approvedAssociation(jar.get(ASSOCIATION_COOKIE)?.value);
@@ -223,35 +245,85 @@ export async function completeOnboarding(raw: OnboardingInput): Promise<Onboardi
   await trackEvent("trial_started", { userId: user.id, householdId });
 
   // Heures de notification du compte (le consentement aux notifications se donne plus tard, §4).
-  await withSession((db) =>
-    db
+  await withSession(async (db) => {
+    const row = await db
+      .selectFrom("user_settings")
+      .select("notifications")
+      .where("user_id", "=", user.id)
+      .executeTakeFirst();
+    await db
       .updateTable("user_settings")
       .set({
         notifications: json(
           notificationsSchema.parse({
+            // Les choix déjà faits (refus des e-mails d'information…) survivent à l'onboarding.
+            ...(row?.notifications as object | undefined),
             dinner: { enabled: true, time: input.habits.dinnerTime },
             thaw: { enabled: true, time: input.habits.thawTime },
           }),
         ),
       })
       .where("user_id", "=", user.id)
-      .execute(),
-  );
+      .execute();
+  });
 
   // Première semaine.
-  const start = nextMonday(today);
-  const generated = await generateAndStore(householdId, start);
-  if (!generated.ok) return { ok: false, error: fr.onboarding.generationFailed, retry: true };
-  await startTrial(householdId, start, settings.session.day);
-  await welcome(householdId, user.id);
-  redirect(`/onboarding/recap?week=${start}`);
+  return firstWeek(householdId, user.id, nextMonday(today), recipe);
 }
 
-/** Essai compté depuis la première session prévue ; un échec est signalé et laisse l'essai compté depuis l'inscription. */
-async function startTrial(householdId: string, weekStart: string, sessionDay: number) {
-  await startTrialAtFirstSession(householdId, sessionDateFor(weekStart, sessionDay)).catch((e) =>
+const recapUrl = (start: string, recipe: string | undefined, extra = "") =>
+  `/onboarding/recap?week=${start}${recipe ? `&recette=${recipe}` : ""}${extra}`;
+
+/** Première semaine (avec la recette choisie avant l'inscription), début de l'essai, bienvenue, récapitulatif. */
+async function firstWeek(
+  householdId: string,
+  userId: string,
+  start: string,
+  rawRecipe: unknown,
+): Promise<OnboardingResult> {
+  const recipe = starterRecipe.parse(rawRecipe);
+  const generated = await generateAndStore(householdId, start, {
+    adjust: recipe ? (env, plan) => pinRecipe(env, plan, recipe) : undefined,
+  });
+  if (!generated.ok) return { ok: false, error: fr.onboarding.generationFailed, retry: true };
+  // En cas d'échec, l'essai garde la date posée à la création du foyer.
+  await withAdmin((db) => startTrial(db, householdId)).catch((e) =>
     Sentry.captureException(e, { extra: { householdId } }),
   );
+  await welcome(householdId, userId);
+  redirect(recapUrl(start, recipe));
+}
+
+/**
+ * Récapitulatif : recompose la première semaine en session courte (2 plats), ou complète. Réservé à la première
+ * semaine tant qu'elle n'a pas commencé.
+ */
+export async function resizeFirstWeek(formData: FormData): Promise<void> {
+  const { household } = await requireHousehold("/onboarding/recap");
+  const ctx = await loadHouseholdContext(household.id);
+  const week = ctx.weeks[0];
+  const start = formData.get("start");
+  if (
+    household.role === "viewer" ||
+    ctx.weeks.length !== 1 ||
+    !week ||
+    week.start_date !== start ||
+    week.frozen ||
+    week.start_date <= todayIn(ctx.timezone)
+  )
+    redirect("/semaine");
+  const recipe = starterRecipe.parse(formData.get("recette"));
+  const skip =
+    formData.get("courte") === "1" ? shortSkip(ctx.settings.menu.skip, ctx.settings.menu.light) : null;
+  const res = await generateAndStore(household.id, start, {
+    ...(skip && { skip, short: true }),
+    adjust: (env, drawn) => {
+      const plan = withoutWeekdayPicks(drawn);
+      return recipe ? pinRecipe(env, plan, recipe) : plan;
+    },
+  });
+  revalidatePath("/semaine", "layout");
+  redirect(recapUrl(start, recipe, res.ok ? (skip ? "&courte=1" : "") : "&erreur=1"));
 }
 
 /** J0 de la séquence de prise en main (SPEC_PRISE_EN_MAIN §4.5) : bienvenue avec le menu prêt ; ne bloque jamais le parcours. */
@@ -263,13 +335,11 @@ async function welcome(householdId: string, userId: string) {
 }
 
 /** Relance la génération de la première semaine après un échec (foyer déjà enregistré). */
-export async function retryFirstWeek(): Promise<OnboardingResult | void> {
+export async function retryFirstWeek(recipe?: string): Promise<OnboardingResult | void> {
   const { user, household } = await requireHousehold("/onboarding");
-  const ctx = await loadHouseholdContext(household.id);
-  const start = nextMonday(todayIn(ctx.timezone));
-  const generated = await generateAndStore(household.id, start);
-  if (!generated.ok) return { ok: false, error: fr.onboarding.generationFailed, retry: true };
-  await startTrial(household.id, start, ctx.settings.session.day);
-  await welcome(household.id, user.id);
-  redirect(`/onboarding/recap?week=${start}`);
+  const row = await withSession((db) =>
+    db.selectFrom("households").select("timezone").where("id", "=", household.id).executeTakeFirst(),
+  );
+  const start = nextMonday(todayIn(row?.timezone ?? "Europe/Paris"));
+  return firstWeek(household.id, user.id, start, recipe);
 }

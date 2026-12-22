@@ -89,7 +89,7 @@ test("inscription par code : foyer rattaché, essai de 30 jours, enfant relié, 
     await expect(page.getByText("30 jours offerts, sans carte")).toBeVisible();
     await expect(page.getByText(`avec ${asso.name}.`)).toBeVisible();
 
-    // 2. Foyer rattaché, essai de 30 jours depuis l'inscription, enfant relié à l'école.
+    // 2. Foyer rattaché, essai de 30 jours, enfant relié à l'école.
     const householdId = await householdIdOf(email);
     const h = await db
       .selectFrom("households")
@@ -103,7 +103,9 @@ test("inscription par code : foyer rattaché, essai de 30 jours, enfant relié, 
       .where("household_id", "=", householdId)
       .executeTakeFirstOrThrow();
     const days = (Date.parse(sub.trial_ends_at!) - Date.parse(h.created_at)) / 86_400_000;
-    expect(days).toBeCloseTo(30, 0);
+    // Comptés à partir du lundi du premier menu : jusqu'à une semaine de plus que la création du foyer.
+    expect(days).toBeGreaterThan(30);
+    expect(days).toBeLessThan(38);
     const kid = await db
       .selectFrom("members")
       .select("id")

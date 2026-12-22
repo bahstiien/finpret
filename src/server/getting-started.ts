@@ -10,6 +10,7 @@ import {
   type TipKey,
   tipFor,
 } from "@/engine/getting-started";
+import { effectiveLevel } from "@/engine/first-session";
 import type { SessionLevel } from "@/engine/types";
 import { todayIn } from "@/lib/dates";
 import { json, withAdmin } from "@/server/db";
@@ -21,6 +22,9 @@ import { trackEvent } from "@/server/events";
  * la migration ne crée aucune ligne pour les foyers existants.
  */
 export const GETTING_STARTED_SINCE = "2026-10-26T00:00:00Z";
+
+const isTracked = (onboardedAt: string | null | undefined) =>
+  !!onboardedAt && Date.parse(onboardedAt) >= Date.parse(GETTING_STARTED_SINCE);
 
 export type ChecklistView = {
   state: ChecklistState;
@@ -41,7 +45,7 @@ export async function syncChecklist(
   const household = await withAdmin((db) =>
     db.selectFrom("households").select("onboarded_at").where("id", "=", householdId).executeTakeFirst(),
   );
-  if (!household?.onboarded_at || Date.parse(household.onboarded_at) < Date.parse(GETTING_STARTED_SINCE)) return null;
+  if (!isTracked(household?.onboarded_at)) return null;
 
   const loaded = await withAdmin(async (db) => {
     await db
@@ -133,9 +137,22 @@ export type FirstSessionInfo = {
 export const isFirstSessionFor = (info: FirstSessionInfo, weekId: string) =>
   info.active || (info.doneWeek !== null && info.doneWeek === weekId);
 
+/** Niveau à appliquer à la session d'une semaine (`weekId` absent : semaine pas encore enregistrée). */
+export const sessionLevel = (info: FirstSessionInfo, weekId: string | undefined, setting: SessionLevel) =>
+  effectiveLevel({
+    firstSession: weekId ? isFirstSessionFor(info, weekId) : info.active,
+    override: info.override,
+    setting,
+  });
+
 /** État de la première session du foyer (SPEC_PRISE_EN_MAIN §4.4) : lu avec la clé de service (événements sans accès client). */
 export async function firstSessionInfo(householdId: string): Promise<FirstSessionInfo> {
-  const { row, firstDone, started } = await withAdmin(async (db) => {
+  const { row, household, firstDone, started } = await withAdmin(async (db) => {
+    const household = await db
+      .selectFrom("households")
+      .select("onboarded_at")
+      .where("id", "=", householdId)
+      .executeTakeFirst();
     const row = await db
       .selectFrom("onboarding_progress")
       .select("first_session_level")
@@ -155,10 +172,12 @@ export async function firstSessionInfo(householdId: string): Promise<FirstSessio
       .where("household_id", "=", householdId)
       .where("name", "=", "session_started")
       .executeTakeFirstOrThrow();
-    return { row, firstDone, started: Number(started.n) };
+    return { row, household, firstDone, started: Number(started.n) };
   });
+  // La ligne n'existe qu'après la première arrivée sur Menu : le récapitulatif d'inscription, lui, passe avant.
+  const tracked = !!row || isTracked(household?.onboarded_at);
   return {
-    active: !!row && !firstDone,
+    active: tracked && !firstDone,
     started: started > 0,
     override: row?.first_session_level ?? null,
     doneWeek: row && firstDone ? ((firstDone.props as { key?: string } | null)?.key ?? null) : null,

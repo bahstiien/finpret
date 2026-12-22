@@ -15,7 +15,7 @@ import { extendTrial } from "@/server/actions/admin";
 import { requireAdmin } from "@/server/admin";
 import { accountDetail } from "@/server/crm";
 import { allTags, contactMessagesFor, tagsFor } from "@/server/admin-board";
-import { CONTACT_STATUS_LABEL, SUGGESTED_TAGS } from "@/lib/admin-board";
+import { CONTACT_STATUS_LABEL, PLAN_LABEL, SUGGESTED_TAGS } from "@/lib/admin-board";
 import { addAccountTag, removeAccountTag } from "@/server/actions/admin-board";
 import { TagEditor } from "@/components/admin/BoardForms";
 import { ActionForm } from "@/components/ui/ActionForm";
@@ -69,7 +69,7 @@ export default async function AdminAccountPage({ params }: { params: Promise<{ i
           <dd>{day(user.created_at)}</dd>
         </div>
         <div>
-          <dt className="t-label">Dernière connexion</dt>
+          <dt className="t-label">Dernière visite</dt>
           <dd>{user.last_seen ? new Date(user.last_seen).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }) : "—"}</dd>
         </div>
         <div>
@@ -98,16 +98,18 @@ export default async function AdminAccountPage({ params }: { params: Promise<{ i
                 {h.association_id ? " · association" : ""}
               </span>
               <span className="mono muted">
-                {h.plan ?? "sans abonnement"}
-                {h.status ? ` · ${h.status}` : ""}
-                {h.plan === "trial" && h.trial_ends_at ? ` · essai jusqu'au ${day(h.trial_ends_at)}` : ""}
+                {h.plan ? PLAN_LABEL[h.plan] : "sans abonnement"}
+                {h.status && h.plan !== "expired" ? ` · ${h.status}` : ""}
+                {(h.plan === "trial" || h.plan === "expired") && h.trial_ends_at
+                  ? ` · ${h.plan === "trial" ? "jusqu'au" : "depuis le"} ${day(h.trial_ends_at)}`
+                  : ""}
                 {h.current_period_end ? ` · renouvellement ${day(h.current_period_end)}` : ""}
                 {h.stripe_customer_id ? ` · ${h.stripe_customer_id}` : ""}
               </span>
             </div>
             {canWrite && h.role === "admin" && (
               <div className="flex flex-wrap items-end gap-3">
-                {(h.plan === "trial" || h.plan === "free") && (
+                {(h.plan === "trial" || h.plan === "expired" || h.plan === "free") && (
                   <ActionForm
                     action={extendTrial}
                     fields={{ householdId: h.id }}

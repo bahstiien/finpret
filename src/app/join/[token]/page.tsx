@@ -45,9 +45,22 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
               variant="primary"
             />
           ) : (
-            <Link href={`/login?next=${encodeURIComponent(`/join/${token}`)}`} className={buttonClass()}>
-              {fr.join.loginFirst}
-            </Link>
+            <div className="flex flex-col gap-3">
+              <p>{fr.join.accountNeeded}</p>
+              <Link
+                href={`/login?mode=inscription&next=${encodeURIComponent(`/join/${token}`)}`}
+                className={buttonClass()}
+              >
+                {fr.join.signupFirst}
+              </Link>
+              <p className="mt-3">{fr.join.haveAccount}</p>
+              <Link
+                href={`/login?next=${encodeURIComponent(`/join/${token}`)}`}
+                className={buttonClass({ variant: "outline" })}
+              >
+                {fr.join.loginFirst}
+              </Link>
+            </div>
           )}
         </>
       )}

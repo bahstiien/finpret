@@ -157,7 +157,7 @@ Scénario: Publication des menus
 
 | Offre | Sans code | Avec code d'association |
 | --- | --- | --- |
-| Essai | 14 jours, sans carte, comptés depuis la première session prévue (fixée une fois à la fin de l'onboarding) | 30 jours, sans carte, comptés depuis l'inscription |
+| Essai | 14 jours, sans carte, comptés à partir du lundi du premier menu | 30 jours, sans carte, comptés à partir du lundi du premier menu |
 | Mensuel | 5,99 € TTC | 5,99 € TTC |
 | Annuel | 49,99 € TTC | 39,99 € la 1re année (coupon -10 €, `duration=once`), puis 49,99 € |
 
@@ -167,7 +167,7 @@ Scénario: Publication des menus
 - **Souscription :** action serveur `createCheckoutSession(plan)` → Stripe Checkout `mode=subscription`, `customer_email`, `client_reference_id = household_id`, `discounts` avec le coupon si `association_id` est renseigné et `plan = yearly`, `automatic_tax` désactivé (prix TTC, TVA 20 % incluse), collecte de l'adresse de facturation, URLs de retour `/app/abonnement?ok=1` et `/app/abonnement`.
 - **Portail client :** action `createPortalSession()`.
 - **Webhook :** `POST /api/stripe/webhook` (route Next.js, runtime Node, corps brut), vérification de signature avec `STRIPE_WEBHOOK_SECRET`. Insérer d'abord l'événement dans `stripe_events` (clé primaire = `event.id`) ; si l'insertion échoue pour doublon, répondre 200 sans rien faire. Événements traités : `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`.
-- **Droits :** `subscriptions` n'est écrite que par le webhook, la création de foyer (essai), la fin de l'onboarding (`startTrialAtFirstSession`), le rattachement à une association et le support. `can()` lit `subscriptions` et `households.association_id`.
+- **Droits :** `subscriptions` n'est écrite que par le webhook, la création de foyer (essai), la fin de l'onboarding (`startTrial`), le rattachement à une association et le support. `can()` lit `subscriptions` et `households.association_id`.
 - **Échec de paiement :** relances Stripe (3 sur 7 jours) ; à `customer.subscription.deleted` → `plan = 'free'`, données conservées.
 
 ```gherkin

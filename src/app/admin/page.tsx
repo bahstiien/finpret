@@ -50,6 +50,7 @@ export default async function AdminHome() {
   const yearlyActive = sub("yearly", "active");
   const paid = monthlyActive + yearlyActive;
   const trial = sub("trial");
+  const expired = sub("expired");
   const canceled = sub(undefined, "canceled");
   const pastDue = sub(undefined, "past_due");
   const mrr =
@@ -150,12 +151,13 @@ export default async function AdminHome() {
 
       <div className="grid gap-4 min-[1100px]:grid-cols-2">
         <Card className="!shadow-none">
-          <SectionHeader title="Abonnements" aside={`conversion ${pct(paid, paid + trial + canceled)}`} />
+          <SectionHeader title="Abonnements" aside={`conversion ${pct(paid, paid + trial + expired + canceled)}`} />
           <div className="mt-4">
             <StackedBar
               label="Répartition des abonnements"
               parts={[
-                { label: "Essai", n: trial, color: "banane" },
+                { label: "Essai en cours", n: trial, color: "banane" },
+                { label: "Essai terminé", n: expired, color: "chip" },
                 { label: "Mensuel", n: monthlyActive, color: "violet" },
                 { label: "Annuel", n: yearlyActive, color: "green" },
                 { label: "Gratuit", n: sub("free"), color: "blue" },

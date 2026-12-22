@@ -297,7 +297,7 @@
   "id": "veloute_courgette",
   "n": "Velouté courgette et tartines jambon-emmental",
   "s": "Velouté courgette",
-  "p": "veg",
+  "p": "porc",
   "months": [
    6,
    7,
@@ -786,10 +786,10 @@
   "fridge": 3,
   "freeze": true,
   "m": [
-   380,
-   32,
-   42,
-   6
+   300,
+   30,
+   33,
+   4
   ],
   "diff": 1,
   "d": "Le bouillon de poulet réconfortant, petites pâtes cuites au moment.",
@@ -1059,7 +1059,7 @@
   "o": "gr",
   "n": "Soupe froide concombre-skyr et tartines au thon",
   "s": "Soupe froide concombre",
-  "p": "veg",
+  "p": "poisson",
   "months": [
    6,
    7,
@@ -1599,10 +1599,10 @@
   "fridge": 3,
   "freeze": true,
   "m": [
-   480,
-   24,
-   70,
-   10
+   335,
+   19,
+   47,
+   5
   ],
   "diff": 1,
   "o": "it",
@@ -1650,10 +1650,10 @@
   "fridge": 4,
   "freeze": true,
   "m": [
-   470,
-   24,
-   56,
-   16
+   325,
+   16,
+   48,
+   7
   ],
   "diff": 1,
   "o": "fr",
@@ -1690,10 +1690,10 @@
   "fridge": 3,
   "freeze": false,
   "m": [
-   520,
-   38,
-   52,
-   17
+   345,
+   29,
+   34,
+   9
   ],
   "diff": 2,
   "o": "th",
@@ -2409,10 +2409,10 @@
   "freeze": true,
   "diff": 1,
   "m": [
-   380,
-   18,
-   46,
-   12
+   555,
+   25,
+   75,
+   16
   ],
   "ing": {
    "poischiches": 2,
@@ -2464,10 +2464,10 @@
    4
   ],
   "m": [
-   400,
-   26,
-   34,
-   18
+   245,
+   16,
+   23,
+   9
   ],
   "ing": {
    "butternut": 1000,
@@ -2524,10 +2524,10 @@
    3
   ],
   "m": [
-   420,
-   18,
-   46,
-   18
+   570,
+   22,
+   69,
+   21
   ],
   "ing": {
    "topinambour": 800,

@@ -65,7 +65,7 @@ export async function saveSettings(section: Section, value: unknown): Promise<Sa
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/", "layout");
+  revalidatePath("/semaine", "layout");
   const pending = AFFECTS_PLAN.includes(section) ? await pendingWeek(household.id) : null;
   return { ok: true, data: { pendingWeekStart: pending?.start_date ?? null } };
 }
@@ -78,7 +78,7 @@ export async function applyToPendingWeek(start: string): Promise<ActionResult> {
   if (!res.ok && res.reason === "frozen") return { ok: false, error: fr.menuActions.frozen };
   if (!res.ok && res.reason === "locked") return { ok: false, error: fr.menuActions.locked };
   if (!res.ok) return { ok: false, error: fr.menu.impossible };
-  revalidatePath("/", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: undefined };
 }
 
@@ -115,7 +115,7 @@ export async function saveHousehold(value: unknown): Promise<ActionResult> {
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: undefined };
 }
 
@@ -166,7 +166,7 @@ export async function saveMember(value: unknown): Promise<ActionResult<{ id: str
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: { id: data.id } };
 }
 
@@ -207,7 +207,7 @@ export async function setPresence(value: unknown): Promise<ActionResult> {
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: undefined };
 }
 
@@ -230,7 +230,7 @@ export async function saveProfile(value: unknown): Promise<ActionResult> {
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: undefined };
 }
 
@@ -399,6 +399,6 @@ export async function saveMemberSchool(value: unknown): Promise<ActionResult> {
   } catch (e) {
     return { ok: false, error: toUserMessage(e) };
   }
-  revalidatePath("/", "layout");
+  revalidatePath("/semaine", "layout");
   return { ok: true, data: undefined };
 }

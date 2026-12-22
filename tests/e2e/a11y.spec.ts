@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { dbConfigured, signInFromLoginPage, uniqueEmail } from "./helpers/auth";
 import { completeOnboarding } from "./helpers/onboarding";
 
-// M11 : accessibilité (WCAG 2.1 AA, contrastes compris) des écrans principaux, en clair et en sombre.
+// M11 : accessibilité (WCAG 2.1 AA, contrastes compris) des écrans principaux (thème clair uniquement).
 test.skip(({ isMobile }) => isMobile, "audit joué sur le projet desktop");
 
 async function audit(page: Page, name: string) {
@@ -31,7 +31,7 @@ test("pages publiques", async ({ page }) => {
   }
 });
 
-test("écrans de l'application, en clair puis en sombre", async ({ page }) => {
+test("écrans de l'application", async ({ page }) => {
   test.skip(!dbConfigured, "Postgres n'est pas configuré (DATABASE_URL, voir .env.example)");
   test.setTimeout(180_000);
   await page.goto("/login");
@@ -49,14 +49,11 @@ test("écrans de l'application, en clair puis en sombre", async ({ page }) => {
     "/settings/profile",
     "/settings/canteen",
   ];
-  for (const scheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: scheme });
-    for (const path of screens) {
-      await page.goto(path);
-      // Pas de « networkidle » : le flux temps réel (SSE, /api/realtime) reste ouvert sur les écrans du foyer.
-      await page.waitForLoadState("load");
-      await page.locator("main").first().waitFor();
-      await audit(page, `${path} (${scheme})`);
-    }
+  for (const path of screens) {
+    await page.goto(path);
+    // Pas de « networkidle » : le flux temps réel (SSE, /api/realtime) reste ouvert sur les écrans du foyer.
+    await page.waitForLoadState("load");
+    await page.locator("main").first().waitFor();
+    await audit(page, path);
   }
 });

@@ -276,7 +276,7 @@ export const legalDocs = {
         title: "3. Essai gratuit",
         blocks: [
           {
-            p: "Chaque nouveau foyer bénéficie d'un **essai gratuit de 14 jours**, porté à **30 jours** pour un foyer inscrit avec le code d'une association partenaire. L'essai est ouvert dès la création du foyer. Les 14 jours se comptent à partir de la date de la première session de préparation prévue, fixée une seule fois à la fin de la configuration du foyer, que cette session ait lieu ou non ; les 30 jours se comptent à partir de la création du foyer. La date de fin est affichée dans Réglages › Abonnement. L'essai **ne nécessite aucune carte bancaire** et ne se transforme jamais automatiquement en abonnement payant.",
+            p: "Chaque nouveau foyer bénéficie d'un **essai gratuit de 14 jours**, porté à **30 jours** pour un foyer inscrit avec le code d'une association partenaire. Le foyer y accède dès sa création ; les 14 ou 30 jours se comptent à partir du lundi de la première semaine de menu composée à l'inscription. La date de fin est affichée dans Réglages › Abonnement. L'essai **ne nécessite aucune carte bancaire** et ne se transforme jamais automatiquement en abonnement payant.",
           },
           {
             p: "Un rappel est envoyé 3 jours avant la fin de l'essai, puis le dernier jour. À la fin de l'essai sans souscription, le foyer passe à l'accès gratuit ; ses données sont conservées.",

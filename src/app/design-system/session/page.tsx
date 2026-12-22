@@ -78,6 +78,8 @@ export default async function SessionDemo({ searchParams }: { searchParams: Prom
             weekId={WEEK}
             weekLabel="Semaine du 30 nov."
             steps={steps}
+            plannedDate="dimanche 10 janvier"
+            unchecked={0}
             total={total}
             plannedTime="14:00"
             maxMinutes={180}

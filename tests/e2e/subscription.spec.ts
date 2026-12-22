@@ -33,6 +33,23 @@ async function signUpWithHousehold(page: Page, name: string, role: "admin" | "me
   return email;
 }
 
+test("une visite sans nouvelle connexion met à jour la dernière visite", async ({ page }) => {
+  const email = await signUpWithHousehold(page, "Famille Visite");
+  const seen = async () =>
+    (
+      await adminDb()
+        .selectFrom("auth.users")
+        .select("last_seen_at")
+        .where("email", "=", email)
+        .executeTakeFirstOrThrow()
+    ).last_seen_at;
+  await expect.poll(seen).not.toBeNull();
+  const old = "2026-01-01T00:00:00+00:00";
+  await adminDb().updateTable("auth.users").set({ last_seen_at: old }).where("email", "=", email).execute();
+  await page.goto("/settings/subscription");
+  await expect.poll(async () => Date.parse((await seen())!)).toBeGreaterThan(Date.parse(old));
+});
+
 test("l'ancienne adresse redirige vers Réglages et l'essai propose les deux formules", async ({ page }) => {
   await signUpWithHousehold(page, "Famille Essai");
   await page.goto("/abonnement?ok=1");
@@ -193,10 +210,10 @@ test("essai annoncé, puis offre gratuite : annulation rendue, lien vers l'abonn
   const householdId = await householdIdOf(email);
   await expect(page.getByText("14 jours offerts, sans carte")).toBeVisible();
 
-  // Fin d'essai : 14 jours après la première session prévue (dimanche, veille de la semaine générée).
-  const { trial_starts_on, trial_ends_at } = await adminDb()
+  // Fin d'essai : le dimanche soir, 14 jours à partir du lundi du premier menu.
+  const { trial_ends_at } = await adminDb()
     .selectFrom("subscriptions")
-    .select(["trial_starts_on", "trial_ends_at"])
+    .select("trial_ends_at")
     .where("household_id", "=", householdId)
     .executeTakeFirstOrThrow();
   const week = await adminDb()
@@ -204,9 +221,8 @@ test("essai annoncé, puis offre gratuite : annulation rendue, lien vers l'abonn
     .select(["id", "start_date"])
     .where("household_id", "=", householdId)
     .executeTakeFirstOrThrow();
-  expect(Date.parse(week.start_date) - Date.parse(trial_starts_on!)).toBe(86_400_000);
   expect(trial_ends_at!.slice(0, 10)).toBe(
-    new Date(Date.parse(trial_starts_on!) + 14 * 86_400_000).toISOString().slice(0, 10),
+    new Date(Date.parse(week.start_date) + 13 * 86_400_000).toISOString().slice(0, 10),
   );
   await page.goto("/semaine");
   await expect(page.getByTestId("trial-line")).toContainText("Essai gratuit jusqu'au");

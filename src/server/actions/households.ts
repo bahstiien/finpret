@@ -57,7 +57,7 @@ export async function switchHousehold(formData: FormData) {
   await withSession((db) =>
     db.updateTable("profiles").set({ active_household: id.data }).where("user_id", "=", user.id).execute(),
   );
-  revalidatePath("/", "layout");
+  revalidatePath("/semaine", "layout");
 }
 
 const inviteSchema = z.object({

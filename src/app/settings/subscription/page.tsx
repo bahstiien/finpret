@@ -81,7 +81,8 @@ export default async function SubscriptionPage({
   const lastTrialDay = trialLastDay(offer, timezone);
   // Mêmes règles que `createCheckoutSession` : fin d'essai reprise par Stripe, coupon d'association sur l'annuel.
   const chargeAt = offerTrialEnd(offer);
-  const chargeDay = chargeAt ? formatLong(todayIn(timezone, new Date(chargeAt * 1000))) : null;
+  // Stripe prélève environ 1 h après la fin de l'essai : le lundi, pour un essai fini le dimanche à 23 h 59.
+  const chargeDay = chargeAt ? formatLong(todayIn(timezone, new Date(chargeAt * 1000 + 3_600_000))) : null;
   const firstCharge = (plan: "monthly" | "yearly") =>
     t.firstCharge(
       t.firstChargeAmounts[hasAssociationDiscount(h?.association_id, plan) ? "association" : plan],

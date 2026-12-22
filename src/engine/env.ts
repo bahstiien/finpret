@@ -1,7 +1,8 @@
 import type { Cake, Main, Protein, Simple, Soup } from "./catalog/schema";
 import { allIngredientKeys, dietTags, recipeAllergens } from "./catalog/derive";
+import { adaptRecipe, type Missing } from "./appliances";
 import { economyBonus } from "./cost";
-import type { DietRules, Feedback, Library, Pantry, Ratings } from "./types";
+import type { DietRules, Equipment, Feedback, Library, Pantry, Ratings } from "./types";
 
 /**
  * Environnement d'un calcul du moteur : catalogue filtré, garde-manger, avis et tirage aléatoire.
@@ -32,6 +33,8 @@ export type Env = {
   cakeById: Map<string, Cake>;
   /** Recettes que le régime du foyer autorise : seules celles-ci peuvent être choisies à la main. */
   allowed: Set<string>;
+  /** Recettes qui demandent un appareil sans remplaçant dans ce foyer : lisibles dans un menu existant, jamais proposées. */
+  missing: Map<string, Missing>;
 };
 
 /** Le régime, les allergènes et les refus filtrent le catalogue avant tout le reste (§7.3, point 7). */
@@ -62,18 +65,36 @@ export function createEnv(options: {
   bonus?: Record<string, number>;
   /** Types de goûter retenus (réglage « Goûter de la semaine ») ; tous si absent. */
   cakeTypes?: readonly string[];
+  /** Appareils du foyer : consignes réécrites sans ceux qui manquent. Absent : catalogue tel quel. */
+  equipment?: Equipment;
 }): Env {
-  const allow = <R extends { ing: Record<string, number> }>(r: R) =>
-    !options.diet || dietAllows(options.diet, r);
+  const missing = new Map<string, Missing>();
+  const adapt = <R extends Main | Soup | Simple | Cake>(list: R[]): R[] =>
+    !options.equipment
+      ? list
+      : list.map((r) => {
+          const a = adaptRecipe(r, options.equipment!);
+          if (a.missing && (!options.diet || dietAllows(options.diet, r))) missing.set(r.id, a.missing);
+          return a.recipe;
+        });
+  const full: Library = {
+    ...options.lib,
+    mains: adapt(options.lib.mains),
+    soups: adapt(options.lib.soups),
+    simples: adapt(options.lib.simples),
+    cakes: adapt(options.lib.cakes),
+  };
+  const allow = <R extends { id: string; ing: Record<string, number> }>(r: R) =>
+    !missing.has(r.id) && (!options.diet || dietAllows(options.diet, r));
   const minProtein = options.diet?.minProtein ?? 0;
   // Une recette importée aux macros inconnues (`mu`) n'est pas écartée par le seuil de protéines.
-  const meal = <R extends { ing: Record<string, number>; m: readonly number[]; mu?: true }>(r: R) =>
+  const meal = <R extends { id: string; ing: Record<string, number>; m: readonly number[]; mu?: true }>(r: R) =>
     allow(r) && (r.mu === true || (r.m[1] ?? 0) >= minProtein);
   const filtered = {
-    mains: options.lib.mains.filter(meal),
-    soups: options.lib.soups.filter(meal),
-    simples: options.lib.simples.filter(meal),
-    cakes: options.lib.cakes.filter(
+    mains: full.mains.filter(meal),
+    soups: full.soups.filter(meal),
+    simples: full.simples.filter(meal),
+    cakes: full.cakes.filter(
       (c) => allow(c) && (!options.cakeTypes || options.cakeTypes.includes(c.t)),
     ),
   };
@@ -96,6 +117,7 @@ export function createEnv(options: {
   };
   return {
     lib,
+    missing,
     pantry: options.pantry ?? {},
     urgency: options.urgency ?? {},
     ratings: options.ratings ?? {},
@@ -104,10 +126,10 @@ export function createEnv(options: {
     ignoreDislike: false,
     diet: options.diet ?? null,
     bonus,
-    mainById: new Map(options.lib.mains.map((r) => [r.id, r])),
-    soupById: new Map(options.lib.soups.map((r) => [r.id, r])),
-    simpleById: new Map(options.lib.simples.map((r) => [r.id, r])),
-    cakeById: new Map(options.lib.cakes.map((r) => [r.id, r])),
+    mainById: new Map(full.mains.map((r) => [r.id, r])),
+    soupById: new Map(full.soups.map((r) => [r.id, r])),
+    simpleById: new Map(full.simples.map((r) => [r.id, r])),
+    cakeById: new Map(full.cakes.map((r) => [r.id, r])),
     allowed: new Set(
       [...filtered.mains, ...filtered.soups, ...filtered.simples, ...filtered.cakes].map((r) => r.id),
     ),

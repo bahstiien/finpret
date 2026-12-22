@@ -83,7 +83,7 @@ export function validateSeed(raw: unknown): { seed: Seed | null; issues: string[
         .filter(Boolean),
     );
     if (r.p === "veg" && animal.size > 0)
-      warnings.push(`${r.id} : marqué végétarien mais contient ${[...animal]}`);
+      issues.push(`${r.id} : marqué végétarien mais contient ${[...animal]}`);
     if (r.p !== "veg" && !animal.has(r.p))
       issues.push(`${r.id} : protéine « ${r.p} » absente des ingrédients`);
   }

@@ -2,6 +2,7 @@ import "server-only";
 import { normalizeCode } from "@/lib/association-code";
 import { withAdmin } from "@/server/db";
 import { trackEvent } from "@/server/events";
+import { startTrial } from "./trial-start";
 
 export type PublicAssociation = {
   id: string;
@@ -61,7 +62,7 @@ export type AttachResult = { ok: true; changed: boolean } | { ok: false; reason:
 
 /**
  * Rattache un foyer à une association approuvée (D11) : définitif tant que le foyer est abonné ; s'il a résilié, le
- * nouveau code s'applique. L'essai passe à 30 jours depuis l'inscription du foyer. Écriture avec la clé de service
+ * nouveau code s'applique. L'essai passe à 30 jours (`startTrial` s'il a déjà un menu). Écriture avec la clé de service
  * (un compte ne peut pas modifier son rattachement lui-même).
  */
 export async function attachHousehold(
@@ -99,6 +100,7 @@ export async function attachHousehold(
           .where("household_id", "=", householdId)
           .execute();
       }
+      await startTrial(db, householdId);
     }
     return { ok: true, changed: true };
   });

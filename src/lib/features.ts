@@ -24,7 +24,7 @@ export const FEATURES = {
   shoppingSessionNotifications: false,
   /** Achats réels (journal `purchase_events`, courses réelles L1) : activation par foyer pilote, distincte de l'écriture hors ligne. */
   realPurchases: false,
-  /** Connexion Google : bouton affiché avec l'étiquette « Prochainement » tant que le drapeau est à `false`. */
+  /** Connexion Google : aucun bouton tant que le drapeau est à `false`. */
   googleSignIn: false,
   /** Paiement en ligne (Stripe Checkout), ouvert sur le web (roadmap-stores 1.2) : `false` réaffiche « Prochainement » sur les offres. */
   onlinePayment: true,
