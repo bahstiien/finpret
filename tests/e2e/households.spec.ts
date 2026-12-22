@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { FEATURES } from "../../src/lib/features";
-import { dbConfigured, signInFromLoginPage, submitLoginForm, uniqueEmail } from "./helpers/auth";
+import { adminDb, dbConfigured, signInFromLoginPage, submitLoginForm, uniqueEmail, userIdOf } from "./helpers/auth";
 import { completeOnboarding } from "./helpers/onboarding";
 
 // Parcours des jalons M1 et M4 : nécessite une base Postgres (DATABASE_URL dans .env.local).
@@ -123,6 +123,57 @@ test("un réglage s'enregistre tout seul et peut s'appliquer à la semaine prép
   expect(body.weeks).toHaveLength(1);
   expect(body.weeks[0].plan.soup.days).toHaveLength(2);
   expect(body.weeks[0].plan.simples).toHaveLength(1);
+});
+
+// Régression : revalidatePath("/", "layout") périmait aussi les pages SEO à `dynamicParams = false`, en 404 ensuite.
+test("enregistrer un réglage rafraîchit l'application sans casser les pages publiques", async ({ page }) => {
+  const seoPages = [
+    "/recettes/poulet-citron",
+    "/menus/semaine-2-personnes-batch-cooking",
+    "/menu-de-la-semaine/avec-liste-de-courses",
+    "/batch-cooking/famille",
+  ];
+  const expectSeoPages = async () => {
+    for (const path of seoPages) expect((await page.request.get(path)).status(), path).toBe(200);
+  };
+  const email = uniqueEmail("seo");
+  await page.goto("/login");
+  await signInFromLoginPage(page, email);
+  await completeOnboarding(page, "Avant");
+  await expectSeoPages();
+
+  await page.goto("/settings/household");
+  await page.getByLabel("Nom du foyer").fill("Après");
+  await expect(page.getByRole("status").filter({ hasText: "Enregistré" })).toBeVisible();
+  await expectSeoPages();
+  for (const path of seoPages) {
+    const unknown = path.replace(/[^/]+$/, "slug-inconnu");
+    expect((await page.request.get(unknown)).status(), unknown).toBe(404);
+  }
+
+  // Prénom et foyer actif : à jour dans l'application sans rechargement de la page.
+  const settingsNav = page.getByRole("navigation", { name: "Réglages" });
+  await page.locator('input[id^="m-"][id$="-name"]').first().fill("Zoé");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).first().click();
+  await expect(page.getByRole("link", { name: /\(Zoé\)/ })).toBeVisible();
+
+  const userId = await userIdOf(email);
+  const second = await adminDb()
+    .insertInto("households")
+    .values({ name: "Second foyer", created_by: userId, onboarded_at: new Date().toISOString() })
+    .returning("id")
+    .executeTakeFirstOrThrow();
+  await adminDb()
+    .insertInto("memberships")
+    .values({ household_id: second.id, user_id: userId, role: "admin" })
+    .execute();
+  await settingsNav.getByRole("link", { name: "Profil" }).click();
+  await page.getByLabel("Foyer actif sur cet appareil").selectOption("Second foyer");
+  await page.getByRole("button", { name: "Changer", exact: true }).click();
+  await expect(page.getByRole("link", { name: /\(Zoé\)/ })).toHaveCount(0);
+  await settingsNav.getByRole("link", { name: "Foyer", exact: true }).click();
+  await expect(page.getByLabel("Nom du foyer")).toHaveValue("Second foyer");
+  await expectSeoPages();
 });
 
 test("le dernier administrateur ne peut pas quitter son foyer", async ({ page }) => {
