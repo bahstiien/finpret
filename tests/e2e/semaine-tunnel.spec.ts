@@ -86,3 +86,50 @@ test("tunnel : un menu existe déjà, on le régénère sans rester bloqué", as
     await expect(page.getByTestId("menu-review")).toBeVisible();
   }
 });
+
+test("tunnel : clavier, focus et coupure réseau", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await page.goto("/login");
+  await signInFromLoginPage(page, uniqueEmail("tunnel3"));
+  await completeOnboarding(page, "Tunnel3");
+  await page.goto("/semaine/nouvelle");
+
+  // Ouvrir les convives place le focus sur leurs compteurs.
+  const guests = page.getByRole("button", { name: /^Modifier les convives : lundi midi/ });
+  await guests.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "lundi midi · Adultes : plus" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Cuisiné le jour même : lundi midi" })).toBeVisible();
+  await page.getByRole("button", { name: "Suivant" }).click();
+
+  // « riz » propose le riz d'abord, et le champ garde le focus après l'ajout.
+  const search = page.getByLabel("Ajouter un ingrédient");
+  await search.fill("riz");
+  await expect(page.getByRole("button", { name: /^\+ / }).first()).toHaveText(/^\+ riz/i);
+  await page.getByRole("button", { name: /^\+ / }).first().click();
+  await expect(page.getByTestId("pantry").getByRole("listitem")).toHaveCount(1, { timeout: 15_000 });
+  await expect(search).toBeFocused();
+
+  // Hors ligne : un message, le tunnel et la saisie restent en place, puis la génération aboutit.
+  await context.setOffline(true);
+  await page.getByTestId("wizard-go").click();
+  await expect(page.getByText("Tes choix sont gardés")).toBeVisible();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Retour" }).click();
+  const slot = page.getByTestId("wiz-1-lunch");
+  await expect(slot.getByRole("status").first()).toHaveText("3");
+  await page.getByRole("button", { name: "Suivant" }).click();
+  await page.getByTestId("wizard-go").click();
+  await expect(page.getByTestId("menu-review")).toBeVisible({ timeout: 30_000 });
+
+  // Les flèches parcourent la liste des recettes sans que le focus saute au choix du repas.
+  await page.getByTestId("add-recipe").click();
+  const recipes = page.getByRole("dialog").locator("input[name=recipe]");
+  await recipes.first().focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(recipes.nth(2)).toBeChecked();
+  await expect(recipes.nth(2)).toBeFocused();
+  await expect(page.getByTestId("add-target")).toBeInViewport();
+});

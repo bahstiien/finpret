@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { weekRecipeIds } from "@/engine/compose";
+import { monthOf, weekRecipeIds } from "@/engine/compose";
+import { eligible } from "@/engine/season";
 import { recipeGroups } from "@/engine/canteen";
 import {
   alternatives,
@@ -359,6 +360,60 @@ export async function removeDishAction(weekId: string, kind: "main" | "soup" | "
 
 const dishKind = z.enum(["main", "soup", "simple"]);
 const recipeIdSchema = z.string().min(1).max(80);
+
+export type PickerOption = {
+  id: string;
+  name: string;
+  short: string;
+  flag: ReturnType<typeof flagOf>;
+  seasonal: boolean;
+  quick: boolean;
+  favorite: boolean;
+  comfort?: boolean;
+  pasta?: boolean;
+  type: string;
+};
+
+/** Recettes des fenêtres de choix (plats, soupes et soirs simples, ou goûters), chargées à leur ouverture. */
+export async function pickerOptionsAction(
+  weekId: string,
+  list: "dishes" | "cakes",
+): Promise<ActionResult<PickerOption[]>> {
+  const { household } = await requireHousehold("/semaine");
+  const ctx = await loadHouseholdContext(household.id);
+  const row = ctx.weeks.find((w) => w.id === weekId);
+  if (!row) return { ok: false, error: t.weekGone };
+  const env = await engineEnvFor(ctx);
+  const month = monthOf(row.start_date);
+  if (list === "cakes") {
+    const cakes = env.lib.cakes.map((c) => ({
+      id: c.id,
+      name: c.n,
+      short: c.n,
+      flag: null,
+      seasonal: !c.months || c.months.includes(month),
+      quick: false,
+      favorite: false,
+      type: c.t,
+    }));
+    return { ok: true, data: cakes };
+  }
+  const quick = (r: { steps?: string[]; prepMin?: number; blocks?: { active: number; passive: number }[] }) =>
+    !!r.steps || (r.prepMin ?? 0) + (r.blocks ?? []).reduce((s, b) => s + b.active + b.passive, 0) <= 30;
+  const dishes = [...env.lib.simples, ...env.lib.mains, ...env.lib.soups].map((r) => ({
+    id: r.id,
+    name: r.n,
+    short: r.s,
+    flag: flagOf(r.o),
+    seasonal: eligible(env, r, month),
+    quick: quick(r),
+    favorite: env.ratings[r.id] === 1,
+    comfort: "comfort" in r && !!r.comfort,
+    pasta: "pasta" in r && !!r.pasta,
+    type: "steps" in r ? "simple" : env.soupById.has(r.id) ? "soup" : "main",
+  }));
+  return { ok: true, data: dishes };
+}
 
 export type AlternativeOption = {
   id: string;

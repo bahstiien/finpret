@@ -265,6 +265,7 @@ export const fr = {
       reload: "Recharger",
     },
     generic: "Oups, ça n'a pas marché. Réessaie dans un instant.",
+    network: "Connexion perdue : rien n'a été enregistré. Réessaie dans un instant.",
     forbidden: "Tu n'as pas les droits pour faire ça.",
     subscriptionCancel:
       "Nous n'avons pas pu résilier ton abonnement. Rien n'a été supprimé : réessaie dans un instant ou écris-nous.",
@@ -528,11 +529,14 @@ export const fr = {
     macros: (kcal: number, protein: number) => `${kcal} kcal, ${protein} g prot.`,
     totals: (k: number, p: number, c: number, f: number) =>
       `${k} kcal · ${p} g prot. · ${c} g gluc. · ${f} g lip.`,
+    totalsShort: (k: number, p: number) => `${k} kcal · ${p} g prot.`,
+    totalsUnknown: (n: number) => ` (hors ${n} repas sans valeurs)`,
     weekend: "Week-end, cuisiné sur place",
     cake: (name: string) => `Goûter : ${name}`,
     notes: "Notes",
-    average: "Moyenne par jour et par adulte",
-    averageText: (k: number, p: number) => `${k} kcal et ${p} g de protéines, midi et soir.`,
+    average: "Moyenne par repas et par adulte",
+    averageText: (k: number, p: number) => `${k} kcal et ${p} g de protéines.`,
+    averageUnknown: "Valeurs inconnues cette semaine.",
     canteen: (name: string) => `Cantine de ${name}`,
     noCanteen: "Pas de menu validé cette semaine.",
     breakfasts: "Petits-déjeuners",
@@ -558,7 +562,21 @@ export const fr = {
     session: { title: "Session", body: "Ta session commence dans 30 min." },
     test: { title: "Fin Prêt", body: "Les notifications fonctionnent sur cet appareil." },
     emailOpen: "Ouvrir l'application",
-    emailFooter: "Tu reçois cet e-mail parce que tu as activé les rappels par e-mail dans tes réglages.",
+    emailFooter: "Tu reçois cet e-mail parce que tu as activé les rappels dans tes réglages.",
+    emailUnsubscribe: "Se désinscrire",
+  },
+  unsubscribe: {
+    title: "Désinscription",
+    confirm: {
+      news: "Tu ne veux plus recevoir les e-mails d'information de Fin Prêt ?",
+      reminders: "Tu ne veux plus recevoir les rappels de Fin Prêt par e-mail ?",
+    },
+    button: "Me désinscrire",
+    doneTitle: "C'est fait",
+    done: {
+      news: "Tu ne recevras plus d'e-mails d'information de Fin Prêt. Les e-mails indispensables (paiement, invitations) continuent.",
+      reminders: "Tu ne recevras plus de rappels par e-mail. Tu peux les réactiver dans tes réglages.",
+    },
   },
   common: {
     close: "Fermer",
@@ -632,12 +650,13 @@ export const fr = {
       sameDay: "Cuisiné le jour même",
       off: "Pas de repas",
       on: (slot: string) => `${slot} : prévu`,
-      guests: (a: number, c: number) => `${a} adulte${a > 1 ? "s" : ""}, ${c} enfant${c > 1 ? "s" : ""}`,
+      guests: (a: number, c: number) =>
+        `${a} adulte${a > 1 ? "s" : ""}${c ? `, ${c} enfant${c > 1 ? "s" : ""}` : ""}`,
       plus: (label: string) => `${label} : plus`,
       minus: (label: string) => `${label} : moins`,
       none: "Coche au moins un repas.",
-      edit: "Modifier",
-      editGuests: (slot: string) => `Modifier les convives : ${slot}`,
+      editGuests: (slot: string, guests: string) => `Modifier les convives : ${slot}, ${guests}`,
+      sameDayFor: (slot: string) => `Cuisiné le jour même : ${slot}`,
       sameDayHint:
         "« Cuisiné le jour même » concerne les plats de la session ; les soupes et les soirs simples se cuisinent déjà le jour même.",
     },
@@ -649,6 +668,8 @@ export const fr = {
     next: "Suivant",
     back: "Retour",
     go: "Proposer mon menu",
+    going: "Je compose ton menu…",
+    failed: "Pas de réponse du serveur. Tes choix sont gardés : vérifie ta connexion, puis réessaie.",
     open: "Ouvrir le menu",
     early:
       "Ta session de cette semaine n'est pas lancée. Dès que le nouveau menu est prêt, Courses et Session passent à la semaine suivante.",
@@ -797,6 +818,7 @@ export const fr = {
       slotLegend: "Pour quel repas ?",
       replaceLegend: "Plus de repas libre : à la place de quel plat ?",
       replace: (name: string) => `À la place de ${name}`,
+      noTarget: "Aucun plat de ce type au menu, et plus de repas libre. Choisis une autre recette.",
       confirm: (name: string) => `Ajouter ${name}`,
     },
     picker: {

@@ -38,7 +38,12 @@ export function Toggle({
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
-      <span aria-hidden="true" className="toggle peer-checked:[background:var(--violet)] peer-checked:[&>.toggle-knob]:translate-x-6 peer-checked:[&>.toggle-knob]:bg-banana peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-violet"><span className="toggle-knob" /></span>
+      <span
+        aria-hidden="true"
+        className="toggle peer-checked:[background:var(--violet)] peer-checked:[&>.toggle-knob]:translate-x-6 peer-checked:[&>.toggle-knob]:bg-banana peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-violet"
+      >
+        <span className="toggle-knob" />
+      </span>
     </label>
   );
 }
@@ -73,10 +78,7 @@ export function Stepper({
         >
           −
         </button>
-        <output
-          aria-live="polite"
-          className=""
-        >
+        <output aria-live="polite" className="">
           {format(value)}
         </output>
         <button
@@ -96,19 +98,17 @@ export function Stepper({
 export function ChipToggle({
   pressed,
   onToggle,
+  label,
   children,
 }: {
   pressed: boolean;
   onToggle: () => void;
+  /** Nom complet quand le texte visible se répète à l'écran (il doit le contenir). */
+  label?: string;
   children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onToggle}
-      className="chiptg"
-    >
+    <button type="button" aria-pressed={pressed} aria-label={label} onClick={onToggle} className="chiptg">
       {children}
     </button>
   );

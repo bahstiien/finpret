@@ -14,6 +14,7 @@ import type { CanteenCourses } from "@/engine/canteen";
 import { dur } from "@/engine/format";
 import { fr } from "@/i18n/fr";
 import { formatShort } from "@/lib/dates";
+import { FLASH_KEY } from "@/lib/flash";
 import {
   feedbackAction,
   keepDishAction,
@@ -29,25 +30,11 @@ import {
 import type { DishCard, MenuView } from "@/server/menu-view";
 import { WeekBoard } from "./WeekBoard";
 import { Flag } from "./Flag";
-import { FLASH_KEY } from "./WeekWizard";
 import { AlternativesSheet, GuestsSheet, MoveSheet, RecipePickerSheet, RecipeSheet } from "./Sheets";
 import { useMenuAction } from "./useMenuAction";
 
 const t = fr.menuScreen;
 type SwapKind = Exclude<DishCard["kind"], "weekend">;
-
-export type PickerOption = {
-  id: string;
-  name: string;
-  short: string;
-  flag: MenuView["dishes"][number]["flag"];
-  seasonal: boolean;
-  quick: boolean;
-  favorite: boolean;
-  comfort?: boolean;
-  pasta?: boolean;
-  type: string;
-};
 
 export type CanteenEntry = {
   name: string;
@@ -146,8 +133,6 @@ export function MenuScreen({
   frozen = false,
   sessionMinutes,
   sessionDay,
-  weekendOptions,
-  cakeOptions,
   shortcuts,
   childFactor,
   weeks,
@@ -169,8 +154,6 @@ export function MenuScreen({
   sessionMinutes: number;
   /** Jour de session du foyer (« dimanche », « samedi »…), réglable. */
   sessionDay: string;
-  weekendOptions: PickerOption[];
-  cakeOptions: PickerOption[];
   shortcuts: { family: { a: number; c: number }; adults: { a: number; c: number } };
   childFactor: number;
   weeks: {
@@ -588,7 +571,6 @@ export function MenuScreen({
           mode="weekend"
           weekId={view.weekId}
           slot={sheet.key}
-          options={weekendOptions}
           current={view.weekend.find((w) => w.key === sheet.key)?.recipeId ?? null}
           batch={
             sheet.batch
@@ -612,9 +594,8 @@ export function MenuScreen({
           mode="replace"
           weekId={view.weekId}
           slot=""
-          options={weekendOptions.filter((o) => o.type === sheet.dish.kind && o.id !== sheet.dish.recipeId)}
           current={null}
-          replacing={{ kind: sheet.dish.kind, index: sheet.dish.index, name: sheet.dish.name }}
+          replacing={sheet.dish}
           onClose={() => setSheet(null)}
         />
       )}
@@ -649,7 +630,6 @@ export function MenuScreen({
           mode="add"
           weekId={view.weekId}
           slot=""
-          options={weekendOptions}
           current={null}
           freeSlots={view.grid
             .filter((c) => c.state !== "on" && c.state !== "set")
@@ -667,7 +647,6 @@ export function MenuScreen({
           mode="cake"
           weekId={view.weekId}
           slot=""
-          options={cakeOptions}
           current={view.cake?.id ?? null}
           onClose={() => setSheet(null)}
         />

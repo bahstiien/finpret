@@ -4,6 +4,7 @@ import { autoPausedNoticeDue, dueNotifications, localTime, type NotificationPref
 const PREFS: NotificationPrefs = {
   push: true,
   email: false,
+  emailFallback: true,
   dinner: { enabled: true, time: "17:30" },
   thaw: { enabled: true, time: "20:30" },
   shoppingReady: true,

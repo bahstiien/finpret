@@ -25,7 +25,8 @@ export function parseSender(from: string): { name?: string; email: string } {
 /** Envoi par Brevo (API transactionnelle). Sans BREVO_API_KEY, l'e-mail n'est pas envoyé (développement, tests). */
 export async function sendEmail(email: Email, fetchImpl: typeof fetch = fetch): Promise<SendResult> {
   const key = process.env.BREVO_API_KEY;
-  const from = process.env.EMAIL_FROM;
+  // Relances et rappels : expéditeur à part, pour que leurs plaintes ne pèsent pas sur les liens de connexion.
+  const from = (email.unsubscribeUrl && process.env.EMAIL_FROM_NEWS) || process.env.EMAIL_FROM;
   if (!key || !from) return { ok: false, reason: "not_configured" };
   const res = await fetchImpl("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
