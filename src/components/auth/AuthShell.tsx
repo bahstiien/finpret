@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon } from "@/components/ui/Icon";
+import { Logo } from "@/components/ui/Card";
 import { fr } from "@/i18n/fr";
 
 /** Cadre commun des écrans publics de connexion et de contact : bandeau (logo + lien) et colonne centrale. */
@@ -8,9 +8,7 @@ const wrap = "mx-auto w-full max-w-[1240px] px-4 min-[900px]:px-10";
 export function BrandLogo() {
   return (
     <Link href="/" className="logo" aria-label="Fin Prêt, accueil">
-      <span className="logo-mark" aria-hidden="true">
-        <Icon name="pot" className="ic" />
-      </span>
+      <Logo />
       Fin Prêt
     </Link>
   );

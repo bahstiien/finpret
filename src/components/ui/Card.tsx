@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "react";
+import { Icon } from "./Icon";
 
 export type CardTone = "surface" | "violet" | "dark" | "yellow" | "blue" | "pink" | "peach" | "green" | "banane";
 
@@ -39,14 +40,11 @@ export function CenteredPage({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Logo : marque violette à bordure encre et ombre dure, comme la maquette. */
-export function Logo({ className = "size-12 text-2xl" }: { className?: string }) {
+/** Le logo, le même partout : la marmite sur un carré violet. */
+export function Logo() {
   return (
-    <span
-      aria-hidden="true"
-      className={`grid place-items-center rounded-r1 border-[length:var(--bw)] border-line bg-violet font-display text-banana shadow-[var(--sh-sm)] ${className}`}
-    >
-      M
+    <span className="logo-mark" aria-hidden="true">
+      <Icon name="pot" className="ic" />
     </span>
   );
 }

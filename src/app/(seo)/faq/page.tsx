@@ -3,6 +3,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/associations/JsonLd";
 import { Breadcrumbs, Faq, PageFrame } from "@/components/seo/Shell";
 import { faqFr as t } from "@/i18n/faq";
+import { SHARE_IMAGE } from "@/seo/config";
 import { breadcrumbJsonLd, faqJsonLd, type Crumb } from "@/seo/jsonld";
 
 export const metadata: Metadata = {
@@ -16,9 +17,9 @@ export const metadata: Metadata = {
     siteName: "Fin Prêt",
     locale: "fr_FR",
     type: "website",
-    images: [{ url: "/icons/icon-512.png", width: 512, height: 512, alt: "Logo Fin Prêt" }],
+    images: [SHARE_IMAGE],
   },
-  twitter: { card: "summary", title: t.metaTitle, description: t.metaDescription },
+  twitter: { card: "summary_large_image", title: t.metaTitle, description: t.metaDescription },
 };
 
 const crumbs: Crumb[] = [
@@ -33,10 +34,8 @@ export default function FaqPage() {
       <JsonLd data={faqJsonLd(t.sections.flatMap((s) => s.items))} />
       <Breadcrumbs crumbs={crumbs} />
       <header className="flex flex-col gap-4">
-        <h1 className="t-hero" style={{ fontSize: "clamp(40px, 7vw, 88px)" }}>
-          {t.title}
-        </h1>
-        <p className="t-body max-w-[640px] text-[19px]">{t.lead}</p>
+        <h1 className="t-hero t-hero--page">{t.title}</h1>
+        <p className="t-body max-w-[640px] text-lg">{t.lead}</p>
         <nav aria-label={t.toc} className="flex flex-wrap gap-x-5 gap-y-2">
           {t.sections.map((s) => (
             <a key={s.id} href={`#${s.id}`} className="lnk t-small inline-flex min-h-11 items-center">

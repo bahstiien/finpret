@@ -11,14 +11,14 @@ type Result = { ok: true; data: { message: string } } | { ok: false; error: stri
 export function useMenuAction() {
   const toast = useToast();
   const [pending, startTransition] = useTransition();
-  const run = (action: () => Promise<Result>, after?: () => void) =>
+  const run = (action: () => Promise<Result>, after?: () => void, undo?: () => Promise<Result>) =>
     startTransition(async () => {
       const res = await action().catch((e: unknown): Result => {
         if (!isNetworkError(e)) throw e;
         return { ok: false, error: fr.errors.network };
       });
       if (res.ok) {
-        toast(res.data.message);
+        toast(res.data.message, "info", undo && { label: fr.common.undo, onClick: () => run(undo) });
         after?.();
       } else toast(res.error, "error");
     });

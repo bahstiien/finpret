@@ -188,7 +188,7 @@ export default async function SettingsSectionPage({ params }: { params: Promise<
             <Card className="flex flex-col gap-3" id="export">
               <h2 className="t-2">{t.data.export}</h2>
               <p className="text-sm text-muted">{t.data.exportHint}</p>
-              <a href="/settings/data/export" download className={buttonClass({ className: "self-start" })}>
+              <a href="/settings/data/export" download className={buttonClass({ variant: "outline", className: "self-start" })}>
                 {t.data.export}
               </a>
             </Card>

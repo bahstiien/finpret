@@ -239,7 +239,7 @@ export function OnboardingWizard({
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col bg-bg">
       {screen === "welcome" ? (
         <header className="flex min-h-11 items-center px-4 py-3">
-          <Logo className="size-10 text-xl" />
+          <Logo />
         </header>
       ) : (
         <header className="flex min-h-11 items-center gap-3 px-4 py-3">
@@ -407,7 +407,7 @@ function Generating({ dishes }: { dishes: OnboardingDishes }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col bg-bg" aria-busy="true">
       <header className="flex min-h-11 items-center px-4 py-3">
-        <Logo className="size-10 text-xl" />
+        <Logo />
       </header>
       <main className="flex flex-1 flex-col justify-center gap-6 px-4 pb-8">
         <div aria-hidden="true" className="-mx-4 flex items-center justify-center gap-3 overflow-hidden py-4">
@@ -489,7 +489,7 @@ function Failure({
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col bg-bg">
       <header className="flex min-h-11 items-center px-4 py-3">
-        <Logo className="size-10 text-xl" />
+        <Logo />
       </header>
       <main className="flex flex-1 flex-col justify-center gap-6 px-4 pb-8">
         <div role="alert" className="nb tone-alerte flex flex-col gap-3 p-5">

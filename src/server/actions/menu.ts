@@ -10,6 +10,7 @@ import {
   moveSlot,
   moveTargets,
   removeDish,
+  restoreDish,
   replaceDish,
   setFresh,
   setGuests,
@@ -363,6 +364,14 @@ export async function removeDishAction(weekId: string, kind: "main" | "soup" | "
       kind === "soup" ? plan.soup?.id : kind === "simple" ? plan.simples[index]?.id : plan.groups[index]?.id;
     const next = removeDish(plan, kind, index);
     return next ? { plan: next, message: t.dishRemoved(id ? shortOf(env, id) : "") } : { error: t.weekGone };
+  });
+}
+
+/** « Annuler » du toast de suppression : le plat remis est celui noté dans le plan, pas un choix du navigateur. */
+export async function restoreDishAction(weekId: string) {
+  return editWeek(weekId, ({ env, plan }) => {
+    const next = restoreDish(env, plan);
+    return next ? { plan: next, message: t.restored } : { error: t.dishNotRestored };
   });
 }
 

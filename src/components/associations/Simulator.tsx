@@ -33,7 +33,7 @@ export function Simulator() {
       <div className="flex flex-col gap-6">
         <label className="flex flex-col gap-2">
           <span className="t-label">
-            {t.families} : <span className="mono">{families}</span>
+            {t.families}&nbsp;: <span className="mono">{families}</span>
           </span>
           <input
             type="range"
@@ -50,7 +50,7 @@ export function Simulator() {
         </label>
         <label className="flex flex-col gap-2">
           <span className="t-label">
-            {t.share} : <span className="mono">{share} %</span>
+            {t.share}&nbsp;: <span className="mono">{share} %</span>
           </span>
           <input
             type="range"

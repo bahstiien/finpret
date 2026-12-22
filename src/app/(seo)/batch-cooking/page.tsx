@@ -3,6 +3,7 @@ import { Breadcrumbs, LinkCard, PageFrame } from "@/components/seo/Shell";
 import { HUBS, INDEXABLE_HUBS } from "@/seo/hubs";
 import { breadcrumbJsonLd, type Crumb } from "@/seo/jsonld";
 import { pageMetadata } from "@/seo/meta";
+import { nb } from "@/lib/typography";
 
 const DESCRIPTION = "Le batch cooking pour la famille : pour débutant, en famille, sans four. Recettes du catalogue Fin Prêt.";
 
@@ -25,10 +26,10 @@ export default function BatchCookingIndex() {
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <Breadcrumbs crumbs={crumbs} />
       <header className="flex flex-col items-center gap-4 text-center">
-        <h1 className="t-hero" style={{ fontSize: "clamp(40px, 7vw, 88px)" }}>
-          Batch cooking : guides, menus et recettes
+        <h1 className="t-hero t-hero--page">
+          Batch cooking&nbsp;: guides, menus et recettes
         </h1>
-        <p className="t-body max-w-[640px] text-[19px]">{DESCRIPTION}</p>
+        <p className="t-body max-w-[640px] text-lg">{nb(DESCRIPTION)}</p>
       </header>
       <ul className="grid gap-4 min-[900px]:grid-cols-3">
         {HUBS.map((h) => (

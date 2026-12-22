@@ -122,6 +122,15 @@ export type WeekPlan = {
   pantryDone?: boolean;
   /** Repas de la réserve déjà décomptés du congélateur (clôture de la semaine). */
   bankConsumed?: boolean;
+  /** Dernier plat supprimé, pour « Annuler » : ses créneaux, et la soupe ou le soir simple sorti du plan. */
+  lastRemoved?: {
+    id: string;
+    keys: string[];
+    soup?: NonNullable<WeekPlan["soup"]>;
+    simple?: { at: number; dish: WeekPlan["simples"][number] };
+    kept: boolean;
+    locked: boolean;
+  };
 };
 
 export type Equipment = {

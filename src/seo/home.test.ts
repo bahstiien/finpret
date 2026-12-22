@@ -1,8 +1,10 @@
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { fr } from "@/i18n/fr";
 import { PUBLIC_PATHS } from "@/app/sitemap";
 import { faqFr } from "@/i18n/faq";
 import { home } from "@/i18n/landing";
+import { SHARE_IMAGE } from "./config";
 import { DESCRIPTION_MAX, TITLE_MAX } from "./meta";
 import { homeJsonLd } from "./jsonld";
 
@@ -18,6 +20,13 @@ describe("accueil", () => {
 
   it("le haut de page annonce la catégorie sous le titre", () => {
     expect(home.hero.lead.join(" ")).toMatch(/batch cooking en famille/i);
+  });
+
+  it("image de partage : aux dimensions annoncées, avec le titre actuel de l'accueil", async () => {
+    const { width, height } = await sharp(`public${SHARE_IMAGE.url}`).metadata();
+    expect([width, height]).toEqual([SHARE_IMAGE.width, SHARE_IMAGE.height]);
+    // Échec ici après un changement de titre : refaire aussi l'image, qui porte ce texte.
+    expect(SHARE_IMAGE.alt).toContain(home.hero.h1.flat().join(" "));
   });
 
   it("JSON-LD : aucune note, avis ni prix", () => {

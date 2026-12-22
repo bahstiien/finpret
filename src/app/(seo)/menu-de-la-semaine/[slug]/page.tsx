@@ -53,10 +53,10 @@ export default async function ExamplePage({ params }: { params: Promise<{ slug: 
       <Breadcrumbs crumbs={crumbs} />
       <article className="flex flex-col gap-8">
         <header className="flex flex-col gap-4">
-          <h1 className="t-hero" style={{ fontSize: "clamp(40px, 7vw, 88px)" }}>
+          <h1 className="t-hero t-hero--page">
             {e.h1}
           </h1>
-          <div className="t-body flex max-w-[640px] flex-col gap-3 text-[19px]">
+          <div className="t-body flex max-w-[640px] flex-col gap-3 text-lg">
             {e.intro.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
@@ -116,7 +116,7 @@ export default async function ExamplePage({ params }: { params: Promise<{ slug: 
                       : `Sorti du congélateur : la recette se garde ${s.recipe.fridgeDays} jours au frigo et se congèle.`}
                   </p>
                   <p className="t-small">
-                    Le dimanche : <span className="mono font-bold">{s.recipe.activeMin} min</span> de travail actif
+                    Le dimanche&nbsp;: <span className="mono font-bold">{s.recipe.activeMin} min</span> de travail actif
                     {passive ? `, ${passive} min d'attente` : ""}.
                   </p>
                 </li>
@@ -189,7 +189,7 @@ export default async function ExamplePage({ params }: { params: Promise<{ slug: 
       <Faq items={e.faq} />
 
       <section aria-label="Autres exemples" className="flex flex-col gap-3.5">
-        <p className="t-kicker">Autres exemples de semaine :</p>
+        <p className="t-kicker">Autres exemples de semaine&nbsp;:</p>
         <div className="grid gap-4 sm:grid-cols-2">
           {others.map((o) => (
             <LinkCard key={o.slug} href={o.path} kicker="Exemple" tone="tone-menu" title={o.label}>

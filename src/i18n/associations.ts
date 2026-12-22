@@ -1,3 +1,4 @@
+import { nbAll } from "@/lib/typography";
 import type { IconName } from "@/components/landing/Icon";
 
 /**
@@ -9,7 +10,7 @@ export const SITE_URL = "https://finpret.app";
 /** Texte accompagné de son icône (liste d'étapes, liste d'avantages). */
 type Illustrated = { icon: IconName; text: string };
 
-export const associationsFr = {
+export const associationsFr = nbAll({
   meta: {
     title: "Financer votre APE sans vendre de chocolats | Fin Prêt",
     description:
@@ -17,9 +18,6 @@ export const associationsFr = {
     ogAlt: "Fin Prêt : financez les projets de votre APE, sans vendre de chocolats",
   },
   nav: {
-    label: "Navigation",
-    home: "Fin Prêt",
-    homeAria: "Fin Prêt, accueil",
     associations: "Associations",
     how: "Comment ça marche",
     signup: "Créer le compte",
@@ -53,6 +51,9 @@ export const associationsFr = {
       menus: "Menus de la cantine",
       menusValue: "Avril publié",
       menusNote: "10 minutes ce mois-ci",
+      kit: "Kit de communication",
+      kitValue: "Fiche et e-mail prêts",
+      kitNote: "Avec votre code et votre QR code",
     },
   },
   how: {
@@ -170,7 +171,7 @@ export const associationsFr = {
     contact: "bonjour@finpret.app",
   },
   breadcrumbs: { home: "Accueil", associations: "Associations", how: "Comment ça marche" },
-};
+});
 
 export type HowItWorksSection = {
   id: string;
@@ -181,7 +182,7 @@ export type HowItWorksSection = {
 };
 
 /** Contenu long (environ 1 200 mots) de la page satellite /associations/comment-ca-marche, ciblée sur la longue traîne. */
-export const howItWorksFr = {
+export const howItWorksFr = nbAll({
   meta: {
     title: "Comment financer une sortie scolaire avec votre APE | Fin Prêt",
     description:
@@ -266,10 +267,10 @@ export const howItWorksFr = {
   ] satisfies HowItWorksSection[] as HowItWorksSection[],
   cta: "Créer le compte de notre association",
   back: "Retour à la présentation",
-};
+});
 
 /** Pages légales : titres et plans. Le texte des mentions légales, CGU et CGV est dans src/i18n/legal.ts. */
-export const legalFr = {
+export const legalFr = nbAll({
   todo: "TODO(juriste) : texte juridique à fournir avant l'ouverture. Aucun contenu juridique n'est inventé dans ce gabarit.",
   pending: "Document en cours de finalisation : les informations surlignées sont en cours de confirmation.",
   /** CGV : provenance du coût indicatif par portion affiché sur les recettes (seule page qui la mentionne). */
@@ -328,6 +329,6 @@ export const legalFr = {
       ],
     },
   },
-} as const;
+} as const);
 
 export type LegalSlug = keyof typeof legalFr.pages;

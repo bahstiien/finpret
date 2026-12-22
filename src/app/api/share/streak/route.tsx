@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { type NextRequest, NextResponse } from "next/server";
 import { isMilestone } from "@/engine/streak";
+import { Glyph } from "@/components/ui/Icon";
 import { fr } from "@/i18n/fr";
 import { trackEvent } from "@/server/events";
 import { shareFonts } from "../fonts";
@@ -82,7 +83,7 @@ export async function GET(request: NextRequest) {
     props: { milestone },
   });
 
-  const label = fr.progress.streak.weeks(milestone).replace(/^d+ /, "");
+  const label = fr.progress.streak.weeks(milestone).replace(/^\d+\s/, "");
   return new ImageResponse(
     <div
       style={{
@@ -98,7 +99,7 @@ export async function GET(request: NextRequest) {
               background: VIOLET, color: BANANA, border: `6px solid ${INK}`, boxShadow: `8px 8px 0 ${INK}`, fontSize: 52,
             }}
           >
-            M
+            <Glyph name="CookingPot" width={52} height={52} fill={BANANA} />
           </div>
           {fr.app.name}
         </div>

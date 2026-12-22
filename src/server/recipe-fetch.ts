@@ -1,7 +1,12 @@
 import "server-only";
-import { lookup } from "node:dns/promises";
+import { lookup } from "node:dns";
 import { readFile } from "node:fs/promises";
+import { type IncomingMessage, request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
+import type { LookupFunction } from "node:net";
 import path from "node:path";
+import { pipeline, Readable } from "node:stream";
+import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 import { z } from "zod";
 import { checkUrl, isPrivateIp } from "@/engine/import/url";
 import { type ExtractedRecipe, extractRecipe, mainText } from "@/engine/import/jsonld";
@@ -38,14 +43,59 @@ async function fixture(url: URL): Promise<FetchResult | null> {
   }
 }
 
-async function resolvesPublic(host: string): Promise<boolean> {
-  try {
-    const addresses = await lookup(host.replace(/^\[|\]$/g, ""), { all: true });
-    return addresses.length > 0 && addresses.every((a) => !isPrivateIp(a.address));
-  } catch {
-    return false;
-  }
-}
+class BlockedAddress extends Error {}
+
+/**
+ * Résolution utilisée par la connexion elle-même : l'adresse vérifiée est celle qu'on joint. Une vérification
+ * à part laisserait un domaine changer d'adresse entre les deux (DNS rebinding).
+ */
+const publicLookup: LookupFunction = (host, options, callback) => {
+  lookup(host, { ...options, all: true }, (err, addresses) => {
+    if (err || !addresses.length || addresses.some((a) => isPrivateIp(a.address)))
+      callback(new BlockedAddress(), []);
+    else if (options.all) callback(null, addresses);
+    else callback(null, addresses[0]!.address, addresses[0]!.family);
+  });
+};
+
+const DECODERS = {
+  gzip: createGunzip,
+  "x-gzip": createGunzip,
+  deflate: createInflate,
+  br: createBrotliDecompress,
+};
+
+/**
+ * `fetch` réduit à ce qu'il faut ici (GET sans suivre les redirections), sur `node:http` qui accepte `lookup`.
+ * Une adresse IP écrite dans le lien ne passe pas par `lookup` : c'est `checkUrl` qui la refuse.
+ */
+const pinnedFetch = async (
+  url: URL,
+  { headers, signal }: { headers: Record<string, string>; signal: AbortSignal },
+) => {
+  const res = await new Promise<IncomingMessage>((resolve, reject) => {
+    const request = url.protocol === "https:" ? httpsRequest : httpRequest;
+    // `agent: false` : pas de connexion réutilisée, qui éviterait la vérification.
+    request(url, {
+      agent: false,
+      lookup: publicLookup,
+      signal,
+      headers: { ...headers, "accept-encoding": "gzip, deflate, br" },
+    })
+      .on("response", resolve)
+      .on("error", reject)
+      .on("close", () => reject(new Error("connexion fermée")))
+      .end();
+  });
+  const decoder = DECODERS[res.headers["content-encoding"]?.toLowerCase() as keyof typeof DECODERS];
+  const body = decoder ? pipeline(res, decoder(), () => {}) : res;
+  const empty = [204, 205, 304].includes(res.statusCode!);
+  if (empty) res.resume();
+  return new Response(empty ? null : (Readable.toWeb(body) as ReadableStream<Uint8Array>), {
+    status: res.statusCode,
+    headers: Object.entries(res.headersDistinct).flatMap(([k, v]) => v!.map((x): [string, string] => [k, x])),
+  });
+};
 
 /** Lit le corps en s'arrêtant à `max` octets. */
 async function readLimited(res: Response, max: number): Promise<Buffer | null> {
@@ -77,16 +127,16 @@ type BytesResult =
 export async function fetchPublic(
   raw: string,
   accept: "html" | "menu",
-  { fetchImpl = fetch, timeoutMs = FETCH_TIMEOUT_MS }: FetchOptions = {},
+  { fetchImpl = pinnedFetch as typeof fetch, timeoutMs = FETCH_TIMEOUT_MS }: FetchOptions = {},
 ): Promise<BytesResult> {
   const check = checkUrl(raw);
   if (!check.ok) return { ok: false, error: "blocked" };
   const signal = AbortSignal.timeout(timeoutMs);
   let url = check.url;
+  let res: Response | undefined;
   try {
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-      if (!(await resolvesPublic(url.hostname))) return { ok: false, error: "blocked" };
-      const res = await fetchImpl(url, {
+      res = await fetchImpl(url, {
         redirect: "manual",
         signal,
         headers: {
@@ -101,6 +151,7 @@ export async function fetchPublic(
         const next = checkUrl(new URL(res.headers.get("location")!, url).toString());
         if (!next.ok) return { ok: false, error: "blocked" };
         url = next.url;
+        await res.body?.cancel();
         continue;
       }
       if (!res.ok) return { ok: false, error: "http" };
@@ -114,9 +165,13 @@ export async function fetchPublic(
     }
     return { ok: false, error: "http" };
   } catch (e) {
-    if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError"))
-      return { ok: false, error: "timeout" };
+    if (e instanceof BlockedAddress) return { ok: false, error: "blocked" };
+    // Coupé en cours de lecture, Node signale une connexion rompue : c'est le signal qui dit que c'est le délai.
+    if (signal.aborted) return { ok: false, error: "timeout" };
     return { ok: false, error: "network" };
+  } finally {
+    // Corps non lu (refus) : ferme la connexion sans attendre le délai. Sans effet s'il a été lu.
+    res?.body?.cancel().catch(() => {});
   }
 }
 

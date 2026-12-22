@@ -7,6 +7,13 @@ export const SIGNUP_PATH = "/login?mode=inscription";
 /** Inscription qui met une recette dans la première semaine : l'identifiant suit le lien de confirmation. */
 export const signupWithRecipe = (id: string) =>
   `${SIGNUP_PATH}&next=${encodeURIComponent(`/onboarding?recette=${id}`)}`;
+/** Image de partage de l'accueil et de la FAQ (WhatsApp, Facebook, LinkedIn). JPEG fixe : à refaire si le titre de l'accueil change. */
+export const SHARE_IMAGE = {
+  url: "/accueil/partage.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Cuisine dimanche. Mange toute la semaine. Cinq plats de Fin Prêt, l'application de batch cooking en famille",
+};
 export const CTA_LABEL = "Génère ton menu personnalisé";
 
 /**

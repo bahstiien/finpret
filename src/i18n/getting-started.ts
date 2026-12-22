@@ -39,7 +39,6 @@ export const gettingStartedFr = {
       finish_session: {
         label: "Terminer ta session",
         hint: "Tes repas sont prêts, il ne reste qu'à les réchauffer.",
-        cta: "Voir ma session",
         ctaResume: "Reprendre ma session",
       },
     },

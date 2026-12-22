@@ -13,13 +13,17 @@ export const engineFr = {
     setup: {
       name: "Mise en place",
       where: "Cuisine",
-      preheat: (racks: number) =>
-        `Préchauffe le four à 180 °C en chaleur tournante, avec ${racks} grille${racks > 1 ? "s" : ""}.`,
+      preheat: (temp: number, racks: number) =>
+        `Préchauffe le four à ${temp} °C en chaleur tournante, avec ${racks} grille${racks > 1 ? "s" : ""}.`,
       noOven: "Pas de four cette semaine.",
       airfryer: "Sors l'air fryer et vérifie que le panier est propre.",
       wash: "Sors les ingrédients de l'étape suivante et lave les légumes.",
       boxes: "Prépare les boîtes repas et des petits pots pour les sauces.",
     },
+    /** Première consigne d'un plat qui cuit à une autre température que le précédent. */
+    ovenTo: (temp: number) => `Passe le four à ${temp} °C.`,
+    ovenAfter: (dish: string, temp: number) =>
+      `Attends que « ${dish} » sorte du four, puis passe-le à ${temp} °C.`,
     ingredients: {
       name: "Ingrédients de la session",
       where: "Plan de travail",
@@ -58,12 +62,12 @@ export const engineFr = {
     storage: {
       name: "Frigo et congélateur",
       where: "Rangement",
-      fridge: (items: string) => `Au frigo : ${items}.`,
+      fridge: (box: string) => `Au frigo : ${box}.`,
       bank: (items: string) => `Banque du congélateur : ${items}.`,
       bankItem: (n: number, name: string) => `${n} boîtes de ${name}`,
       fromBank: (items: string) => `Rien à cuisiner pour ${items} : ces repas viennent de la banque.`,
       fromBankItem: (label: string, name: string) => `${label} (${name})`,
-      freezer: (items: string) => `Au congélateur : ${items}.`,
+      freezer: (box: string) => `Au congélateur : ${box}.`,
       thaw: (label: string, day: string) => `${label} : à sortir ${day} soir`,
       simples: (items: string) =>
         `Repas simples à cuisiner le soir même : ${items}. Garde leurs ingrédients au frais.`,

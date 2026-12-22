@@ -68,7 +68,7 @@ describe("envoi des rappels", () => {
     expect(pushes[0]!.payload).toEqual({
       kind: "dinner",
       title: "Ce soir",
-      body: "Ce soir : réchauffe le chili 3 min au micro-ondes.",
+      body: "Ce soir\u00a0: réchauffe le chili 3\u00a0min au micro-ondes.",
       url: "/semaine",
       day: "2026-10-20",
     });

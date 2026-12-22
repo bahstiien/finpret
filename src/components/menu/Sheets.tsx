@@ -33,6 +33,7 @@ import type { FeedbackAction } from "@/engine/feedback";
 import type { MenuView, RecipeDetail } from "@/server/menu-view";
 import { Flag } from "./Flag";
 import { useMenuAction } from "./useMenuAction";
+import { nb } from "@/lib/typography";
 
 const t = fr.sheets;
 const slotLabel = (key: string) => {
@@ -110,9 +111,15 @@ export function GuestsSheet({
         >
           {t.guests.family}
         </ChipToggle>
-        <ChipToggle pressed={g.a === shortcuts.adults.a && g.c === 0} onToggle={() => setG(shortcuts.adults)}>
-          {t.guests.adultsOnly}
-        </ChipToggle>
+        {/* Sans enfant, « Toute la famille » dit déjà la même chose. */}
+        {shortcuts.family.c > 0 && (
+          <ChipToggle
+            pressed={g.a === shortcuts.adults.a && g.c === 0}
+            onToggle={() => setG(shortcuts.adults)}
+          >
+            {t.guests.adultsOnly}
+          </ChipToggle>
+        )}
         {custom && (
           <ChipToggle
             pressed={false}
@@ -750,7 +757,7 @@ export function RecipeSheet({
                   >
                     {j + 1}
                   </span>
-                  <p className="max-w-[60ch] pt-1.5">{x}</p>
+                  <p className="max-w-[60ch] pt-1.5">{nb(x)}</p>
                 </li>
               ))}
             </ol>

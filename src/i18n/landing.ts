@@ -1,3 +1,5 @@
+import { nbAll } from "@/lib/typography";
+
 /**
  * Textes de l'accueil. Tutoiement, espaces insécables avant « ? : ; ! ».
  *
@@ -139,7 +141,7 @@ const ex = landingExample;
 export const shoppingCount = ex.shopping.reduce((n, g) => n + g.items.length, 0);
 
 /** Questions de l'essentiel (page /faq). */
-export const faqEssentiel = [
+export const faqEssentiel = nbAll([
   {
     q: "Qu'est-ce que le batch cooking ?",
     a: "C'est cuisiner en une session plusieurs repas de la semaine, puis les conserver au frigo ou au congélateur. Fin Prêt compose le menu, prépare la liste de courses et te guide pendant la session.",
@@ -174,10 +176,10 @@ export const faqEssentiel = [
     a: "Ta liste reste lisible hors ligne. Pour cocher un article, il faut du réseau.",
   },
   { q: "Combien ça coûte ?", a: "5,99 € par mois, ou 49,99 € par an (soit 4,17 € par mois)." },
-] as const;
+] as const);
 
 /** Accueil « Cuisine dimanche. Mange toute la semaine. ». Les couples et triplets isolent le groupe de mots à ne pas couper. */
-export const home = {
+export const home = nbAll({
   nav: { home: "Fin Prêt, accueil", login: "Connexion" },
   cta: "Préparer ma semaine",
   offer: ["14", "jours offerts,", "sans carte"],
@@ -264,4 +266,4 @@ export const home = {
       { href: "/mentions-legales", label: "Mentions légales" },
     ],
   },
-} as const;
+} as const);

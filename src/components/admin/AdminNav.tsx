@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Logo } from "@/components/ui/Card";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -137,9 +138,7 @@ export function AdminNav({
           href="/admin"
           className="flex items-center gap-3 border-b-[length:var(--bw)] border-[var(--muted)] px-5 py-4"
         >
-          <span className="logo-mark" aria-hidden="true">
-            M
-          </span>
+          <Logo />
           <span className="t-kicker">Back-office</span>
         </Link>
         {links}
@@ -147,9 +146,7 @@ export function AdminNav({
       <div className="sticky top-0 z-20 min-[1000px]:hidden">
         <header className="topbar">
           <Link href="/admin" className="inline-flex items-center gap-3">
-            <span className="logo-mark" aria-hidden="true">
-              M
-            </span>
+            <Logo />
             <span className="t-kicker">Back-office</span>
           </Link>
           <button

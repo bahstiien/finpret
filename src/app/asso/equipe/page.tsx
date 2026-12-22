@@ -58,7 +58,7 @@ export default async function TeamPage() {
                   action={removeEditor}
                   fields={{ userId: m.user_id }}
                   label={t.remove}
-                  confirm={t.remove}
+                  confirm={t.removeConfirm}
                 />
               )}
             </li>

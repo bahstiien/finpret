@@ -19,6 +19,9 @@ const t = fr.weekWizard;
 export type WizardSlotState = { on: boolean; a: number; c: number; fresh: boolean };
 type Meal = "lunch" | "dinner";
 
+/** Bouton toujours à portée : au-dessus de la barre d'onglets sur mobile, en bas de fenêtre sinon. */
+const BAR = "sticky bottom-24 z-10 flex flex-col gap-2 min-[900px]:bottom-4";
+
 /** Tunnel « nouvelle semaine » : 1. repas, convives et « le jour même » ; 2. garde-manger ; 3. revue du menu (/semaine). */
 export function WeekWizard({
   start,
@@ -220,8 +223,7 @@ export function WeekWizard({
           </div>
           {chosen.length === 0 && <p className="text-sm font-bold">{t.meals.none}</p>}
           {!pantry && <p className="t-small muted text-center">{t.stock.upsell}</p>}
-          {/* Toujours à portée : au-dessus de la barre d'onglets sur mobile, en bas de fenêtre sinon. */}
-          <div className="sticky bottom-24 z-10 flex flex-col gap-2 min-[900px]:bottom-4">
+          <div className={BAR}>
             {failure}
             {pantry ? (
               <Button type="button" size="lg" disabled={chosen.length === 0} onClick={() => setStep(2)}>
@@ -238,12 +240,12 @@ export function WeekWizard({
           <Card padding="cozy">
             <PantryEditor canEdit={canEdit} pantry={pantry!.rows} ingredients={pantry!.choices} />
           </Card>
-          {failure}
-          <div className="flex flex-col gap-2">
+          <Button type="button" variant="outline" disabled={busy} onClick={() => setStep(1)}>
+            {t.back}
+          </Button>
+          <div className={BAR}>
+            {failure}
             {goButton}
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setStep(1)}>
-              {t.back}
-            </Button>
           </div>
         </>
       )}
