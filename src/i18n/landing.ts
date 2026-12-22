@@ -320,7 +320,7 @@ export const home = {
 export const homePhone = {
   account: "Mon compte",
   more: "Plus d'actions",
-  tabs: ["Menu", "Découvrir", "Courses", "Stock", "Session"],
+  tabs: ["Menu", "Découvrir", "Courses", "Session"],
   left: "Articles restants",
   semaine: {
     kicker: "Semaine du 1er mars",

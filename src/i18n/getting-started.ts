@@ -17,7 +17,7 @@ export const gettingStartedFr = {
       discover_menu: { label: "Découvrir ton menu" },
       adjust_meal: {
         label: "Ajuster un repas",
-        hint: "Change, déplace ou retire un plat qui ne te tente pas.",
+        hint: "Change ce qui ne te tente pas, ou valide ton menu tel quel.",
         cta: "Voir mes plats",
       },
       invite: {
@@ -107,7 +107,7 @@ export const gettingStartedFr = {
     tips: {
       fs_wake: "Ton écran reste allumé pendant la session : pas besoin de le toucher pour qu'il ne s'éteigne pas.",
       fs_timers:
-        "Tes minuteurs restent en haut sur tous les onglets. Tu peux aller voir ta liste ou ton stock sans rien perdre.",
+        "Tes minuteurs restent en haut sur tous les onglets. Tu peux aller voir ta liste ou ton menu sans rien perdre.",
       fs_next:
         "Toutes les tâches sont cochées : le bouton passe au vert. Appuie dessus pour passer à l'étape suivante.",
     },

@@ -221,7 +221,7 @@ export const fr = {
   },
   roleHints: {
     admin: "Peut tout faire, y compris le paramétrage et les invitations.",
-    member: "Peut générer le menu, gérer le stock et mener la session.",
+    member: "Peut générer le menu, gérer le garde-manger et mener la session.",
     viewer: "Peut consulter et cocher les courses.",
   },
   join: {
@@ -341,6 +341,13 @@ export const fr = {
       profile: "Prénom, apparence, notifications, export des données",
     },
     progressHint: "Série, passeport et badges",
+    help: {
+      title: "Besoin d'aide ?",
+      faq: "Aide",
+      faqHint: "Les réponses aux questions fréquentes",
+      contact: "Contact",
+      contactHint: "Écris-nous, on te répond par e-mail",
+    },
     danger: "Zone sensible",
     apply: {
       question: (date: string) => `Appliquer ce changement à la semaine du ${date}, déjà préparée ?`,
@@ -466,7 +473,7 @@ export const fr = {
     },
     data: {
       export: "Exporter toutes les données du foyer",
-      exportHint: "Un fichier JSON avec les membres, réglages, semaines, stock et recettes du foyer.",
+      exportHint: "Un fichier JSON avec les membres, réglages, semaines, garde-manger et recettes du foyer.",
       deleteHousehold: "Supprimer le foyer",
       deleteHouseholdHint: (name: string) =>
         `Toutes les données du foyer seront effacées, pour tous ses comptes. Tape « ${name} » pour confirmer.`,
@@ -567,7 +574,6 @@ export const fr = {
     menu: "Menu",
     discover: "Découvrir",
     shopping: "Courses",
-    stock: "Stock",
     session: "Session",
     account: "Mon compte",
     sessionPromo: "Prêt pour ta prochaine session ?",
@@ -1480,7 +1486,7 @@ export const fr = {
       envies: {
         kicker: "Étape 2 · Tes envies (facultatif)",
         title: "Qu'est-ce qui te fait envie ?",
-        lead: "Par défaut, on te compose des semaines équilibrées : des légumes à chaque repas, des protéines qui tournent et jamais deux fois le même plat. Dis-nous juste ce qui te fait envie.",
+        lead: "Par défaut, on te compose des semaines équilibrées : des légumes à chaque repas, des protéines qui tournent, et des plats cuisinés une fois pour plusieurs repas. Dis-nous juste ce qui te fait envie.",
         diet: "Ton alimentation",
         dietHint: "Un seul choix.",
         byDefault: "Par défaut",
@@ -1655,6 +1661,7 @@ export const fr = {
       statusMeta: {
         todo: (day: string, duration: string | null) =>
           duration ? `${day}, ${duration} prévues.` : day.endsWith(".") ? day : `${day}.`,
+        late: (day: string) => `Le jour prévu est passé : encore possible jusqu'au ${day.replace(/\.$/, "")}.`,
         done: "Session faite. Bon appétit !",
         paused: (n: number) => `Jeton posé : ta série reste à ${n} semaine${n > 1 ? "s" : ""}.`,
         neutral: (n: number) => `Aucun repas prévu : ta série reste à ${n} semaine${n > 1 ? "s" : ""}.`,
@@ -1691,12 +1698,13 @@ export const fr = {
       monthLabel: "Ce mois-ci",
       totalLabel: "Depuis le début",
       saved: (n: number) =>
-        n <= 1 ? `${n} ingrédient pris dans ton stock` : `${n} ingrédients pris dans ton stock`,
+        n <= 1 ? `${n} ingrédient pris dans ton garde-manger` : `${n} ingrédients pris dans ton garde-manger`,
       weight: (kg: string) => `soit ${kg} kg qui n'ont pas fini à la poubelle`,
       urgent: (n: number) =>
         n <= 1 ? `dont ${n} à date courte, cuisiné à temps` : `dont ${n} à date courte, cuisinés à temps`,
       empty:
-        "Ajoute ce qui traîne dans ton frigo à l'onglet Stock, avec sa date limite : le menu le cuisine en priorité, et tu verras ici ce que tu as sauvé.",
+        "Ajoute ce qui traîne dans ton frigo à ton garde-manger, avec sa date limite : le menu le cuisine en priorité, et tu verras ici ce que tu as sauvé.",
+      open: "Ouvrir mon garde-manger",
     },
     passport: {
       originsCooked: "Origines cuisinées",

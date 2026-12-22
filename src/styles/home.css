@@ -158,7 +158,7 @@
 .ph-steps{display:grid;gap:2px;height:14px;margin:0 16px;background:var(--line);border:var(--bw) solid var(--line)}
 .ph-next{position:absolute;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:10px 16px 14px;background:var(--yellow);border-top:var(--bw) solid var(--line)}
 .phone-tabs{position:absolute;left:0;right:0;bottom:0;z-index:4}
-.phone-tabs .tabbar{position:relative;bottom:auto}
+.phone-tabs .tabbar{position:relative;bottom:auto;grid-template-columns:repeat(4,minmax(0,1fr))}
 .ph-notif{position:absolute;top:10px;left:10px;right:10px;z-index:5;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:var(--bw) solid var(--line);box-shadow:var(--sh)}
 
 /* ---- Mouvement piloté par l'horloge (classes « on ») ---- */

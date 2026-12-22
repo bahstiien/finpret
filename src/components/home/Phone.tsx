@@ -16,7 +16,7 @@ const live = (t: number, at: number) => t >= at && t < RESET;
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 const shopAt = (i: number) => 4.0 + 0.3 * i;
 const taskAt = (i: number) => 6.6 + 0.4 * i;
-const TAB_ICONS: IconName[] = ["menu", "compass", "basket", "fridge", "timer"];
+const TAB_ICONS: IconName[] = ["menu", "compass", "basket", "timer"];
 const STEP = 3; // étape en cours de la session (index), sur ex.sessionSteps.length
 
 function Box({ on, size }: { on: boolean; size: number }) {
