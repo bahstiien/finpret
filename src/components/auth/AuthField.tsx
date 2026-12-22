@@ -26,7 +26,10 @@ export function AuthField({
   const [error, setError] = useState(failure);
   const box = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setError(failure), [failure]);
+  useEffect(() => {
+    setError(failure);
+    if (failure) box.current?.querySelector("input")?.focus(); // amène le message à l'écran
+  }, [failure]);
   useEffect(() => {
     if (!error || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     box.current?.querySelector("input")?.animate(

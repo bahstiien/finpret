@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { fr } from "@/i18n/fr";
-import { notificationsSchema } from "@/lib/settings";
+import { type NotificationSettings, notificationsSchema } from "@/lib/settings";
 import { json, withAdmin } from "@/server/db";
 import { type UnsubscribeList, verifyUnsubscribeToken } from "@/server/emails";
 
@@ -9,11 +9,19 @@ export const runtime = "nodejs";
 
 const t = fr.unsubscribe;
 
+/** Ce que coupe chaque lien de désinscription. */
+const OFF = {
+  news: { marketingEmails: false },
+  reminders: { email: false, emailFallback: false },
+  trial: { trialEmail: false },
+} satisfies Record<UnsubscribeList, Partial<NotificationSettings>>;
+const LISTS = Object.keys(OFF) as UnsubscribeList[];
+
 function parseLink(request: Request): { userId: string; list: UnsubscribeList } | null {
   const params = new URL(request.url).searchParams;
   const userId = params.get("u") ?? "";
   if (!/^[0-9a-f-]{36}$/.test(userId) || !verifyUnsubscribeToken(userId, params.get("t") ?? "")) return null;
-  return { userId, list: params.get("l") === "reminders" ? "reminders" : "news" };
+  return { userId, list: LISTS.find((l) => l === params.get("l")) ?? "news" };
 }
 
 const invalid = () => NextResponse.json({ error: "token" }, { status: 400 });
@@ -28,7 +36,6 @@ const page = (title: string, body: string) =>
 export async function POST(request: Request) {
   const link = parseLink(request);
   if (!link) return invalid();
-  const off = link.list === "reminders" ? { email: false, emailFallback: false } : { marketingEmails: false };
   await withAdmin(async (db) => {
     const data = await db
       .selectFrom("user_settings")
@@ -38,7 +45,7 @@ export async function POST(request: Request) {
     const prefs = notificationsSchema.parse(data?.notifications ?? {});
     await db
       .updateTable("user_settings")
-      .set({ notifications: json({ ...prefs, ...off }) })
+      .set({ notifications: json({ ...prefs, ...OFF[link.list] }) })
       .where("user_id", "=", link.userId)
       .execute();
   });

@@ -4,7 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins/magic-link";
 import pg from "pg";
 import { FEATURES } from "@/lib/features";
-import { sendMagicLink, sendPasswordReset, sendVerificationEmail } from "@/server/emails";
+import { sendExistingAccount, sendMagicLink, sendPasswordReset, sendVerificationEmail } from "@/server/emails";
 import { POOL_TIMEOUTS, withAdmin } from "@/server/db";
 import { trackEvent } from "@/server/events";
 
@@ -162,7 +162,11 @@ function createAuth() {
       magicLink({
         expiresIn: 15 * 60,
         storeToken: "hashed",
-        sendMagicLink: async ({ email, url }) => deliverLink("lien de connexion", email, url, sendMagicLink),
+        // `existingAccount` : inscription tentée sur une adresse déjà connue (sendExistingAccountLink, actions/auth.ts).
+        sendMagicLink: async ({ email, url, metadata }) =>
+          metadata?.existingAccount
+            ? deliverLink("compte déjà existant", email, url, sendExistingAccount)
+            : deliverLink("lien de connexion", email, url, sendMagicLink),
       }),
       // Toujours en dernier : pose les cookies de session depuis les actions serveur.
       nextCookies(),

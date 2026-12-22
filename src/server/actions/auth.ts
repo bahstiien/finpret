@@ -1,18 +1,18 @@
 "use server";
 
-import { APIError } from "better-auth/api";
+import { isAPIError } from "better-auth/api";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { sql } from "kysely";
 import { z } from "zod";
 import { fr } from "@/i18n/fr";
 import { ASSOCIATION_COOKIE, normalizeCode } from "@/lib/association-code";
 import { FEATURES } from "@/lib/features";
 import { starterRecipe } from "@/lib/onboarding";
 import { safeNext } from "@/lib/redirect";
-import { notificationsSchema } from "@/lib/settings";
 import { auth } from "@/server/auth";
 import { approvedAssociation } from "@/server/associations";
-import { json, withAdmin } from "@/server/db";
+import { withAdmin } from "@/server/db";
 import { allow, clientIp } from "@/server/rate-limit";
 import { requireUser } from "@/server/session";
 import { hasAcceptedTerms, recordTermsAcceptance } from "@/server/terms";
@@ -25,14 +25,17 @@ const emailSchema = z.object({
   next: z.string().optional(),
 });
 
+/** Saisie renvoyée au formulaire après une erreur : tout sauf le mot de passe. */
+export type SignupFields = { email?: string; code?: string; terms?: boolean; news?: boolean };
+
 /** Champ en cause : le formulaire y écrit le message et le fait trembler. */
 type AuthFieldName = "email" | "password" | "code";
 
 /** Résultat des formulaires à mot de passe : `verify` quand un lien de confirmation vient de partir. */
 export type PasswordState =
   | { status: "idle" }
-  | { status: "error"; message: string; field?: AuthFieldName; fields?: { email?: string } }
-  | { status: "verify"; email: string }
+  | { status: "error"; message: string; field?: AuthFieldName; fields?: SignupFields }
+  | { status: "verify"; email: string; next: string; fields: SignupFields }
   | { status: "sent"; email: string }
   | { status: "done" };
 
@@ -66,8 +69,9 @@ export async function signInWithPassword(_prev: PasswordState, formData: FormDat
       headers: await headers(),
     });
   } catch (e) {
-    // 403 : adresse pas encore confirmée (Better Auth renvoie alors le lien de confirmation).
-    if (e instanceof APIError && e.statusCode === 403)
+    // 403 : adresse pas encore confirmée (Better Auth renvoie alors le lien de confirmation). `isAPIError` et non
+    // `instanceof` : Next embarque deux copies de la librairie, donc deux classes APIError.
+    if (isAPIError(e) && e.statusCode === 403)
       return { status: "error", message: fr.login.notVerified, fields };
     return { status: "error", message: fr.login.badCredentials, field: "password", fields };
   }
@@ -85,21 +89,28 @@ const signupSchema = z.object({
 
 /** Inscription par e-mail et mot de passe : le compte s'ouvre une fois l'adresse confirmée par le lien reçu. */
 export async function signUpWithPassword(_prev: PasswordState, formData: FormData): Promise<PasswordState> {
-  const parsed = signupSchema.safeParse(Object.fromEntries(formData));
+  const raw = Object.fromEntries(formData);
+  const fields: SignupFields = {
+    email: String(raw.email ?? ""),
+    code: String(raw.code ?? ""),
+    terms: raw.terms === "on",
+    news: raw.news === "on",
+  };
+  const parsed = signupSchema.safeParse(raw);
   if (!parsed.success) {
-    const fields = new Set(parsed.error.issues.map((i) => i.path[0]));
+    const invalid = new Set(parsed.error.issues.map((i) => i.path[0]));
     return {
       status: "error",
-      message: fields.has("terms")
+      message: invalid.has("terms")
         ? fr.login.termsRequired
-        : fields.has("email")
+        : invalid.has("email")
           ? fr.login.invalidEmail
           : fr.login.passwordTooShort,
-      field: (["email", "password"] as const).find((f) => !fields.has("terms") && fields.has(f)),
+      field: (["email", "password"] as const).find((f) => !invalid.has("terms") && invalid.has(f)),
+      fields,
     };
   }
   const { email, password, news } = parsed.data;
-  const fields = { email };
   if (!allow(`signup-ip:${await clientIp()}`, 10, 3_600_000))
     return { status: "error", message: fr.login.tooManyAttempts, fields };
 
@@ -115,9 +126,17 @@ export async function signUpWithPassword(_prev: PasswordState, formData: FormDat
       body: { name: "", email, password, callbackURL: next },
       headers: await headers(),
     });
-    if (res.user?.id) await recordTermsAcceptance(res.user.id);
-    // La case est cochée par défaut dans les préférences : décochée, on enregistre le refus.
-    if (news !== "on" && res.user?.id) await disableMarketingEmails(res.user.id);
+    // Adresse déjà inscrite : Better Auth renvoie un compte fictif, absent de la base. L'écran reste le même (ne pas
+    // révéler l'existence du compte), l'explication part par e-mail.
+    const created = await withAdmin((db) =>
+      db.selectFrom("auth.users").select("id").where("id", "=", res.user.id).executeTakeFirst(),
+    );
+    if (created) {
+      await recordTermsAcceptance(res.user.id);
+      if (news === "on") await enableMarketingEmails(res.user.id);
+    } else if (allow(`existing:${email}`, 3, 3_600_000)) {
+      await sendExistingAccountLink(email, next).catch((e) => console.error("[auth] compte déjà existant :", e));
+    }
   } catch {
     return { status: "error", message: fr.login.signupFailed, fields };
   }
@@ -130,23 +149,51 @@ export async function signUpWithPassword(_prev: PasswordState, formData: FormDat
       maxAge: 60 * 60 * 24 * 30,
     });
   }
-  return { status: "verify", email };
+  return { status: "verify", email, next, fields };
 }
 
-async function disableMarketingEmails(userId: string) {
-  await withAdmin(async (db) => {
-    const row = await db
-      .selectFrom("user_settings")
-      .select("notifications")
-      .where("user_id", "=", userId)
-      .executeTakeFirst();
-    const prefs = notificationsSchema.parse(row?.notifications ?? {});
-    await db
+async function enableMarketingEmails(userId: string) {
+  await withAdmin((db) =>
+    db
       .updateTable("user_settings")
-      .set({ notifications: json({ ...prefs, marketingEmails: false }) })
+      .set({ notifications: sql`notifications || '{"marketingEmails": true}'::jsonb` })
       .where("user_id", "=", userId)
-      .execute();
+      .execute(),
+  );
+}
+
+/** E-mail « tu as déjà un compte » : lien de connexion (lien magique, donc valable aussi pour un compte non confirmé). */
+async function sendExistingAccountLink(email: string, next: string) {
+  await auth().api.signInMagicLink({
+    body: { email, callbackURL: next, errorCallbackURL: errorUrl(next), metadata: { existingAccount: true } },
+    headers: await headers(),
   });
+}
+
+const resendSchema = z.object({ email: emailField, next: z.string().optional() });
+
+/** « Renvoyer le lien » de l'écran « Vérifie ta boîte mail » : même réponse que l'adresse ait un compte ou non. */
+export async function resendSignupLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const parsed = resendSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: fr.login.invalidEmail };
+  const { email } = parsed.data;
+  if (!allow(`resend:${email}`, 3, 3_600_000) || !allow(`resend-ip:${await clientIp()}`, 20, 3_600_000))
+    return { status: "error", message: fr.login.tooMany };
+  const next = safeNext(parsed.data.next, "/onboarding");
+  const send = async () => {
+    const user = await withAdmin((db) =>
+      db.selectFrom("auth.users").select("email_verified").where("email", "=", email).executeTakeFirst(),
+    );
+    if (user?.email_verified) await sendExistingAccountLink(email, next);
+    else await auth().api.sendVerificationEmail({ body: { email, callbackURL: next }, headers: await headers() });
+  };
+  try {
+    // Durée plancher : le temps de réponse ne doit pas dire si l'adresse a un compte.
+    await Promise.all([send(), new Promise((r) => setTimeout(r, 1000))]);
+  } catch {
+    return { status: "error", message: fr.login.failed };
+  }
+  return { status: "sent", email };
 }
 
 const forgotSchema = z.object({ email: emailField });
