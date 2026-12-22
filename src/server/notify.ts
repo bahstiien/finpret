@@ -51,7 +51,7 @@ export type NotifyDeps = {
   sendPush: (sub: Subscription, payload: Payload) => Promise<"ok" | "gone" | "error">;
   removeSubscription: (id: string) => Promise<void>;
   emailOf: (userId: string) => Promise<string | null>;
-  sendEmail: (to: string, payload: Payload) => Promise<boolean>;
+  sendEmail: (to: string, payload: Payload, userId: string) => Promise<boolean>;
 };
 
 /** Titre, texte et lien d'un rappel. */
@@ -78,7 +78,7 @@ export type DeliveryResult = { push: number; email: boolean };
 export async function deliver(
   deps: NotifyDeps,
   userId: string,
-  prefs: Pick<NotificationPrefs, "push" | "email">,
+  prefs: Pick<NotificationPrefs, "push" | "email" | "emailFallback">,
   payload: Payload,
 ) {
   let push = 0;
@@ -91,9 +91,9 @@ export async function deliver(
     }
   }
   let email = false;
-  if (prefs.email || (prefs.push && push === 0)) {
+  if (prefs.email || (prefs.push && prefs.emailFallback && push === 0)) {
     const to = await deps.emailOf(userId);
-    if (to) email = await deps.sendEmail(to, payload);
+    if (to) email = await deps.sendEmail(to, payload, userId);
   }
   return { push, email } satisfies DeliveryResult;
 }

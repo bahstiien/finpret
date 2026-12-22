@@ -45,8 +45,11 @@ export function verifyUnsubscribeToken(userId: string, token: string, secret?: s
   return token.length === expected.length && timingSafeEqual(Buffer.from(token), Buffer.from(expected));
 }
 
-export const unsubscribeUrl = (userId: string) =>
-  `${appUrl()}/api/unsubscribe?u=${userId}&t=${unsubscribeToken(userId)}`;
+/** `news` : e-mails d'information ; `reminders` : rappels du planificateur. */
+export type UnsubscribeList = "news" | "reminders";
+
+export const unsubscribeUrl = (userId: string, list: UnsubscribeList = "news") =>
+  `${appUrl()}/api/unsubscribe?u=${userId}&t=${unsubscribeToken(userId)}${list === "news" ? "" : `&l=${list}`}`;
 
 /** Lien du formulaire d'avis (docs/EMAILS_AVIS.md) : HMAC du compte et de l'e-mail, ouvert sans connexion. */
 export function feedbackToken(

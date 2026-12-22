@@ -117,6 +117,8 @@ export const canteenSchema = z.object({
 export const notificationsSchema = z.object({
   push: z.boolean().default(false),
   email: z.boolean().default(false),
+  /** Rappel par e-mail quand aucun appareil ne reçoit le push : faux après « Se désinscrire » dans un rappel. */
+  emailFallback: z.boolean().default(true),
   dinner: z.object({ enabled: z.boolean(), time: hhmm }).default({ enabled: true, time: "17:30" }),
   thaw: z.object({ enabled: z.boolean(), time: hhmm }).default({ enabled: true, time: "20:30" }),
   shoppingReady: z.boolean().default(true),
