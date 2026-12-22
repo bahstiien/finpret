@@ -14,7 +14,6 @@ test.beforeEach(async ({ context }) => {
 const PASSWORD = "motdepasse-e2e";
 
 async function fillSignup(page: Page, email: string) {
-  await page.getByLabel("Prénom").fill("Camille");
   await page.getByLabel("E-mail", { exact: true }).fill(email);
   await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
   await page.getByTestId("terms").check();
@@ -124,7 +123,6 @@ test("écran « Vérifie ta boîte mail » : renvoyer le lien, changer d'adresse
   await page.getByRole("button", { name: "Changer d’adresse" }).click();
   await expect(page.getByLabel("E-mail", { exact: true })).toBeFocused();
   await expect(page.getByLabel("E-mail", { exact: true })).toHaveValue(email);
-  await expect(page.getByLabel("Prénom")).toHaveValue("Camille");
   await expect(page.getByTestId("terms")).toBeChecked();
 });
 

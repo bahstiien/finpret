@@ -1,10 +1,12 @@
 import { ActionForm } from "@/components/ui/ActionForm";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/Field";
+import { PLAN_LABEL } from "@/lib/admin-board";
 import { formatShort } from "@/lib/dates";
 import { extendTrial } from "@/server/actions/admin";
 import { requireAdmin } from "@/server/admin";
 import { withAdmin } from "@/server/db";
+import { effectivePlan } from "@/server/effective-plan";
 import { findUserByEmail } from "@/server/users";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/Layout";
@@ -33,8 +35,8 @@ export default async function AdminSupportPage({ searchParams }: { searchParams:
             .where("id", "in", ids)
             .execute(),
           subs: await db
-            .selectFrom("subscriptions")
-            .select(["household_id", "plan", "status", "trial_ends_at"])
+            .selectFrom("subscriptions as s")
+            .select(["s.household_id", effectivePlan.as("plan"), "s.status", "s.trial_ends_at"])
             .where("household_id", "in", ids)
             .execute(),
         };
@@ -68,11 +70,12 @@ export default async function AdminSupportPage({ searchParams }: { searchParams:
                 className="flex flex-wrap items-center justify-between gap-3 border-t-[length:var(--bw)] border-line pt-3"
               >
                 <span>
-                  <b>{h.name}</b> · {s?.plan ?? "?"} / {s?.status ?? "?"}
-                  {s?.trial_ends_at ? ` · essai jusqu'au ${formatShort(s.trial_ends_at.slice(0, 10))}` : ""}
+                  <b>{h.name}</b> · {s ? PLAN_LABEL[s.plan] : "?"}
+                  {s && s.plan !== "expired" ? ` / ${s.status}` : ""}
+                  {s?.trial_ends_at ? ` · fin d'essai le ${formatShort(s.trial_ends_at.slice(0, 10))}` : ""}
                   {h.association_id ? " · rattaché à une association" : ""}
                 </span>
-                {s && (s.plan === "trial" || s.plan === "free") && (
+                {s && (s.plan === "trial" || s.plan === "expired" || s.plan === "free") && (
                   <ActionForm
                     action={extendTrial}
                     fields={{ householdId: h.id }}

@@ -72,3 +72,24 @@ export function saveQueue(weekId: string, queue: readonly QueuedOp[]) {
     // Stockage indisponible (navigation privée) : la file reste en mémoire.
   }
 }
+
+/**
+ * Envoie la file dans l'ordre. « sent » et « dropped » (refus du serveur, non rejoué) sortent de la file ;
+ * « failed » (coupure réseau) l'arrête en gardant l'opération. `get` relit la file à chaque pas (des coches peuvent
+ * s'y ajouter pendant l'envoi) ; `onStep` reçoit la file restante après chaque retrait.
+ * `dropped` dit si au moins une opération a été refusée : l'appelant relit alors la liste une seule fois.
+ */
+export async function drainQueue(
+  get: () => readonly QueuedOp[],
+  send: (op: QueuedOp) => Promise<"sent" | "dropped" | "failed">,
+  onStep: (rest: QueuedOp[]) => void,
+): Promise<{ dropped: boolean }> {
+  let dropped = false;
+  while (get().length) {
+    const res = await send(get()[0]!);
+    if (res === "failed") break;
+    if (res === "dropped") dropped = true;
+    onStep(get().slice(1));
+  }
+  return { dropped };
+}

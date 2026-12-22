@@ -2,6 +2,21 @@ import { z } from "zod";
 import { addDays } from "@/lib/dates";
 
 // ---------------------------------------------------------------------------
+// Offres
+// ---------------------------------------------------------------------------
+
+/** `expired` : essai arrivé à échéance sans abonnement (le foyer a les droits de l'offre gratuite). */
+export type AdminPlan = "trial" | "expired" | "monthly" | "yearly" | "free";
+export const PLAN_LABEL: Record<AdminPlan, string> = {
+  trial: "Essai en cours",
+  expired: "Essai terminé",
+  monthly: "Mensuel",
+  yearly: "Annuel",
+  free: "Gratuit",
+};
+export const planTone = (plan: AdminPlan) => (plan === "trial" ? "yellow" : plan === "expired" ? "chip" : "green");
+
+// ---------------------------------------------------------------------------
 // Demandes de contact (CRM)
 // ---------------------------------------------------------------------------
 

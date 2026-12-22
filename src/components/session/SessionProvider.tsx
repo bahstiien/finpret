@@ -66,17 +66,22 @@ export function SessionProvider({
   const [row, setRow] = useState<SessionRow | null>(initial);
   // Écritures locales en cours : les états reçus entre-temps sont plus anciens que l'état optimiste.
   const writes = useRef(0);
-  // N'applique un état relu que s'il est au moins aussi récent que l'état connu (les relectures peuvent se croiser).
-  const accept = useCallback((next: SessionRow) => {
-    setRow((cur) => (!cur?.updated_at || !next.updated_at || next.updated_at >= cur.updated_at ? next : cur));
+  // N'applique un état reçu du serveur (relecture ou rendu de la page) que s'il est au moins aussi récent que l'état
+  // connu : le rendu qui suit « Commencer ma session » peut arriver après les premières coches.
+  const accept = useCallback((next: SessionRow | null) => {
+    setRow((cur) => {
+      if (!cur || !next || cur.week_id !== next.week_id) return next;
+      if (writes.current > 0) return cur;
+      return !cur.updated_at || !next.updated_at || next.updated_at >= cur.updated_at ? next : cur;
+    });
   }, []);
 
-  useEffect(() => setRow(initial), [initial]);
+  useEffect(() => accept(initial), [initial, accept]);
 
   const reload = useCallback(async () => {
     if (!weekId) return;
     const data = await readSessionRow(weekId).catch(() => null);
-    if (data && writes.current === 0) accept(data);
+    if (data) accept(data);
   }, [weekId, accept]);
 
   useEffect(() => {

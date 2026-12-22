@@ -240,6 +240,7 @@ export default async function MenuPage({
           isAdmin: checklist.isAdmin,
           sessionStarted: checklist.state.steps.start_session.done,
           prepareNextStart: isCurrent && !next && canPrepareNext(today) ? nextStart : null,
+          reviewing: !view.validated && view.todayIndex < 1,
         }
       : null;
   // Une seule carte d'action : la Tile de la veille, sinon la checklist, sinon le bandeau de session.

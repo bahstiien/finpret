@@ -8,12 +8,13 @@ import { ALLERGENS } from "@/engine/catalog/allergens";
 import type { Protein } from "@/engine/catalog/schema";
 import { allIngredientKeys, breakfastId, dietTags, recipeAllergens } from "@/engine/catalog/derive";
 import { monthOf, weekRecipeIds } from "@/engine/compose";
+import { adaptFreeText } from "@/engine/appliances";
 import { createEnv, dietAllows } from "@/engine/env";
 import { fill, fmtQ } from "@/engine/format";
 import { originOf } from "@/engine/origins";
 import { eligible } from "@/engine/season";
 import { fr } from "@/i18n/fr";
-import { toDietRules } from "@/lib/settings";
+import { toDietRules, toEquipment } from "@/lib/settings";
 import { loadLibrary } from "@/server/catalog";
 import { loadHouseholdContext } from "@/server/household-context";
 import { flagOf } from "@/server/menu-view";
@@ -57,6 +58,7 @@ export default async function DiscoverPage({
     ratings: ctx.ratings,
     feedback: ctx.feedback,
     random: Math.random,
+    equipment: toEquipment(ctx.settings),
   });
   const rules = toDietRules(ctx.settings);
   const allergenName = (a: string) => ALLERGENS[a as keyof typeof ALLERGENS] ?? a;
@@ -94,6 +96,7 @@ export default async function DiscoverPage({
   };
 
   const describe = (r: {
+    id: string;
     ing: Record<string, number>;
     sv?: { ing: Record<string, number> }[];
     p?: Protein;
@@ -102,10 +105,17 @@ export default async function DiscoverPage({
     const allergens = recipeAllergens(keys, false);
     const blocked = rules.allergens.filter((a) => (allergens as string[]).includes(a));
     const refused = rules.refused.filter((k) => keys.includes(k)).map((k) => lib.ingredients[k]?.l ?? k);
+    const appliance = env.missing.get(r.id);
+    const dietOk = dietAllows(rules, r);
+    const reasons = [...blocked.map(allergenName), ...refused];
     return {
       allergens: allergens.map(allergenName),
-      excluded: !dietAllows(rules, r),
-      reasons: [...blocked.map(allergenName), ...refused],
+      excluded: !dietOk || !!appliance,
+      dietOk,
+      reasons: [
+        ...(dietOk || reasons.length ? reasons : [fr.discover.notYourDiet]),
+        ...(appliance ? [fr.discover.needs[appliance]] : []),
+      ],
       diets: dietTags(keys, r.p) as string[],
       unverifiedAllergens: keys.some((k) => k.startsWith("h_")),
     };
@@ -114,17 +124,17 @@ export default async function DiscoverPage({
     Object.keys(ing).map((k) => `${lib.ingredients[k]?.l ?? k} : ${fmtQ(lib, k, ing[k]!)}`);
 
   const recipes: DiscoverRecipe[] = [
-    ...lib.mains.map((r) => ({
+    ...[...env.mainById.values()].map((r) => ({
       r,
       kind: "main" as const,
       steps: [...r.prep, ...r.blocks.flatMap((b) => b.a)],
     })),
-    ...lib.soups.map((r) => ({
+    ...[...env.soupById.values()].map((r) => ({
       r,
       kind: "soup" as const,
       steps: [...r.prep, ...r.blocks.flatMap((b) => b.a)],
     })),
-    ...lib.simples.map((r) => ({ r, kind: "simple" as const, steps: r.steps })),
+    ...[...env.simpleById.values()].map((r) => ({ r, kind: "simple" as const, steps: r.steps })),
   ].map(({ r, kind, steps }) => ({
     id: r.id,
     kind,
@@ -147,7 +157,7 @@ export default async function DiscoverPage({
     steps: steps.map((s) => fill(lib, s, r.ing, 1)),
     ...describe(r),
   }));
-  const cakes: DiscoverRecipe[] = lib.cakes.map((c) => ({
+  const cakes: DiscoverRecipe[] = [...env.cakeById.values()].map((c) => ({
     id: c.id,
     kind: "cake",
     name: c.n,
@@ -179,14 +189,16 @@ export default async function DiscoverPage({
       .where("household_id", "is", null)
       .execute(),
   );
-  const breakfasts = bf.map((b) => {
+  const breakfasts = bf.flatMap((b) => {
     const d = b.data as { n: string; d: string; t: "sucre" | "sale"; m: [number, number] };
+    const description = adaptFreeText(d.d, toEquipment(ctx.settings));
+    if (!description) return [];
     const id = b.id ?? breakfastId(d.n);
     const name = d.n.replace("{fruit}", fr.discover.seasonalFruit);
     return {
       id,
       name,
-      description: d.d,
+      description,
       type: d.t,
       kcal: d.m[0],
       protein: d.m[1],
@@ -247,6 +259,7 @@ export default async function DiscoverPage({
       hasRestrictions={
         rules.allergens.length > 0 ||
         rules.refused.length > 0 ||
+        env.missing.size > 0 ||
         rules.diet === "vegetarien" ||
         rules.diet === "pescetarien"
       }

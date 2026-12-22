@@ -75,6 +75,7 @@ export function CelebrationHost({ data }: { data: Celebrations }) {
                   name={s.label}
                   code={season ? SEASON_CODE[season] : s.key.toUpperCase()}
                   isNew
+                  celebrate
                   ariaLabel={t.passport.seasonEarnedLabel(s.label)}
                 />
               </li>

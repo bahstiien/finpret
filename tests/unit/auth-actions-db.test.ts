@@ -98,7 +98,8 @@ describe("signUpWithPassword", () => {
     expect(state).toEqual({
       status: "error",
       message: fr.login.codeUnknown,
-      fields: { name: "Camille", email: "code@test.fr", code: "FAUX", terms: true, news: true },
+      field: "code",
+      fields: { email: "code@test.fr", code: "FAUX", terms: true, news: true },
     });
   });
 

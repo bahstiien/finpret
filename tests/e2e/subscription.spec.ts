@@ -32,6 +32,23 @@ async function signUpWithHousehold(page: Page, name: string, role: "admin" | "me
   return email;
 }
 
+test("une visite sans nouvelle connexion met à jour la dernière visite", async ({ page }) => {
+  const email = await signUpWithHousehold(page, "Famille Visite");
+  const seen = async () =>
+    (
+      await adminDb()
+        .selectFrom("auth.users")
+        .select("last_seen_at")
+        .where("email", "=", email)
+        .executeTakeFirstOrThrow()
+    ).last_seen_at;
+  await expect.poll(seen).not.toBeNull();
+  const old = "2026-01-01T00:00:00+00:00";
+  await adminDb().updateTable("auth.users").set({ last_seen_at: old }).where("email", "=", email).execute();
+  await page.goto("/settings/subscription");
+  await expect.poll(async () => Date.parse((await seen())!)).toBeGreaterThan(Date.parse(old));
+});
+
 test("l'ancienne adresse redirige vers Réglages et l'essai propose les deux formules", async ({ page }) => {
   await signUpWithHousehold(page, "Famille Essai");
   await page.goto("/abonnement?ok=1");

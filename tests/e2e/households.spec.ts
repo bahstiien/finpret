@@ -68,7 +68,6 @@ test("connexion par lien magique, invitation et adhésion ; le paramétrage rest
   await guest.goto(link);
   await expect(guest.getByRole("heading", { level: 1 })).toHaveText("Rejoindre « Les Martin »");
   await guest.getByRole("link", { name: "Créer mon compte pour rejoindre" }).click();
-  await guest.getByLabel("Prénom").fill("Julien");
   await guest.getByLabel("E-mail", { exact: true }).fill(guestEmail);
   await guest.getByLabel("Mot de passe", { exact: true }).fill("motdepasse-e2e");
   await guest.getByTestId("terms").check();

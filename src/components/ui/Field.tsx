@@ -20,6 +20,7 @@ export function TextField({
   help,
   helpIcon,
   mono = false,
+  error,
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -28,6 +29,8 @@ export function TextField({
   helpIcon?: IconName;
   /** Saisie d'un code : police à chasse fixe. */
   mono?: boolean;
+  /** Message d'erreur écrit sous le champ, dont le bord passe au rouge. */
+  error?: string;
 }) {
   return (
     <div className={`field ${className}`}>
@@ -36,10 +39,19 @@ export function TextField({
       </label>
       <input
         id={id}
-        className={`input ${mono ? "mono" : ""}`}
-        aria-describedby={help ? `${id}-help` : undefined}
+        className={`input ${mono ? "mono" : ""} ${error ? "is-error" : ""}`}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={
+          [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(" ") || undefined
+        }
         {...props}
       />
+      {error && (
+        <p id={`${id}-error`} role="alert" className="field-error">
+          <Icon name="warning" className="size-4" />
+          <span>{error}</span>
+        </p>
+      )}
       {help && (
         <FieldHelp id={`${id}-help`} icon={helpIcon}>
           {help}

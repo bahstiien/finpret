@@ -156,7 +156,7 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 .input{width:100%;min-height:var(--touch-main);padding:0 14px;border:var(--bw) solid var(--line);border-radius:var(--r1);background:var(--surface);color:var(--ink);font-family:var(--font-body);font-size:16px;outline:none}
 .input::placeholder{color:var(--muted);opacity:1}
 .input:focus,.input.is-focus{outline:3px solid var(--focus);outline-offset:2px;box-shadow:var(--sh)}
-.input.is-error{box-shadow:var(--off) var(--off) 0 var(--danger)}
+.input.is-error{border-color:var(--danger);box-shadow:var(--off) var(--off) 0 var(--danger)}
 .input:disabled,.input.is-disabled{background:var(--chip);color:var(--muted);border-style:dashed}
 .input.mono{font-family:var(--font-mono);font-weight:700}
 .select-wrap{position:relative;display:block}
@@ -176,7 +176,7 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 .toggle[aria-checked="true"] .toggle-knob{transform:translateX(24px);background:var(--banane)}
 .toggle:disabled{border-style:dashed;box-shadow:none;cursor:not-allowed}
 .stepper{display:inline-flex;align-items:stretch;border:var(--bw) solid var(--line);border-radius:var(--r1);background:var(--surface);box-shadow:var(--sh-sm)}
-.stepper button{display:inline-flex;align-items:center;justify-content:center;width:var(--touch-min);min-height:var(--touch-min);padding:0;border:0;background:var(--chip);color:var(--ink);cursor:pointer}
+.stepper button{flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--touch-min);min-height:var(--touch-min);padding:0;border:0;background:var(--chip);color:var(--ink);cursor:pointer}
 .stepper button:first-child{border-right:var(--bw) solid var(--line)}
 .stepper button:last-child{border-left:var(--bw) solid var(--line)}
 .stepper button:disabled{color:var(--muted);cursor:not-allowed}
@@ -187,7 +187,7 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 .chiptg[aria-pressed="true"]{background:var(--sel);color:var(--on-sel);transform:translate(var(--off-sm),var(--off-sm));box-shadow:none}
 .chiptg:disabled{border-style:dashed;box-shadow:none;color:var(--muted);cursor:not-allowed}
 .seg{display:inline-flex;max-width:100%;border:var(--bw) solid var(--line);border-radius:var(--r1);background:var(--surface);box-shadow:var(--sh-sm);overflow:hidden}
-.seg button{flex:1 1 auto;min-height:var(--touch-min);padding:0 14px;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.seg button{flex:1 1 auto;min-height:var(--touch-min);padding:0 14px;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
 .seg button + button{border-left:var(--bw) solid var(--line)}
 .seg button:hover{background:var(--chip)}
 .seg button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel)}
@@ -277,7 +277,13 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 .faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:var(--touch-main);padding:12px 16px;font-weight:700;font-size:16px;list-style:none;cursor:pointer}
 .faq summary::-webkit-details-marker{display:none}
 .faq[open] summary,.faq details[open]>summary{background:var(--banane);color:var(--on-banane);border-bottom:var(--bw) solid var(--line)}
-.faq-body{padding:16px;line-height:1.55;max-width:62ch}
+.faq summary svg{flex:none;transition:transform var(--t-fold) steps(6,end)}
+.faq[open]>summary svg{transform:rotate(180deg)}
+/* Marges haute et basse en pseudo-éléments : la réponse peut ainsi se replier jusqu'à 0. */
+.faq-body{min-height:0;overflow:hidden;padding:0 16px;line-height:1.55;max-width:62ch}
+.faq-body::before,.faq-body::after{content:"";display:block;height:16px}
+.faq::details-content{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--t-fold) steps(9,end),content-visibility var(--t-fold) allow-discrete}
+.faq[open]::details-content{grid-template-rows:1fr}
 
 @media (prefers-reduced-motion: reduce){
   .recipe-img img{transition:none}
@@ -288,8 +294,11 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 /* Pose mécanique : l'écran, la feuille, le toast ou l'élément de liste tombe sur sa place en trois paliers, sans fondu. */
 @keyframes fp-enter{from{transform:translateY(12px)}}
 @keyframes fp-sheet{from{transform:translateY(32px)}}
+@keyframes fp-land{from{transform:translateY(-10px)}}
+@keyframes fp-top{from{transform:translateY(-12px)}}
 @keyframes fp-drop{from{transform:translate(var(--off),var(--off))}}
 .page-enter{animation:fp-enter var(--t-enter) steps(3,end) both}
+.slot-land{animation:fp-land var(--t-enter) steps(2,end) both}
 .stagger>*{animation:fp-enter var(--t-enter) steps(3,end) both}
 .stagger>:nth-child(2){animation-delay:var(--t-stagger)}.stagger>:nth-child(3){animation-delay:calc(var(--t-stagger)*2)}
 .stagger>:nth-child(4){animation-delay:calc(var(--t-stagger)*3)}.stagger>:nth-child(5){animation-delay:calc(var(--t-stagger)*4)}
@@ -298,15 +307,43 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 .sheet[open]{animation:fp-sheet var(--t-enter) steps(3,end) both}
 @media (min-width: 900px){ .sheet[open]{animation-name:fp-drop} }
 .toast{animation:fp-enter var(--t-enter) steps(3,end) both}
+/* Pile de toasts : tous dans la même case, le plus récent devant. --i, --d et --up viennent de Toast.tsx. */
+.toasts{display:grid;align-items:end;max-width:28rem;margin:0;padding:0;list-style:none}
+.toasts>li{grid-area:1/1;position:relative;pointer-events:auto;transform-origin:top;transform:translateY(calc(var(--d,0px) - var(--i)*10px)) scale(calc(1 - var(--i)*.05));transition:transform var(--t-enter) steps(4,end)}
+.toasts>li:not(:only-child) .toast{border-color:var(--on-nav)}
+.toasts>li::after{content:"";position:absolute;inset:-12px 0 0;z-index:-1}
+.toasts[data-open="true"]>li{transform:translateY(calc(var(--up,0px)*-1))}
+.toasts>li[data-leaving] .toast{animation:fp-leave var(--t-enter) steps(3,end) both}
+@keyframes fp-leave{to{transform:translateY(100%);visibility:hidden}}
+/* Nombre qui roule (NumberTicker) : une colonne 0-9 par chiffre. */
+.tick{position:relative;display:inline-flex;white-space:pre}
+.tick>i{height:1lh;overflow:clip;font-style:normal}
+.tick>[data-char]::before{content:attr(data-char)}
+.tick>[data-digit]::before{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";display:block;transform:translateY(calc(var(--d)*-1lh));transition:transform var(--t-fold) steps(8,end)}
+/* Copier : les feuilles s'effacent, la coche se dessine (CopyButton). */
+.copy-ic{fill:none;stroke:currentColor;stroke-width:2.5}
+.copy-ic path{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset var(--t-enter) steps(5,end)}
+.copy-ic path:last-child,.copy-ic[data-copied="true"] path{stroke-dashoffset:1}
+.copy-ic[data-copied="true"] path:last-child{stroke-dashoffset:0;transition-delay:var(--t-fast)}
+/* La photo d'une carte devient celle de la fiche (PhotoMorph) ; le texte se pose ensuite. */
+::view-transition-old(root){display:none}
+::view-transition-new(root){animation:none}
+::view-transition-group(recipe-photo){animation-duration:var(--t-morph);animation-timing-function:steps(12,end)}
+::view-transition-old(recipe-photo){animation:none;mix-blend-mode:normal}
+::view-transition-new(recipe-photo),::view-transition-old(recipe-photo):only-child{display:none}
+[data-morph="in"] .recipe-intro>*{animation:fp-land var(--t-enter) steps(3,end) calc(var(--t-morph)*.7) both}
+[data-morph="in"] .recipe-intro>:nth-child(2){animation-delay:calc(var(--t-morph)*.7 + var(--t-stagger))}
+[data-morph="in"] .recipe-intro>:nth-child(n+3){animation-delay:calc(var(--t-morph)*.7 + var(--t-stagger)*2)}
+@keyframes fp-land{from{transform:translateY(12px);visibility:hidden}}
 /* Action en cours : le bouton reste écrasé sur son ombre, passe en pointillés et clignote comme un squelette. */
 .btn[aria-busy="true"]{cursor:progress;transform:translate(var(--off),var(--off));box-shadow:none;border-style:dashed;animation:fp-busy 1.2s steps(1,end) infinite}
 @keyframes fp-busy{50%{background-color:var(--chip);color:var(--ink)}}
 /* Hors ligne : bandeau fixe au-dessus de la barre d'onglets. */
-.offline{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:var(--z-sheet);animation:fp-enter var(--t-enter) steps(3,end) both}
+.offline{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:var(--z-sheet);animation:fp-top var(--t-enter) steps(3,end) both}
 @media (min-width: 900px){ .offline{left:auto;right:24px;max-width:28rem} }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn, .iconbtn, .chiptg, .toggle-knob, .stamp, .skel, .page-enter, .stagger>*, .sheet[open], .toast, .offline { animation: none !important; transition: none !important; }
+  .btn, .iconbtn, .chiptg, .toggle-knob, .stamp, .skel, .page-enter, .stagger>*, .sheet[open], .toast, .toasts>li, .toasts>li[data-leaving] .toast, .tick>i::before, .copy-ic path, .faq summary svg, .faq::details-content, .offline, .slot-land { animation: none !important; transition: none !important; }
 }
 
 /* Radiogroup (Segmented) : même rendu que .seg button[aria-pressed]. */

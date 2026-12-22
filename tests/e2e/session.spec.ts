@@ -15,9 +15,15 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   await signInFromLoginPage(page, uniqueEmail("session"));
   await completeOnboarding(page, "Session");
 
+  // Même durée au récapitulatif d'inscription et à l'écran Session.
+  const promised = (await page.getByText(/^\d+ h( \d+)?$/).first().innerText()).trim();
   await page.goto("/session");
   await expect(page.getByTestId("session-start")).toContainText("étapes");
+  await expect(page.getByTestId("session-start")).toContainText(promised);
   await page.getByRole("button", { name: "Commencer ma session" }).click();
+  // Avant de figer le menu : jour prévu et courses pas encore cochées, sans bloquer.
+  await expect(page.getByTestId("session-freeze")).toContainText(/Session prévue : dimanche \d+/);
+  await expect(page.getByTestId("session-freeze")).toContainText(/\d+ articles de courses ne sont pas cochés/);
   await page.getByRole("button", { name: "Commencer", exact: true }).click();
   const stepCard = page.getByTestId("session-step");
   await expect(stepCard).toBeVisible();

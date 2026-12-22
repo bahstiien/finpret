@@ -30,7 +30,8 @@ import {
   TextLink,
 } from "@/components/ui";
 import type { ButtonVariant } from "@/components/ui";
-import { InteractiveDemo } from "@/components/ui/Gallery";
+import { InteractiveDemo, MotionDemo } from "@/components/ui/Gallery";
+import { ScrambleTitle, SpotlightDemo } from "@/components/ui/MotionDemos";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
 
@@ -319,6 +320,12 @@ export default function DesignSystemPage() {
             <li key={d} className="card t-ui p-4">{d}</li>
           ))}
         </ul>
+        <MotionDemo />
+      </Group>
+
+      <Group title="Démos hors règles Néo (à ne pas reprendre dans un écran)">
+        <SpotlightDemo />
+        <ScrambleTitle>La semaine est fin prête</ScrambleTitle>
       </Group>
     </div>
   );

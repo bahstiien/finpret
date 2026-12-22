@@ -84,10 +84,10 @@ export const fr = {
     submit: "Me connecter",
     createTitle: "Crée ton compte",
     createLead: "Ta première semaine se prépare dès dimanche.",
-    firstName: "Prénom",
     newPassword: "Mot de passe",
     newPasswordHelp: "8 caractères minimum.",
-    assoCode: "Code de ton association (facultatif)",
+    assoCodeToggle: "J’ai un code d’association",
+    assoCode: "Code de ton association",
     assoCodePlaceholder: "CODE ASSO",
     assoCodeHelp:
       "Donné par l’association de parents d’élèves de ton école. Une partie de ton abonnement lui revient.",
@@ -115,14 +115,13 @@ export const fr = {
     or: "ou",
     apple: "Continuer avec Apple",
     google: "Continuer avec Google",
+    required: "Ce champ est à remplir.",
     invalidEmail: "Cette adresse e-mail ne semble pas valide.",
-    invalidName: "Indique ton prénom (60 caractères au plus).",
     passwordTooShort: "Ton mot de passe doit faire 8 caractères au moins.",
     passwordTooLong: "Ton mot de passe est trop long (128 caractères au plus).",
     codeUnknown: "Ce code d’association n’est pas reconnu. Vérifie-le ou laisse le champ vide.",
     badCredentials:
       "Cet e-mail et ce mot de passe ne vont pas ensemble. Vérifie-les, ou réinitialise ton mot de passe.",
-    badCredentialsTitle: "Connexion impossible",
     notVerified:
       "Ton adresse n’est pas encore confirmée. On vient de te renvoyer le lien : ouvre-le, puis reconnecte-toi.",
     failed: "La connexion n'a pas abouti. Réessaie dans un instant.",
@@ -767,6 +766,8 @@ export const fr = {
           : "Plus de changement gratuit cette semaine",
       keep: "Je garde",
       kept: "Gardé",
+      moreOptions: "Plus d'options",
+      moreOptionsLabel: (name: string) => `Plus d'options pour ${name}`,
       keepLabel: (name: string) => `Garder ${name}`,
       other: "Autre idée",
       otherLabel: (name: string) => `Autre idée pour ${name}`,
@@ -891,6 +892,7 @@ export const fr = {
     macros: (kcal: number, protein: number) => `${kcal} kcal · ${protein} g de protéines par portion`,
     excluded: (reasons: string) => `Exclue pour ton foyer : ${reasons}`,
     notYourDiet: "ne correspond pas au régime du foyer",
+    needs: { oven: "il faut un four", mixing: "il faut un mixeur ou un blender" },
     details: "Ingrédients et étapes",
     ingredientsFor4: "Ingrédients pour 4 portions",
     allergens: (list: string) => `Allergènes : ${list}.`,
@@ -1218,8 +1220,11 @@ export const fr = {
     remove: (name: string) => `Retirer ${name}`,
     share: "Envoyer la liste",
     nothingToShare: "Tout est coché : il n'y a rien à envoyer.",
+    syncFailed: "Modification non enregistrée : la liste est revenue à son état précédent.",
+    syncFailedNoRefresh: "Modification non enregistrée. Recharge la page pour revoir la liste à jour.",
     shared: (n: number) => `Liste envoyée (${n} articles).`,
     copied: (n: number) => `Liste copiée (${n} articles) : colle-la dans Notes ou Messages.`,
+    swipeDelete: "Supprimer",
     copyFailed: "La copie n'a pas fonctionné sur cet appareil.",
     kicker: "Triée par rayon",
     whereIAm: "Où j'en suis",
@@ -1309,6 +1314,9 @@ export const fr = {
       `Plus longue que ta durée maximale (${max}) : retire un plat ou passe un soir en soupe.`,
     start: "Commencer ma session",
     freezeConfirm: "Le menu de la semaine sera figé.",
+    freezePlanned: (date: string) => `Session prévue : ${date}.`,
+    freezeUnchecked: (n: number) =>
+      n > 1 ? `${n} articles de courses ne sont pas cochés.` : "1 article de courses n'est pas coché.",
     freezeGo: "Commencer",
     freezeCancel: "Annuler",
     viewerWait: "La session démarrera dès qu'une personne du foyer la lancera.",
@@ -1322,6 +1330,7 @@ export const fr = {
         .filter(Boolean)
         .join(" + "),
     needs: "Il te faut",
+    needsMore: (n: number) => `+ ${n} autres ingrédients`,
     alreadyOut: (names: string[]) => `Déjà préparé : ${names.join(", ")}.`,
     late: (min: number) => `${min} min de retard`,
     ahead: (min: number) => `${min} min d'avance`,
@@ -1468,7 +1477,7 @@ export const fr = {
         start: "Commencer",
         later: "Tout reste modifiable ensuite, dans les Réglages.",
         asso: (name: string) => `Code ${name} reconnu`,
-        assoLead: "Ton essai gratuit de 30 jours démarre à la fin du parcours.",
+        assoLead: "Ton essai gratuit de 30 jours démarre le lundi de ton premier menu.",
       },
       household: {
         kicker: "Étape 1 · Ton foyer",
@@ -1620,6 +1629,22 @@ export const fr = {
         lunch: "Midi",
         dinner: "Soir",
         canteen: (names: string) => `${names} à la cantine`,
+        recipeIn: (name: string) => `${name} est dans ta semaine`,
+        recipeInLead: "C'est la recette que tu avais choisie. Le reste du menu s'est composé autour.",
+        recipeOut: (name: string) => `${name} n'est pas dans cette semaine`,
+        recipeOutLead:
+          "Elle ne va pas avec tes réponses ou avec les repas prévus. Tu la retrouves dans Découvrir.",
+        resizeFailed:
+          "La semaine n'a pas pu être recomposée. Celle-ci reste en place : réessaie dans un instant.",
+        resize: {
+          shortTitle: "Première fois ? Commence plus court.",
+          shortLead:
+            "2 plats rapides pour le début de la semaine. Tu passes à la semaine complète quand tu veux.",
+          shortCta: "Choisir la session courte",
+          fullTitle: "Tu as choisi la session courte.",
+          fullLead: "Tes autres repas de la semaine ne sont pas prévus.",
+          fullCta: "Revenir à la semaine complète",
+        },
         kitchen: "Ta cuisine : four, 4 feux, micro-ondes, congélateur",
         kitchenLead:
           "C'est la cuisine standard. On s'en sert pour caler les cuissons de ta session : vérifie-la avant de cuisiner.",
@@ -1668,7 +1693,9 @@ export const fr = {
       friseEnd: "Les dernières semaines",
       unit: (n: number) => (n > 1 ? ["semaines", "fin prêtes"] : ["semaine", "fin prête"]),
       welcome:
-        "Bienvenue ! Ta première session, dimanche, lance ta série. Chaque semaine fin prête l’allonge d’un cran.",
+        "Bienvenue ! Ta série démarre avec ta première session, faite entre le jeudi qui précède ta semaine et son mercredi. Chaque semaine fin prête l’allonge d’un cran.",
+      outsideWindow: (from: string, to: string) =>
+        `Tes repas sont prêts. Cette session ne compte pas dans ta série : pour cette semaine, elle retient les sessions faites entre le ${from} et le ${to}.`,
       friseList: "Tes 12 dernières semaines, de la plus ancienne à cette semaine",
       friseThisWeek: "Cette semaine",
       friseCell: (date: string, state: string, current: boolean) =>

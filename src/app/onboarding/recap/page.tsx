@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { ResizeWeek } from "@/components/onboarding/ResizeWeek";
 import { OnboardingRecap, type RecapDay } from "@/components/onboarding/OnboardingRecap";
+import { anyRecipe } from "@/engine/env";
+import { isPlanned, shortSkip } from "@/engine/starter";
+import { plannedSessionDate } from "@/engine/streak";
 import { fr } from "@/i18n/fr";
-import { addDays, formatLong, formatShort, todayIn } from "@/lib/dates";
+import { starterRecipe } from "@/lib/onboarding";
+import { formatLong, formatShort, todayIn } from "@/lib/dates";
 import { buildMenuView } from "@/server/menu-view";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { requireHousehold, withSession } from "@/server/session";
@@ -14,10 +19,10 @@ export const metadata: Metadata = { title: fr.onboarding.flow.recap.title };
 export default async function OnboardingRecapPage({
   searchParams,
 }: {
-  searchParams: Promise<{ week?: string }>;
+  searchParams: Promise<{ week?: string; recette?: string; courte?: string; erreur?: string }>;
 }) {
   const { household } = await requireHousehold("/onboarding/recap");
-  const { week: start } = await searchParams;
+  const { week: start, recette, courte, erreur } = await searchParams;
   const ctx = await loadHouseholdContext(household.id);
   const week = ctx.weeks.find((w) => w.start_date === start) ?? ctx.weeks[0];
   if (!week) redirect("/semaine");
@@ -63,12 +68,19 @@ export default async function OnboardingRecapPage({
     }))
     .filter((d) => d.meals.length);
 
+  const recipeId = starterRecipe.parse(recette);
+  const recipe = recipeId ? anyRecipe(env, recipeId) : undefined;
+  const short = courte === "1";
+  // Première semaine pas encore commencée : la session peut être raccourcie (mêmes conditions que `resizeFirstWeek`).
+  const resizable =
+    household.role !== "viewer" &&
+    ctx.weeks.length === 1 &&
+    !week.frozen &&
+    week.start_date > today &&
+    (short || shortSkip(ctx.settings.menu.skip, ctx.settings.menu.light) !== null);
+
   const session = ctx.settings.session;
-  // Jour de session (0 = dimanche) : la veille du lundi pour le dimanche, sinon le jour de la semaine.
-  const sessionDate = addDays(
-    week.start_date,
-    session.day === 0 ? -1 : session.day === 6 ? -2 : session.day - 1,
-  );
+  const sessionDate = plannedSessionDate(week.start_date, session.day);
 
   return (
     <OnboardingRecap
@@ -76,6 +88,9 @@ export default async function OnboardingRecapPage({
       summary={summary}
       session={`${formatLong(sessionDate)}, ${session.time.replace(":", " h ")}`}
       days={days}
+      recipe={recipe ? { name: recipe.s, planned: isPlanned(week.plan, recipe.id) } : null}
+      failed={erreur === "1"}
+      resize={resizable && <ResizeWeek start={week.start_date} short={short} recipe={recipeId} />}
       trial={
         trial && trial.plan === "trial" && trial.trial_ends_at
           ? { association: trial.name, until: formatShort(trial.trial_ends_at.slice(0, 10)) }
