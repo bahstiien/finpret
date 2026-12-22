@@ -41,14 +41,17 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
   await page.keyboard.press("Escape");
 
   // Revue du menu proposé : garder un plat, en remplacer un autre par une des idées proposées.
-  await expect(page.getByTestId("review-progress")).toHaveText(/^0 sur \d$/);
+  // Nouveau foyer : pas de compteur « Plats choisis », la checklist est la seule progression ; on compte les plats gardés.
+  const kept = page.getByTestId("dishes").getByRole("button", { name: /^Garder /, pressed: true });
+  await expect(page.getByTestId("review-progress")).toHaveCount(0);
+  await expect(kept).toHaveCount(0);
   await page
     .getByTestId("dishes")
     .getByRole("button", { name: /^Garder / })
     .nth(1)
     .click();
   await expect(toast).toContainText("reste au menu");
-  await expect(page.getByTestId("review-progress")).toHaveText(/^1 sur \d$/);
+  await expect(kept).toHaveCount(1);
   const other = firstDish.getByRole("button", { name: /^Autre idée pour / });
   const before = (await other.getAttribute("aria-label"))!.replace("Autre idée pour ", "");
   await other.click();
@@ -64,7 +67,7 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
     page.getByTestId("dishes").getByRole("button", { name: `Autre idée pour ${before}` }),
   ).toHaveCount(0);
   // Le plat choisi compte comme gardé.
-  await expect(page.getByTestId("review-progress")).toHaveText(/^2 sur \d$/);
+  await expect(kept).toHaveCount(2);
   // Annuler depuis le toast remet le plat d'origine.
   await toast.getByRole("button", { name: "Annuler" }).click();
   await expect(
