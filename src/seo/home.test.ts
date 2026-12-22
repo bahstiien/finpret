@@ -16,12 +16,8 @@ describe("accueil", () => {
     expect(metaTitle).toMatch(/familles/i);
   });
 
-  it("le hero annonce la catégorie et le bénéfice : batch cooking en famille, ce soir déjà prêt", () => {
-    const { sticker, h1, words } = home.hero;
-    expect(sticker).toMatch(/batch cooking en famille/i);
-    expect(h1).toMatch(/^batch cooking en famille/i);
-    // Les mots géants (masqués aux lecteurs d'écran) disent la même chose que le h1.
-    for (const [a, b] of [words.slice(0, 2), words.slice(2)]) expect(h1.toLowerCase()).toContain(`${a} ${b}`.toLowerCase());
+  it("le haut de page annonce la catégorie sous le titre", () => {
+    expect(home.hero.lead.join(" ")).toMatch(/batch cooking en famille/i);
   });
 
   it("JSON-LD : aucune note, avis ni prix", () => {
@@ -31,14 +27,13 @@ describe("accueil", () => {
   });
 
   it("le pied de page lie les pages publiques du catalogue", () => {
-    expect(home.footer.explore.map((l) => l.href)).toEqual(["/recettes", "/menus", "/batch-cooking", "/faq"]);
+    expect(home.footer.explore.map((l) => l.href)).toEqual(["/recettes", "/menus", "/batch-cooking"]);
   });
 
-  it("la FAQ a des sections et des questions uniques, et reprend celles de l'accueil", () => {
+  it("la FAQ a des sections et des questions uniques", () => {
     const questions = faqFr.sections.flatMap((x) => x.items.map((f) => f.q));
     expect(new Set(questions).size).toBe(questions.length);
     expect(new Set(faqFr.sections.map((x) => x.id)).size).toBe(faqFr.sections.length);
-    expect(questions).toEqual(expect.arrayContaining(home.faq.items.map((f) => f.q)));
     expect(PUBLIC_PATHS).toContain("/faq");
     expect(faqFr.metaTitle.length).toBeLessThanOrEqual(TITLE_MAX);
     expect(faqFr.metaDescription.length).toBeLessThanOrEqual(DESCRIPTION_MAX);

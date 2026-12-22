@@ -2,13 +2,12 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { home } from "../../src/i18n/landing";
 
-const { legalLinks, explore } = home.footer;
-const faq = explore.find((l) => l.href === "/faq")!;
+const faq = { href: "/faq", label: home.faq.more };
 
-test("pages légales et FAQ : liées depuis le pied de l'accueil et affichées", async ({ page }) => {
-  for (const { href, label } of [...legalLinks, faq]) {
+test("pages légales et FAQ : liées depuis l'accueil et affichées", async ({ page }) => {
+  for (const { href, label } of [...home.footer.legalLinks, faq]) {
     await page.goto("/");
-    const link = page.getByRole("contentinfo").getByRole("link", { name: label, exact: true });
+    const link = page.getByRole("link", { name: label, exact: true });
     await expect(link).toHaveAttribute("href", href);
     const response = await page.request.get(href);
     expect(response.status(), href).toBe(200);

@@ -4,10 +4,7 @@ import { associationsFr } from "@/i18n/associations";
 
 const t = associationsFr.hero;
 
-/**
- * Hero de /associations : même gabarit (classes de home.css) que le hero de la homepage, mais figé sur son état final
- * (corvées barrées, jauge à zéro) : la page reste statique, sans JavaScript.
- */
+/** Hero de /associations (styles : associations.css), figé sur son état final : la page reste statique, sans JavaScript. */
 export function AssoHero() {
   const [w1, w2, w3] = t.words;
   const p = t.phone;

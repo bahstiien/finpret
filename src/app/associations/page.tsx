@@ -9,7 +9,6 @@ import { SignupLink, Track } from "@/components/associations/Track";
 import { Icon } from "@/components/landing/Icon";
 import { associationsFr, SITE_URL } from "@/i18n/associations";
 import { nb } from "@/lib/typography";
-import "@/styles/home.css";
 import "@/styles/associations.css";
 
 const t = associationsFr;

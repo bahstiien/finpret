@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { home, plusRound } from "@/i18n/landing";
 import { portionForAge } from "@/engine/portions";
-import { RECIPES } from "./catalog";
 import { DAYS, EXAMPLES, schedule } from "./exemples";
 import { clamp, DESCRIPTION_MAX, fitTitle, TITLE_MAX } from "./meta";
 import { seoPaths } from "./paths";
@@ -56,14 +54,6 @@ describe("exemples de semaine", () => {
     for (const e of EXAMPLES) {
       expect(Boolean(e.snack)).toBe(e.household.childAges.length > 0);
       if (e.snack) expect(e.snack.kidTip).toBeTruthy();
-    }
-  });
-  it("annonce sur l'accueil les volumes réels du catalogue", () => {
-    const n = (s: string) => Number(s.replace(/\D/g, ""));
-    for (const card of home.catalogue.cards) {
-      const count = RECIPES.filter((r) => r.kind === card.kind).length;
-      expect(count, card.kind).toBeGreaterThan(0);
-      expect(n(plusRound(count))).toBeLessThanOrEqual(count);
     }
   });
   it("entre au sitemap avec son URL canonique", () => {
