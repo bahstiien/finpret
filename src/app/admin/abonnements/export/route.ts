@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { toCsv } from "@/lib/csv";
 import { audit, requireAdmin } from "@/server/admin";
 import { withAdmin } from "@/server/db";
+import { effectivePlan } from "@/server/effective-plan";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -16,7 +17,7 @@ export async function GET() {
       .innerJoin("households as h", "h.id", "s.household_id")
       .select([
         "h.name",
-        "s.plan",
+        effectivePlan.as("plan"),
         "s.status",
         "s.trial_ends_at",
         "s.current_period_end",

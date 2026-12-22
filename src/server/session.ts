@@ -1,9 +1,11 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { cache } from "react";
+import { sql } from "kysely";
 import { auth } from "@/server/auth";
-import { type Db, withAnon, withUser } from "@/server/db";
+import { type Db, withAdmin, withAnon, withUser } from "@/server/db";
 import type { HouseholdRole } from "@/server/db.types";
 
 /** Foyer actif mémorisé par appareil (SPEC §4). */
@@ -27,9 +29,28 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
   return session ? { id: session.user.id, email: session.user.email } : null;
 });
 
+/** Dernière visite (back-office), une écriture par heure au plus, après la réponse : un échec ne bloque jamais la page. */
+const touchLastSeen = cache((userId: string) =>
+  after(async () => {
+    try {
+      await withAdmin((db) =>
+        db
+          .updateTable("auth.users")
+          .set({ last_seen_at: sql<string>`now()` })
+          .where("id", "=", userId)
+          .where(sql<boolean>`coalesce(last_seen_at < now() - interval '1 hour', true)`)
+          .execute(),
+      );
+    } catch (error) {
+      console.error("dernière visite non enregistrée :", error);
+    }
+  }),
+);
+
 export async function requireUser(next = "/semaine") {
   const user = await getUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
+  touchLastSeen(user.id);
   return user;
 }
 

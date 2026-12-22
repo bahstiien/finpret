@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { sql } from "kysely";
+import { PLAN_LABEL, planTone } from "@/lib/admin-board";
 import { formatShort } from "@/lib/dates";
 import { requireAdmin } from "@/server/admin";
 import { withAdmin } from "@/server/db";
+import { effectivePlan } from "@/server/effective-plan";
 import { PageHeader } from "@/components/ui/Layout";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
 
-const PLAN_LABEL: Record<string, string> = { trial: "Essai", monthly: "Mensuel", yearly: "Annuel", free: "Gratuit" };
 const STATUSES = ["", "trialing", "active", "past_due", "canceled"] as const;
 
 /** Suivi des abonnements : répartition (tous foyers), alertes d'impayé, essais qui se terminent, liste filtrable. */
@@ -21,9 +22,9 @@ export default async function AdminSubscriptionsPage({
   const status = STATUSES.find((s) => s === sp.status) ?? "";
   const { byPlan, byStatus, subs, endingSoon } = await withAdmin(async (db) => {
     const byPlan = await db
-      .selectFrom("subscriptions")
-      .select(["plan", sql<number>`count(*)`.as("n")])
-      .groupBy("plan")
+      .selectFrom("subscriptions as s")
+      .select([effectivePlan.as("plan"), sql<number>`count(*)`.as("n")])
+      .groupBy(effectivePlan)
       .execute();
     const byStatus = await db
       .selectFrom("subscriptions")
@@ -37,7 +38,7 @@ export default async function AdminSubscriptionsPage({
         "s.household_id",
         "h.name",
         "h.association_id",
-        "s.plan",
+        effectivePlan.as("plan"),
         "s.status",
         "s.trial_ends_at",
         "s.current_period_end",
@@ -50,6 +51,8 @@ export default async function AdminSubscriptionsPage({
       .orderBy("s.updated_at", "desc")
       .limit(100);
     if (status) q = q.where("s.status", "=", status);
+    // Un essai échu garde le statut `trialing` en base : il ne compte plus parmi les essais en cours.
+    if (status === "trialing") q = q.where(effectivePlan, "!=", "expired");
     const subs = await q.execute();
     const endingSoon = Number(
       (
@@ -76,7 +79,7 @@ export default async function AdminSubscriptionsPage({
         }
       />
       <dl className="grid grid-cols-2 gap-3 min-[700px]:grid-cols-4">
-        {(["trial", "monthly", "yearly", "free"] as const).map((p) => (
+        {(["trial", "expired", "monthly", "yearly", "free"] as const).map((p) => (
           <Card as="div" key={p}>
             <dt className="t-label">{PLAN_LABEL[p]}</dt>
             <dd className="num-l">{plan(p)}</dd>
@@ -122,12 +125,13 @@ export default async function AdminSubscriptionsPage({
               {s.association_id ? " · association" : ""}
             </span>
             <span className="flex flex-wrap items-center gap-2">
-              <Pill tone={s.status === "past_due" ? "pink" : s.plan === "trial" ? "yellow" : "green"}>
-                {PLAN_LABEL[s.plan] ?? s.plan} · {s.status}
+              <Pill tone={s.status === "past_due" ? "pink" : planTone(s.plan)}>
+                {PLAN_LABEL[s.plan]}
+                {s.plan === "expired" ? "" : ` · ${s.status}`}
               </Pill>
               <span className="mono muted">
-                {s.plan === "trial" && s.trial_ends_at
-                  ? `essai jusqu'au ${formatShort(s.trial_ends_at.slice(0, 10))}`
+                {(s.plan === "trial" || s.plan === "expired") && s.trial_ends_at
+                  ? `${s.plan === "trial" ? "jusqu'au" : "depuis le"} ${formatShort(s.trial_ends_at.slice(0, 10))}`
                   : s.current_period_end
                     ? `renouvellement ${formatShort(s.current_period_end.slice(0, 10))}`
                     : ""}
