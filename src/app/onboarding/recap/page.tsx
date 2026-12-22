@@ -5,6 +5,7 @@ import { sessionDateFor } from "@/engine/first-session";
 import { trialLastDay } from "@/engine/trial";
 import { fr } from "@/i18n/fr";
 import { formatLong, formatShort, todayIn } from "@/lib/dates";
+import { associationNameOf } from "@/server/associations";
 import { buildMenuView } from "@/server/menu-view";
 import { loadOffer } from "@/server/entitlements-load";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
@@ -31,8 +32,8 @@ export default async function OnboardingRecapPage({
 
   // Enfants à la cantine (code d'association), essai de l'association.
   const children = ctx.members.filter((m) => m.kind === "child");
-  const { canteen, association } = await withSession(async (db) => {
-    const canteen = children.length
+  const canteen = await withSession(async (db) =>
+    children.length
       ? await db
           .selectFrom("member_schools")
           .select(["member_id", "canteen_days"])
@@ -42,15 +43,9 @@ export default async function OnboardingRecapPage({
             children.map((c) => c.id),
           )
           .execute()
-      : [];
-    const association = await db
-      .selectFrom("households as h")
-      .innerJoin("associations as a", "a.id", "h.association_id")
-      .select("a.name")
-      .where("h.id", "=", household.id)
-      .executeTakeFirst();
-    return { canteen, association };
-  });
+      : [],
+  );
+  const association = await associationNameOf(household.id);
   const trialEnd = trialLastDay(await loadOffer(household.id), ctx.timezone);
 
   const days: RecapDay[] = view.days
@@ -75,9 +70,7 @@ export default async function OnboardingRecapPage({
       summary={summary}
       session={`${formatLong(sessionDate)}, ${session.time.replace(":", " h ")}`}
       days={days}
-      trial={
-        trialEnd ? { association: association?.name ?? null, until: formatLong(trialEnd) } : null
-      }
+      trial={trialEnd ? { association, until: formatLong(trialEnd) } : null}
     />
   );
 }

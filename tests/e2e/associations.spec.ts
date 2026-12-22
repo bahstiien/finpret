@@ -85,6 +85,9 @@ test("inscription par code : foyer rattaché, essai de 30 jours, enfant relié, 
     const email = uniqueEmail("famille-code");
     await signInFromLoginPage(page, email);
     await onboardWithChild(page);
+    // Le récapitulatif annonce les 30 jours de l'association, pas les 14 jours de l'essai normal.
+    await expect(page.getByText("30 jours offerts, sans carte")).toBeVisible();
+    await expect(page.getByText(`avec ${asso.name}.`)).toBeVisible();
 
     // 2. Foyer rattaché, essai de 30 jours depuis l'inscription, enfant relié à l'école.
     const householdId = await householdIdOf(email);
