@@ -1,5 +1,15 @@
 import { z } from "zod";
-import { CAKE_TYPES, PROTEINS, UNITS, type Cake, type Main, type Simple, type Soup } from "../catalog/schema";
+import { ALLERGENS, type Allergen } from "../catalog/allergens";
+import {
+  CAKE_TYPES,
+  PROTEINS,
+  UNITS,
+  type Cake,
+  type Ingredient,
+  type Main,
+  type Simple,
+  type Soup,
+} from "../catalog/schema";
 import { estimateDifficulty } from "../catalog/difficulty";
 import type { ImportDraft } from "./classify";
 
@@ -16,6 +26,11 @@ export const importLineSchema = z.object({
   unit: z.enum(UNITS),
   aisle: z.string().min(1).max(40),
   toTaste: z.boolean(),
+  /** Ingrédient du foyer : allergènes déclarés ([] : aucun), null si on ne sait pas. Ignoré pour le catalogue. */
+  allergens: z
+    .array(z.enum(Object.keys(ALLERGENS) as [Allergen, ...Allergen[]]))
+    .max(14)
+    .nullable(),
 });
 
 export const importFormSchema = z.object({
@@ -58,7 +73,7 @@ export function shortName(name: string): string {
 
 /**
  * @param keys clé finale de chaque ligne (catalogue, ingrédient du foyer existant ou créé) ; null = ligne ignorée
- * (« sel, poivre » sans équivalent au catalogue : on le mentionne dans les étapes, pas dans les courses).
+ * (assaisonnement sans équivalent au catalogue, `isSeasoning` : on le mentionne dans les étapes, pas dans les courses).
  */
 export function toRecipe(form: ImportForm, keys: (string | null)[]): ImportedRecipe {
   const ing: Record<string, number> = {};
@@ -144,7 +159,7 @@ export function fromRecipe(
   kind: ImportedRecipe["kind"],
   data: Record<string, unknown>,
   source: { url: string | null; name: string | null },
-  ingredients: Record<string, { l: string; u: (typeof UNITS)[number]; c: string }>,
+  ingredients: Record<string, Ingredient>,
 ): ImportForm {
   const d = data as Partial<Main & Simple & Cake> & { mu?: true };
   const ing = d.ing ?? {};
@@ -179,6 +194,7 @@ export function fromRecipe(
         unit: g?.u ?? "pc",
         aisle: g?.c ?? "divers",
         toTaste: false,
+        allergens: g?.al ? [...g.al] : null,
       };
     }),
     steps: d.steps ?? [...(d.prep ?? []), ...(d.blocks ?? []).flatMap((b) => b.a)],
@@ -214,6 +230,7 @@ export function draftToForm(d: ImportDraft): ImportForm {
       unit: l.unit,
       aisle: l.aisle,
       toTaste: l.toTaste,
+      allergens: l.allergens ? [...l.allergens] : null,
     })),
     steps: d.steps,
   };

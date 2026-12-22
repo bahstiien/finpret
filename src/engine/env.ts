@@ -1,5 +1,5 @@
 import type { Cake, Main, Protein, Simple, Soup } from "./catalog/schema";
-import { allIngredientKeys, dietTags, recipeAllergens } from "./catalog/derive";
+import { allIngredientKeys, dietTags, recipeAllergens, unknownAllergens } from "./catalog/derive";
 import { adaptRecipe, type Missing } from "./appliances";
 import { economyBonus } from "./cost";
 import type { DietRules, Equipment, Feedback, Library, Pantry, Ratings } from "./types";
@@ -41,11 +41,14 @@ export type Env = {
 export function dietAllows(
   rules: DietRules,
   recipe: { ing: Record<string, number>; sv?: { ing: Record<string, number> }[]; p?: Protein },
+  ingredients: Library["ingredients"],
 ) {
   const keys = allIngredientKeys(recipe);
   if (rules.refused.some((k) => keys.includes(k))) return false;
   if (rules.allergens.length) {
-    const allergens = recipeAllergens(keys, false);
+    // Dans le doute, on écarte : un allergène inconnu n'est jamais proposé à un foyer allergique.
+    if (unknownAllergens(keys, ingredients).length) return false;
+    const allergens = recipeAllergens(keys, ingredients);
     if (rules.allergens.some((a) => (allergens as string[]).includes(a))) return false;
   }
   if (rules.diet === "vegetarien" || rules.diet === "pescetarien") {
@@ -74,7 +77,7 @@ export function createEnv(options: {
       ? list
       : list.map((r) => {
           const a = adaptRecipe(r, options.equipment!);
-          if (a.missing && (!options.diet || dietAllows(options.diet, r))) missing.set(r.id, a.missing);
+          if (a.missing && (!options.diet || dietAllows(options.diet, r, options.lib.ingredients))) missing.set(r.id, a.missing);
           return a.recipe;
         });
   const full: Library = {
@@ -85,7 +88,7 @@ export function createEnv(options: {
     cakes: adapt(options.lib.cakes),
   };
   const allow = <R extends { id: string; ing: Record<string, number> }>(r: R) =>
-    !missing.has(r.id) && (!options.diet || dietAllows(options.diet, r));
+    !missing.has(r.id) && (!options.diet || dietAllows(options.diet, r, options.lib.ingredients));
   const minProtein = options.diet?.minProtein ?? 0;
   // Une recette importée aux macros inconnues (`mu`) n'est pas écartée par le seuil de protéines.
   const meal = <R extends { id: string; ing: Record<string, number>; m: readonly number[]; mu?: true }>(r: R) =>

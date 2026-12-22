@@ -1,6 +1,8 @@
 import { guessAisle } from "../shopping";
+import type { Allergen } from "../catalog/allergens";
 import type { Ingredient, Protein, Unit } from "../catalog/schema";
 import type { Library } from "../types";
+import { isSeasoning } from "./allergen-words";
 import { parseIngredientLine, type ParsedLine } from "./ingredient-line";
 import type { ExtractedRecipe } from "./jsonld";
 import { type Candidate, matchIngredient } from "./match";
@@ -20,6 +22,8 @@ export type DraftLine = {
   unit: Unit;
   aisle: string;
   toTaste: boolean;
+  /** Ingrédient déjà créé par le foyer : allergènes déclarés (null : inconnus, ou ingrédient du catalogue). */
+  allergens: readonly Allergen[] | null;
   /** Rapprochement incertain ou conversion impossible : ligne surlignée. */
   uncertain: boolean;
   candidates: Candidate[];
@@ -187,9 +191,13 @@ export function buildDraft({
     const match = matchIngredient(p, lib.ingredients, synonyms);
     const ing: Ingredient | undefined = match.key ? lib.ingredients[match.key] : undefined;
     const unit: Unit = ing?.u ?? p.unit ?? p.alt?.unit ?? "pc";
-    const toTaste = p.toTaste || (!!ing && ing.c === "base" && p.qty === null);
+    // « Sel », « du poivre » sans quantité : au goût, même écrits autrement que la forme attendue.
+    const toTaste = p.toTaste || (p.qty === null && (ing ? ing.c === "base" : isSeasoning(p.label)));
     let qty: number | null = null;
-    let uncertain = !toTaste && (!match.key || (match.method === "similarity" && match.score < 0.9));
+    // « Quelques cacahuètes » sans équivalent au catalogue : à vérifier aussi, à cause des allergènes.
+    let uncertain = toTaste
+      ? !match.key && !isSeasoning(p.label)
+      : !match.key || (match.method === "similarity" && match.score < 0.9);
     if (p.qty !== null && !toTaste) {
       const converted = convert(p.qty, p.unit, unit) ?? (p.alt ? convert(p.alt.qty, p.alt.unit, unit) : null);
       if (converted === null) uncertain = true;
@@ -205,6 +213,7 @@ export function buildDraft({
       unit,
       aisle: ing?.c ?? (toTaste ? "base" : guessAisle(p.label)),
       toTaste,
+      allergens: ing?.al ?? null,
       uncertain,
       candidates: match.candidates,
     };

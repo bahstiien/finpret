@@ -57,6 +57,12 @@ describe("tierOf", () => {
 });
 
 describe("can", () => {
+  it("import de recettes : 5 par mois en gratuit, 30 en essai ou abonné", () => {
+    const allowed = (o: HouseholdOffer, used: number) => can(o, "recipe.import", { now: NOW, used });
+    expect([allowed(free, 4), allowed(free, 5), allowed(expired, 5)]).toEqual([true, false, false]);
+    expect([allowed(trial, 29), allowed(trial, 30)]).toEqual([true, false]);
+    expect([allowed(monthly, 29), allowed(monthly, 30)]).toEqual([true, false]);
+  });
   it("génération, courses, session et Découvrir sont toujours permis", () => {
     for (const f of ["menu.generate", "shopping", "purchases", "session", "discover"] as Feature[]) {
       expect(can(free, f, { now: NOW })).toBe(true);

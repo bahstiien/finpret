@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import type { Allergen } from "@/engine/catalog/allergens";
 import type { Cake, Ingredient, Main, Pack, Simple, Soup } from "@/engine/catalog/schema";
 import { unitPrice } from "@/engine/cost";
 import type { Library } from "@/engine/types";
@@ -56,7 +57,7 @@ export const loadLibrary = cache(
         .execute(),
       own: await db
         .selectFrom("household_ingredients")
-        .select(["key", "label", "unit", "aisle"])
+        .select(["key", "label", "unit", "aisle", "allergens"])
         .where("household_id", "=", householdId)
         .execute(),
     });
@@ -81,7 +82,7 @@ export const loadLibrary = cache(
     }
     // Ingrédients créés par le foyer lors d'un import (§8.8) : non saisonniers, sans forme d'affichage.
     for (const row of own) {
-      ing[row.key] = { l: row.label, u: row.unit, c: row.aisle };
+      ing[row.key] = { l: row.label, u: row.unit, c: row.aisle, al: row.allergens as Allergen[] | null };
       if (row.aisle === "legumes") notSeasonal.push(row.key);
     }
     const packMap: Record<string, Pack> = {};

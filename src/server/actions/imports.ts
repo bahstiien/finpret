@@ -1,9 +1,12 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { type Insertable, sql } from "kysely";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { Allergen } from "@/engine/catalog/allergens";
 import { dietTags, recipeAllergens } from "@/engine/catalog/derive";
+import { isSeasoning } from "@/engine/import/allergen-words";
 import { buildDraft, type ImportDraft, quality } from "@/engine/import/classify";
 import { BUILTIN_SYNONYMS, householdIngredientKey } from "@/engine/import/match";
 import { type ImportForm, importFormSchema, toRecipe } from "@/engine/import/to-recipe";
@@ -12,13 +15,20 @@ import { fr } from "@/i18n/fr";
 import { FEATURES } from "@/lib/features";
 import { loadLibrary } from "@/server/catalog";
 import { json } from "@/server/db";
+import type { HouseholdIngredients } from "@/server/db.types";
+import { can } from "@/server/entitlements";
+import { importsUsed, loadOffer } from "@/server/entitlements-load";
 import type { ActionResult } from "@/server/errors";
+import { allow } from "@/server/rate-limit";
 import { extractRecipe, extractWithModel, fetchRecipePage, rewriteSteps } from "@/server/recipe-fetch";
 import { getUser, requireHousehold, withSession } from "@/server/session";
 
 /** Import de recette par lien (§8.8) : analyse, puis enregistrement après validation par l'utilisateur. */
 
 const t = fr.recipeImport;
+
+/** Pages lues par heure et par foyer : freine les rafales, en plus de la limite du mois. */
+const READS_PER_HOUR = 10;
 
 async function editor() {
   if (!FEATURES.recipeImport) return null;
@@ -40,26 +50,21 @@ export async function analyzeImport(rawUrl: string): Promise<AnalyzeResult> {
   const url = z.string().trim().min(1).max(2000).safeParse(rawUrl);
   if (!url.success) return { ok: false, error: t.errors.blocked };
 
-  const page = await fetchRecipePage(url.data);
-  // Un lien refusé (SSRF) ne compte pas dans le quota et n'est pas journalisé.
-  if (!page.ok && page.error === "blocked") return { ok: false, error: t.errors.blocked };
+  if (!allow(`import:${household.id}`, READS_PER_HOUR, 3_600_000))
+    return { ok: false, error: t.errors.tooMany };
 
-  let row: { id: string };
-  try {
-    row = await withSession((db) =>
-      db
-        .insertInto("recipe_imports")
-        .values({ household_id: household.id, url: url.data })
-        .returning("id")
-        .executeTakeFirstOrThrow(),
-    );
-  } catch (e) {
-    const message = (e as { message?: unknown }).message;
-    return {
-      ok: false,
-      error: typeof message === "string" && message.includes("quota") ? t.errors.quota : fr.errors.generic,
-    };
-  }
+  // Place réservée avant de lire la page : un foyer à sa limite ne fait travailler ni le serveur ni l'IA.
+  const offer = await loadOffer(household.id);
+  const row = await withSession(async (db) => {
+    await sql`select pg_advisory_xact_lock(hashtext(${`imports:${household.id}`}))`.execute(db);
+    if (!can(offer, "recipe.import", { used: await importsUsed(db, household.id) })) return null;
+    return db
+      .insertInto("recipe_imports")
+      .values({ household_id: household.id, url: url.data })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+  });
+  if (!row) return { ok: false, error: t.errors.quota };
   const fail = async (key: keyof typeof t.errors) => {
     await withSession((db) =>
       db
@@ -70,6 +75,8 @@ export async function analyzeImport(rawUrl: string): Promise<AnalyzeResult> {
     );
     return { ok: false as const, error: t.errors[key] };
   };
+  // Un échec, lien refusé compris, ne compte pas dans le quota.
+  const page = await fetchRecipePage(url.data);
   if (!page.ok) return fail(page.error);
 
   let method: "jsonld" | "microdata" | "llm";
@@ -148,38 +155,34 @@ export async function saveImport(input: {
   const { lib } = await loadLibrary(household.id);
 
   // Ingrédients sans équivalent au catalogue : créés pour le foyer (rayon deviné, modifiable à l'écran).
-  const keys: (string | null)[] = [];
-  for (const line of form.lines) {
-    if (line.key && lib.ingredients[line.key]) {
-      keys.push(line.key);
-      continue;
+  const ingredients = { ...lib.ingredients };
+  const created: Insertable<HouseholdIngredients>[] = [];
+  const answered: { key: string; allergens: Allergen[] | null }[] = [];
+  const keys = form.lines.map((line) => {
+    const known = line.key && ingredients[line.key] ? line.key : null;
+    if (!known && line.toTaste && isSeasoning(line.label)) return null;
+    const key = known ?? householdIngredientKey(household.id, line.label);
+    const { allergens } = line;
+    const existing = ingredients[key];
+    if (!existing) {
+      const aisle = line.aisle === "base" ? "divers" : line.aisle;
+      ingredients[key] = { l: line.label, u: line.unit, c: aisle, al: allergens };
+      created.push({
+        key,
+        household_id: household.id,
+        label: line.label,
+        unit: line.unit,
+        aisle,
+        synonyms: line.original ? [line.label.toLowerCase()] : [],
+        allergens,
+      });
+    } else if (existing.al !== undefined && (known || allergens)) {
+      // Réponse donnée ou corrigée sur un ingrédient du foyer : elle vaut pour toutes ses recettes.
+      ingredients[key] = { ...existing, al: allergens };
+      answered.push({ key, allergens });
     }
-    if (line.toTaste) {
-      keys.push(null);
-      continue;
-    }
-    const key = householdIngredientKey(household.id, line.label);
-    if (!lib.ingredients[key]) {
-      try {
-        await withSession((db) =>
-          db
-            .insertInto("household_ingredients")
-            .values({
-              key,
-              household_id: household.id,
-              label: line.label,
-              unit: line.unit,
-              aisle: line.aisle === "base" ? "divers" : line.aisle,
-              synonyms: line.original ? [line.label.toLowerCase()] : [],
-            })
-            .execute(),
-        );
-      } catch (e) {
-        if ((e as { code?: unknown }).code !== "23505") return { ok: false, error: fr.errors.generic };
-      }
-    }
-    keys.push(key);
-  }
+    return key;
+  });
 
   const { kind, data } = toRecipe(form, keys);
   const ingKeys = Object.keys(data.ing);
@@ -191,44 +194,44 @@ export async function saveImport(input: {
     protein: form.protein,
     months: data.months ?? null,
     diet_tags: dietTags(ingKeys, form.protein) as string[],
-    allergens: recipeAllergens(ingKeys, false) as string[],
+    allergens: recipeAllergens(ingKeys, ingredients) as string[],
     source_url: form.sourceUrl,
     source_name: form.sourceName,
     status: "validated" as const,
   };
 
-  let id: string;
-  if (editId) {
-    const updated = await withSession((db) =>
-      db
-        .updateTable("recipes")
-        .set(row)
-        .where("id", "=", editId)
-        .where("household_id", "=", household.id)
-        .returning("id")
-        .execute(),
-    ).catch(() => []);
-    if (!updated.length) return { ok: false, error: fr.errors.forbidden };
-    id = editId;
-  } else {
-    const newId = `imp_${randomUUID().replace(/-/g, "").slice(0, 12)}`;
-    id = newId;
-    const me = await getUser();
-    try {
-      await withSession((db) =>
-        db
-          .insertInto("recipes")
-          .values({ ...row, id: newId, household_id: household.id, imported_by: me?.id ?? null })
-          .execute(),
-      );
-    } catch {
-      return { ok: false, error: fr.errors.generic };
-    }
-    await withSession(async (db) => {
+  const id = editId ?? `imp_${randomUUID().replace(/-/g, "").slice(0, 12)}`;
+  const me = await getUser();
+  // Une seule transaction : pas de recette enregistrée derrière un message d'erreur.
+  let saved: boolean;
+  try {
+    saved = await withSession(async (db) => {
+      if (created.length)
+        await db
+          .insertInto("household_ingredients")
+          .values(created)
+          .onConflict((oc) => oc.column("key").doNothing())
+          .execute();
+      for (const { key, allergens } of answered)
+        await db.updateTable("household_ingredients").set({ allergens }).where("key", "=", key).execute();
+      if (editId) {
+        const updated = await db
+          .updateTable("recipes")
+          .set(row)
+          .where("id", "=", editId)
+          .where("household_id", "=", household.id)
+          .returning("id")
+          .execute();
+        return updated.length > 0;
+      }
+      await db
+        .insertInto("recipes")
+        .values({ ...row, id, household_id: household.id, imported_by: me?.id ?? null })
+        .execute();
       if (importId)
         await db
           .updateTable("recipe_imports")
-          .set({ status: "validated", recipe_id: newId })
+          .set({ status: "validated", recipe_id: id })
           .where("id", "=", importId)
           .execute();
       else
@@ -236,8 +239,12 @@ export async function saveImport(input: {
           .insertInto("recipe_imports")
           .values({ household_id: household.id, url: "manual", status: "validated", method: "manual" })
           .execute();
+      return true;
     });
+  } catch {
+    return { ok: false, error: fr.errors.generic };
   }
+  if (!saved) return { ok: false, error: fr.errors.forbidden };
   revalidatePath("/semaine", "layout");
   return { ok: true, data: { id, message: editId ? t.updated : t.saved } };
 }

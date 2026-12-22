@@ -57,6 +57,12 @@ export async function countSwaps(db: Db, householdId: string, weekId: string): P
   return Number(n);
 }
 
+/** Recettes importées par lien ce mois-ci (les pages lues : ni les échecs, ni la saisie à la main). */
+export async function importsUsed(db: Db, householdId: string): Promise<number> {
+  const { rows } = await sql<{ n: number }>`select public.recipe_imports_used(${householdId}) as n`.execute(db);
+  return Number(rows[0]!.n);
+}
+
 export type LastSwap = { id: string; kind: "main" | "soup" | "simple"; index: number; from: string; to: string };
 
 /** Dernier « Autre idée » de la semaine encore compté : le seul changement que l'on peut annuler. */
