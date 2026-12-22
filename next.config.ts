@@ -6,6 +6,9 @@ const withSerwist = withSerwistInit({
   swDest: "public/sw.js",
   // Le service worker gêne le rechargement à chaud : actif seulement en production.
   disable: process.env.NODE_ENV === "development",
+  // Par défaut, Serwist recharge la page au retour du réseau : sur une connexion instable, cela effaçait la saisie en
+  // cours (tunnel, formulaires) et affichait une erreur si le rechargement échouait. Courses se resynchronise seule.
+  reloadOnOnline: false,
 });
 
 const nextConfig: NextConfig = {

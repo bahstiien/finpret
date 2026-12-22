@@ -9,13 +9,12 @@ import { ChipToggle } from "@/components/ui/Controls";
 import { PageHeader } from "@/components/ui/Layout";
 import { useToast } from "@/components/ui/Toast";
 import { fr } from "@/i18n/fr";
+import { FLASH_KEY } from "@/lib/flash";
+import { isNetworkError } from "@/lib/network-error";
 import { startWeekAction } from "@/server/actions/menu";
 import type { pantryRows } from "@/server/pantry-view";
 
 const t = fr.weekWizard;
-
-/** Message laissé au menu pour l'après-navigation (relu par `MenuScreen`). */
-export const FLASH_KEY = "fp:flash";
 
 export type WizardSlotState = { on: boolean; a: number; c: number; fresh: boolean };
 type Meal = "lunch" | "dinner";
@@ -46,6 +45,7 @@ export function WeekWizard({
   // `leaving` : l'action a réussi, le navigateur change de page ; `stuck` : il ne l'a pas fait à temps.
   const [leaving, setLeaving] = useState(false);
   const [stuck, setStuck] = useState(false);
+  const [failed, setFailed] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const total = 3;
   const chosen = Object.entries(slots).filter(([, s]) => s.on);
@@ -72,11 +72,16 @@ export function WeekWizard({
   }, [leaving]);
 
   const generate = () => {
-    setStuck(false);
+    setFailed(false);
     startTransition(async () => {
       const res = await startWeekAction(start, {
         slots: Object.fromEntries(chosen.map(([k, s]) => [k, { a: s.a, c: s.c, fresh: s.fresh }])),
+      }).catch((e: unknown) => {
+        // Sans ça, une coupure réseau remplaçait le tunnel par la page d'erreur et effaçait la saisie.
+        if (!isNetworkError(e)) throw e;
+        return null;
       });
+      if (!res) return setFailed(true);
       if (!res.ok) return toast(res.error, "error");
       // Message affiché par le menu à l'arrivée (budget dépassé, refus ignorés…).
       try {
@@ -98,21 +103,22 @@ export function WeekWizard({
     <Button
       type="button"
       size="lg"
-      disabled={busy || chosen.length === 0}
+      busy={busy}
+      disabled={chosen.length === 0}
       onClick={generate}
       data-testid="wizard-go"
     >
-      {t.go}
+      {busy ? t.going : t.go}
     </Button>
   );
-  const failure = stuck && (
+  const failure = (stuck || failed) && (
     <p role="alert" className="tone-peach nb-flat px-3 py-2 text-sm font-bold">
-      {t.stuck}
+      {stuck ? t.stuck : t.failed}
     </p>
   );
 
-  const stepper = (k: string, key: "a" | "c", label: string) => (
-    <div className="stepper">
+  const stepper = (k: string, key: "a" | "c", label: string, focus = false) => (
+    <div className="stepper max-sm:[&>output]:min-w-9">
       <button
         type="button"
         aria-label={t.meals.minus(label)}
@@ -124,6 +130,8 @@ export function WeekWizard({
       <output aria-label={label}>{slots[k]![key]}</output>
       <button
         type="button"
+        // Le bouton « convives » vient de laisser sa place aux compteurs
+        autoFocus={focus}
         aria-label={t.meals.plus(label)}
         disabled={slots[k]![key] >= 20}
         onClick={() => set(k, { [key]: slots[k]![key] + 1 })}
@@ -141,7 +149,7 @@ export function WeekWizard({
     return (
       <div
         key={k}
-        className={`nb-sm flex flex-col gap-2 p-3 ${s.on ? "tone-surface" : "tone-chip border-dashed"}`}
+        className={`nb-sm flex min-w-0 flex-col gap-2 p-2 sm:p-3 ${s.on ? "tone-surface" : "tone-chip border-dashed"}`}
         data-testid={`wiz-${k}`}
       >
         <button
@@ -157,31 +165,31 @@ export function WeekWizard({
         {s.on && (
           <>
             {canGuests && open ? (
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="flex items-center gap-2">
-                  {t.meals.adults} {stepper(k, "a", `${label} · ${t.meals.adults}`)}
+              <div className="flex flex-wrap gap-3 text-sm">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  {t.meals.adults} {stepper(k, "a", `${label} · ${t.meals.adults}`, true)}
                 </span>
-                <span className="flex items-center gap-2">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   {t.meals.children} {stepper(k, "c", `${label} · ${t.meals.children}`)}
                 </span>
               </div>
+            ) : canGuests ? (
+              <button
+                type="button"
+                className="lnk min-h-11 self-start text-left text-sm"
+                aria-label={t.meals.editGuests(label, t.meals.guests(s.a, s.c))}
+                onClick={() => setEditing(new Set(editing).add(k))}
+              >
+                {t.meals.guests(s.a, s.c)}
+              </button>
             ) : (
-              <p className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="mono text-muted">{t.meals.guests(s.a, s.c)}</span>
-                {canGuests && (
-                  <button
-                    type="button"
-                    className="min-h-11 underline underline-offset-2"
-                    aria-expanded={false}
-                    aria-label={t.meals.editGuests(label)}
-                    onClick={() => setEditing(new Set(editing).add(k))}
-                  >
-                    {t.meals.edit}
-                  </button>
-                )}
-              </p>
+              <p className="text-sm text-muted">{t.meals.guests(s.a, s.c)}</p>
             )}
-            <ChipToggle pressed={s.fresh} onToggle={() => set(k, { fresh: !s.fresh })}>
+            <ChipToggle
+              pressed={s.fresh}
+              label={t.meals.sameDayFor(label)}
+              onToggle={() => set(k, { fresh: !s.fresh })}
+            >
               {t.meals.sameDay}
             </ChipToggle>
           </>
@@ -199,11 +207,11 @@ export function WeekWizard({
           {replaces && (
             <p className="tone-peach nb-flat inline-block px-3 py-1 text-sm font-bold">{t.meals.replaces}</p>
           )}
-          <div className="flex flex-col gap-4" data-testid="wizard-meals">
+          <div className="flex flex-col gap-4 [&_button]:scroll-mb-44" data-testid="wizard-meals">
             {[1, 2, 3, 4, 5, 6, 7].map((d) => (
               <section key={d} className="flex flex-col gap-2">
                 <h2 className="t-3 capitalize">{fr.days[d - 1]}</h2>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-2 min-[360px]:grid-cols-2 sm:gap-3">
                   {cell(d, "lunch")}
                   {cell(d, "dinner")}
                 </div>
@@ -211,17 +219,16 @@ export function WeekWizard({
             ))}
           </div>
           {chosen.length === 0 && <p className="text-sm font-bold">{t.meals.none}</p>}
-          {failure}
-          <div className="flex flex-col gap-2">
+          {!pantry && <p className="t-small muted text-center">{t.stock.upsell}</p>}
+          {/* Toujours à portée : au-dessus de la barre d'onglets sur mobile, en bas de fenêtre sinon. */}
+          <div className="sticky bottom-24 z-10 flex flex-col gap-2 min-[900px]:bottom-4">
+            {failure}
             {pantry ? (
               <Button type="button" size="lg" disabled={chosen.length === 0} onClick={() => setStep(2)}>
                 {t.next}
               </Button>
             ) : (
-              <>
-                {goButton}
-                <p className="t-small muted text-center">{t.stock.upsell}</p>
-              </>
+              goButton
             )}
           </div>
         </>
