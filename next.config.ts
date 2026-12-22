@@ -9,6 +9,9 @@ const withSerwist = withSerwistInit({
   // Par défaut, Serwist recharge la page au retour du réseau : sur une connexion instable, cela effaçait la saisie en
   // cours (tunnel, formulaires) et affichait une erreur si le rechargement échouait. Courses se resynchronise seule.
   reloadOnOnline: false,
+  // Par défaut, Serwist précharge tout public/ chez chaque visiteur, dont 87 Mo de photos de recettes. L'app les affiche
+  // par /_next/image : celles déjà vues restent hors ligne grâce au cache d'exécution (defaultCache).
+  globPublicPatterns: ["{brand,fonts,icons}/**"],
 });
 
 const nextConfig: NextConfig = {
