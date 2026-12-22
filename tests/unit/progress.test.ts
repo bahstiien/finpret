@@ -85,6 +85,7 @@ describe("finishSession", () => {
     const at = new Date("2027-01-03T16:00:00Z"); // dimanche, veille de la semaine
     const r = await finishSession(m.store, { householdId: "h1", weekId: "w0", now: at });
     expect(r.stamps).toEqual([{ kind: "country", key: "jp" }]);
+    expect(r.outsideWindow).toBeNull();
     expect(m.cooks).toHaveLength(1);
     expect(m.streak.get("2027-01-04")?.outcome).toBe("done");
     await finishSession(m.store, { householdId: "h1", weekId: "w0", now: new Date("2027-01-04T10:00:00Z") });
@@ -95,7 +96,8 @@ describe("finishSession", () => {
 
   it("une session terminée trop tard ne compte pas pour la série", async () => {
     const m = memoryStore([W(0)]);
-    await finishSession(m.store, { householdId: "h1", weekId: "w0", now: new Date("2027-01-08T10:00:00Z") });
+    const r = await finishSession(m.store, { householdId: "h1", weekId: "w0", now: new Date("2027-01-08T10:00:00Z") });
+    expect(r.outsideWindow).toEqual({ from: "2026-12-31", to: "2027-01-06" });
     expect(m.streak.size).toBe(0);
     expect(m.cooks).toHaveLength(1);
   });

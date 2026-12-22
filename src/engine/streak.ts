@@ -57,10 +57,18 @@ export function activeWeekStart(today: string): string {
 /** Date locale (`YYYY-MM-DD`) d'un instant dans un fuseau IANA. */
 export const localDate = (instant: Date, timeZone: string): string => todayIn(timeZone, instant);
 
+/** Premier et dernier jours de la fenêtre de session d'une semaine : du jeudi précédent au mercredi (§3.1). */
+export const sessionWindow = (weekStart: string) => ({ from: addDays(weekStart, -4), to: addDays(weekStart, 2) });
+
+/** Jour prévu de la session d'une semaine (`day` : 0 = dimanche … 6 = samedi), toujours dans sa fenêtre. */
+export const plannedSessionDate = (weekStart: string, day: number): string =>
+  addDays(weekStart, day === 0 ? -1 : day >= 4 ? day - 8 : day - 1);
+
 /** Fenêtre de session : du jeudi précédent 00:00 au mercredi 23:59 locaux (§3.1). */
 export function isInSessionWindow(doneAt: Date, weekStart: string, timeZone: string): boolean {
   const day = localDate(doneAt, timeZone);
-  return day >= addDays(weekStart, -4) && day <= addDays(weekStart, 2);
+  const { from, to } = sessionWindow(weekStart);
+  return day >= from && day <= to;
 }
 
 export function closeWeek(input: {

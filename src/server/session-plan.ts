@@ -1,10 +1,9 @@
 import "server-only";
-import { effectiveLevel } from "@/engine/first-session";
 import { snapshotPortions, type FrozenWeek } from "@/engine/frozen";
 import { totals } from "@/engine/quantities";
 import { buildSession, shortAction } from "@/engine/session";
 import { toEquipment } from "@/lib/settings";
-import { firstSessionInfo, isFirstSessionFor } from "@/server/getting-started";
+import { firstSessionInfo, isFirstSessionFor, sessionLevel } from "@/server/getting-started";
 import { type HouseholdContext, portionModelFor, type WeekRow } from "@/server/household-context";
 import { engineEnvFor } from "@/server/weeks";
 
@@ -16,11 +15,7 @@ export async function weekSession(ctx: HouseholdContext, week: WeekRow) {
   const first = await firstSessionInfo(ctx.id);
   const firstWeek = isFirstSessionFor(first, week.id);
   // Première session du foyer : « débutant » par défaut, modifiable (SPEC_PRISE_EN_MAIN §4.4.3).
-  const level = effectiveLevel({
-    firstSession: firstWeek,
-    override: first.override,
-    setting: ctx.settings.session.level,
-  });
+  const level = sessionLevel(first, week.id, ctx.settings.session.level);
   if (week.frozen) {
     // Étapes figées avant l'ajout de `action` : on la déduit des tâches enregistrées.
     const steps = week.frozen.steps.map((s) => (s.recipe && !s.action ? { ...s, action: shortAction(s.tasks) } : s));

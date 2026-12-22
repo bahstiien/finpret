@@ -24,6 +24,7 @@ import {
   pausesUsedInQuarter,
   PAUSES_PER_QUARTER,
   type StreakState,
+  plannedSessionDate,
 } from "@/engine/streak";
 import { fr } from "@/i18n/fr";
 import { addDays, mondayOf, todayIn } from "@/lib/dates";
@@ -166,8 +167,7 @@ export async function loadProgressView(
   const earnedSeasons = new Set(achievements.filter((a) => a.kind === "season").map((a) => a.key));
 
   const counts = seasonCounts(records);
-  const sessionDay = ctx.settings.session.day;
-  const sessionOn = addDays(active, sessionDay === 0 ? -1 : sessionDay - 8);
+  const sessionOn = plannedSessionDate(active, ctx.settings.session.day);
   let sessionMinutes: number | null = null;
   if (plan && state.currentWeek === "todo") {
     try {

@@ -53,24 +53,26 @@ const presence = [1, 2, 3, 4, 5].flatMap((weekday) =>
     weekParity: "all" as const,
   })),
 );
-// Équipement par défaut des réglages (`equipmentSchema`) : pas d'air fryer ni de blender chauffant.
+// Équipement par défaut des réglages (`equipmentSchema`), plus un mixeur plongeant : la soupe de l'exemple est un velouté.
 const equipment: Equipment = {
   ovenRacks: 2,
   burners: 4,
   airfryer: false,
   microwave: true,
   blender: false,
-  mixer: false,
+  mixer: true,
   standMixer: false,
   pressureCooker: false,
   freezer: true,
 };
 
 function weekFor(start: string, seed: number, level?: "beginner" | "confident", catalog = exampleLib) {
-  const env = createEnv({ lib: catalog, pantry: {}, ratings: {}, random: seededRandom(seed) });
+  // L'exemple garde son tirage d'origine (avant l'écart des recettes à mixer) ; consignes et durée sont celles du foyer.
+  const env = createEnv({ lib: catalog, pantry: {}, ratings: {}, random: seededRandom(seed), equipment });
+  const pool = catalog === exampleLib ? createEnv({ lib: catalog, random: seededRandom(seed) }) : env;
   const pm = householdPortions({ members, presence, weekStart: start });
   const result = generateWeek({
-    env,
+    env: pool,
     settings: DEFAULT_MENU_SETTINGS,
     start,
     previous: null,
@@ -101,6 +103,10 @@ describe("landing : catalogue", () => {
 
 describe("landing : exemple de semaine", () => {
   const { env, pm, week, session } = example;
+
+  it("l'exemple n'a que des recettes faisables avec cet équipement", () => {
+    for (const id of [...week.groups.map((g) => g.id), week.soup!.id]) expect(env.allowed.has(id), id).toBe(true);
+  });
 
   it("10 repas = 10 créneaux couverts par 5 recettes (4 plats et 1 soupe)", () => {
     const slots = [

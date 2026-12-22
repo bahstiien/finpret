@@ -111,13 +111,13 @@ export const fr = {
     or: "ou",
     apple: "Continuer avec Apple",
     google: "Continuer avec Google",
+    required: "Ce champ est à remplir.",
     invalidEmail: "Cette adresse e-mail ne semble pas valide.",
     passwordTooShort: "Ton mot de passe doit faire 8 caractères au moins.",
     passwordTooLong: "Ton mot de passe est trop long (128 caractères au plus).",
     codeUnknown: "Ce code d’association n’est pas reconnu. Vérifie-le ou laisse le champ vide.",
     badCredentials:
       "Cet e-mail et ce mot de passe ne vont pas ensemble. Vérifie-les, ou réinitialise ton mot de passe.",
-    badCredentialsTitle: "Connexion impossible",
     notVerified:
       "Ton adresse n’est pas encore confirmée. On vient de te renvoyer le lien : ouvre-le, puis reconnecte-toi.",
     failed: "La connexion n'a pas abouti. Réessaie dans un instant.",
@@ -886,6 +886,7 @@ export const fr = {
     macros: (kcal: number, protein: number) => `${kcal} kcal · ${protein} g de protéines par portion`,
     excluded: (reasons: string) => `Exclue pour ton foyer : ${reasons}`,
     notYourDiet: "ne correspond pas au régime du foyer",
+    needs: { oven: "il faut un four", mixing: "il faut un mixeur ou un blender" },
     details: "Ingrédients et étapes",
     ingredientsFor4: "Ingrédients pour 4 portions",
     allergens: (list: string) => `Allergènes : ${list}.`,
@@ -1217,6 +1218,7 @@ export const fr = {
     syncFailedNoRefresh: "Modification non enregistrée. Recharge la page pour revoir la liste à jour.",
     shared: (n: number) => `Liste envoyée (${n} articles).`,
     copied: (n: number) => `Liste copiée (${n} articles) : colle-la dans Notes ou Messages.`,
+    swipeDelete: "Supprimer",
     copyFailed: "La copie n'a pas fonctionné sur cet appareil.",
     kicker: "Triée par rayon",
     whereIAm: "Où j'en suis",
@@ -1306,6 +1308,9 @@ export const fr = {
       `Plus longue que ta durée maximale (${max}) : retire un plat ou passe un soir en soupe.`,
     start: "Commencer ma session",
     freezeConfirm: "Le menu de la semaine sera figé.",
+    freezePlanned: (date: string) => `Session prévue : ${date}.`,
+    freezeUnchecked: (n: number) =>
+      n > 1 ? `${n} articles de courses ne sont pas cochés.` : "1 article de courses n'est pas coché.",
     freezeGo: "Commencer",
     freezeCancel: "Annuler",
     viewerWait: "La session démarrera dès qu'une personne du foyer la lancera.",
@@ -1682,7 +1687,9 @@ export const fr = {
       friseEnd: "Les dernières semaines",
       unit: (n: number) => (n > 1 ? ["semaines", "fin prêtes"] : ["semaine", "fin prête"]),
       welcome:
-        "Bienvenue ! Ta première session, dimanche, lance ta série. Chaque semaine fin prête l’allonge d’un cran.",
+        "Bienvenue ! Ta série démarre avec ta première session, faite entre le jeudi qui précède ta semaine et son mercredi. Chaque semaine fin prête l’allonge d’un cran.",
+      outsideWindow: (from: string, to: string) =>
+        `Tes repas sont prêts. Cette session ne compte pas dans ta série : pour cette semaine, elle retient les sessions faites entre le ${from} et le ${to}.`,
       friseList: "Tes 12 dernières semaines, de la plus ancienne à cette semaine",
       friseThisWeek: "Cette semaine",
       friseCell: (date: string, state: string, current: boolean) =>

@@ -14,6 +14,7 @@ import { hasAnyLock, loadLockState } from "./allocations";
 import { loadLibrary } from "./catalog";
 import { type Db, json } from "./db";
 import { trackEvent } from "./events";
+import { firstSessionInfo, sessionLevel } from "./getting-started";
 import { getUser, withSession } from "./session";
 import {
   type HouseholdContext,
@@ -39,6 +40,7 @@ export async function engineEnvFor(
     diet: toDietRules(ctx.settings),
     bonus,
     cakeTypes: ctx.settings.menu.cake.types,
+    equipment: toEquipment(ctx.settings),
   });
 }
 
@@ -85,10 +87,13 @@ export async function summarize(
   ctx: HouseholdContext,
   plan: WeekPlan,
   env?: Env,
-  /** Niveau de la session (première session : voir `firstSessionInfo`) ; par défaut, le réglage du foyer. */
-  level: SessionLevel = ctx.settings.session.level,
+  /** Niveau déjà connu de l'appelant ; sinon celui de l'écran Session (`sessionLevel`), pour afficher la même durée. */
+  knownLevel?: SessionLevel,
 ): Promise<WeekSummary> {
   const e = env ?? (await engineEnvFor(ctx));
+  const row = ctx.weeks.find((w) => w.start_date === plan.start);
+  const level =
+    knownLevel ?? sessionLevel(await firstSessionInfo(ctx.id), row?.id, ctx.settings.session.level);
   const pm = portionModelFor(ctx, plan.start);
   const t = totals(e, plan, pm, ctx.settings.menu.cake.enabled);
   const slots = [
@@ -101,7 +106,9 @@ export async function summarize(
   const toBuy = Object.keys(t).filter((k) => !base.has(k) && !(k in ctx.pantry));
   return {
     meals: slots.length,
-    sessionMinutes: sessionMinutes(ctx, plan, e, pm, level),
+    sessionMinutes:
+      row?.frozen?.total ??
+      sessionMinutes(ctx, { ...plan, pantryDone: row?.pantry_done }, e, pm, level),
     shoppingItems: toBuy.length,
   };
 }
@@ -255,6 +262,13 @@ export async function generateAndStore(
     bonus: env.bonus,
     cakeTypes: ctx.settings.menu.cake.types,
   });
+  // Déjà au congélateur, un velouté se sert même sans mixeur : ces recettes restent lisibles, sans être tirées.
+  for (const id of env.missing.keys()) {
+    for (const map of ["mainById", "soupById", "simpleById"] as const) {
+      const recipe = env[map].get(id);
+      if (recipe) (freshEnv[map] as Map<string, typeof recipe>).set(id, recipe);
+    }
+  }
   const pm = portionModelFor(ctx, start);
   const draw = (best: number) => {
     const res = generateWeek({

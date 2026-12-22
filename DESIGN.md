@@ -204,10 +204,16 @@ Le mouvement est **mécanique**, sans fondu ni easing doux. La courbe est `--eas
 - Écran : à chaque navigation entre onglets, le contenu tombe de 12 px en trois paliers (`.page-enter`, posé par `app/(app)/template.tsx`).
 - Liste : `.stagger` sur le parent fait se poser les enfants l'un après l'autre (`--t-stagger`, 8 au plus, les suivants arrivent ensemble).
 - Feuille (`Sheet`) : elle monte de 32 px sur mobile, et tombe sur son ombre au-delà de 900 px.
-- Toast et bandeau hors ligne : ils se posent comme un écran.
+- Toast et bandeau hors ligne : ils se posent comme un écran. Les toasts s'empilent (3 au plus, le dernier devant) ; la pile se déplie et le temps s'arrête au survol ou au focus.
+- Photo de recette : sur les pages publiques, celle de la carte grandit jusqu'à la fiche et se replie au retour (`PhotoMorph`).
+- Champ en erreur (`AuthField`) : il tremble (8, 6, 4 puis 2 px), son bord passe à `danger` et le message s'écrit dessous.
+- Nombre (`NumberTicker`) : seuls les chiffres qui changent roulent.
+- FAQ : la réponse se déplie et la flèche tourne de 180°.
+- Copier (`CopyButton`) : les feuilles deviennent une coche pendant 1,5 s.
+- Glisser pour supprimer (`SwipeRow`) : la ligne part au-delà de 40 % de sa largeur, sinon elle revient. Toujours doublé d'un bouton.
 - Action en cours : `<Button busy>` reste écrasé sur son ombre, passe en pointillés, clignote comme un `Skeleton` et passe `aria-busy`. Ne l'utiliser que sur le bouton qui envoie ; les autres boutons sont seulement `disabled`.
 
-Durées : `--t-fast` 90 ms pour le survol et le clic, `--t-enter` 180 ms pour ce qui se pose, `--t-stagger` 40 ms entre deux éléments de liste, `--t-stamp` 360 ms pour le tampon. Seul `transform` s'anime (jamais d'opacité : pas de fondu). Avec `prefers-reduced-motion`, tout s'arrête.
+Durées : `--t-fast` 90 ms pour le survol et le clic, `--t-enter` 180 ms pour ce qui se pose, `--t-stagger` 40 ms entre deux éléments de liste, `--t-fold` 270 ms pour ce qui se déplie ou roule, `--t-stamp` 360 ms pour le tampon, `--t-morph` 450 ms pour la photo. Seul `transform` s'anime (jamais d'opacité : pas de fondu), sauf la hauteur de ce qui se replie et le tracé de la coche. Avec `prefers-reduced-motion`, tout s'arrête.
 
 États de l'interface : chargement par `Skeleton` (`loading.tsx`), erreur par `app/(app)/error.tsx` (message et « Réessayer », la navigation reste en place), hors ligne par `OfflineBanner` (dans `AppFrame`), annulation par un toast avec action plutôt qu'une confirmation.
 
