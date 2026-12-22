@@ -13,7 +13,7 @@ import { baseAisle, shoppingText } from "@/engine/shopping";
 import { classify, type Habit, normalize } from "@/engine/extras";
 import { fr } from "@/i18n/fr";
 import { FEATURES } from "@/lib/features";
-import { enqueue, loadQueue, type NewItem, type QueuedOp, saveQueue } from "@/lib/offline-queue";
+import { drainQueue, enqueue, loadQueue, type NewItem, type QueuedOp, saveQueue } from "@/lib/offline-queue";
 import { useHouseholdEvents } from "@/lib/use-household-events";
 import { applyShoppingOp, listShoppingItems } from "@/server/actions/shopping-sync";
 import { useRouter } from "next/navigation";
@@ -112,6 +112,8 @@ export function ShoppingScreen({
   const queue = useRef<QueuedOp[]>([]);
   const flushing = useRef(false);
   const checkedSent = useRef(false);
+  // Doherty : la coche est déjà affichée ; si le serveur refuse, on relit la liste (annule) et on le dit.
+  const onDropped = useRef<() => void>(() => {});
 
   const apply = useCallback(
     (op: QueuedOp) => {
@@ -145,18 +147,18 @@ export function ShoppingScreen({
   const flush = useCallback(async () => {
     if (flushing.current || !navigator.onLine) return;
     flushing.current = true;
+    let dropped = false;
     try {
-      while (queue.current.length) {
-        const op = queue.current[0]!;
-        const res = await send(op);
-        if (res === "failed") break;
-        queue.current = queue.current.slice(1);
-        saveQueue(weekId, queue.current);
-        setPending(queue.current.length);
-      }
+      ({ dropped } = await drainQueue(() => queue.current, send, (rest) => {
+        queue.current = rest;
+        saveQueue(weekId, rest);
+        setPending(rest.length);
+      }));
     } finally {
       flushing.current = false;
     }
+    // Une seule relecture et un seul toast pour toute une série de refus, une fois la file à jour.
+    if (dropped) onDropped.current();
   }, [send, weekId]);
 
   const run = useCallback(
@@ -181,7 +183,7 @@ export function ShoppingScreen({
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refresh = useCallback(async () => {
     const data = await listShoppingItems(weekId).catch(() => null);
-    if (!data) return;
+    if (!data) return false;
     setItems(() => {
       const next = new Map(data.map((row) => [row.id, row as Item]));
       for (const op of queue.current) {
@@ -195,7 +197,14 @@ export function ShoppingScreen({
       }
       return next;
     });
+    return true;
   }, [weekId, userId]);
+  useEffect(() => {
+    onDropped.current = () => {
+      // Le retour à l'état précédent n'est affirmé que si la relecture a réussi.
+      void refresh().then((ok) => toast(ok ? t.syncFailed : t.syncFailedNoRefresh, "error"));
+    };
+  }, [refresh, toast]);
   const scheduleRefresh = useCallback(() => {
     if (refreshTimer.current) clearTimeout(refreshTimer.current);
     refreshTimer.current = setTimeout(() => void refresh(), 150);

@@ -158,7 +158,7 @@ export const faqEssentiel = [
   },
   {
     q: "Faut-il une carte bancaire pour essayer ?",
-    a: "Non. Tu te connectes avec ton e-mail et les 14 jours démarrent. Tu ne donnes une carte que si tu choisis de t'abonner.",
+    a: "Non. Tu crées ton compte avec ton e-mail et les 14 jours se comptent à partir du lundi de ton premier menu. Tu ne donnes une carte que si tu choisis de t'abonner.",
   },
   {
     q: "« 10 repas », ça veut dire 10 recettes ?",

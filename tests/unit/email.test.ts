@@ -66,6 +66,25 @@ describe("sendEmail (Brevo)", () => {
     });
   });
 
+  it("expéditeur à part pour les e-mails avec désinscription, seulement s'il est réglé", async () => {
+    vi.stubEnv("BREVO_API_KEY", "xkeysib-test");
+    vi.stubEnv("EMAIL_FROM", "connexion@finpret.app");
+    vi.stubEnv("EMAIL_FROM_NEWS", "rappels@info.finpret.app");
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 201 }));
+    const senderOf = async (unsubscribeUrl?: string) => {
+      await sendEmail(
+        { to: "a@b.fr", subject: "s", html: "h", text: "t", unsubscribeUrl },
+        fetchImpl as unknown as typeof fetch,
+      );
+      const [, init] = fetchImpl.mock.lastCall as unknown as [string, RequestInit];
+      return JSON.parse(init.body as string).sender.email;
+    };
+    expect(await senderOf()).toBe("connexion@finpret.app");
+    expect(await senderOf("https://finpret.app/x")).toBe("rappels@info.finpret.app");
+    vi.stubEnv("EMAIL_FROM_NEWS", "");
+    expect(await senderOf("https://finpret.app/x")).toBe("connexion@finpret.app");
+  });
+
   it("signale un échec de l'API", async () => {
     vi.stubEnv("BREVO_API_KEY", "xkeysib-test");
     vi.stubEnv("EMAIL_FROM", "rappels@finpret.app");

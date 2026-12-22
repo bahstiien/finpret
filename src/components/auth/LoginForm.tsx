@@ -134,16 +134,6 @@ function Signup({ next }: { next: string }) {
       <form action={action} className="flex flex-col gap-5">
         <input type="hidden" name="next" value={next === "/semaine" ? "/onboarding" : next} />
         <AuthField
-          id="signup-name"
-          failure={failure("name")}
-          name="name"
-          label={t.firstName}
-          autoComplete="given-name"
-          maxLength={60}
-          defaultValue={state.status === "error" ? state.fields?.name : undefined}
-          required
-        />
-        <AuthField
           id="signup-email"
           failure={failure("email")}
           name="email"
@@ -167,19 +157,22 @@ function Signup({ next }: { next: string }) {
           help={t.newPasswordHelp}
           required
         />
-        <AuthField
-          id="signup-code"
-          failure={failure("code")}
-          name="code"
-          label={t.assoCode}
-          mono
-          placeholder={t.assoCodePlaceholder}
-          autoCapitalize="characters"
-          autoComplete="off"
-          maxLength={20}
-          help={t.assoCodeHelp}
-          helpIcon="users"
-        />
+        <details open={failure("code") !== undefined}>
+          <summary className="lnk min-h-11 cursor-pointer content-center">{t.assoCodeToggle}</summary>
+          <AuthField
+            id="signup-code"
+            failure={failure("code")}
+            name="code"
+            label={t.assoCode}
+            mono
+            placeholder={t.assoCodePlaceholder}
+            autoCapitalize="characters"
+            autoComplete="off"
+            maxLength={20}
+            help={t.assoCodeHelp}
+            helpIcon="users"
+          />
+        </details>
         <TermsCheckbox />
         <Checkbox name="news" label={t.news} defaultChecked />
         <Button type="submit" variant="primary" className="btn--block" busy={pending}>

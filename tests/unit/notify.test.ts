@@ -5,6 +5,7 @@ import { type NotifyDeps, type Payload, runNotifications } from "@/server/notify
 const PREFS: NotificationPrefs = {
   push: true,
   email: false,
+  emailFallback: true,
   dinner: { enabled: true, time: "17:30" },
   thaw: { enabled: true, time: "20:30" },
   shoppingReady: true,
@@ -101,6 +102,14 @@ describe("envoi des rappels", () => {
     await runNotifications(deps, NOW);
     expect(removed).toEqual(["s1"]);
     expect(emails).toEqual([{ to: "camille@example.com", payload: expect.objectContaining({ kind: "dinner" }) }]);
+  });
+
+  it("pas d'e-mail de repli après désinscription des rappels", async () => {
+    const { deps, emails } = fakeDeps({ sendPush: async () => "error" });
+    const base = await deps.recipients();
+    deps.recipients = async () => base.map((r) => ({ ...r, prefs: { ...r.prefs, emailFallback: false } }));
+    await runNotifications(deps, NOW);
+    expect(emails).toHaveLength(0);
   });
 
   it("e-mail en plus du push quand le compte le demande", async () => {

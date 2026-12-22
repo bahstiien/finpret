@@ -2654,10 +2654,10 @@
   "freeze": true,
   "oven": true,
   "m": [
-   620,
-   33,
-   45,
-   33
+   470,
+   25,
+   32,
+   25
   ],
   "diff": 2,
   "d": "Haricots blancs, saucisses et lardons mijotés à la tomate, gratinés à la chapelure.",
@@ -4762,10 +4762,10 @@
   "freeze": true,
   "oven": true,
   "m": [
-   480,
-   32,
-   40,
-   20
+   400,
+   30,
+   37,
+   14
   ],
   "diff": 2,
   "d": "Poivrons fondants farcis d'une farce bœuf-tomate.",
@@ -4880,10 +4880,10 @@
   "freeze": true,
   "oven": true,
   "m": [
-   420,
-   30,
-   22,
-   22
+   335,
+   26,
+   20,
+   16
   ],
   "diff": 3,
   "d": "Chou-fleur, jambon et béchamel légère gratinée.",
@@ -7408,10 +7408,10 @@
   "freeze": false,
   "oven": false,
   "m": [
-   470,
-   18,
-   58,
-   18
+   385,
+   14,
+   43,
+   17
   ],
   "diff": 1,
   "d": "La purée belge de pommes de terre, carottes et poireaux, avec un œuf au plat.",
@@ -7457,10 +7457,10 @@
   "freeze": true,
   "oven": false,
   "m": [
-   450,
+   350,
    17,
-   56,
-   18
+   41,
+   12
   ],
   "diff": 3,
   "d": "Galettes croustillantes à l'air fryer, avec une sauce fraîche aux herbes.",
@@ -8387,10 +8387,10 @@
   "freeze": false,
   "oven": true,
   "m": [
-   420,
-   38,
-   36,
-   12
+   265,
+   32,
+   19,
+   6
   ],
   "diff": 4,
   "d": "Un dos de cabillaud juste cuit sur une purée fine de céleri-rave et de pommes de terre.",
@@ -8753,10 +8753,10 @@
   "s": "Gratin de blettes",
   "p": "veg",
   "m": [
-   480,
-   24,
-   50,
-   20
+   365,
+   20,
+   32,
+   17
   ],
   "diff": 4,
   "d": "Blettes fondantes et pommes de terre sous une sauce légère au fromage blanc et à l'emmental.",
@@ -9316,10 +9316,10 @@
   "s": "Stoemp poireaux-carottes",
   "p": "veg",
   "m": [
-   470,
-   20,
-   62,
-   16
+   375,
+   17,
+   43,
+   14
   ],
   "diff": 3,
   "d": "Purée belge rustique de pommes de terre, poireaux et carottes avec des œufs durs.",
@@ -10378,10 +10378,10 @@
   "s": "Fèves à la catalane",
   "p": "porc",
   "m": [
-   500,
-   30,
-   56,
-   15
+   335,
+   19,
+   40,
+   9
   ],
   "diff": 2,
   "d": "Fèves, petits pois et dés de jambon mijotés à l'ail et au paprika.",
@@ -10429,10 +10429,10 @@
   "s": "Cabillaud plaki",
   "p": "poisson",
   "m": [
-   470,
-   38,
-   40,
-   15
+   355,
+   28,
+   34,
+   11
   ],
   "diff": 2,
   "d": "Cabillaud au four sur lit de fenouil et tomates, olives et pommes de terre.",
@@ -10905,10 +10905,10 @@
   "s": "Curry aubergine-pois chiches",
   "p": "veg",
   "m": [
-   600,
-   17,
-   86,
-   20
+   480,
+   13,
+   72,
+   14
   ],
   "diff": 2,
   "d": "Aubergines fondantes dans une sauce coco-gingembre, pois chiches pour les protéines.",
@@ -11061,10 +11061,10 @@
   "p": "veg",
   "comfort": true,
   "m": [
-   560,
-   18,
-   88,
-   15
+   440,
+   14,
+   65,
+   13
   ],
   "diff": 3,
   "d": "Un risotto crémeux et frais, relevé de menthe et de citron.",
@@ -11417,10 +11417,10 @@
   "s": "Quesadillas aux haricots noirs",
   "p": "veg",
   "m": [
-   570,
-   25,
-   62,
-   24
+   790,
+   31,
+   82,
+   35
   ],
   "diff": 3,
   "d": "Tortillas dorées au four, fourrées de haricots épicés et de cheddar fondu.",
@@ -12230,10 +12230,10 @@
   "s": "Carnitas de porc",
   "p": "porc",
   "m": [
-   620,
-   44,
+   905,
    52,
-   26
+   83,
+   37
   ],
   "diff": 4,
   "d": "Échine fondante cuite lentement aux agrumes et au cumin, effilochée.",
@@ -12446,10 +12446,10 @@
   "s": "Cabillaud-fenouil au four",
   "p": "poisson",
   "m": [
-   480,
-   38,
-   45,
-   14
+   330,
+   28,
+   33,
+   8
   ],
   "diff": 2,
   "d": "Une plaque unique : légumes fondants, cabillaud parfumé au citron.",
@@ -12772,10 +12772,10 @@
    11
   ],
   "m": [
-   430,
-   17,
-   40,
-   22
+   340,
+   13,
+   28,
+   19
   ],
   "diff": 3,
   "d": "Fines tranches de céleri-rave et de pommes de terre gratinées avec une crème à l'ail et au chèvre.",
@@ -13068,10 +13068,10 @@
    11
   ],
   "m": [
-   560,
-   24,
-   85,
-   15
+   750,
+   27,
+   105,
+   22
   ],
   "diff": 4,
   "d": "Patate douce rôtie à l'air fryer, haricots noirs et maïs épicés, roulés dans une tortilla avec une sauce fraîche.",
@@ -13683,10 +13683,10 @@
    11
   ],
   "m": [
-   380,
-   14,
-   55,
-   11
+   295,
+   9,
+   33,
+   14
   ],
   "diff": 1,
   "d": "Un mijoté hongrois de champignons et de pommes de terre au paprika, adouci par de la crème.",
@@ -14859,10 +14859,10 @@
   "freeze": false,
   "oven": true,
   "m": [
-   600,
-   28,
-   54,
-   29
+   470,
+   22,
+   47,
+   20
   ],
   "diff": 2,
   "o": "fr",
@@ -18970,10 +18970,10 @@
   "freeze": true,
   "oven": false,
   "m": [
-   610,
-   55,
-   36,
-   25
+   865,
+   70,
+   35,
+   46
   ],
   "diff": 2,
   "d": "Cuisses dorées, haricots blancs fondants, tomate et paprika fumé.",
@@ -27340,10 +27340,10 @@
   "oven": false,
   "diff": 2,
   "m": [
-   610,
-   42,
+   840,
    54,
-   24
+   55,
+   43
   ],
   "ing": {
    "cuisse": 6,
@@ -27827,10 +27827,10 @@
   "oven": true,
   "diff": 1,
   "m": [
-   620,
-   40,
+   890,
    56,
-   26
+   56,
+   47
   ],
   "ing": {
    "cuisse": 6,
@@ -29570,10 +29570,10 @@
   "oven": true,
   "diff": 1,
   "m": [
-   610,
-   24,
-   58,
-   30
+   860,
+   32,
+   55,
+   55
   ],
   "ing": {
    "saucisse": 8,
@@ -30735,10 +30735,10 @@
   "oven": false,
   "diff": 1,
   "m": [
-   610,
-   30,
-   56,
-   28
+   895,
+   37,
+   91,
+   40
   ],
   "ing": {
    "saucisse": 5,
@@ -30794,10 +30794,10 @@
    4
   ],
   "m": [
-   520,
-   46,
-   26,
-   25
+   870,
+   63,
+   22,
+   56
   ],
   "ing": {
    "cuisse": 6,

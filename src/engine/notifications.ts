@@ -10,6 +10,8 @@ export type ExtraKind = "canteen_published" | "trial_ending" | "streak_paused" |
 export type NotificationPrefs = {
   push: boolean;
   email: boolean;
+  /** E-mail quand aucun appareil n'a reçu le push. */
+  emailFallback: boolean;
   dinner: { enabled: boolean; time: string };
   thaw: { enabled: boolean; time: string };
   shoppingReady: boolean;

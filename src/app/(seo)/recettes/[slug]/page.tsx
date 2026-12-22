@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/associations/JsonLd";
 import { Flag } from "@/components/menu/Flag";
@@ -8,7 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { RecipeImage } from "@/components/ui/RecipeImage";
 import { ORIGINS } from "@/engine/origins";
 import { displayName, getRecipe, KIND_LABEL, RECIPES } from "@/seo/catalog";
-import { CONTENT_LASTMOD } from "@/seo/config";
+import { CONTENT_LASTMOD, signupWithRecipe } from "@/seo/config";
 import { examplesFor } from "@/seo/exemples";
 import { hubsFor } from "@/seo/hubs";
 import { abs, breadcrumbJsonLd, recipeJsonLd, type Crumb } from "@/seo/jsonld";
@@ -36,6 +37,7 @@ const MONTHS = [
 const monthRange = (m: number[]) => m.map((x) => MONTHS[x - 1]).join(", ");
 const minutes = (n: number) =>
   n >= 60 ? `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, "0")}` : `${n} min`;
+const ADD_TO_WEEK = "Ajouter à ma semaine";
 const DIFFICULTY = ["", "très facile", "facile", "intermédiaire", "technique"];
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -77,7 +79,13 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
   const flag = origin ? { code: origin[0], emoji: origin[1].flag, name: origin[1].name } : null;
 
   return (
-    <PageFrame>
+    <PageFrame
+      cta={{
+        label: ADD_TO_WEEK,
+        lead: "Fin Prêt la place dans ta première semaine, compose le reste du menu et prépare ta liste de courses.",
+        href: signupWithRecipe(r.id),
+      }}
+    >
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={recipeJsonLd(r, image, recipeDescription(r), CONTENT_LASTMOD)} />
       <Breadcrumbs crumbs={crumbs} />
@@ -126,6 +134,11 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
                 </dd>
               </div>
             </dl>
+            <div>
+              <Link href={signupWithRecipe(r.id)} className="btn btn--primary btn--lg">
+                {ADD_TO_WEEK}
+              </Link>
+            </div>
           </div>
 
           {r.photo && (

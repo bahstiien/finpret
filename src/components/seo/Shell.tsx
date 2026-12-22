@@ -113,7 +113,11 @@ export function SectionHead({ id, title, tag }: { id: string; title: ReactNode; 
 }
 
 /** Bandeau de fin de page : inscription gratuite. */
-export function Cta({ label = CTA_LABEL, lead }: { label?: string; lead?: string } = {}) {
+export function Cta({
+  label = CTA_LABEL,
+  lead,
+  href = SIGNUP_PATH,
+}: { label?: string; lead?: string; href?: string } = {}) {
   return (
     <section aria-labelledby="cta" className="tone-dark border-y-[length:var(--bw)] border-line">
       <div className={`${WRAP} flex flex-wrap items-center justify-between gap-5 py-12`}>
@@ -129,7 +133,7 @@ export function Cta({ label = CTA_LABEL, lead }: { label?: string; lead?: string
               "Fin Prêt compose ta semaine selon ton foyer et la saison, et prépare ta liste de courses."}
           </p>
         </div>
-        <Link href={SIGNUP_PATH} className="btn btn--primary btn--lg">
+        <Link href={href} className="btn btn--primary btn--lg">
           {label}
           <Icon name="chevronRight" className="ic" />
         </Link>
@@ -144,7 +148,7 @@ export function PageFrame({
   cta,
 }: {
   children: ReactNode;
-  cta?: { label: string; lead?: string };
+  cta?: { label: string; lead?: string; href?: string };
 }) {
   return (
     <main className="flex-1">
