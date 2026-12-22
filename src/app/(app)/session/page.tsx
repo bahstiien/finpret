@@ -5,8 +5,9 @@ import { LinkButton } from "@/components/ui/Button";
 import { EmptyState, PageHeader } from "@/components/ui/Layout";
 import { SessionScreen } from "@/components/session/SessionScreen";
 import { FIRST_SESSION_TIPS } from "@/engine/getting-started";
+import { plannedSessionDate } from "@/engine/streak";
 import { fr } from "@/i18n/fr";
-import { formatShort } from "@/lib/dates";
+import { formatLong, formatShort } from "@/lib/dates";
 import { rpcRows } from "@/server/db";
 import { loadHouseholdContext } from "@/server/household-context";
 import { weekSession } from "@/server/session-plan";
@@ -46,6 +47,15 @@ export default async function SessionPage() {
     );
   }
 
+  const { unchecked } = await withSession((db) =>
+    db
+      .selectFrom("shopping_items")
+      .select((eb) => eb.fn.countAll<number>().as("unchecked"))
+      .where("week_id", "=", week.id)
+      .where("checked", "=", false)
+      .executeTakeFirstOrThrow(),
+  );
+
   return (
     <SessionScreen
       tip={tip && <TipBubble key="tip" tip={tip} />}
@@ -54,6 +64,8 @@ export default async function SessionPage() {
       weekLabel={fr.menu.weekOf(formatShort(week.start_date))}
       steps={steps}
       total={total}
+      plannedDate={formatLong(plannedSessionDate(week.start_date, ctx.settings.session.day))}
+      unchecked={Number(unchecked)}
       plannedTime={ctx.settings.session.time}
       maxMinutes={ctx.settings.session.maxMinutes}
       doublesToBank={!week.plan.banked && (week.plan.doubles ?? []).length > 0}

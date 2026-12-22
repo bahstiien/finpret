@@ -13,13 +13,11 @@ describe("validité du seed (§7.6)", () => {
     expect(issues).toEqual([]);
   });
 
-  it("ne tolère que les deux soupes « veg » servies avec des tartines garnies", () => {
-    // Soupes végétariennes, tartines au jambon ou au thon le jour du repas : `p` reste « veg »
-    // (équilibre des protéines du prototype), mais le régime est déduit de tous les ingrédients.
-    expect(warnings).toEqual([
-      "veloute_courgette : marqué végétarien mais contient porc",
-      "soupe_froide_concombre : marqué végétarien mais contient poisson",
-    ]);
+  it("ne classe pas « veg » une soupe servie avec des tartines au jambon ou au thon", () => {
+    expect(warnings).toEqual([]);
+    const soup = (id: string) => seed!.soups.find((r) => r.id === id)!.p;
+    expect(soup("veloute_courgette")).toBe("porc");
+    expect(soup("soupe_froide_concombre")).toBe("poisson");
     const tags = (id: string) => rows!.recipes.find((r) => r.id === id)!.diet_tags;
     expect(tags("veloute_courgette")).toEqual([]);
     expect(tags("soupe_froide_concombre")).toEqual(["pescetarien"]);

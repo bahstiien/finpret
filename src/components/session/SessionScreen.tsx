@@ -68,6 +68,8 @@ export function SessionScreen({
   weekLabel,
   steps,
   total,
+  plannedDate,
+  unchecked,
   plannedTime,
   maxMinutes,
   doublesToBank,
@@ -83,6 +85,9 @@ export function SessionScreen({
   weekLabel: string;
   steps: SessionStep[];
   total: number;
+  /** Jour prévu de la session (« dimanche 27 décembre ») et articles de courses pas encore cochés : rappelés avant de lancer. */
+  plannedDate: string;
+  unchecked: number;
   plannedTime: string;
   maxMinutes: number;
   doublesToBank: boolean;
@@ -152,7 +157,11 @@ export function SessionScreen({
               aria-label={t.start}
               data-testid="session-freeze"
             >
-              <p className="t-ui font-bold">{t.freezeConfirm}</p>
+              <div className="flex flex-col gap-1">
+                <p className="t-ui font-bold">{t.freezeConfirm}</p>
+                <p className="t-ui">{t.freezePlanned(plannedDate)}</p>
+                {unchecked > 0 && <p className="t-ui">{t.freezeUnchecked(unchecked)}</p>}
+              </div>
               <div className="flex flex-wrap gap-3">
                 <Button
                   type="button"

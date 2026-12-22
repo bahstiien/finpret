@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { OnboardingRecap, type RecapDay } from "@/components/onboarding/OnboardingRecap";
+import { plannedSessionDate } from "@/engine/streak";
 import { fr } from "@/i18n/fr";
-import { addDays, formatLong, formatShort, todayIn } from "@/lib/dates";
+import { formatLong, formatShort, todayIn } from "@/lib/dates";
 import { buildMenuView } from "@/server/menu-view";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { requireHousehold, withSession } from "@/server/session";
@@ -64,11 +65,7 @@ export default async function OnboardingRecapPage({
     .filter((d) => d.meals.length);
 
   const session = ctx.settings.session;
-  // Jour de session (0 = dimanche) : la veille du lundi pour le dimanche, sinon le jour de la semaine.
-  const sessionDate = addDays(
-    week.start_date,
-    session.day === 0 ? -1 : session.day === 6 ? -2 : session.day - 1,
-  );
+  const sessionDate = plannedSessionDate(week.start_date, session.day);
 
   return (
     <OnboardingRecap

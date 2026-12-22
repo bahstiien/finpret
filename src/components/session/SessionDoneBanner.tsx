@@ -41,6 +41,16 @@ export function SessionDoneBanner({ weekId }: { weekId: string }) {
   }, [weekId, router]);
   if (!result) return null;
   const recap = result.recap && <FirstRecapCard recap={result.recap} />;
+  if (result.visible && result.outsideWindow)
+    return (
+      <>
+        {recap}
+        <section className="card flex flex-col gap-2" data-testid="session-outside-window">
+          <p className="t-kicker">{t.streak.sessionEndKicker}</p>
+          <p className="t-ui">{t.streak.outsideWindow(result.outsideWindow.from, result.outsideWindow.to)}</p>
+        </section>
+      </>
+    );
   if (!result.visible || result.current < 1) return recap;
   const stamp = result.stamps?.[0];
   return (

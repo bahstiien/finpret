@@ -1,5 +1,9 @@
 /** Textes produits par le moteur (session, rangement). Repris du prototype ; réexportés par fr.ts. */
 export const engineFr = {
+  appliances: {
+    mix: "Mixe au mixeur plongeant jusqu'à obtenir une texture lisse.",
+    needsOven: "Cette recette demande un four, que tu n'as pas noté dans tes appareils : change-la depuis le menu.",
+  },
   session: {
     nothing: {
       name: "Rien à cuisiner",

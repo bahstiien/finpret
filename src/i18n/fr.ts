@@ -863,6 +863,7 @@ export const fr = {
     macros: (kcal: number, protein: number) => `${kcal} kcal · ${protein} g de protéines par portion`,
     excluded: (reasons: string) => `Exclue pour ton foyer : ${reasons}`,
     notYourDiet: "ne correspond pas au régime du foyer",
+    needs: { oven: "il faut un four", mixing: "il faut un mixeur ou un blender" },
     details: "Ingrédients et étapes",
     ingredientsFor4: "Ingrédients pour 4 portions",
     allergens: (list: string) => `Allergènes : ${list}.`,
@@ -1281,6 +1282,9 @@ export const fr = {
       `Plus longue que ta durée maximale (${max}) : retire un plat ou passe un soir en soupe.`,
     start: "Commencer ma session",
     freezeConfirm: "Le menu de la semaine sera figé.",
+    freezePlanned: (date: string) => `Session prévue : ${date}.`,
+    freezeUnchecked: (n: number) =>
+      n > 1 ? `${n} articles de courses ne sont pas cochés.` : "1 article de courses n'est pas coché.",
     freezeGo: "Commencer",
     freezeCancel: "Annuler",
     viewerWait: "La session démarrera dès qu'une personne du foyer la lancera.",
@@ -1640,7 +1644,9 @@ export const fr = {
       friseEnd: "Les dernières semaines",
       unit: (n: number) => (n > 1 ? ["semaines", "fin prêtes"] : ["semaine", "fin prête"]),
       welcome:
-        "Bienvenue ! Ta première session, dimanche, lance ta série. Chaque semaine fin prête l’allonge d’un cran.",
+        "Bienvenue ! Ta série démarre avec ta première session, faite entre le jeudi qui précède ta semaine et son mercredi. Chaque semaine fin prête l’allonge d’un cran.",
+      outsideWindow: (from: string, to: string) =>
+        `Tes repas sont prêts. Cette session ne compte pas dans ta série : pour cette semaine, elle retient les sessions faites entre le ${from} et le ${to}.`,
       friseList: "Tes 12 dernières semaines, de la plus ancienne à cette semaine",
       friseThisWeek: "Cette semaine",
       friseCell: (date: string, state: string, current: boolean) =>
