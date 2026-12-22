@@ -29,11 +29,18 @@ const commandSchema = z.discriminatedUnion("fn", [
         .min(1)
         .max(24 * 60),
       p_step: z.int().min(0).max(100),
+      // Absente des versions précédentes de l'application : le serveur compte alors depuis maintenant.
+      p_ends_at: z.iso.datetime().optional(),
     }),
   }),
   z.object({
     fn: z.literal("session_timer"),
-    args: z.object({ p_week: week, p_id: z.string().min(1).max(100), p_action: z.string().min(1).max(20) }),
+    args: z.object({
+      p_week: week,
+      p_id: z.string().min(1).max(100),
+      p_action: z.string().min(1).max(20),
+      p_ends_at: z.iso.datetime().optional(),
+    }),
   }),
 ]);
 
