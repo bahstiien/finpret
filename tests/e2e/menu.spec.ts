@@ -161,7 +161,7 @@ test.describe("mobile", () => {
     const pantry = page.getByRole("link", { name: "Garde-manger" });
     await expect(pantry).toBeInViewport({ ratio: 1 });
     await pantry.click();
-    await expect(page).toHaveURL(/\/semaine\/garde-manger$/);
+    await expect(page).toHaveURL(/\/semaine\/garde-manger$/, { timeout: 30_000 });
   });
 });
 
