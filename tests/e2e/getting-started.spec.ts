@@ -92,6 +92,10 @@ test("nouveau foyer : checklist de « 1 sur 6 » à la réussite, puis dispariti
     await expect(page.getByTestId("checklist-success")).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
   await expect(page.getByTestId("checklist-success")).toContainText("Bravo, ta première semaine est bouclée");
+  await expect(page.getByTestId("checklist-success").getByRole("link", { name: "Inclure le week-end" })).toHaveAttribute(
+    "href",
+    "/settings/menu",
+  );
   // La feuille de célébration des tampons (SPEC_PROGRES) peut être ouverte : on la ferme avant d'agir sur la carte.
   // Elle peut s'ouvrir après coup : on la ferme à chaque tentative avant de cliquer sur la carte.
   await expect(async () => {
@@ -114,7 +118,16 @@ test("« Je cuisine seul·e » valide l'étape facultative", async ({ page }) =>
 
 test("masquer la checklist puis annuler", async ({ page }) => {
   await signUp(page, "pec-masquer");
+  // Réponse du serveur retenue : la carte disparaît quand même au clic.
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route("**/semaine*", async (route) => {
+    if (route.request().method() === "POST") await held;
+    await route.continue();
+  });
   await page.getByRole("button", { name: "Masquer, je me débrouille" }).click();
+  await expect(page.getByTestId("checklist")).toHaveCount(0);
+  release();
   await expect(page.getByTestId("toast")).toContainText("Checklist masquée");
   await expect(page.getByTestId("checklist")).toHaveCount(0);
   await page.getByTestId("toast").getByRole("button", { name: "Annuler" }).click();
@@ -156,22 +169,17 @@ test("bulle : Échap la ferme", async ({ page }) => {
   }).toPass({ timeout: 30_000 });
 });
 
-test("accessibilité : Menu avec checklist et bulle, en clair et en sombre", async ({ page }) => {
+test("accessibilité : Menu avec checklist et bulle", async ({ page }) => {
   await signUp(page, "pec-axe");
   await expect(page.getByTestId("checklist")).toBeVisible();
   await expect(page.getByTestId("coachmark")).toBeVisible();
-  for (const scheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: scheme });
-    // Les boutons ont une transition de couleur : on analyse une fois le thème installé.
-    await page.waitForTimeout(700);
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    const summary = violations.map(
-      (v) => `Menu (${scheme}) · ${v.id} (${v.impact}) : ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`,
-    );
-    expect(summary).toEqual([]);
-  }
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  const summary = violations.map(
+    (v) => `Menu · ${v.id} (${v.impact}) : ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`,
+  );
+  expect(summary).toEqual([]);
 });
 
 /** Règle le jour de session du foyer (0 = dimanche … 6 = samedi) : pas de manipulation d'horloge dans les tests. */
@@ -247,34 +255,24 @@ test("le lien ?prep=1 ouvre la Sheet de préparation", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Demain, ta première session" })).toBeVisible();
 });
 
-test("accessibilité : Tile et Sheet de préparation, en clair et en sombre", async ({ page }) => {
+test("accessibilité : Tile et Sheet de préparation", async ({ page }) => {
   await signUp(page, "pec-axe2");
   await setSessionDay(page, 1);
   await page.goto("/semaine?prep=1");
   const sheet = page.getByRole("dialog", { name: "Demain, ta première session" });
   await expect(sheet).toBeVisible();
-  for (const scheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: scheme });
-    // Les boutons ont une transition de couleur : on analyse une fois le thème installé.
-    await page.waitForTimeout(700);
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    const summary = violations.map(
-      (v) => `Sheet (${scheme}) · ${v.id} (${v.impact}) : ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`,
-    );
-    expect(summary).toEqual([]);
-  }
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  const summary = violations.map(
+    (v) => `Sheet · ${v.id} (${v.impact}) : ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`,
+  );
+  expect(summary).toEqual([]);
   await page.keyboard.press("Escape");
-  for (const scheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: scheme });
-    // Les boutons ont une transition de couleur : on analyse une fois le thème installé.
-    await page.waitForTimeout(700);
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    expect(
-      violations.map((v) => `Tile (${scheme}) · ${v.id} : ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`),
-    ).toEqual([]);
-  }
+  const { violations: tile } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(
+    tile.map((v) => `Tile · ${v.id} : ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`),
+  ).toEqual([]);
 });

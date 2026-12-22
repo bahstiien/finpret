@@ -118,7 +118,7 @@ Toutes les couleurs viennent des jetons, jamais écrites en dur.
 
 Le design system est en **thème clair uniquement**. L'app reste claire même quand l'appareil est réglé en sombre : `tokens.json` n'a plus de bloc `color.dark`, `tokens.css` ne réagit pas à `prefers-color-scheme` et les réglages ne proposent plus de choix de thème. Un nouveau jeton n'a pas de valeur sombre.
 
-Conséquence tant que ce bloc existe : sur un aplat, le texte secondaire ne prend jamais `muted` (gris clair en sombre, 2,3:1 sur `yellow`). Il prend `on-fill` atténué (`opacity-75`), qui garde au moins 5:1 dans les deux thèmes. Tout écran se vérifie aussi en sombre.
+Sur un aplat, le texte secondaire ne prend jamais `muted` : il prend `on-fill` atténué (`opacity-75`), qui garde au moins 5:1.
 
 ## Typography
 
@@ -200,6 +200,7 @@ Le mouvement est **mécanique**, sans fondu ni easing doux. La courbe est `--eas
 - Survol : l'élément s'enfonce de 2 px et son ombre raccourcit.
 - Clic : il s'écrase sur son ombre.
 - Nouveau tampon : il s'abat par paliers.
+- Repas déplacé : `.slot-land`, saut de 10 px en 2 paliers sur la case d'arrivée. Tampon `.stamp--new` : seulement pour un moment fort (`celebrate`).
 - Écran : à chaque navigation entre onglets, le contenu tombe de 12 px en trois paliers (`.page-enter`, posé par `app/(app)/template.tsx`).
 - Liste : `.stagger` sur le parent fait se poser les enfants l'un après l'autre (`--t-stagger`, 8 au plus, les suivants arrivent ensemble).
 - Feuille (`Sheet`) : elle monte de 32 px sur mobile, et tombe sur son ombre au-delà de 900 px.

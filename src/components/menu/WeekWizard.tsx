@@ -171,7 +171,7 @@ export function WeekWizard({
                 {canGuests && (
                   <button
                     type="button"
-                    className="underline underline-offset-2"
+                    className="min-h-11 underline underline-offset-2"
                     aria-expanded={false}
                     aria-label={t.meals.editGuests(label)}
                     onClick={() => setEditing(new Set(editing).add(k))}
