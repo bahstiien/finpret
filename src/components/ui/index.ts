@@ -20,6 +20,8 @@ export {
   Skeleton,
 } from "./Layout";
 export { Segmented } from "./Segmented";
+export { CopyButton } from "./CopyButton";
+export { NumberTicker } from "./NumberTicker";
 export { TextField, TextArea, SelectField, FormMessage } from "./Field";
 export { Toggle, Stepper, ChipToggle, SlotGrid } from "./Controls";
 export { Sticker, Difficulty, Dot, TextLink, Checkbox, Bento, Breadcrumbs, Faq, Coachmark } from "./Extras";

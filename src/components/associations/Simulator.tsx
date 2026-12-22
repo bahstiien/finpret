@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { associationsFr } from "@/i18n/associations";
 import { estimateAnnualAmount, SIM_FAMILIES, SIM_SHARE } from "@/lib/simulator";
 import { recordPublicEvent } from "@/server/actions/public";
+import { NumberTicker } from "@/components/ui/NumberTicker";
 import { Card } from "@/components/ui/Card";
 
 const t = associationsFr.simulator;
@@ -12,6 +13,9 @@ const euros = new Intl.NumberFormat("fr-FR", {
   currency: "EUR",
   maximumFractionDigits: 0,
 });
+
+// La phrase vit dans i18n avec son montant : on la coupe autour pour ne faire rouler que le nombre.
+const [before, after] = t.result("|").split("|");
 
 /** Simulateur de reversement : seul morceau interactif de la landing (le reste est statique). */
 export function Simulator() {
@@ -63,7 +67,11 @@ export function Simulator() {
         </label>
       </div>
       <p className="card tone-banane t-2 !shadow-none" aria-live="polite" data-testid="simulator-result">
-        {t.result(euros.format(amount))}
+        {before}
+        <strong>
+          <NumberTicker value={euros.format(amount)} />
+        </strong>
+        {after}
       </p>
       <p className="t-small muted">{t.note}</p>
     </Card>

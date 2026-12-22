@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { Button } from "@/components/ui/Button";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { Card } from "@/components/ui/Card";
 import { FormMessage, SelectField, TextField } from "@/components/ui/Field";
 import { fr } from "@/i18n/fr";
@@ -12,7 +13,6 @@ const t = fr.settingsHousehold;
 
 export function InviteForm({ householdId, householdName }: { householdId: string; householdName: string }) {
   const [state, action, pending] = useActionState<InviteState, FormData>(createInvitation, {});
-  const [copied, setCopied] = useState(false);
   const link = state.token ? `${window.location.origin}/join/${state.token}` : null;
 
   return (
@@ -49,16 +49,7 @@ export function InviteForm({ householdId, householdName }: { householdId: string
             className="input mono"
           />
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="dark"
-              onClick={async () => {
-                await navigator.clipboard.writeText(link);
-                setCopied(true);
-              }}
-            >
-              {copied ? t.copied : t.copy}
-            </Button>
+            <CopyButton text={link} label={t.copy} copiedLabel={t.copied} variant="dark" />
             {"share" in navigator && (
               <Button
                 type="button"
