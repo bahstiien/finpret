@@ -10,6 +10,7 @@ import { DietForm, MenuForm, SessionForm, ShoppingForm } from "@/components/sett
 import { ActionForm } from "@/components/ui/ActionForm";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { SignOutForm } from "@/components/ui/SignOutForm";
 import { SelectField } from "@/components/ui/Field";
 import { fr } from "@/i18n/fr";
 import { addDays, formatShort, isoWeekday, mondayOf, todayIn } from "@/lib/dates";
@@ -17,7 +18,6 @@ import { canteenDays } from "@/engine/canteen";
 import { notificationsSchema } from "@/lib/settings";
 import { ADMIN_SECTIONS, type SettingsSection } from "@/lib/settings-sections";
 import { leaveHousehold, switchHousehold } from "@/server/actions/households";
-import { signOut } from "@/server/actions/auth";
 import { deleteAccount, deleteHousehold } from "@/server/actions/settings";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { getHouseholds, getProfile, requireHousehold, withSession } from "@/server/session";
@@ -179,11 +179,11 @@ export default async function SettingsSectionPage({ params }: { params: Promise<
               initial={notifications.success ? notifications.data : notificationsSchema.parse({})}
             />
           </Card>
-          <form action={signOut} className="min-[900px]:hidden">
+          <SignOutForm className="min-[900px]:hidden">
             <Button type="submit" variant="outline" className="btn--block">
               {fr.appShell.signOut}
             </Button>
-          </form>
+          </SignOutForm>
           {household.role === "admin" && (
             <Card className="flex flex-col gap-3" id="export">
               <h2 className="t-2">{t.data.export}</h2>

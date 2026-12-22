@@ -2,6 +2,9 @@
  * Réponses de l'onboarding converties en réglages (créneaux, absences, moment de session), sans zod : ces fonctions
  * servent aussi dans les composants client de l'onboarding, et le schéma de validation reste côté serveur.
  */
+/** Étapes du parcours, dans l'ordre. */
+export const ONBOARDING_STEPS = ["household", "envies", "restrictions", "rhythm"] as const;
+
 /** Réponse aux questions « Vous déjeunez / dînez à la maison en semaine ? ». */
 export type MealAnswer = "oui" | "certains" | "non";
 const WEEKDAYS = [1, 2, 3, 4, 5] as const;
