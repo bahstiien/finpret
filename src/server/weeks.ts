@@ -62,6 +62,24 @@ export function currentAndNext(ctx: HouseholdContext) {
 
 export type WeekSummary = { meals: number; sessionMinutes: number; shoppingItems: number };
 
+function sessionMinutes(
+  ctx: HouseholdContext,
+  plan: WeekPlan,
+  env: Env,
+  pm: ReturnType<typeof portionModelFor>,
+  level?: SessionLevel,
+): number {
+  return buildSession({
+    env,
+    week: plan,
+    pm,
+    pantry: ctx.pantry,
+    totals: totals(env, plan, pm, ctx.settings.menu.cake.enabled),
+    equipment: toEquipment(ctx.settings),
+    level,
+  }).total;
+}
+
 /** Récapitulatif d'une semaine : repas prévus du lundi au vendredi, durée de session, articles de courses. */
 export async function summarize(
   ctx: HouseholdContext,
@@ -73,15 +91,6 @@ export async function summarize(
   const e = env ?? (await engineEnvFor(ctx));
   const pm = portionModelFor(ctx, plan.start);
   const t = totals(e, plan, pm, ctx.settings.menu.cake.enabled);
-  const session = buildSession({
-    env: e,
-    week: plan,
-    pm,
-    pantry: ctx.pantry,
-    totals: t,
-    equipment: toEquipment(ctx.settings),
-    level,
-  });
   const slots = [
     ...plan.groups.flatMap((g) => g.meals),
     ...(plan.soup?.days ?? []).map((day) => ({ day, meal: "dinner" as const })),
@@ -90,7 +99,11 @@ export async function summarize(
   ].filter((m) => !isRemoved(plan, m.day, m.meal));
   const base = new Set(Object.keys(t).filter((k) => e.lib.ingredients[k]?.c === "base"));
   const toBuy = Object.keys(t).filter((k) => !base.has(k) && !(k in ctx.pantry));
-  return { meals: slots.length, sessionMinutes: session.total, shoppingItems: toBuy.length };
+  return {
+    meals: slots.length,
+    sessionMinutes: sessionMinutes(ctx, plan, e, pm, level),
+    shoppingItems: toBuy.length,
+  };
 }
 
 /** Restes de la semaine au garde-manger (« Mettre à jour le garde-manger », §7.4 et §8.4). */
@@ -209,7 +222,12 @@ export async function generateAndStore(
   householdId: string,
   start: string,
   /** Tunnel « nouvelle semaine » : créneaux décochés du tirage, puis ajustements du plan tiré (avant courses). */
-  opts: { skip?: string[]; adjust?: (env: Env, plan: WeekPlan) => WeekPlan } = {},
+  opts: {
+    skip?: string[];
+    adjust?: (env: Env, plan: WeekPlan) => WeekPlan;
+    /** Première session courte : plats de batch seulement, et la session la plus rapide de plusieurs tirages. */
+    short?: boolean;
+  } = {},
 ): Promise<GenerateOutcome> {
   let ctx = await loadHouseholdContext(householdId);
   const env = await engineEnvFor(ctx);
@@ -237,23 +255,41 @@ export async function generateAndStore(
     bonus: env.bonus,
     cakeTypes: ctx.settings.menu.cake.types,
   });
-  const res = generateWeek({
-    env: freshEnv,
-    settings: { ...toMenuSettings(ctx.settings), ...(opts.skip && { skip: opts.skip }) },
-    start,
-    previous: previousRow?.plan ?? null,
-    bank: ctx.bank,
-    history,
-    portions: portionModelFor(ctx, start),
-    best: BEST_OF,
-  });
-  if (!res.ok) return { ok: false, reason: "impossible" };
-
-  // Le week-end déjà choisi pour cette semaine est gardé (comme le prototype).
-  const merged: WeekPlan = existing?.plan.weekend
-    ? { ...res.week, weekend: existing.plan.weekend }
-    : res.week;
-  const adjusted = opts.adjust ? opts.adjust(freshEnv, merged) : merged;
+  const pm = portionModelFor(ctx, start);
+  const draw = (best: number) => {
+    const res = generateWeek({
+      env: freshEnv,
+      settings: {
+        ...toMenuSettings(ctx.settings),
+        ...(opts.skip && { skip: opts.skip }),
+        ...(opts.short && { light: 0, comfort: 0, pasta: 0 }),
+      },
+      start,
+      previous: previousRow?.plan ?? null,
+      bank: ctx.bank,
+      history,
+      portions: pm,
+      best,
+    });
+    if (!res.ok) return null;
+    // Le week-end déjà choisi pour cette semaine est gardé (comme le prototype).
+    const merged: WeekPlan = existing?.plan.weekend
+      ? { ...res.week, weekend: existing.plan.weekend }
+      : res.week;
+    return { ...res, week: opts.adjust ? opts.adjust(freshEnv, merged) : merged };
+  };
+  let res = draw(opts.short ? 1 : BEST_OF);
+  if (!res) return { ok: false, reason: "impossible" };
+  if (opts.short) {
+    const minutes = (plan: WeekPlan) => sessionMinutes(ctx, plan, freshEnv, pm);
+    let shortest = minutes(res.week);
+    for (let i = 1; i < BEST_OF; i++) {
+      const other = draw(1);
+      const time = other ? minutes(other.week) : Infinity;
+      if (other && time < shortest) [res, shortest] = [other, time];
+    }
+  }
+  const adjusted = res.week;
   const plan = FEATURES.realPurchases ? ensureOccurrenceIds(adjusted, () => crypto.randomUUID()) : adjusted;
   const today = todayIn(ctx.timezone);
   const payload = {

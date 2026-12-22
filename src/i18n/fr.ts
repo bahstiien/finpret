@@ -84,10 +84,10 @@ export const fr = {
     submit: "Me connecter",
     createTitle: "Crée ton compte",
     createLead: "Ta première semaine se prépare dès dimanche.",
-    firstName: "Prénom",
     newPassword: "Mot de passe",
     newPasswordHelp: "8 caractères minimum.",
-    assoCode: "Code de ton association (facultatif)",
+    assoCodeToggle: "J’ai un code d’association",
+    assoCode: "Code de ton association",
     assoCodePlaceholder: "CODE ASSO",
     assoCodeHelp:
       "Donné par l’association de parents d’élèves de ton école. Une partie de ton abonnement lui revient.",
@@ -112,7 +112,6 @@ export const fr = {
     apple: "Continuer avec Apple",
     google: "Continuer avec Google",
     invalidEmail: "Cette adresse e-mail ne semble pas valide.",
-    invalidName: "Indique ton prénom (60 caractères au plus).",
     passwordTooShort: "Ton mot de passe doit faire 8 caractères au moins.",
     passwordTooLong: "Ton mot de passe est trop long (128 caractères au plus).",
     codeUnknown: "Ce code d’association n’est pas reconnu. Vérifie-le ou laisse le champ vide.",
@@ -1467,7 +1466,7 @@ export const fr = {
         start: "Commencer",
         later: "Tout reste modifiable ensuite, dans les Réglages.",
         asso: (name: string) => `Code ${name} reconnu`,
-        assoLead: "Ton essai gratuit de 30 jours démarre à la fin du parcours.",
+        assoLead: "Ton essai gratuit de 30 jours démarre le lundi de ton premier menu.",
       },
       household: {
         kicker: "Étape 1 · Ton foyer",
@@ -1619,6 +1618,22 @@ export const fr = {
         lunch: "Midi",
         dinner: "Soir",
         canteen: (names: string) => `${names} à la cantine`,
+        recipeIn: (name: string) => `${name} est dans ta semaine`,
+        recipeInLead: "C'est la recette que tu avais choisie. Le reste du menu s'est composé autour.",
+        recipeOut: (name: string) => `${name} n'est pas dans cette semaine`,
+        recipeOutLead:
+          "Elle ne va pas avec tes réponses ou avec les repas prévus. Tu la retrouves dans Découvrir.",
+        resizeFailed:
+          "La semaine n'a pas pu être recomposée. Celle-ci reste en place : réessaie dans un instant.",
+        resize: {
+          shortTitle: "Première fois ? Commence plus court.",
+          shortLead:
+            "2 plats rapides pour le début de la semaine. Tu passes à la semaine complète quand tu veux.",
+          shortCta: "Choisir la session courte",
+          fullTitle: "Tu as choisi la session courte.",
+          fullLead: "Tes autres repas de la semaine ne sont pas prévus.",
+          fullCta: "Revenir à la semaine complète",
+        },
         kitchen: "Ta cuisine : four, 4 feux, micro-ondes, congélateur",
         kitchenLead:
           "C'est la cuisine standard. On s'en sert pour caler les cuissons de ta session : vérifie-la avant de cuisiner.",

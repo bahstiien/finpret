@@ -10,7 +10,7 @@ import { getActiveHousehold, getUser } from "@/server/session";
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
 
 /**
- * « Préparer ma semaine » depuis /ecole/[code] : mémorise le code 30 jours (HttpOnly) puis envoie vers la connexion et
+ * « Préparer ma semaine » depuis /ecole/[code] : mémorise le code 30 jours (HttpOnly) puis envoie vers l'inscription et
  * l'onboarding. Un compte déjà équipé d'un foyer est rattaché tout de suite. Un code non validé ne donne rien.
  */
 export async function startWithCode(formData: FormData) {
@@ -33,6 +33,6 @@ export async function startWithCode(formData: FormData) {
     path: "/",
     maxAge: THIRTY_DAYS,
   });
-  // Pas encore connecté : droit vers la connexion, qui revient sur l'onboarding.
-  redirect(user ? "/onboarding" : `/login?next=${encodeURIComponent("/onboarding")}`);
+  // Pas encore connecté : droit vers l'inscription, qui revient sur l'onboarding.
+  redirect(user ? "/onboarding" : `/login?mode=inscription&next=${encodeURIComponent("/onboarding")}`);
 }

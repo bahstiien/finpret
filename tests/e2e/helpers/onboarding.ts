@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 /** Écran de bienvenue puis étape Foyer : le nom du foyer et deux adultes (le compte, puis `secondAdult`). */
 export async function fillHousehold(page: Page, householdName: string, secondAdult = "Julien") {
-  await expect(page).toHaveURL(/\/onboarding$/);
+  await expect(page).toHaveURL(/\/onboarding(\?recette=[\w-]+)?$/);
   await acceptTermsIfAsked(page);
   await page.getByRole("button", { name: "Commencer" }).click();
   const first = page.getByLabel("Prénom (Adulte 1)");

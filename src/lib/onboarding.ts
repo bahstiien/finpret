@@ -7,6 +7,13 @@ import { dietSchema, equipmentSchema, sessionSchema, slotKeySchema } from "./set
  * rythme. Seul le foyer est obligatoire ; le reste a des défauts sensés. L'équipement garde la cuisine standard.
  */
 
+/** Recette choisie avant l'inscription (`?recette=`) : identifiant du catalogue, ignoré s'il n'est pas valide. */
+export const starterRecipe = z
+  .string()
+  .regex(/^[a-z0-9_-]{1,80}$/i)
+  .optional()
+  .catch(undefined);
+
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const onboardingMemberSchema = z

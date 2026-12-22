@@ -7,6 +7,7 @@ import { z } from "zod";
 import { fr } from "@/i18n/fr";
 import { ASSOCIATION_COOKIE, normalizeCode } from "@/lib/association-code";
 import { FEATURES } from "@/lib/features";
+import { starterRecipe } from "@/lib/onboarding";
 import { safeNext } from "@/lib/redirect";
 import { notificationsSchema } from "@/lib/settings";
 import { auth } from "@/server/auth";
@@ -32,11 +33,7 @@ export type PasswordState =
   | { status: "sent"; email: string }
   | { status: "done" };
 
-const emailField = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .pipe(z.email().max(254));
+const emailField = z.string().trim().toLowerCase().pipe(z.email().max(254));
 const passwordField = z.string().min(8).max(128);
 
 const loginSchema = z.object({
@@ -75,7 +72,6 @@ export async function signInWithPassword(_prev: PasswordState, formData: FormDat
 }
 
 const signupSchema = z.object({
-  name: z.string().trim().min(1).max(60),
   email: emailField,
   password: passwordField,
   code: z.string().optional(),
@@ -93,15 +89,13 @@ export async function signUpWithPassword(_prev: PasswordState, formData: FormDat
       status: "error",
       message: fields.has("terms")
         ? fr.login.termsRequired
-        : fields.has("name")
-        ? fr.login.invalidName
         : fields.has("email")
           ? fr.login.invalidEmail
           : fr.login.passwordTooShort,
     };
   }
-  const { name, email, password, news } = parsed.data;
-  const fields = { name, email };
+  const { email, password, news } = parsed.data;
+  const fields = { email };
   if (!allow(`signup-ip:${await clientIp()}`, 10, 3_600_000))
     return { status: "error", message: fr.login.tooManyAttempts, fields };
 
@@ -113,7 +107,8 @@ export async function signUpWithPassword(_prev: PasswordState, formData: FormDat
   const next = safeNext(parsed.data.next ?? "/onboarding", "/onboarding");
   try {
     const res = await auth().api.signUpEmail({
-      body: { name, email, password, callbackURL: next },
+      // Le prénom est demandé une seule fois, à l'étape Foyer de l'onboarding.
+      body: { name: "", email, password, callbackURL: next },
       headers: await headers(),
     });
     if (res.user?.id) await recordTermsAcceptance(res.user.id);
@@ -249,6 +244,8 @@ export async function signOut() {
  */
 export async function acceptTerms(formData: FormData) {
   const user = await requireUser("/onboarding");
-  if (formData.get("terms") === "on" && !(await hasAcceptedTerms(user.id))) await recordTermsAcceptance(user.id);
-  redirect("/onboarding");
+  if (formData.get("terms") === "on" && !(await hasAcceptedTerms(user.id)))
+    await recordTermsAcceptance(user.id);
+  const recipe = starterRecipe.parse(formData.get("recette"));
+  redirect(recipe ? `/onboarding?recette=${recipe}` : "/onboarding");
 }

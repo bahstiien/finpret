@@ -239,7 +239,7 @@ export const legalDocs = {
   },
 
   cgv: {
-    version: "7 décembre 2026",
+    version: "21 décembre 2026",
     sections: [
       {
         title: "1. Vendeur et champ d'application",
@@ -276,7 +276,7 @@ export const legalDocs = {
         title: "3. Essai gratuit",
         blocks: [
           {
-            p: "Chaque nouveau foyer bénéficie d'un **essai gratuit de 14 jours**, porté à **30 jours** pour un foyer inscrit avec le code d'une association partenaire. L'essai démarre à la création du foyer, **ne nécessite aucune carte bancaire** et ne se transforme jamais automatiquement en abonnement payant.",
+            p: "Chaque nouveau foyer bénéficie d'un **essai gratuit de 14 jours**, porté à **30 jours** pour un foyer inscrit avec le code d'une association partenaire. Le foyer y accède dès sa création ; les 14 ou 30 jours se comptent à partir du lundi de la première semaine de menu composée à l'inscription. L'essai **ne nécessite aucune carte bancaire** et ne se transforme jamais automatiquement en abonnement payant.",
           },
           {
             p: "Un rappel est envoyé 3 jours avant la fin de l'essai, puis le dernier jour. À la fin de l'essai sans souscription, le foyer passe à l'accès gratuit ; ses données sont conservées.",

@@ -134,15 +134,6 @@ function Signup({ next }: { next: string }) {
       <form action={action} className="flex flex-col gap-5">
         <input type="hidden" name="next" value={next === "/semaine" ? "/onboarding" : next} />
         <TextField
-          id="signup-name"
-          name="name"
-          label={t.firstName}
-          autoComplete="given-name"
-          maxLength={60}
-          defaultValue={state.status === "error" ? state.fields?.name : undefined}
-          required
-        />
-        <TextField
           id="signup-email"
           name="email"
           type="email"
@@ -164,18 +155,21 @@ function Signup({ next }: { next: string }) {
           help={t.newPasswordHelp}
           required
         />
-        <TextField
-          id="signup-code"
-          name="code"
-          label={t.assoCode}
-          mono
-          placeholder={t.assoCodePlaceholder}
-          autoCapitalize="characters"
-          autoComplete="off"
-          maxLength={20}
-          help={t.assoCodeHelp}
-          helpIcon="users"
-        />
+        <details open={state.status === "error" && state.message === t.codeUnknown}>
+          <summary className="lnk min-h-11 cursor-pointer content-center">{t.assoCodeToggle}</summary>
+          <TextField
+            id="signup-code"
+            name="code"
+            label={t.assoCode}
+            mono
+            placeholder={t.assoCodePlaceholder}
+            autoCapitalize="characters"
+            autoComplete="off"
+            maxLength={20}
+            help={t.assoCodeHelp}
+            helpIcon="users"
+          />
+        </details>
         <TermsCheckbox />
         <Checkbox name="news" label={t.news} defaultChecked />
         <Button type="submit" variant="primary" className="btn--block" busy={pending}>

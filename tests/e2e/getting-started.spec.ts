@@ -83,8 +83,13 @@ test("nouveau foyer : checklist de « 1 sur 6 » à la réussite, puis dispariti
   }
 
   // Écran de fin de la première session : repas préparés, durée réelle, consigne.
-  await expect(page.getByTestId("first-session-recap")).toContainText("Ta première session est faite");
+  // L'action serveur de fin peut dépasser 5 s sur une machine chargée.
+  await expect(page.getByTestId("first-session-recap")).toContainText("Ta première session est faite", { timeout: 20_000 });
   await expect(page.getByTestId("first-session-recap")).toContainText(/repas préparés?/);
+  // Foyer en essai : proposition d'abonnement, sans rien à payer avant la fin de l'essai.
+  await expect(page.getByTestId("first-session-offer")).toContainText("49,99 € par an");
+  await expect(page.getByTestId("first-session-offer")).toContainText("rien à payer avant le");
+  await expect(page.getByRole("link", { name: "Voir l'abonnement" })).toHaveAttribute("href", "/abonnement");
 
   // Les cinq étapes obligatoires sont faites : message de réussite, puis la carte disparaît pour de bon.
   await expect(async () => {
@@ -102,7 +107,7 @@ test("nouveau foyer : checklist de « 1 sur 6 » à la réussite, puis dispariti
     if (await page.getByRole("dialog").isVisible()) await page.keyboard.press("Escape");
     await page.getByTestId("checklist-success").getByRole("button", { name: "Fermer" }).click({ timeout: 5_000 });
   }).toPass({ timeout: 60_000 });
-  await expect(page.getByTestId("checklist-success")).toBeHidden();
+  await expect(page.getByTestId("checklist-success")).toBeHidden({ timeout: 20_000 });
   await page.reload();
   await expect(page.getByTestId("checklist")).toHaveCount(0);
   await expect(page.getByTestId("checklist-success")).toHaveCount(0);

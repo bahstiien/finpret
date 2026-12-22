@@ -3,8 +3,13 @@
 import { sql } from "kysely";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { checkoutTrialEnd } from "@/engine/trial";
 import type { FriseWeek } from "@/engine/progress-view";
 import { fr } from "@/i18n/fr";
+import { formatShort, todayIn } from "@/lib/dates";
+import { FEATURES } from "@/lib/features";
+import { tierOf } from "@/server/entitlements";
+import { loadOffer } from "@/server/entitlements-load";
 import { recordPantrySaves } from "@/server/antigaspi";
 import { withAdmin } from "@/server/db";
 import { type ActionResult } from "@/server/errors";
@@ -28,8 +33,23 @@ export type SessionDoneResult = {
   /** Tampons obtenus et pas encore célébrés. */
   stamps?: { kind: "country" | "season"; key: string; label: string }[];
   /** Première session du foyer : récapitulatif (SPEC_PRISE_EN_MAIN §4.4.5), sinon null. */
-  recap: FirstRecap | null;
+  recap: (FirstRecap & { offer: Offer | null }) | null;
 };
+
+/** Proposition d'abonnement après la première session : avantage association, fin d'essai si rien n'est dû avant. */
+export type Offer = { association: boolean; until: string | null };
+
+async function offerFor(household: { id: string; role: string }): Promise<Offer | null> {
+  if (!FEATURES.onlinePayment || household.role !== "admin") return null;
+  const offer = await loadOffer(household.id);
+  const tier = tierOf(offer);
+  if (tier === "subscribed") return null;
+  const kept = tier === "trial" && checkoutTrialEnd(offer.trialEndsAt) !== null;
+  return {
+    association: offer.associationId !== null,
+    until: kept ? formatShort(todayIn("Europe/Paris", new Date(offer.trialEndsAt!))) : null,
+  };
+}
 
 const NOTHING: SessionDoneResult = { visible: false, current: 0, recap: null };
 
@@ -61,9 +81,12 @@ export async function finishSessionAction(weekId: string): Promise<SessionDoneRe
   }
   const view = await loadProgressView(household.id, user.id, { passport: false });
   // Le récapitulatif de la première session ne doit jamais empêcher d'afficher la fin de session.
-  let recap: FirstRecap | null = null;
+  let recap: SessionDoneResult["recap"] = null;
   try {
-    if (await isFirstSessionWeek(household.id, weekId)) recap = await loadFirstRecap(household.id, weekId);
+    if (await isFirstSessionWeek(household.id, weekId)) {
+      const first = await loadFirstRecap(household.id, weekId);
+      if (first) recap = { ...first, offer: await offerFor(household).catch(() => null) };
+    }
   } catch (error) {
     console.error("récapitulatif de première session :", error);
   }
