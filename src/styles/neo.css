@@ -176,7 +176,7 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 .toggle[aria-checked="true"] .toggle-knob{transform:translateX(24px);background:var(--banane)}
 .toggle:disabled{border-style:dashed;box-shadow:none;cursor:not-allowed}
 .stepper{display:inline-flex;align-items:stretch;border:var(--bw) solid var(--line);border-radius:var(--r1);background:var(--surface);box-shadow:var(--sh-sm)}
-.stepper button{display:inline-flex;align-items:center;justify-content:center;width:var(--touch-min);min-height:var(--touch-min);padding:0;border:0;background:var(--chip);color:var(--ink);cursor:pointer}
+.stepper button{flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--touch-min);min-height:var(--touch-min);padding:0;border:0;background:var(--chip);color:var(--ink);cursor:pointer}
 .stepper button:first-child{border-right:var(--bw) solid var(--line)}
 .stepper button:last-child{border-left:var(--bw) solid var(--line)}
 .stepper button:disabled{color:var(--muted);cursor:not-allowed}
@@ -187,7 +187,7 @@ a:hover .recipe-img img,a:focus-visible .recipe-img img,.recipe-zoom:hover .reci
 .chiptg[aria-pressed="true"]{background:var(--sel);color:var(--on-sel);transform:translate(var(--off-sm),var(--off-sm));box-shadow:none}
 .chiptg:disabled{border-style:dashed;box-shadow:none;color:var(--muted);cursor:not-allowed}
 .seg{display:inline-flex;max-width:100%;border:var(--bw) solid var(--line);border-radius:var(--r1);background:var(--surface);box-shadow:var(--sh-sm);overflow:hidden}
-.seg button{flex:1 1 auto;min-height:var(--touch-min);padding:0 14px;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.seg button{flex:1 1 auto;min-height:var(--touch-min);padding:0 14px;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
 .seg button + button{border-left:var(--bw) solid var(--line)}
 .seg button:hover{background:var(--chip)}
 .seg button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel)}

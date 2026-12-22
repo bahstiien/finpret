@@ -47,7 +47,7 @@ export function TipCoachmark({
             <Icon name="close" />
           </button>
         </div>
-        <Button type="button" variant="primary" size="sm" onClick={onDismiss} className="self-start">
+        <Button type="button" variant="ghost" size="sm" onClick={onDismiss} className="self-start">
           {okLabel}
         </Button>
       </section>

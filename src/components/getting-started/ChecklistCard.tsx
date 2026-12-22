@@ -28,6 +28,8 @@ export type ChecklistCardData = {
   sessionStarted: boolean;
   /** Début de la semaine suivante si elle peut être préparée maintenant. */
   prepareNextStart: string | null;
+  /** Menu en cours de revue : l'action banane de l'écran est « Valider mon menu », pas l'étape de la checklist. */
+  reviewing: boolean;
 };
 
 const HREF: Partial<Record<StepKey, string>> = {
@@ -42,6 +44,7 @@ const HREF: Partial<Record<StepKey, string>> = {
 export function ChecklistCard({ data }: { data: ChecklistCardData }) {
   const toast = useToast();
   const [pending, start] = useTransition();
+  const [closed, setClosed] = useState(false);
   const [stored, setStored] = useState<boolean | null>(null);
   useEffect(() => {
     // Réduction : commodité par appareil ; sans stockage, la carte reste développée.
@@ -63,11 +66,28 @@ export function ChecklistCard({ data }: { data: ChecklistCardData }) {
     }
   };
 
-  const dismiss = () =>
+  // La carte disparaît au clic : la réponse du serveur peut tarder (vu en CI) et laissait un bouton grisé.
+  const dismiss = () => {
+    setClosed(true);
     start(async () => {
-      await dismissChecklistAction();
-      toast(t.dismissed, "info", { label: t.undo, onClick: () => void restartChecklistAction() });
+      try {
+        await dismissChecklistAction();
+      } catch {
+        setClosed(false);
+        toast(fr.errors.generic, "error");
+        return;
+      }
+      toast(t.dismissed, "info", {
+        label: t.undo,
+        onClick: () => {
+          setClosed(false);
+          void restartChecklistAction();
+        },
+      });
     });
+  };
+
+  if (closed) return null;
 
   if (data.mode === "success") {
     return (
@@ -105,7 +125,7 @@ export function ChecklistCard({ data }: { data: ChecklistCardData }) {
         : "cta" in s
           ? s.cta
           : null;
-    const variant = data.next === key ? "primary" : "outline";
+    const variant = data.next !== key ? "outline" : data.reviewing ? "dark" : "primary";
     return {
       key,
       label: s.label,
