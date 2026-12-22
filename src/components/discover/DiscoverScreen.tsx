@@ -64,6 +64,8 @@ export type DiscoverRecipe = {
   steps: string[];
   allergens: string[];
   excluded: boolean;
+  /** Faux : régime ou allergie. Une recette exclue pour un seul appareil absent reste dans « Mes recettes » et « Déjà faites ». */
+  dietOk: boolean;
   reasons: string[];
   diets: string[];
 };
@@ -178,10 +180,10 @@ export function DiscoverScreen({
   // « Mes recettes » : favoris (« à refaire ») et recettes du foyer, en tête tant qu'aucun filtre n'est actif.
   const idle =
     !search && !region && !origin && !kind && !seasonal && !favorites && !mine && !done && !vegetarian;
-  const mineList = useMemo(() => recipes.filter((r) => !r.excluded && (r.favorite || r.imported)), [recipes]);
+  const mineList = useMemo(() => recipes.filter((r) => r.dietOk && (r.favorite || r.imported)), [recipes]);
   const mineIds = new Set(mineList.map((r) => r.id));
   // « Déjà faites » : les plats cuisinés hors « Mes recettes », les plus récents d'abord ; la puce montre tout.
-  const doneAll = useMemo(() => recipes.filter((r) => !r.excluded && r.cooked).sort(byLastCooked), [recipes]);
+  const doneAll = useMemo(() => recipes.filter((r) => r.dietOk && r.cooked).sort(byLastCooked), [recipes]);
   const doneList = doneAll.filter((r) => !mineIds.has(r.id)).slice(0, 6);
   const doneIds = new Set(doneList.map((r) => r.id));
   const shown = idle

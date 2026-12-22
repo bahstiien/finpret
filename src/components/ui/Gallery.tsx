@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { Checklist, Segmented, TipCoachmark, Sheet, Stepper, Toggle } from "./index";
 import { Button } from "./Button";
+import { CopyButton } from "./CopyButton";
+import { NumberTicker } from "./NumberTicker";
+import { ToastProvider, useToast } from "./Toast";
 
 /** Démos interactives de la galerie du design system. */
 export function InteractiveDemo() {
@@ -61,6 +64,41 @@ export function InteractiveDemo() {
           <p className="text-muted">Une feuille modale : Échap ou le fond pour fermer.</p>
         </Sheet>
       </div>
+    </div>
+  );
+}
+
+/** Bouton Copier, nombre qui roule et pile de toasts. */
+export function MotionDemo() {
+  return (
+    <ToastProvider>
+      <MotionButtons />
+    </ToastProvider>
+  );
+}
+
+function MotionButtons() {
+  const toast = useToast();
+  const [n, setN] = useState(1234.5);
+  const [sent, setSent] = useState(1);
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <CopyButton text="https://finpret.example/join/demo" label="Copier" copiedLabel="Copié !" variant="outline" />
+      <Button variant="outline" onClick={() => setN((v) => Math.round((v * 1.37 + 11) * 100) / 100)}>
+        Changer le prix
+      </Button>
+      <span className="num-l">
+        <NumberTicker value={n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })} />
+      </span>
+      <Button
+        variant="dark"
+        onClick={() => {
+          toast(`Message n° ${sent}`, "info", { label: "Annuler", onClick: () => {} });
+          setSent(sent + 1);
+        }}
+      >
+        Envoyer un toast
+      </Button>
     </div>
   );
 }

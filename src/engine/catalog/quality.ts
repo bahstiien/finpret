@@ -445,8 +445,7 @@ export function checkQuality(seed: Seed, photos: Record<string, string>, photoFi
     const keys = allIngredientKeys(r);
     const animal = keys.filter((k) => ANIMAL_PROTEIN[k]);
     const label = norm(`${r.n} ${r.d ?? ""}`);
-    // Exception admise par validateSeed (soupe « veg » et tartines garnies, figée par la parité avec le prototype).
-    if (r.p === "veg" && animal.length && kind !== "soupe")
+    if (r.p === "veg" && animal.length)
       add("critique", "régime / saison", r.id, `marqué végétarien mais contient ${animal.join(", ")}`);
     if (VEGGIE_WORDS.test(label) && !VEGGIE_FALSE.test(label) && animal.length)
       add(

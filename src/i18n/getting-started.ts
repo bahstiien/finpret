@@ -47,6 +47,8 @@ export const gettingStartedFr = {
       title: "Bravo, ta première semaine est bouclée",
       text: "Tu as cuisiné ta semaine et tu sais comment tout ça marche. Pour la suite, ta semaine 2 se prépare en deux minutes.",
       next: "Préparer ma semaine 2",
+      more: "Maintenant que tu connais le rythme, une option pour aller plus loin :",
+      weekend: "Inclure le week-end",
       close: "Fermer",
     },
   },
@@ -119,6 +121,13 @@ export const gettingStartedFr = {
       next: (day: string, text: string) => `Ton prochain dîner, ${day} : ${text}`,
       closing: "Les soirs de semaine, il te suffit de sortir la boîte du jour et de la réchauffer.",
       cta: "Voir ce soir",
+      offer: {
+        title: "On garde ce rythme ?",
+        text: "Avec l'abonnement, tu gardes les repas à déplacer, le garde-manger, l'impression et les rappels.",
+        price: "49,99 € par an, soit 4,17 € par mois.",
+        noCharge: (date: string) => `Ton essai continue : rien à payer avant le ${date}.`,
+        cta: "Voir l'abonnement",
+      },
     },
   },
   empty: {

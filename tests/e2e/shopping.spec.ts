@@ -129,3 +129,38 @@ test("articles hors menu : rayon deviné, raccourci d'un geste, retrait", async 
   await page.getByRole("button", { name: `Retirer ${label} de la liste` }).click();
   await expect(progress).toHaveText(`0 / ${before + 1} articles`);
 });
+
+test("article ajouté à la main : glisser peu le garde, glisser loin le supprime", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/login");
+  await signInFromLoginPage(page, uniqueEmail("courses-swipe"));
+  await completeOnboarding(page, "Glisser");
+  await page.goto("/courses");
+  const chip = page.locator('[data-testid="extra-chip"][aria-pressed="false"]').first();
+  const label = /^Ajouter (.+) \(/.exec((await chip.getAttribute("aria-label"))!)![1]!;
+  await chip.click();
+  const row = item(page, label).filter({ hasText: "ajouté par" });
+  await expect(row).toHaveCount(1);
+
+  const swipe = async (share: number) => {
+    await row.scrollIntoViewIfNeeded();
+    const box = (await row.boundingBox())!;
+    const x = box.x + box.width * 0.8;
+    const y = box.y + 26;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - box.width * share, y, { steps: 8 });
+    await page.mouse.up();
+  };
+  await swipe(0.2);
+  await page.waitForTimeout(600);
+  await expect(row).toHaveCount(1);
+  // Le geste n'a pas ouvert la ligne ; un vrai clic, si.
+  const toggle = row.locator("[aria-expanded]");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await toggle.click();
+  await swipe(0.6);
+  await expect(row).toHaveCount(0);
+});

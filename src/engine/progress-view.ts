@@ -1,5 +1,6 @@
 import { addDays } from "../lib/dates";
 import { countryLabel, type Season, SEASON_STAMP_THRESHOLD, seasonOf } from "./passport";
+import { plannedSessionDate } from "./streak";
 
 /** Données d'affichage du passeport (SPEC_PROGRES §4.4) : calcul pur à partir du catalogue et des recettes cuisinées. */
 
@@ -230,7 +231,7 @@ export function seasonCards(
  * prochain jour de session ; avec un menu et un jour passé, `late` : le mercredi, fin de la fenêtre de session.
  */
 export function upcomingSession(active: string, sessionDay: number, today: string, hasPlan: boolean) {
-  let on = addDays(active, sessionDay === 0 ? -1 : sessionDay - 8);
+  let on = plannedSessionDate(active, sessionDay);
   if (hasPlan && on < today) return { on: addDays(active, 2), late: true };
   while (on < today) on = addDays(on, 7);
   return { on, late: false };

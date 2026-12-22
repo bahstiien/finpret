@@ -4,6 +4,7 @@ import {
   closeWeek,
   computeStreak,
   isInSessionWindow,
+  plannedSessionDate,
   quarterIndex,
   type StreakWeek,
 } from "./streak";
@@ -39,6 +40,21 @@ describe("streak", () => {
     expect(isInSessionWindow(new Date("2027-02-11T12:00:00Z"), "2027-02-08", "Europe/Paris")).toBe(false); // jeudi
     expect(isInSessionWindow(new Date("2027-02-03T23:30:00Z"), "2027-02-08", "Europe/Paris")).toBe(true); // jeudi 4, 00:30 local
     expect(isInSessionWindow(new Date("2027-02-03T22:30:00Z"), "2027-02-08", "Europe/Paris")).toBe(false); // mercredi 3, 23:30 local
+  });
+
+  it("le jour prévu de la session tombe toujours dans la fenêtre de sa semaine", () => {
+    const planned = [0, 1, 2, 3, 4, 5, 6].map((day) => plannedSessionDate("2027-02-08", day));
+    expect(planned).toEqual([
+      "2027-02-07", // dimanche, la veille
+      "2027-02-08",
+      "2027-02-09",
+      "2027-02-10",
+      "2027-02-04", // jeudi d'avant
+      "2027-02-05",
+      "2027-02-06",
+    ]);
+    for (const d of planned)
+      expect(isInSessionWindow(new Date(`${d}T12:00:00Z`), "2027-02-08", "Europe/Paris"), d).toBe(true);
   });
 
   it("une semaine manquée consomme une pause automatiquement", () => {

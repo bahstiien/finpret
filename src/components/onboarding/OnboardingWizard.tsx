@@ -81,6 +81,7 @@ export function OnboardingWizard({
   associationName = null,
   dishes,
   fromAccount,
+  recipe,
 }: {
   /** Le brouillon gardé dans l'onglet n'est relu que par ce compte. */
   userId: string;
@@ -92,6 +93,8 @@ export function OnboardingWizard({
   dishes: OnboardingDishes;
   /** Le prénom du premier adulte vient du compte. */
   fromAccount: boolean;
+  /** Recette choisie avant l'inscription, à mettre dans la première semaine. */
+  recipe?: string;
 }) {
   const [data, setData] = useState(initial);
   const [answers, setAnswers] = useState(DEFAULT_ANSWERS);
@@ -207,10 +210,13 @@ export function OnboardingWizard({
   };
   const finish = () =>
     run(() =>
-      completeOnboarding({
-        ...data,
-        rhythm: { ...data.rhythm, skip, absences: absencesFrom(answers.away.slice(0, people)) },
-      }),
+      completeOnboarding(
+        {
+          ...data,
+          rhythm: { ...data.rhythm, skip, absences: absencesFrom(answers.away.slice(0, people)) },
+        },
+        recipe,
+      ),
     );
 
   if (screen === "generating") return <Generating dishes={dishes} />;
@@ -223,7 +229,7 @@ export function OnboardingWizard({
         meals={meals}
         duration={dur(data.rhythm.session.maxMinutes)}
         pending={pending}
-        onRetry={() => run(retryFirstWeek)}
+        onRetry={() => run(() => retryFirstWeek(recipe))}
         onReview={() => go("rhythm")}
       />
     );

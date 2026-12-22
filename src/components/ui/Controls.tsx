@@ -67,9 +67,9 @@ export function Stepper({
   format?: (value: number) => string;
 }) {
   return (
-    <div className="flex min-h-11 items-center justify-between gap-4">
+    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <span className="font-bold">{label}</span>
-      <div className="stepper">
+      <div className="stepper ml-auto">
         <button
           type="button"
           aria-label={`${label} : moins`}
@@ -131,7 +131,7 @@ export function SlotGrid({
   label: (day: number, meal: "lunch" | "dinner", on: boolean) => string;
 }) {
   return (
-    <table className="w-full border-separate border-spacing-1.5">
+    <table className="w-full border-separate border-spacing-1 sm:border-spacing-1.5">
       <thead>
         <tr>
           <th />
@@ -157,7 +157,7 @@ export function SlotGrid({
                     aria-pressed={on}
                     aria-label={label(d, meal, on)}
                     onClick={() => onToggle(d, meal)}
-                    className="chiptg w-full min-w-9 justify-center !px-0"
+                    className="chiptg w-full min-w-[36px] justify-center !px-0"
                   >
                     {on ? "✓" : "–"}
                   </button>

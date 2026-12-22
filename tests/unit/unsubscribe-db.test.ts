@@ -37,7 +37,7 @@ beforeAll(async () => {
       .executeTakeFirstOrThrow();
     await db
       .updateTable("user_settings")
-      .set({ notifications: json({ push: true, email: true }) })
+      .set({ notifications: json({ push: true, email: true, marketingEmails: true }) })
       .where("user_id", "=", u.id)
       .execute();
     return u.id;
@@ -65,7 +65,10 @@ it("ouvrir le lien ne désinscrit pas ; confirmer coupe la bonne liste", async (
   });
 
   await POST(new Request(unsubscribeUrl(userId), { method: "POST" }));
-  expect(await prefs()).toMatchObject({ marketingEmails: false });
+  expect(await prefs()).toMatchObject({ marketingEmails: false, trialEmail: true });
+
+  await POST(new Request(unsubscribeUrl(userId, "trial"), { method: "POST" }));
+  expect(await prefs()).toMatchObject({ marketingEmails: false, trialEmail: false });
 });
 
 it("refuse un jeton faux", async () => {
