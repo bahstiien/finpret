@@ -102,3 +102,49 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   await clockPage.getByTestId("timer-bar").getByRole("button", { name: "OK" }).click();
   await expect(clockPage.getByTestId("timer-bar")).toHaveCount(0, { timeout: 10_000 });
 });
+
+test("coupure réseau : coche, étape et minuteur gardés au retour et après rechargement", async ({ page, context }) => {
+  test.setTimeout(180_000);
+  await page.goto("/login");
+  await signInFromLoginPage(page, uniqueEmail("session-coupure"));
+  await completeOnboarding(page, "Coupure");
+  await page.goto("/session");
+  await page.getByRole("button", { name: "Commencer ma session" }).click();
+  await page.getByRole("button", { name: "Commencer", exact: true }).click();
+  const stepCard = page.getByTestId("session-step");
+  await expect(stepCard).toBeVisible();
+  const total = Number((await page.getByText(/^Étape 1 sur \d+$/).innerText()).split(" sur ")[1]);
+  const timer = stepCard.getByRole("button", { name: /^Lancer le minuteur de \d+ min$/ });
+  const next = page.getByRole("button", { name: /^Étape suivante/ });
+
+  // Avance en ligne jusqu'à la veille d'une étape à minuteur, pour que la coupure porte sur les trois gestes.
+  let at = 1;
+  while (at < total && !(await timer.count())) {
+    await next.click();
+    await expect(page.getByText(`Étape ${++at} sur ${total}`)).toBeVisible();
+  }
+  await expect(timer.first()).toBeVisible();
+  await page.getByRole("button", { name: "Étape précédente" }).click();
+  await expect(page.getByText(`Étape ${at - 1} sur ${total}`)).toBeVisible();
+
+  await context.setOffline(true);
+  await next.click();
+  await timer.first().click();
+  await expect(page.getByTestId("timer-bar")).toBeVisible();
+  const box = stepCard.getByRole("checkbox").first();
+  await box.check();
+  // Relecture tentée pendant la coupure.
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(box).toBeChecked();
+
+  await context.setOffline(false);
+  await expect
+    .poll(() => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("session-queue"))), {
+      timeout: 20_000,
+    })
+    .toEqual([]);
+  await page.reload();
+  await expect(page.getByText(`Étape ${at} sur ${total}`)).toBeVisible();
+  await expect(box).toBeChecked();
+  await expect(page.getByTestId("timer-bar")).toBeVisible();
+});

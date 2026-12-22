@@ -47,6 +47,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   vi.resetAllMocks();
+  localStorage.clear();
 });
 
 // Le rendu serveur qui suit « Commencer ma session » arrive après les premières coches : il a été lu avant elles.
@@ -85,4 +86,60 @@ test("un rendu serveur plus récent, ou d'une autre semaine, est appliqué", asy
   expect(session.row).toEqual(other);
   await render(null, "w3");
   expect(session.row).toBeNull();
+});
+
+/** Coche, étape et minuteur faits téléphone hors réseau. */
+async function gestesHorsReseau() {
+  server.run.mockRejectedValue(new TypeError("Failed to fetch"));
+  server.read.mockRejectedValue(new TypeError("Failed to fetch"));
+  await render(row(1));
+  await act(async () => session.setTask("0-0", true));
+  await act(async () => session.setStep(1));
+  await act(async () => session.startTimer("Riz", 12, 1));
+}
+const gestes = () => ({
+  done: session.row?.tasks_done.done,
+  step: session.row?.current_step,
+  timers: session.row?.timers.map((t) => t.label),
+});
+const attendus = { done: { "0-0": true }, step: 1, timers: ["Riz"] };
+
+test("gestes hors réseau : affichés, gardés après rechargement, envoyés dans l'ordre au retour", async () => {
+  await gestesHorsReseau();
+  expect(gestes()).toEqual(attendus);
+  const endsAt = session.row!.timers[0]!.endsAt;
+
+  // Rechargement : le rendu du serveur n'a rien reçu.
+  await act(async () => root.unmount());
+  root = createRoot(document.createElement("div"));
+  await render(row(1));
+  expect(gestes()).toEqual(attendus);
+
+  server.run.mockReset().mockResolvedValue(undefined);
+  server.read.mockResolvedValue(row(2, { current_step: 1, tasks_done: { done: { "0-0": true } } }));
+  await act(async () => void window.dispatchEvent(new Event("online")));
+  expect(server.run.mock.calls.map(([c]) => c.fn)).toEqual([
+    "session_set_task",
+    "session_set_step",
+    "session_start_timer",
+  ]);
+  expect(server.run.mock.calls[2]![0].args.p_ends_at).toBe(endsAt);
+  expect(localStorage.length).toBe(0);
+});
+
+test("retour sur l'app sans réseau : la relecture garde les gestes en attente", async () => {
+  await gestesHorsReseau();
+  server.read.mockResolvedValue(row(2));
+  await act(async () => void window.dispatchEvent(new Event("focus")));
+  expect(gestes()).toEqual(attendus);
+});
+
+test("une commande refusée par le serveur n'est pas rejouée", async () => {
+  await render(row(1));
+  server.run.mockRejectedValue(new Error("An error occurred in the Server Components render."));
+  server.read.mockResolvedValue(row(1));
+  await act(async () => session.setTask("0-0", true));
+  expect(session.row?.tasks_done.done).toEqual({});
+  await act(async () => void window.dispatchEvent(new Event("online")));
+  expect(server.run).toHaveBeenCalledTimes(1);
 });
