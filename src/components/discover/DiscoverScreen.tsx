@@ -207,19 +207,21 @@ export function DiscoverScreen({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeader title={fr.nav.discover} />
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={() => setSuggest(null)}>
-            {fr.suggest.newButton}
-          </Button>
-          {canEdit && FEATURES.recipeImport && (
-            <Link href="/decouvrir/import" className={buttonClass()}>
-              {t.importCta}
-            </Link>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        title={fr.nav.discover}
+        actions={
+          <>
+            <Button type="button" variant="outline" onClick={() => setSuggest(null)}>
+              {fr.suggest.newButton}
+            </Button>
+            {canEdit && FEATURES.recipeImport && (
+              <Link href="/decouvrir/import" className={buttonClass()}>
+                {t.importCta}
+              </Link>
+            )}
+          </>
+        }
+      />
       {tip}
       <div role="tablist" aria-label={t.segments} className="seg self-start">
         {(["recipes", "breakfasts"] as const).map((s) => (

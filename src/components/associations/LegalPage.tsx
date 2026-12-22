@@ -177,7 +177,7 @@ function PriceSources() {
       <ul className="list-disc pl-4">
         {sourced.map(([key, p]) => (
           <li key={key}>
-            {ingredients[key]?.l ?? key} :{" "}
+            {ingredients[key]?.l ?? key}&nbsp;:{" "}
             <a href={p.source} rel="noopener noreferrer nofollow" target="_blank" className="break-all underline">
               {new URL(p.source!).hostname.replace(/^www./, "")}
             </a>

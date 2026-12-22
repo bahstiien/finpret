@@ -54,7 +54,7 @@ test("l'ancienne adresse redirige vers Réglages et l'essai propose les deux for
   await signUpWithHousehold(page, "Famille Essai");
   await page.goto("/abonnement?ok=1");
   await expect(page).toHaveURL(/\/settings\/subscription\?ok=1$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Réglages" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Abonnement" })).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Réglages" }).getByRole("link", { name: "Abonnement" }),
   ).toHaveAttribute("aria-current", "page");
@@ -68,7 +68,7 @@ test("l'ancienne adresse redirige vers Réglages et l'essai propose les deux for
   await expect(page.getByText("Prochainement")).toHaveCount(0);
   // Premier prélèvement : montant et date de la fin d'essai, rien avant.
   await expect(page.getByTestId("first-charge-monthly")).toHaveText(
-    /^Premier prélèvement : 5,99 € le .+\. Rien avant\.$/,
+    /^Premier prélèvement\s: 5,99\s€ le .+\. Rien avant\.$/,
   );
   await expect(page.getByTestId("first-charge-yearly")).toContainText("49,99 €");
   await expect(page.getByLabel("J'ai un code d'association")).toBeVisible();

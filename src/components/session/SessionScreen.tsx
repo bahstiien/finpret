@@ -18,10 +18,11 @@ import type { SessionStep } from "@/engine/session";
 import { fr } from "@/i18n/fr";
 import { FEATURES } from "@/lib/features";
 import { SessionDoneBanner } from "./SessionDoneBanner";
-import { unlockAudio } from "./TimerBar";
+import { mmss, unlockAudio } from "./TimerBar";
 import { bankDoublesAction, updatePantryAfterSession } from "@/server/actions/stock";
 import { type Timer, useSession } from "./SessionProvider";
 import { Card } from "@/components/ui/Card";
+import { nb } from "@/lib/typography";
 
 const t = fr.session;
 /** Heure de Paris : le serveur (UTC) et le téléphone affichent la même chose, sans écart d'hydratation. */
@@ -384,7 +385,7 @@ export function SessionScreen({
                       className="cb cb-lg"
                     />
                     <span className={`row-main t-ui !text-lg ${done[key] ? "text-muted line-through" : ""}`}>
-                      {task}
+                      {nb(task)}
                     </span>
                   </label>
                 </li>
@@ -393,9 +394,7 @@ export function SessionScreen({
           </ul>
           {step.timer && canEdit && (
             <Card tone="peach" className="flex flex-col items-center gap-3 text-center">
-              <p className="num-xl" aria-hidden="true">
-                {String(step.timer.minutes).padStart(2, "0")}:00
-              </p>
+              <BigTimer minutes={step.timer.minutes} endsAt={activeTimer?.endsAt} />
               <Button
                 type="button"
                 size="lg"
@@ -487,6 +486,22 @@ export function SessionScreen({
         </nav>
       )}
     </>
+  );
+}
+
+/** Grand chiffre de l'étape : la durée à lancer, puis le même décompte que la barre une fois le minuteur parti. */
+function BigTimer({ minutes, endsAt }: { minutes: number; endsAt?: string }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    if (!endsAt) return;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [endsAt]);
+  return (
+    <p className="num-xl" aria-hidden="true">
+      {mmss(endsAt && now !== null ? (Date.parse(endsAt) - now) / 1000 : minutes * 60)}
+    </p>
   );
 }
 

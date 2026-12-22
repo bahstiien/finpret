@@ -120,6 +120,7 @@ export function ChecklistCard({ data }: { data: ChecklistCardData }) {
     const done = data.done[key];
     const hint = "hint" in s ? s.hint : undefined;
     const cta =
+      // Rien à terminer tant que la session n'est pas lancée : l'étape d'avant porte déjà ce bouton.
       key === "finish_session" && data.sessionStarted
         ? t.steps.finish_session.ctaResume
         : "cta" in s

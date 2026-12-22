@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { SlotGrid, Stepper, Toggle } from "@/components/ui/Controls";
 import { FormMessage, SelectField, TextField } from "@/components/ui/Field";
@@ -83,29 +83,37 @@ export function MembersForm({
   weekStart: string;
   alternating: boolean;
 }) {
-  const [members, setMembers] = useState(initialMembers);
+  const saved = useRef(initialMembers);
+  const saveAll = useCallback(async (list: EditableMember[]) => {
+    let refused: { ok: false; error: string } | undefined;
+    for (const m of list) {
+      const before = saved.current.find((x) => x.id === m.id);
+      if (JSON.stringify(before) === JSON.stringify(m)) continue;
+      const res = await saveMember(toRow(m));
+      // Un membre refusé (prénom vide) n'empêche pas d'enregistrer les suivants.
+      if (res.ok) saved.current = saved.current.map((x) => (x.id === m.id ? m : x));
+      else refused ??= res;
+    }
+    return refused ?? { ok: true as const, data: undefined };
+  }, []);
+  const { value: members, update, status } = useAutosave(initialMembers, saveAll);
   const [presence, setPresenceState] = useState(initialPresence);
   const [parity, setParity] = useState<"all" | "A" | "B">("all");
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
-  const saveRow = (m: EditableMember | (Omit<EditableMember, "id"> & { id: string | null })) =>
+  const add = () =>
     startTransition(async () => {
-      const res = await saveMember({
-        id: m.id,
-        name: m.name,
-        kind: m.kind,
-        birthdate: m.birthdate ?? null,
-        portionOverride: m.portionOverride ?? null,
-        archived: m.archived ?? false,
-      });
+      const m = {
+        name: `${fr.onboarding.steps.household.adult} ${members.length + 1}`,
+        kind: "adult" as const,
+      };
+      const res = await saveMember(toRow({ ...m, id: null }));
       if (!res.ok) return setError(res.error);
       setError(undefined);
-      setMembers((list) =>
-        m.id
-          ? list.map((x) => (x.id === m.id ? { ...x, ...m, id: res.data.id } : x))
-          : [...list, { ...m, id: res.data.id } as EditableMember],
-      );
+      const added = { ...m, id: res.data.id };
+      saved.current = [...saved.current, added];
+      update((list) => [...list, added]);
     });
 
   const present = (memberId: string, day: number, meal: "lunch" | "dinner") => {
@@ -136,20 +144,19 @@ export function MembersForm({
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <ul className="flex flex-col gap-3">
         {members.map((m) => (
-          <MemberRow key={m.id} member={m} weekStart={weekStart} pending={pending} onSave={saveRow} />
+          <MemberRow
+            key={m.id}
+            member={m}
+            weekStart={weekStart}
+            onChange={(patch) => update((list) => list.map((x) => (x.id === m.id ? { ...x, ...patch } : x)))}
+          />
         ))}
       </ul>
       <Button
         type="button"
         variant="outline"
         disabled={pending || members.length >= 10}
-        onClick={() =>
-          saveRow({
-            id: null,
-            name: `${fr.onboarding.steps.household.adult} ${members.length + 1}`,
-            kind: "adult",
-          })
-        }
+        onClick={add}
       >
         {t.add}
       </Button>
@@ -186,24 +193,30 @@ export function MembersForm({
             />
           </details>
         ))}
+      <SaveStatus status={status} />
     </Card>
   );
 }
 
+const toRow = (m: Omit<EditableMember, "id"> & { id: string | null }) => ({
+  id: m.id,
+  name: m.name,
+  kind: m.kind,
+  birthdate: m.birthdate ?? null,
+  portionOverride: m.portionOverride ?? null,
+  archived: m.archived ?? false,
+});
+
 function MemberRow({
-  member,
+  member: m,
   weekStart,
-  pending,
-  onSave,
+  onChange,
 }: {
   member: EditableMember;
   weekStart: string;
-  pending: boolean;
-  onSave: (m: EditableMember) => void;
+  onChange: (patch: Partial<EditableMember>) => void;
 }) {
-  const [m, setM] = useState(member);
   const auto = memberPortion({ ...m, portionOverride: null }, weekStart);
-  const dirty = JSON.stringify(m) !== JSON.stringify(member);
   return (
     <li className={`flex flex-col gap-3 p-4 ${m.archived ? "nb-dash" : "nb-flat bg-chip"}`}>
       <div className="flex flex-wrap items-end gap-2">
@@ -213,14 +226,14 @@ function MemberRow({
           className="min-w-40 flex-1"
           value={m.name}
           maxLength={40}
-          onChange={(e) => setM({ ...m, name: e.target.value })}
+          onChange={(e) => onChange({ name: e.target.value })}
         />
         <SelectField
           id={`m-${m.id}-kind`}
           label=""
           aria-label={m.name}
           value={m.kind}
-          onChange={(e) => setM({ ...m, kind: e.target.value as Member["kind"] })}
+          onChange={(e) => onChange({ kind: e.target.value as Member["kind"] })}
         >
           <option value="adult">{fr.onboarding.steps.household.adult}</option>
           <option value="child">{fr.onboarding.steps.household.child}</option>
@@ -231,7 +244,7 @@ function MemberRow({
             type="date"
             label={fr.onboarding.steps.household.birthdate}
             value={m.birthdate ?? ""}
-            onChange={(e) => setM({ ...m, birthdate: e.target.value || null })}
+            onChange={(e) => onChange({ birthdate: e.target.value || null })}
           />
         )}
         {m.archived && <Pill>{t.archived}</Pill>}
@@ -240,7 +253,7 @@ function MemberRow({
         label={t.portionOverride}
         hint={t.portionAuto(fmtP(auto))}
         checked={m.portionOverride != null}
-        onChange={(on) => setM({ ...m, portionOverride: on ? auto : null })}
+        onChange={(on) => onChange({ portionOverride: on ? auto : null })}
       />
       {m.portionOverride != null && (
         <Stepper
@@ -250,22 +263,17 @@ function MemberRow({
           max={2}
           step={0.25}
           format={fmtP}
-          onChange={(portionOverride) => setM({ ...m, portionOverride })}
+          onChange={(portionOverride) => onChange({ portionOverride })}
         />
       )}
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" disabled={!dirty || pending} onClick={() => onSave(m)}>
-          {t.save}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          onClick={() => onSave({ ...m, archived: !m.archived })}
-        >
-          {m.archived ? t.unarchive : t.archive}
-        </Button>
-      </div>
+      <Button
+        type="button"
+        variant="outline"
+        className="self-start"
+        onClick={() => onChange({ archived: !m.archived })}
+      >
+        {m.archived ? t.unarchive : t.archive}
+      </Button>
     </li>
   );
 }

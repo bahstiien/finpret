@@ -184,6 +184,9 @@ test("bulle : Échap la ferme", async ({ page }) => {
 test("accessibilité : Menu avec checklist et bulle", async ({ page }) => {
   await signUp(page, "pec-axe");
   await expect(page.getByTestId("checklist")).toBeVisible();
+  // La bulle envoie vers « Organiser » : elle attend l'autre vue.
+  await expect(page.getByTestId("coachmark")).toHaveCount(0);
+  await page.getByRole("button", { name: "Au jour le jour" }).click();
   await expect(page.getByTestId("coachmark")).toBeVisible();
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -226,7 +229,7 @@ test("la veille de la session : Tile et Sheet de préparation", async ({ page })
   await expect(page.getByTestId("checklist")).toHaveCount(0);
   await tile.getByRole("button", { name: "Préparer ma session" }).click();
   const sheet = page.getByRole("dialog", { name: "Demain, ta première session" });
-  await expect(sheet.getByTestId("prep-boxes-count")).toContainText(/boîtes? à prévoir : \d+ pour le frigo, \d+ pour le congélateur/);
+  await expect(sheet.getByTestId("prep-boxes-count")).toContainText(/boîtes? à prévoir\s: \d+ pour le frigo, \d+ pour le congélateur/);
   await expect(sheet).toContainText("Libère de la place");
   await expect(sheet).toContainText(/articles sur \d+ sont cochés|Tes courses sont faites/);
   await expect(sheet.getByTestId("prep-duration")).toContainText(/Compte .* fin prévue vers \d{2}:\d{2}/);

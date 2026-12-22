@@ -5,6 +5,7 @@ import { displayName, RECIPES } from "@/seo/catalog";
 import { breadcrumbJsonLd, type Crumb } from "@/seo/jsonld";
 import { pageMetadata } from "@/seo/meta";
 import { toCard } from "@/seo/recipe-filter";
+import { nb } from "@/lib/typography";
 
 const DESCRIPTION = `${RECIPES.length} recettes familiales : batch cooking, soupes, dîners express et goûters, avec conservation et congélation.`;
 
@@ -29,11 +30,11 @@ export default function RecipesIndex() {
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <Breadcrumbs crumbs={crumbs} />
       <header className="flex flex-col gap-4">
-        <h1 className="t-hero" style={{ fontSize: "clamp(40px, 7vw, 88px)" }}>
+        <h1 className="t-hero t-hero--page">
           Recettes de batch cooking et dîners de la semaine
         </h1>
-        <p className="t-body max-w-[640px] text-[19px]">
-          {DESCRIPTION} Chaque recette indique ses quantités pour 4 personnes, sa conservation et ce qui se congèle.
+        <p className="t-body max-w-[640px] text-lg">
+          {nb(DESCRIPTION)} Chaque recette indique ses quantités pour 4 personnes, sa conservation et ce qui se congèle.
         </p>
       </header>
       <RecipeBrowser recipes={CARDS} />

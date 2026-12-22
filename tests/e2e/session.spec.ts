@@ -22,7 +22,7 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   await expect(page.getByTestId("session-start")).toContainText(promised);
   await page.getByRole("button", { name: "Commencer ma session" }).click();
   // Avant de figer le menu : jour prévu et courses pas encore cochées, sans bloquer.
-  await expect(page.getByTestId("session-freeze")).toContainText(/Session prévue : dimanche \d+/);
+  await expect(page.getByTestId("session-freeze")).toContainText(/Session prévue\s: dimanche \d+/);
   await expect(page.getByTestId("session-freeze")).toContainText(/\d+ articles de courses ne sont pas cochés/);
   await page.getByRole("button", { name: "Commencer", exact: true }).click();
   const stepCard = page.getByTestId("session-step");
@@ -70,6 +70,8 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
       await expect(page.getByTestId("timer-bar")).toBeVisible();
       await page.goto("/session");
       await expect(page.getByText(`Étape ${i} sur ${total}`)).toBeVisible();
+      // Le grand chiffre de l'étape décompte comme la barre.
+      await expect(stepCard.locator("p.num-xl")).not.toHaveText(/:00$/);
     }
     if (i === 2 && FEATURES.sharedSession)
       await expect(other.getByText(`Étape 2 sur ${total}`)).toBeVisible({ timeout: 5_000 });
@@ -98,7 +100,7 @@ test("session complète, minuteurs persistants, état partagé entre appareils",
   await clockPage.goto("/semaine");
   await expect(clockPage.getByTestId("timer-bar")).toBeVisible();
   await clockPage.clock.fastForward("02:00:00");
-  await expect(clockPage.getByTestId("timer-bar").getByText(/: prêt !$/)).toBeVisible();
+  await expect(clockPage.getByTestId("timer-bar").getByText(/: prêt\s!$/)).toBeVisible();
   await clockPage.getByTestId("timer-bar").getByRole("button", { name: "OK" }).click();
   await expect(clockPage.getByTestId("timer-bar")).toHaveCount(0, { timeout: 10_000 });
 });

@@ -1,9 +1,10 @@
 /** Textes de l'interface (CLAUDE.md, règle 5) : tutoiement, ton chaleureux et direct. */
 import { dur } from "@/engine/format";
+import { nbAll } from "@/lib/typography";
 import { assoFr, subscriptionFr } from "./asso";
 import { gettingStartedFr } from "./getting-started";
 
-export const fr = {
+export const fr = nbAll({
   app: {
     name: "Fin Prêt",
     shortName: "Fin Prêt",
@@ -382,7 +383,6 @@ export const fr = {
       archive: "Archiver",
       unarchive: "Réactiver",
       archived: "Archivé",
-      save: "Enregistrer",
       presence: (name: string) => `Présence de ${name}`,
       parity: { all: "Toutes les semaines", A: "Semaine A", B: "Semaine B" },
     },
@@ -595,6 +595,8 @@ export const fr = {
   },
   common: {
     close: "Fermer",
+    undo: "Annuler",
+    keepAsIs: "Ne rien changer",
     loading: "Chargement",
     offline: "Tu es hors ligne : tes changements partiront dès le retour du réseau.",
     errorTitle: "Oups, cet écran n’a pas pu s’afficher",
@@ -608,7 +610,7 @@ export const fr = {
     discover: "Découvrir",
     shopping: "Courses",
     session: "Session",
-    account: "Mon compte",
+    account: "Réglages",
     sessionPromo: "Prêt pour ta prochaine session ?",
   },
   menuView: {
@@ -628,7 +630,7 @@ export const fr = {
       count: (a: number, c: number) =>
         `${a} adulte${a > 1 ? "s" : ""}${c ? ` et ${c} enfant${c > 1 ? "s" : ""}` : ""}`,
     },
-    portions: (p: string, doubled: boolean) => `${p} portions${doubled ? " · doublé ❄" : ""}`,
+    portions: (p: string, doubled: boolean) => `${p} portions${doubled ? " · doublé" : ""}`,
     /** Coût indicatif d'une portion ; `partial` : des ingrédients du foyer n'ont pas de prix. */
     cost: (eur: number, partial: boolean) =>
       `≈ ${eur.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })} la portion${partial ? " (hors ingrédients sans prix)" : ""}`,
@@ -747,7 +749,7 @@ export const fr = {
     cake: (day: string) => `Goûter du ${day} :`,
     change: "Changer",
     swapCanteen: "Échanger",
-    double: "Doubler ❄",
+    double: "Doubler",
     like: (name: string) => `À refaire : ${name}`,
     likeShort: "À refaire",
     kids: (name: string) => `Aimé des enfants : ${name}`,
@@ -791,9 +793,6 @@ export const fr = {
       otherLabel: (name: string) => `Autre idée pour ${name}`,
       remove: "Supprimer",
       removeLabel: (name: string) => `Supprimer ${name} du menu`,
-      removeConfirm: (name: string) => `Supprimer ${name} du menu ?`,
-      removeCancel: "Garder ce plat",
-      removeHint: "Les repas concernés restent libres et les courses sont recalculées.",
       validate: "Valider mon menu",
       validateHint: "Tu pourras encore changer un plat jusqu'à ta session.",
       seeShopping: "Voir les courses",
@@ -1220,6 +1219,7 @@ export const fr = {
   shopping: {
     noWeek: "Aucune semaine n'est prévue : prépare-la depuis l'onglet Menu.",
     exportTitle: (date: string) => `Courses semaine du ${date}`,
+    items: (total: number) => `${total} articles`,
     progress: (done: number, total: number) => `${done} / ${total} articles`,
     offline: (n: number) =>
       `Hors ligne : tu peux continuer à cocher.${n ? ` ${n} modification${n > 1 ? "s" : ""} en attente.` : ""}`,
@@ -1394,6 +1394,7 @@ export const fr = {
     removed: "Repas retiré : courses et session recalculées.",
     dishRemoved: (name: string) => `${name} supprimé du menu : courses et session recalculées.`,
     restored: "Repas remis : courses et session recalculées.",
+    dishNotRestored: "Le menu a changé depuis : ce plat ne se remet plus.",
     kept: (name: string) => `${name} reste au menu.`,
     unkept: (name: string) => `${name} n'est plus marqué comme gardé.`,
     validated: "Menu validé : ta liste de courses est prête.",
@@ -1879,4 +1880,4 @@ export const fr = {
     toasts: { paused: "Pause posée. Ta série t’attend.", cancelled: "Pause annulée." },
   },
   gettingStarted: gettingStartedFr,
-} as const;
+} as const);

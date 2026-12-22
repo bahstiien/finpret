@@ -267,12 +267,45 @@ export function removeDish(week: WeekPlan, kind: "main" | "soup" | "simple", ind
   const w = clone(week);
   const id = kind === "soup" ? w.soup?.id : kind === "simple" ? w.simples[index]?.id : w.groups[index]?.id;
   if (!id) return null;
-  if (kind === "main") {
-    w.removed = [...new Set([...w.removed, ...w.groups[index]!.meals.map((m) => `${m.day}-${m.meal}`)])];
-  } else if (kind === "soup") w.soup = null;
-  else w.simples = w.simples.filter((_, i) => i !== index);
+  const { soup, simples } = w;
+  const slots =
+    kind === "main"
+      ? w.groups[index]!.meals.map((m) => `${m.day}-${m.meal}`)
+      : (kind === "soup" ? soup!.days : [simples[index]!.day]).map((d) => `${d}-dinner`);
+  const keys = slots.filter((k) => !w.removed.includes(k));
+  w.lastRemoved = {
+    id,
+    keys,
+    ...(kind === "soup" && { soup: soup! }),
+    ...(kind === "simple" && { simple: { at: index, dish: simples[index]! } }),
+    kept: !!w.kept?.includes(id),
+    locked: !!w.locked?.includes(id),
+  };
+  if (kind === "main") w.removed = [...w.removed, ...keys];
+  else if (kind === "soup") w.soup = null;
+  else w.simples = simples.filter((_, i) => i !== index);
   w.kept = (w.kept ?? []).filter((x) => x !== id);
   w.locked = (w.locked ?? []).filter((x) => x !== id);
+  return w;
+}
+
+/** « Annuler » après « Supprimer » : le plat revient à sa place, sauf si un autre a pris ses repas entre-temps. */
+export function restoreDish(env: Env, week: WeekPlan): WeekPlan | null {
+  const { lastRemoved: last, ...w } = clone(week);
+  if (!last) return null;
+  const { id, keys, soup, simple } = last;
+  if (keys.some((k) => w.weekend?.[k])) return null;
+  if (soup || simple) {
+    if (soup && w.soup) return null;
+    if ((soup?.days ?? [simple!.dish.day]).some((d) => slotEntity(env, w, `${d}-dinner`))) return null;
+    if (soup) w.soup = soup;
+    else w.simples.splice(simple!.at, 0, simple!.dish);
+  } else {
+    if (!keys.every((k) => w.removed.includes(k))) return null;
+    w.removed = w.removed.filter((k) => !keys.includes(k));
+  }
+  if (last.kept) w.kept = [...(w.kept ?? []), id];
+  if (last.locked) w.locked = [...(w.locked ?? []), id];
   return w;
 }
 

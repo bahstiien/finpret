@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { associationsFr } from "@/i18n/associations";
-import { PublicNav } from "./PublicNav";
+import { SeoHeader } from "@/components/seo/Shell";
 
 const t = associationsFr;
 
+const NAV = [
+  ["/associations", t.nav.associations],
+  ["/associations/comment-ca-marche", t.nav.how],
+] as const;
+
 /**
- * En-tête des pages publiques : lien d'évitement, barre flottante (fixe, hors du flux) et espace réservé
- * de 96 px pour que le contenu démarre sous elle.
+ * En-tête des pages publiques des associations : lien d'évitement, puis l'en-tête public commun.
  */
 export function PublicHeader({ signup = true }: { signup?: boolean }) {
   return (
@@ -17,7 +21,7 @@ export function PublicHeader({ signup = true }: { signup?: boolean }) {
       >
         {t.nav.skip}
       </a>
-      <PublicNav signup={signup} />
+      <SeoHeader nav={NAV} cta={signup ? { href: "/asso/inscription", label: t.nav.signup } : null} />
     </>
   );
 }

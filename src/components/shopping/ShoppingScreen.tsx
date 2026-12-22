@@ -33,6 +33,7 @@ import { AddExtras, type OnList } from "./AddExtras";
 import { type PreparationItem, type TransferChoice, WeekOpsPanel } from "./WeekOpsPanel";
 import { Card } from "@/components/ui/Card";
 import { EmptyState, PageHeader } from "@/components/ui/Layout";
+import { nb } from "@/lib/typography";
 
 const t = fr.shopping;
 const tp = fr.purchases;
@@ -456,7 +457,7 @@ export function ShoppingScreen({
         title={fr.nav.shopping}
         actions={
           <button type="button" onClick={share} aria-label={t.share} className="iconbtn tone-banane">
-            <Icon name="basket" />
+            <Icon name="share" />
           </button>
         }
       />
@@ -491,7 +492,8 @@ export function ShoppingScreen({
                 <NumberTicker value={String(done)} />
               </span>
               <span className="t-ui mono" data-testid="shopping-progress">
-                {t.progress(done, visible.length)}
+                {/* Le grand chiffre à côté dit déjà le nombre d'articles cochés. */}
+                <span className="sr-only">{done} </span>/ {t.items(visible.length)}
               </span>
             </p>
             <div
@@ -628,7 +630,7 @@ export function ShoppingScreen({
                           >
                             <span className="t-ui font-semibold">{name}</span>
                             {qtyOnly && i.qty_text && (
-                              <span className="mono t-small font-bold sm:hidden">{i.qty_text}</span>
+                              <span className="mono t-small font-bold sm:hidden">{nb(i.qty_text)}</span>
                             )}
                             {sub && <span className="t-small muted">{sub}</span>}
                           </span>
@@ -642,7 +644,7 @@ export function ShoppingScreen({
                             </span>
                           ) : i.qty_text ? (
                             <span className="mono hidden max-w-[45%] shrink-0 text-right font-bold sm:inline">
-                              {i.qty_text}
+                              {nb(i.qty_text)}
                             </span>
                           ) : null}
                         </>

@@ -136,7 +136,7 @@ function BudgetSlider({
     <div className="flex flex-col gap-2">
       <label className="flex flex-col gap-2">
         <span className="t-label">
-          {m.budget} : <output className="mono">{m.budgetValue(value)}</output>
+          {m.budget}&nbsp;: <output className="mono">{m.budgetValue(value)}</output>
         </span>
         <input
           type="range"

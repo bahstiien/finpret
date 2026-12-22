@@ -33,10 +33,8 @@ export default function FaqPage() {
       <JsonLd data={faqJsonLd(t.sections.flatMap((s) => s.items))} />
       <Breadcrumbs crumbs={crumbs} />
       <header className="flex flex-col gap-4">
-        <h1 className="t-hero" style={{ fontSize: "clamp(40px, 7vw, 88px)" }}>
-          {t.title}
-        </h1>
-        <p className="t-body max-w-[640px] text-[19px]">{t.lead}</p>
+        <h1 className="t-hero t-hero--page">{t.title}</h1>
+        <p className="t-body max-w-[640px] text-lg">{t.lead}</p>
         <nav aria-label={t.toc} className="flex flex-wrap gap-x-5 gap-y-2">
           {t.sections.map((s) => (
             <a key={s.id} href={`#${s.id}`} className="lnk t-small inline-flex min-h-11 items-center">

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { fr } from "@/i18n/fr";
+import { Logo } from "./Card";
 import { Icon, type IconName } from "./Icon";
 import { SignOutForm } from "./SignOutForm";
 
@@ -13,7 +14,7 @@ const TABS: { href: string; label: keyof typeof fr.nav; icon: IconName }[] = [
   { href: "/session", label: "session", icon: "timer" },
 ];
 
-/** Entrées de la barre latérale seulement : la barre du bas mobile garde ses quatre onglets. */
+/** Hors des quatre onglets du bas : dans la barre latérale, et en icône en haut de l'écran sur mobile. */
 const SIDE_ONLY: { href: string; label: string; icon: IconName }[] = [
   { href: "/progres", label: fr.progress.nav, icon: "passport" },
 ];
@@ -21,7 +22,7 @@ const SIDE_ONLY: { href: string; label: string; icon: IconName }[] = [
 /**
  * Navigation (maquette) : barre d'onglets bordée en bas sur mobile (onglet actif violet, décalé),
  * barre latérale blanche à partir de 900 px, avec le nombre d'articles de courses restants
- * et l'accès à « Progrès » (sur mobile, il passe par Mon compte et le bandeau de série).
+ * et l'accès à « Progrès » (sur mobile, une icône en haut à droite, à côté des réglages).
  */
 export function AppNav({ shoppingLeft, userName }: { shoppingLeft: number; userName: string }) {
   const pathname = usePathname();
@@ -30,12 +31,23 @@ export function AppNav({ shoppingLeft, userName }: { shoppingLeft: number; userN
   const accountActive = pathname.startsWith("/settings");
   return (
     <>
-      <div className="account-row flex justify-end min-[900px]:hidden">
+      <div className="account-row flex justify-end gap-2 min-[900px]:hidden">
+        {SIDE_ONLY.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-label={item.label}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            className={`iconbtn ${isActive(item.href) ? "iconbtn--violet" : ""}`}
+          >
+            <Icon name={item.icon} />
+          </Link>
+        ))}
         <Link
           href="/settings"
           aria-label={fr.nav.account}
           aria-current={accountActive ? "page" : undefined}
-          className="iconbtn"
+          className={`iconbtn ${accountActive ? "iconbtn--violet" : ""}`}
         >
           <Icon name="user" />
         </Link>
@@ -68,9 +80,7 @@ export function AppNav({ shoppingLeft, userName }: { shoppingLeft: number; userN
         className="side hidden min-[900px]:sticky min-[900px]:top-4 min-[900px]:flex min-[900px]:h-[calc(100dvh-2rem)] min-[900px]:self-start min-[900px]:overflow-y-auto min-[900px]:!border-[length:var(--bw)] min-[900px]:border-line min-[900px]:shadow-[var(--sh)]"
       >
         <Link href="/semaine" className="logo px-1 pb-4" aria-label={fr.app.name}>
-          <span aria-hidden="true" className="logo-mark">
-            <Icon name="pot" className="ic" />
-          </span>
+          <Logo />
           {fr.app.name}
         </Link>
         {TABS.map((tab) => {

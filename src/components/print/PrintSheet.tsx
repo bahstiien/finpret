@@ -148,7 +148,7 @@ export function PrintSheet({ data }: { data: PrintData }) {
               {c.menus.length ? (
                 c.menus.map((m) => (
                   <span key={m.day} className="block">
-                    <b className="capitalize">{m.day}</b> : {m.text}
+                    <b className="capitalize">{m.day}</b>&nbsp;: {m.text}
                   </span>
                 ))
               ) : (
@@ -160,12 +160,12 @@ export function PrintSheet({ data }: { data: PrintData }) {
             <b className="print-label block">{t.breakfasts}</b>
             {data.breakfasts.sweet && (
               <span className="block">
-                <b>{t.sweet}</b> : {data.breakfasts.sweet.name}. {data.breakfasts.sweet.description}
+                <b>{t.sweet}</b>&nbsp;: {data.breakfasts.sweet.name}. {data.breakfasts.sweet.description}
               </span>
             )}
             {data.breakfasts.savory && (
               <span className="block">
-                <b>{t.savory}</b> : {data.breakfasts.savory.name}. {data.breakfasts.savory.description}
+                <b>{t.savory}</b>&nbsp;: {data.breakfasts.savory.name}. {data.breakfasts.savory.description}
               </span>
             )}
           </div>

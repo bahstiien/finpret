@@ -1,3 +1,4 @@
+import { nbAll } from "@/lib/typography";
 import type { Faq } from "@/seo/menus";
 import { faqEssentiel } from "./landing";
 
@@ -5,7 +6,7 @@ import { faqEssentiel } from "./landing";
  * Page /faq : questions fréquentes sur le fonctionnement du menu, tirées des fiches de règles métier
  * (docs/okf/regles, branche okf-export) et du moteur (src/engine). Si une règle du moteur change, mettre à jour ici.
  */
-export const faqFr = {
+export const faqFr = nbAll({
   metaTitle: "Questions fréquentes : comment Fin Prêt compose ta semaine",
   metaDescription:
     "Comment le menu est composé, saisons, conservation des plats, portions des enfants, liste de courses, restes et budget : toutes les réponses sur Fin Prêt.",
@@ -106,4 +107,4 @@ export const faqFr = {
       ],
     },
   ] satisfies { id: string; title: string; items: readonly Faq[] }[],
-} as const;
+} as const);

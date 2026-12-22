@@ -1,5 +1,7 @@
+import { nbAll } from "@/lib/typography";
+
 /** Textes de l'espace association (/asso), de l'abonnement et du back-office. Tutoiement pour les familles, vouvoiement pour les bureaux d'association. */
-export const assoFr = {
+export const assoFr = nbAll({
   nav: {
     label: "Navigation de l'espace association",
     dashboard: "Tableau de bord",
@@ -123,6 +125,7 @@ export const assoFr = {
     none: "Aucune invitation en attente.",
     revoke: "Annuler",
     remove: "Retirer",
+    removeConfirm: "Cette personne ne pourra plus publier les menus de vos écoles.",
     limit: "Vous avez déjà 3 éditeurs ou invitations en attente.",
     errors: { invalid: "Indiquez un e-mail valide.", generic: "L'invitation n'a pas pu être créée." },
     accept: {
@@ -174,10 +177,10 @@ export const assoFr = {
     ibanLocked: "L'IBAN se saisit une fois l'association validée.",
     ibanFailed: "L'IBAN n'a pas pu être enregistré.",
   },
-};
+});
 
 /** Abonnement des familles (/abonnement) et textes Stripe. */
-export const subscriptionFr = {
+export const subscriptionFr = nbAll({
   title: "Abonnement",
   trial: (date: string) => `Essai gratuit jusqu'au ${date}`,
   trialExtended: "Essai gratuit prolongé jusqu'à l'ouverture des abonnements.",
@@ -274,4 +277,4 @@ export const subscriptionFr = {
     title: "Menus de la cantine",
     body: "Les menus de la cantine sont publiés. Ouvre ton programme du jour.",
   },
-};
+});

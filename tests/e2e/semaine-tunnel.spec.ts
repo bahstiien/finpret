@@ -45,14 +45,17 @@ test("tunnel : repas, garde-manger, menu proposé, ajout d'une recette", async (
   await expect(page.getByTestId("menu-review")).not.toContainText("Étape 3 sur 3");
 
   // Supprimer un plat, puis en remplacer un autre par n'importe quelle recette : les courses suivent.
-  await page
-    .getByTestId("dishes")
-    .getByRole("button", { name: /^Supprimer .* du menu$/ })
-    .first()
-    .click();
-  // Confirmation avant la suppression, puis courses recalculées.
-  await page.getByRole("dialog").getByRole("button", { name: "Supprimer", exact: true }).click();
+  const removable = page.getByTestId("dishes").getByRole("button", { name: /^Supprimer .* du menu$/ });
+  const before = await removable.count();
+  await removable.first().click();
+  // Pas de confirmation : le plat part tout de suite, « Annuler » le remet.
   await expect(toast).toContainText("supprimé du menu");
+  await expect(removable).toHaveCount(before - 1);
+  await page.getByRole("button", { name: "Annuler", exact: true }).click();
+  await expect(toast).toContainText("Repas remis");
+  await expect(removable).toHaveCount(before);
+  await removable.first().click();
+  await expect(removable).toHaveCount(before - 1);
   await page
     .getByTestId("dishes")
     .getByRole("button", { name: /^Autre idée pour / })

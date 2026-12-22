@@ -160,7 +160,6 @@ test("enregistrer un réglage rafraîchit l'application sans casser les pages pu
   // Prénom et foyer actif : à jour dans l'application sans rechargement de la page.
   const settingsNav = page.getByRole("navigation", { name: "Réglages" });
   await page.locator('input[id^="m-"][id$="-name"]').first().fill("Zoé");
-  await page.getByRole("button", { name: "Enregistrer", exact: true }).first().click();
   await expect(page.getByRole("link", { name: /\(Zoé\)/ })).toBeVisible();
 
   const userId = await userIdOf(email);
@@ -187,8 +186,8 @@ test("le dernier administrateur ne peut pas quitter son foyer", async ({ page })
   await signInFromLoginPage(page, uniqueEmail("solo"));
   await completeOnboarding(page, "Solo");
   await page.goto("/settings/profile");
-  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Quitter ce foyer" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Quitter ce foyer" }).click();
   // Le message d'erreur, et non l'annonceur de route de Next.js (lui aussi role="alert").
   await expect(page.getByRole("alert").filter({ hasText: "au moins un administrateur" })).toBeVisible();
   await expect(page).toHaveURL(/\/settings\/profile$/);

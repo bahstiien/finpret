@@ -54,10 +54,10 @@ export default async function MenuPage({ params }: { params: Promise<{ slug: str
       <Breadcrumbs crumbs={crumbs} />
       <article className="flex flex-col gap-8">
         <header className="flex flex-col gap-4">
-          <h1 className="t-hero" style={{ fontSize: "clamp(40px, 7vw, 88px)" }}>
+          <h1 className="t-hero t-hero--page">
             {m.h1}
           </h1>
-          <div className="t-body flex max-w-[640px] flex-col gap-3 text-[19px]">
+          <div className="t-body flex max-w-[640px] flex-col gap-3 text-lg">
             {m.intro.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
@@ -108,7 +108,7 @@ export default async function MenuPage({ params }: { params: Promise<{ slug: str
       <Faq items={m.faq} />
 
       <section aria-label="Exemple de semaine" className="flex flex-col gap-3.5">
-        <p className="t-kicker">Un exemple complet, avec l&apos;organisation de la semaine :</p>
+        <p className="t-kicker">Un exemple complet, avec l&apos;organisation de la semaine&nbsp;:</p>
         <LinkCard
           href={`${EXAMPLES_BASE}/${m.combo.constraint === "vegetarien" ? "vegetarien" : "avec-liste-de-courses"}`}
           kicker="Exemple de semaine"
@@ -119,7 +119,7 @@ export default async function MenuPage({ params }: { params: Promise<{ slug: str
 
       {hub && (
         <section aria-label="Pour aller plus loin" className="flex flex-col gap-3.5">
-          <p className="t-kicker">Pour aller plus loin :</p>
+          <p className="t-kicker">Pour aller plus loin&nbsp;:</p>
           <LinkCard href={`/batch-cooking/${hub.slug}`} kicker="Batch cooking" tone="tone-session" title={hub.label} />
         </section>
       )}

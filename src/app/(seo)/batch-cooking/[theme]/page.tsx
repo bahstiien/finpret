@@ -51,10 +51,10 @@ export default async function HubPage({ params }: { params: Promise<{ theme: str
       <Breadcrumbs crumbs={crumbs} />
       <article className="flex flex-col gap-8">
         <header className="flex flex-col gap-4">
-          <h1 className="t-hero" style={{ fontSize: "clamp(40px, 7vw, 88px)" }}>
+          <h1 className="t-hero t-hero--page">
             {h.h1}
           </h1>
-          <div className="t-body flex max-w-[640px] flex-col gap-3 text-[19px]">
+          <div className="t-body flex max-w-[640px] flex-col gap-3 text-lg">
             {h.intro.map((p, i) => (
               <p key={i}>{p}</p>
             ))}

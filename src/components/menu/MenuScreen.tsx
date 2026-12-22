@@ -20,6 +20,7 @@ import {
   keepDishAction,
   moveAction,
   removeDishAction,
+  restoreDishAction,
   setFreshAction,
   suggestWeekendAction,
   swapDish,
@@ -113,7 +114,6 @@ type Sheet =
   | { kind: "weekend"; key: string; batch?: "add" | "restore" }
   | { kind: "cake" }
   | { kind: "add" }
-  | { kind: "removeDish"; dish: DishCard & { kind: "main" | "soup" | "simple" } }
   | { kind: "replace"; dish: DishCard & { kind: "main" | "soup" | "simple" } }
   | { kind: "recipe"; recipeId: string }
   | { kind: "alt"; dish: DishCard & { kind: "main" | "soup" | "simple" }; avoid?: string[] }
@@ -267,7 +267,13 @@ export function MenuScreen({
                     pending={pending}
                     onKeep={() => run(() => keepDishAction(view.weekId, d.recipeId, !d.kept))}
                     onOther={() => setSheet({ kind: "alt", dish: d })}
-                    onRemove={() => setSheet({ kind: "removeDish", dish: d })}
+                    onRemove={() =>
+                      run(
+                        () => removeDishAction(view.weekId, d.kind, d.index),
+                        undefined,
+                        () => restoreDishAction(view.weekId),
+                      )
+                    }
                   />
                 </span>
               ) : (
@@ -350,8 +356,7 @@ export function MenuScreen({
           </p>
           <h1 className="t-1 [overflow-wrap:anywhere]">{t.title}</h1>
           <p className="t-small muted" data-testid="menu-greeting">
-            {header.greeting}, <span className="break-words">{header.name}</span>{" "}
-            <span aria-hidden="true">👋</span>
+            {header.greeting}, <span className="break-words">{header.name}</span>
             {tonightName && (
               <>
                 {" "}
@@ -432,7 +437,8 @@ export function MenuScreen({
         </div>
       )}
 
-      {dayTip}
+      {/* Le conseil envoie vers « Organiser » : inutile quand on y est déjà. */}
+      {mode === "eat" && dayTip}
 
       {mode === "eat" ? (
         <WeekBoard
@@ -609,32 +615,6 @@ export function MenuScreen({
           replacing={sheet.dish}
           onClose={() => setSheet(null)}
         />
-      )}
-      {sheet?.kind === "removeDish" && (
-        <Sheet
-          open
-          onClose={() => setSheet(null)}
-          title={fr.menuScreen.review.removeConfirm(sheet.dish.name)}
-        >
-          <p className="t-small muted">{fr.menuScreen.review.removeHint}</p>
-          <div className="flex flex-col gap-2">
-            <Button
-              type="button"
-              disabled={pending}
-              onClick={() =>
-                run(
-                  () => removeDishAction(view.weekId, sheet.dish.kind, sheet.dish.index),
-                  () => setSheet(null),
-                )
-              }
-            >
-              {fr.menuScreen.review.remove}
-            </Button>
-            <Button type="button" variant="outline" onClick={() => setSheet(null)}>
-              {fr.menuScreen.review.removeCancel}
-            </Button>
-          </div>
-        </Sheet>
       )}
       {sheet?.kind === "add" && (
         <RecipePickerSheet
@@ -1279,6 +1259,7 @@ function DishActions({
           onClick={onDouble}
           className="chiptg"
         >
+          <Icon name="snow" className="size-5" />
           {t.double}
         </button>
       )}

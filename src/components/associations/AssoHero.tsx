@@ -88,6 +88,11 @@ export function AssoHero() {
                     <p className="t-3">{p.menusValue}</p>
                     <p className="t-small muted">{p.menusNote}</p>
                   </div>
+                  <div className="card tone-surface">
+                    <p className="t-kicker">{p.kit}</p>
+                    <p className="t-3">{p.kitValue}</p>
+                    <p className="t-small muted">{p.kitNote}</p>
+                  </div>
                 </div>
               </div>
             </div>
