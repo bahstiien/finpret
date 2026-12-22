@@ -52,6 +52,27 @@ export async function countSwaps(db: Db, householdId: string, weekId: string): P
     .where("name", "=", "menu_swap")
     .where("household_id", "=", householdId)
     .where(sql`props->>'week'`, "=", weekId)
+    .where(sql`props->>'undone'`, "is", null)
     .executeTakeFirstOrThrow();
   return Number(n);
+}
+
+export type LastSwap = { id: string; kind: "main" | "soup" | "simple"; index: number; from: string; to: string };
+
+/** Dernier « Autre idée » de la semaine encore compté : le seul changement que l'on peut annuler. */
+export async function lastSwap(db: Db, householdId: string, weekId: string): Promise<LastSwap | null> {
+  const row = await db
+    .selectFrom("events")
+    .select(["id", "props"])
+    .where("name", "=", "menu_swap")
+    .where("household_id", "=", householdId)
+    .where(sql`props->>'week'`, "=", weekId)
+    .where(sql`props->>'undone'`, "is", null)
+    .orderBy("id", "desc")
+    .limit(1)
+    .executeTakeFirst();
+  const p = row?.props as Partial<LastSwap> | undefined;
+  return row && p?.from && p.to && p.kind && typeof p.index === "number"
+    ? { id: String(row.id), kind: p.kind, index: p.index, from: p.from, to: p.to }
+    : null;
 }

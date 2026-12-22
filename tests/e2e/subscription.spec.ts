@@ -7,6 +7,7 @@ import {
   uniqueEmail,
   userIdOf,
 } from "./helpers/auth";
+import { completeOnboarding } from "./helpers/onboarding";
 import { signedEvent, stripeTestEnv } from "./helpers/stripe";
 
 // Réglages › Abonnement : offre, paiement, carte, résiliation, factures. Les appels Stripe qui exigent un compte
@@ -65,6 +66,11 @@ test("l'ancienne adresse redirige vers Réglages et l'essai propose les deux for
   await expect(page.getByTestId("choose-monthly")).toBeEnabled();
   await expect(page.getByTestId("choose-yearly")).toBeEnabled();
   await expect(page.getByText("Prochainement")).toHaveCount(0);
+  // Premier prélèvement : montant et date de la fin d'essai, rien avant.
+  await expect(page.getByTestId("first-charge-monthly")).toHaveText(
+    /^Premier prélèvement : 5,99 € le .+\. Rien avant\.$/,
+  );
+  await expect(page.getByTestId("first-charge-yearly")).toContainText("49,99 €");
   await expect(page.getByLabel("J'ai un code d'association")).toBeVisible();
   const legal = page.getByTestId("legal-links");
   await expect(legal.getByRole("link", { name: "Conditions générales de vente" })).toHaveAttribute(
@@ -191,4 +197,72 @@ test("paiement confirmé par le webhook Stripe signé : abonné, puis retour au 
   await page.reload();
   await expect(page.getByTestId("offer-status")).not.toContainText("Abonnement mensuel actif");
   await expect(page.getByTestId("choose-monthly")).toBeVisible();
+});
+
+test("essai annoncé, puis offre gratuite : annulation rendue, lien vers l'abonnement, invitation retrouvée", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const email = uniqueEmail("essai");
+  await page.goto("/login");
+  await signInFromLoginPage(page, email);
+  await completeOnboarding(page, "Famille Quota");
+  const householdId = await householdIdOf(email);
+  await expect(page.getByText("14 jours offerts, sans carte")).toBeVisible();
+
+  // Fin d'essai : le dimanche soir, 14 jours à partir du lundi du premier menu.
+  const { trial_ends_at } = await adminDb()
+    .selectFrom("subscriptions")
+    .select("trial_ends_at")
+    .where("household_id", "=", householdId)
+    .executeTakeFirstOrThrow();
+  const week = await adminDb()
+    .selectFrom("weeks")
+    .select(["id", "start_date"])
+    .where("household_id", "=", householdId)
+    .executeTakeFirstOrThrow();
+  expect(trial_ends_at!.slice(0, 10)).toBe(
+    new Date(Date.parse(week.start_date) + 13 * 86_400_000).toISOString().slice(0, 10),
+  );
+  await page.goto("/semaine");
+  await expect(page.getByTestId("trial-line")).toContainText("Essai gratuit jusqu'au");
+
+  // Essai fini : offre gratuite, 3 changements.
+  await adminDb()
+    .updateTable("subscriptions")
+    .set({ trial_ends_at: new Date(Date.now() - 86_400_000).toISOString() })
+    .where("household_id", "=", householdId)
+    .execute();
+  await page.goto("/semaine");
+  await expect(page.getByTestId("trial-line")).toHaveCount(0);
+  const left = page.getByTestId("menu-review");
+  await expect(left).toContainText("3 changements gratuits");
+  await page.getByRole("button", { name: /^Autre idée pour / }).first().click();
+  await page.getByTestId("alternatives").getByRole("radio").first().check();
+  await page.getByRole("button", { name: /^Mettre .+ au menu$/ }).click();
+  await expect(left).toContainText("2 changements gratuits");
+  await page.getByTestId("toast").getByRole("button", { name: "Annuler" }).click();
+  await expect(left).toContainText("3 changements gratuits");
+
+  // Quota épuisé : le lien mène à l'abonnement.
+  await adminDb()
+    .insertInto("events")
+    .values([1, 2, 3].map(() => ({ name: "menu_swap", household_id: householdId, props: JSON.stringify({ week: week.id }) })))
+    .execute();
+  await page.reload();
+  await page.getByRole("button", { name: /^Autre idée pour / }).first().click();
+  await page.getByTestId("swap-quota").getByRole("link", { name: /Passe à l'abonnement/ }).click();
+  await expect(page).toHaveURL(/\/settings\/subscription$/);
+  await expect(page.getByTestId("offer-status")).toContainText("3 changements de plat par semaine");
+  await expect(page.getByTestId("first-charge-monthly")).toContainText("dès aujourd'hui");
+
+  // Invitation perdue : elle bloque, le message le dit, et son lien reste affichable.
+  await page.goto("/settings/household");
+  await page.getByRole("button", { name: "Créer le lien" }).click();
+  const link = await page.getByLabel("Lien à envoyer").inputValue();
+  await page.reload();
+  await page.getByRole("button", { name: "Créer le lien" }).click();
+  await expect(page.getByText("Une invitation en attente occupe déjà la place.")).toBeVisible();
+  await page.getByRole("button", { name: /^Voir le lien/ }).click();
+  await expect(page.getByLabel("Lien à envoyer")).toHaveValue(link);
 });

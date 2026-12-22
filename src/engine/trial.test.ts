@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkoutTrialEnd, trialDaysLeft, trialReminderDue } from "./trial";
+import { checkoutTrialEnd, offerTrialEnd, trialDaysLeft, trialLastDay, trialReminderDue } from "./trial";
 
 const TZ = "Europe/Paris";
 
@@ -40,5 +40,21 @@ describe("checkoutTrialEnd", () => {
     expect(checkoutTrialEnd("2026-12-01T00:00:00Z", now)).toBeNull();
     expect(checkoutTrialEnd("2026-12-10T12:00:00Z", now)).toBeNull();
     expect(checkoutTrialEnd("2029-01-01T00:00:00Z", now)).toBeNull();
+  });
+});
+
+describe("affichage de l'essai et du premier prélèvement", () => {
+  const now = new Date("2026-12-28T12:00:00Z");
+  const trial = { plan: "trial", trialEndsAt: "2027-01-10T19:00:00Z" };
+  it("donne le dernier jour à la date du foyer, et rien si l'essai est fini ou remplacé par un abonnement", () => {
+    expect(trialLastDay(trial, TZ, now)).toBe("2027-01-10");
+    expect(trialLastDay({ ...trial, trialEndsAt: "2027-01-11T01:00:00Z" }, "America/Martinique", now)).toBe("2027-01-10");
+    expect(trialLastDay(trial, TZ, new Date("2027-01-10T19:00:01Z"))).toBeNull();
+    expect(trialLastDay({ ...trial, plan: "monthly" }, TZ, now)).toBeNull();
+  });
+  it("reporte le prélèvement seulement pendant l'essai", () => {
+    expect(offerTrialEnd(trial, now)).toBe(Date.parse(trial.trialEndsAt) / 1000);
+    expect(offerTrialEnd(trial, new Date("2027-01-09T12:00:00Z"))).toBeNull();
+    expect(offerTrialEnd({ ...trial, plan: "free" }, now)).toBeNull();
   });
 });

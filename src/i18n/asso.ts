@@ -181,7 +181,10 @@ export const subscriptionFr = {
   title: "Abonnement",
   trial: (date: string) => `Essai gratuit jusqu'au ${date}`,
   trialExtended: "Essai gratuit prolongé jusqu'à l'ouverture des abonnements.",
-  trialExpired: "Ton essai est terminé : tu gardes les courses, la session et Découvrir.",
+  trialLine: (date: string) => `Essai gratuit jusqu'au ${date}, sans carte.`,
+  trialLineCta: "Voir l'abonnement",
+  trialExpired:
+    "Ton essai est terminé. Tu gardes gratuitement le menu de la semaine, 3 changements de plat par semaine, les courses, la session, Découvrir et Nos progrès.",
   free: "Offre gratuite",
   subscribed: (plan: string, date: string) => `Abonnement ${plan} actif · prochain renouvellement le ${date}`,
   plans: { monthly: "mensuel", yearly: "annuel" },
@@ -192,6 +195,10 @@ export const subscriptionFr = {
   yearlyAssociation: "39,99 € la première année, puis 49,99 €",
   associationBadge: (name: string) => `Avantage ${name}`,
   choose: "Choisir",
+  /** `date` null : prélèvement immédiat (essai fini, ou fin à moins de 48 h : Stripe ne peut pas la reprendre). */
+  firstCharge: (amount: string, date: string | null) =>
+    date ? `Premier prélèvement : ${amount} le ${date}. Rien avant.` : `Premier prélèvement : ${amount}, dès aujourd'hui.`,
+  firstChargeAmounts: { monthly: "5,99 €", yearly: "49,99 €", association: "39,99 €" },
   checkoutReassurance:
     "Résiliable en deux clics depuis Réglages › Abonnement. Pour l'annuel, un e-mail te prévient avant chaque renouvellement.",
   portal: "Gérer mon abonnement",

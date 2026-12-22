@@ -33,6 +33,19 @@ export async function associationByCode(rawCode: string): Promise<PublicAssociat
   });
 }
 
+/** Nom de l'association d'un foyer : une famille ne peut pas lire `associations` (RLS), et seul le nom en sort. */
+export async function associationNameOf(householdId: string): Promise<string | null> {
+  const row = await withAdmin((db) =>
+    db
+      .selectFrom("households as h")
+      .innerJoin("associations as a", "a.id", "h.association_id")
+      .select("a.name")
+      .where("h.id", "=", householdId)
+      .executeTakeFirst(),
+  );
+  return row?.name ?? null;
+}
+
 /** Association approuvée d'un code, ou null (un code non validé n'ouvre aucun avantage). */
 export async function approvedAssociation(
   rawCode: string | undefined | null,

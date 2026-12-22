@@ -4,6 +4,7 @@ import { canteenCourses, canteenDays, duplicateGroups, withoutMeat } from "@/eng
 import { isRemoved, slotMap } from "@/engine/week";
 import { NoWeek } from "@/components/menu/NoWeek";
 import { ChecklistCard, type ChecklistCardData } from "@/components/getting-started/ChecklistCard";
+import { TrialLine } from "@/components/billing/TrialLine";
 import { TipBubble } from "@/components/getting-started/TipBubble";
 import { PrepTile, type PrepData } from "@/components/getting-started/PrepTile";
 import { STEPS, type StepKey } from "@/engine/getting-started";
@@ -227,6 +228,7 @@ export default async function MenuPage({
         : "prep";
   return (
     <>
+      <TrialLine householdId={household.id} timezone={ctx.timezone} />
       <MenuScreen
         key={`${row.id}:${params.vue ?? ""}`}
         header={header}
