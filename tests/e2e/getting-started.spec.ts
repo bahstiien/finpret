@@ -85,6 +85,10 @@ test("nouveau foyer : checklist de « 1 sur 6 » à la réussite, puis dispariti
   // Écran de fin de la première session : repas préparés, durée réelle, consigne.
   await expect(page.getByTestId("first-session-recap")).toContainText("Ta première session est faite");
   await expect(page.getByTestId("first-session-recap")).toContainText(/repas préparés?/);
+  // Foyer en essai : proposition d'abonnement, sans rien à payer avant la fin de l'essai.
+  await expect(page.getByTestId("first-session-offer")).toContainText("49,99 € par an");
+  await expect(page.getByTestId("first-session-offer")).toContainText("rien à payer avant le");
+  await expect(page.getByRole("link", { name: "Voir l'abonnement" })).toHaveAttribute("href", "/abonnement");
 
   // Les cinq étapes obligatoires sont faites : message de réussite, puis la carte disparaît pour de bon.
   await expect(async () => {
