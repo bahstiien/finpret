@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homePhone, landingExample, plusRound } from "@/i18n/landing";
+import { home, landingExample } from "@/i18n/landing";
 import { RECIPES } from "@/seo/catalog";
 import { libraryFromSeed } from "@/engine/catalog/library";
 import { rawSeed } from "@/engine/catalog/seed-files";
@@ -90,14 +90,9 @@ const plain = (s: string) => s.replace(/[  ]/g, " ");
 const example = weekFor(landingExample.weekStart, 1);
 
 describe("landing : catalogue", () => {
-  it("annonce les vrais effectifs du catalogue, en comptes ronds par défaut", () => {
-    expect([59, 249, 542, 1020].map((n) => plain(plusRound(n)))).toEqual(["+50", "+200", "+500", "+1 000"]);
-    // Recettes distinctes par nom (le seed contient un doublon exact), comme le catalogue public.
-    const n = (s: string) => Number(s.replace(/\D/g, ""));
-    for (const count of [RECIPES.length, ...["plat", "soupe", "simple", "gouter"].map((k) => RECIPES.filter((r) => r.kind === k).length)]) {
-      expect(n(plusRound(count))).toBeLessThanOrEqual(count);
-      expect(count - n(plusRound(count))).toBeLessThan(count < 100 ? 10 : 50);
-    }
+  it("annonce un volume que le catalogue atteint", () => {
+    const [announced] = home.faq.items.flatMap((f) => plain(f.a).match(/plus de ([\d ]+) recettes/)?.[1] ?? []);
+    expect(RECIPES.length).toBeGreaterThan(Number(announced!.replace(/ /g, "")));
   });
 });
 
@@ -143,12 +138,15 @@ describe("landing : exemple de semaine", () => {
     // La landing affiche des personnes à table, pas des portions : 4 le soir (2 adultes + 0,75 + 0,5), 2 le midi.
     const pd = (ages: number[]) => 2 + ages.reduce((sum, a) => sum + portionForAge(a), 0);
     for (const [, p] of rows.flatMap((r) => r.meals)) expect([pd([]), pd([7, 4])]).toContain(p);
-    // Le téléphone de l'accueil place chaque recette sur ses vrais repas.
-    const days = ["lundi", "mardi", "mercredi", "jeudi", "vendredi"];
-    homePhone.semaine.week.forEach(([, midi, soir], d) => {
-      expect(landingExample.recipesList[midi[0]].meals.map((m) => m[0])).toContain(`${days[d]} midi`);
-      expect(landingExample.recipesList[soir[0]].meals.map((m) => m[0])).toContain(`${days[d]} soir`);
-    });
+    // La semaine de l'accueil place chaque recette sur ses vrais repas, et l'annonce en toutes lettres.
+    const mealsOf = (dish: keyof typeof home.week.dishes) =>
+      landingExample.recipesList.find((r) => r.id === home.week.dishes[dish].id)!.meals.map((m) => m[0]);
+    for (const [day, lunch, dinner] of home.week.days) {
+      expect(mealsOf(lunch)).toContain(`${day.toLowerCase()} midi`);
+      expect(mealsOf(dinner)).toContain(`${day.toLowerCase()} soir`);
+    }
+    expect([landingExample.recipes, landingExample.meals]).toEqual([5, 10]);
+    expect(home.week.label).toContain("cinq recettes, dix repas");
   });
 
   it("gestes du jour J : décongélation et plats décrits par les recettes", () => {
@@ -163,8 +161,6 @@ describe("landing : exemple de semaine", () => {
     expect(jj("x2_an_agneau_confit_pommes_de_terre")).toMatch(/^Réchauffe 2 min au micro-ondes/);
     expect(jj("x_curry_pois_chiches_epinards")).toMatch(/^Réchauffe 2 min au micro-ondes/);
     expect(env.soupById.get(week.soup!.id)!.jj).toMatch(/^Réchauffe, ajoute les pois chiches/);
-    // Le dîner du téléphone (« Ce soir », rappel de décongélation) est la bolognaise de l'exemple.
-    expect(homePhone.semaine.tonight).toBe(landingExample.recipesList[1]!.name.toLowerCase());
   });
 
   it("courses : articles par rayon, identiques à la landing", () => {
@@ -185,6 +181,9 @@ describe("landing : exemple de semaine", () => {
 
   it("session : durée estimée, niveau débutant, portionnage et rangement", () => {
     expect(session.total).toBe(landingExample.sessionMinutes);
+    // Étape de la capture `public/accueil/ecran-session.webp` : si elle change, refaire la capture et son texte.
+    expect(session.steps).toHaveLength(21);
+    expect(session.steps[14]).toMatchObject({ start: 77, name: "Pâtes saumon-poireaux", timer: { minutes: 12 } });
     expect(weekFor(landingExample.weekStart, 1, "beginner").session.total).toBe(
       landingExample.beginnerMinutes,
     );

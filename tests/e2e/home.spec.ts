@@ -6,8 +6,7 @@ test("la page d'accueil s'affiche en français", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/^Fin Prêt/);
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(home.hero.h1);
-  // « Connexion » n'apparaît qu'à partir de 900 px ; sur mobile, « Commencer » mène à l'inscription (/login).
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(home.hero.h1.flat().join(" "));
   await expect(page.getByRole("banner").locator('a[href^="/login"]:visible').first()).toBeVisible();
 });
 
@@ -45,16 +44,16 @@ test("le service worker s'enregistre", async ({ page }) => {
 test("les offres et le parcours associations sont ouverts sur la landing", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Prochainement")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: home.asso.cta })).toHaveAttribute("href", "/associations");
+  await expect(page.getByRole("link", { name: home.footer.links[0].label })).toHaveAttribute("href", "/associations");
 });
 
 // Régression : en grand écran, les lettres du logo géant du pied de page captaient les clics des liens légaux.
 test("tous les liens de l'accueil sont cliquables, jusqu'en grand écran", async ({ page, isMobile }) => {
+  // Semaine rangée d'emblée : ses liens ne sont découverts qu'au fil du défilement.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const size of isMobile ? [null] : [null, { width: 1920, height: 1080 }]) {
     if (size) await page.setViewportSize(size);
     await page.goto("/");
-    // Sections basses rendues d'emblée (`content-visibility`) : pas de saut de mise en page après le défilement.
-    await page.addStyleTag({ content: "* { content-visibility: visible !important; }" });
     const blocked = await page.evaluate(async () => {
       const out: string[] = [];
       for (const el of document.querySelectorAll<HTMLElement>("header a, main a, footer a")) {
@@ -69,4 +68,15 @@ test("tous les liens de l'accueil sont cliquables, jusqu'en grand écran", async
     });
     expect(blocked, `${size?.width ?? "taille du projet"} px`).toEqual([]);
   }
+});
+
+test("la semaine d'exemple se range au défilement et mène aux recettes", async ({ page }) => {
+  await page.goto("/");
+  const friday = page.getByRole("link", { name: /^Soir.*agneau confit$/ });
+  await page.evaluate(() => {
+    const week = document.querySelector<HTMLElement>(".haut")!;
+    window.scrollTo({ top: week.offsetHeight - innerHeight, behavior: "instant" });
+  });
+  await friday.click();
+  await expect(page).toHaveURL(/\/recettes\/x2-an-agneau-confit-pommes-de-terre$/);
 });
