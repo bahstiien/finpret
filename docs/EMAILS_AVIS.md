@@ -25,7 +25,7 @@ Les listes de réponses ci-dessous sont désormais les options du formulaire (le
 >
 > 1. Pas encore eu le temps, j'attends le bon week-end
 > 2. Les recettes ne me tentaient pas, ou ne collaient pas à mon foyer (enfants, régime, allergies…)
-> 3. Cuisiner 2 h 30 d'affilée, ça me fait un peu peur
+> 3. Cuisiner longtemps d'affilée, ça me fait un peu peur
 > 4. Je n'ai pas bien compris par où commencer
 > 5. Le prix de l'abonnement après l'essai
 > 6. Autre chose (dis-m'en deux mots)
@@ -53,7 +53,7 @@ Les listes de réponses ci-dessous sont désormais les options du formulaire (le
 >
 > J'aimerais savoir comment ça s'est vraiment passé. **Réponds à cet e-mail, même en vrac :**
 >
-> 1. **Combien de temps ça t'a pris**, à peu près ? (on annonce 2 h 30 : on est loin ?)
+> 1. **Combien de temps ça t'a pris ?**
 > 2. **Le moment le plus pénible** : les courses, la préparation, suivre les étapes, la vaisselle, ou le rangement en boîtes ?
 > 3. **Une chose que tu changerais** dans l'appli ou dans les recettes.
 >

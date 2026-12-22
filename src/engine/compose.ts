@@ -63,6 +63,44 @@ export function completeMains(list: readonly Main[], st: ComposeState, s: MenuSe
   );
 }
 
+/**
+ * Combien de ces plats (pâtes ou réconfort) une même semaine peut réunir, jusqu'à `want`, sans dépasser les
+ * plafonds de protéines, de four et de familles. Un objectif hors d'atteinte (peu de recettes pour un régime
+ * strict) épuiserait tous les essais avant d'être assoupli : plusieurs secondes de calcul bloquant.
+ * La recherche est exhaustive : `want` doit rester petit (2 au plus avec les réglages actuels).
+ */
+function reachable(
+  list: readonly Main[],
+  want: number,
+  s: MenuSettings,
+  chosen: Main[] = [],
+  from = 0,
+): number {
+  let best = chosen.length;
+  for (let i = from; i < list.length && best < want; i++) {
+    const next = [...chosen, list[i]!];
+    if (fits(next, { needCm: Infinity, pastaNeed: null }, s))
+      best = Math.max(best, reachable(list, want, s, next, i + 1));
+  }
+  return best;
+}
+
+/** Les objectifs de la semaine, ramenés à ce que les plats disponibles permettent. */
+export function capState(mains: readonly Main[], st: ComposeState, s: MenuSettings): ComposeState {
+  return {
+    needCm: reachable(
+      mains.filter((r) => r.comfort),
+      st.needCm,
+      s,
+    ),
+    pastaNeed: reachable(
+      mains.filter((r) => r.pasta),
+      pastaNeedOf(st, s),
+      s,
+    ),
+  };
+}
+
 export function pickMains(
   env: Env,
   st: ComposeState,
@@ -73,11 +111,17 @@ export function pickMains(
   exclude: readonly string[],
 ): string[] | null {
   const need = Math.min(pastaNeedOf(st, s), n - 1);
+  const available = env.lib.mains.filter(
+    (r) => !exclude.includes(r.id) && eligible(env, r, month) && allowed(env, r),
+  );
+  // Conservation : si trop peu de plats tiennent jusqu'à leur jour (petit catalogue, historique chargé),
+  // aucun essai ne peut réussir.
+  const fresh = available.filter((r) => !r.freeze);
+  const lastDay = Math.max(0, ...fresh.map((r) => r.fridge));
+  const room = groups.filter((g) => gMax(g) <= lastDay).length;
+  if (available.length - fresh.length + Math.min(fresh.length, room) < n) return null;
   for (let attempt = 0; attempt < 600; attempt++) {
-    const pool = wshuffle(
-      env,
-      env.lib.mains.filter((r) => !exclude.includes(r.id) && eligible(env, r, month) && allowed(env, r)),
-    );
+    const pool = wshuffle(env, available);
     const chosen: Main[] = [];
     for (const r of pool) {
       if (r.comfort && chosen.filter((x) => x.comfort).length < st.needCm && fits([...chosen, r], st, s))
@@ -306,9 +350,38 @@ export function compose(
   const month = monthOf(start);
   const skip = s.skip.slice();
   let bankIds = pickBank(env, bank, Math.min(s.bankUse, bankTotal(bank)));
-  const { groups, soupDays, simpleDays, bankSlots }: WeekSlots = buildSlots(s.light, bankIds.length, skip, !!s.weekendBatch);
+  const { groups, soupDays, simpleDays, bankSlots }: WeekSlots = buildSlots(
+    s.light,
+    bankIds.length,
+    skip,
+    !!s.weekendBatch,
+  );
   bankIds = bankIds.slice(0, bankSlots.length);
-  T = Math.min(T, groups.length + simpleDays.length);
+  const simplesOk = (comfort: boolean, strict: boolean) =>
+    env.lib.simples.filter(
+      (x) =>
+        eligible(env, x, month) &&
+        allowed(env, x) &&
+        !!x.comfort === comfort &&
+        (!strict || !exclude.includes(x.id)),
+    );
+  // Plats réellement disponibles pour ce foyer. L'historique plafonne les pâtes (assouplies avant lui) mais pas
+  // l'objectif réconfort de la semaine : lui attend que l'historique soit relâché.
+  const mainsOk = env.lib.mains.filter(
+    (r) => !bankIds.includes(r.id) && eligible(env, r, month) && allowed(env, r),
+  );
+  const free = capState(
+    mainsOk.filter((r) => !exclude.includes(r.id)),
+    { needCm: Math.min(T, groups.length), pastaNeed: s.pasta },
+    s,
+  );
+  const comfortSimples = simplesOk(true, false).length;
+  const comfortMains = reachable(
+    mainsOk.filter((r) => r.comfort),
+    Math.min(T, groups.length),
+    s,
+  );
+  T = Math.min(T, comfortMains + Math.min(comfortSimples, simpleDays.length));
   W = Math.min(W, groups.length + (soupDays.length ? 1 : 0) + simpleDays.length);
 
   // Budget : les recettes nettement trop chères pour la cible par portion de la semaine passent en dernier
@@ -339,22 +412,15 @@ export function compose(
     env.lib.soups.filter(
       (x) => eligible(env, x, month) && allowed(env, x) && (!strict || !exclude.includes(x.id)),
     );
-  const simplesOk = (comfort: boolean, strict: boolean) =>
-    env.lib.simples.filter(
-      (x) =>
-        eligible(env, x, month) &&
-        allowed(env, x) &&
-        !!x.comfort === comfort &&
-        (!strict || !exclude.includes(x.id)),
-    );
 
-  for (let relax = 0; relax <= s.pasta; relax++) {
-    st.pastaNeed = Math.max(0, s.pasta - relax);
+  const pasta = free.pastaNeed!;
+  for (let relax = 0; relax <= pasta; relax++) {
+    st.pastaNeed = pasta - relax;
     for (let attempt = 0; attempt < (relax ? 40 : 60); attempt++) {
       const S = simpleDays.length;
-      const kS = S ? Math.floor(env.random() * (Math.min(T, S) + 1)) : 0;
+      const kS = S ? Math.floor(env.random() * (Math.min(T, S, comfortSimples) + 1)) : 0;
       st.needCm = T - kS;
-      if (st.needCm > groups.length) continue;
+      if (st.needCm > free.needCm) continue;
       const ids = pickMains(env, st, s, groups.length, groups, month, [...exclude, ...bankIds]);
       if (!ids) continue;
       const soups = wshuffle(env, soupsOk(true));
