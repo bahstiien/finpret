@@ -37,7 +37,7 @@ beforeAll(async () => {
       .executeTakeFirstOrThrow();
     await db
       .updateTable("user_settings")
-      .set({ notifications: json({ push: true, email: true }) })
+      .set({ notifications: json({ push: true, email: true, marketingEmails: true }) })
       .where("user_id", "=", u.id)
       .execute();
     return u.id;

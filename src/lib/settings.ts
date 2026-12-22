@@ -125,18 +125,15 @@ export const notificationsSchema = z.object({
   sessionStart: z.boolean().default(true),
   /** Date du consentement explicite aux notifications (RGPD). */
   consentAt: z.string().nullable().default(null),
-  /**
-   * E-mails d'information : faux après un clic sur « Se désinscrire ». Les nouveaux comptes naissent à faux (valeur
-   * par défaut de la colonne) ; le vrai ci-dessous ne sert qu'aux anciens comptes sans choix.
-   */
-  marketingEmails: z.boolean().default(true),
-  /** Rappel de fin d'essai par e-mail (message de service). Absent des anciens comptes : suit alors `marketingEmails`. */
-  trialEmail: z.boolean().optional(),
+  /** E-mails d'information : seulement après un accord explicite ; faux après « Se désinscrire ». */
+  marketingEmails: z.boolean().default(false),
+  /** Rappel de fin d'essai par e-mail (message de service). */
+  trialEmail: z.boolean().default(true),
   /** Série et passeport affichés (SPEC_PROGRES §6.3) : le calcul continue quand c'est masqué. */
   progress_visible: z.boolean().default(true),
   /** Information « ta série est en pause » (SPEC_PROGRES §3.7), seule notification liée à la série. */
   streakPaused: z.boolean().default(true),
-}).transform((p) => ({ ...p, trialEmail: p.trialEmail ?? p.marketingEmails }));
+});
 
 export type DietSettings = z.infer<typeof dietSchema>;
 export type MenuSettingsForm = z.infer<typeof menuSchema>;
