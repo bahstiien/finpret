@@ -3,6 +3,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/associations/JsonLd";
 import { Breadcrumbs, Faq, PageFrame } from "@/components/seo/Shell";
 import { faqFr as t } from "@/i18n/faq";
+import { SHARE_IMAGE } from "@/seo/config";
 import { breadcrumbJsonLd, faqJsonLd, type Crumb } from "@/seo/jsonld";
 
 export const metadata: Metadata = {
@@ -16,9 +17,9 @@ export const metadata: Metadata = {
     siteName: "Fin Prêt",
     locale: "fr_FR",
     type: "website",
-    images: [{ url: "/icons/icon-512.png", width: 512, height: 512, alt: "Logo Fin Prêt" }],
+    images: [SHARE_IMAGE],
   },
-  twitter: { card: "summary", title: t.metaTitle, description: t.metaDescription },
+  twitter: { card: "summary_large_image", title: t.metaTitle, description: t.metaDescription },
 };
 
 const crumbs: Crumb[] = [
