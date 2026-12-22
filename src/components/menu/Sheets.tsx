@@ -12,6 +12,7 @@ import { FormMessage } from "@/components/ui/Field";
 import { Sheet } from "@/components/ui/Sheet";
 import { fmtP } from "@/engine/format";
 import { fr } from "@/i18n/fr";
+import { isNetworkError } from "@/lib/network-error";
 import {
   type AlternativeOption,
   dishAlternativesAction,
@@ -23,11 +24,12 @@ import {
   setCakeAction,
   setGuestsAction,
   setWeekendAction,
+  type PickerOption,
+  pickerOptionsAction,
 } from "@/server/actions/menu";
 import type { FeedbackAction } from "@/engine/feedback";
 import type { MenuView, RecipeDetail } from "@/server/menu-view";
 import { Flag } from "./Flag";
-import type { PickerOption } from "./MenuScreen";
 import { useMenuAction } from "./useMenuAction";
 
 const t = fr.sheets;
@@ -216,7 +218,6 @@ export function RecipePickerSheet({
   mode,
   weekId,
   slot,
-  options,
   current,
   batch,
   freeSlots,
@@ -227,17 +228,42 @@ export function RecipePickerSheet({
   mode: "weekend" | "cake" | "add" | "replace";
   weekId: string;
   slot: string;
-  options: PickerOption[];
   current: string | null;
   /** Mode « add » : repas libres où la recette peut aller, et plats que l'on peut remplacer s'il n'y en a plus. */
   freeSlots?: string[];
   replaceable?: { kind: "main" | "simple"; index: number; name: string }[];
   /** Mode « replace » : le plat à remplacer par n'importe quelle recette du même type. */
-  replacing?: { kind: "main" | "soup" | "simple"; index: number; name: string };
+  replacing?: { kind: "main" | "soup" | "simple"; index: number; name: string; recipeId: string };
   /** Créneau de semaine vide ou retiré : le prévoir (ou le remettre) avec le batch au lieu d'une recette. */
   batch?: { label: string; onPick: () => void };
   onClose: () => void;
 }) {
+  // Un millier de recettes : chargées à l'ouverture plutôt qu'avec chaque visite du menu.
+  const [loaded, setLoaded] = useState<PickerOption[] | null>(null);
+  const [error, setError] = useState<string>();
+  const cakes = mode === "cake";
+  useEffect(() => {
+    let live = true;
+    pickerOptionsAction(weekId, cakes ? "cakes" : "dishes").then(
+      (res) => {
+        if (!live) return;
+        if (res.ok) setLoaded(res.data);
+        else setError(res.error);
+      },
+      (e: unknown) => {
+        if (live) setError(isNetworkError(e) ? fr.errors.network : fr.errors.generic);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [weekId, cakes]);
+  const only = replacing?.kind;
+  const except = replacing?.recipeId;
+  const options = useMemo(
+    () => (loaded ?? []).filter((o) => (!only || o.type === only) && o.id !== except),
+    [loaded, only, except],
+  );
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>(
     mode === "weekend" ? "ideas" : mode === "add" || mode === "replace" ? "all" : "seasonal",
@@ -279,13 +305,12 @@ export function RecipePickerSheet({
     if (pool.length) setChoice(pool[Math.floor(Math.random() * pool.length)]!.id);
   };
   const chosen = options.find((o) => o.id === choice);
-  const chosenId = chosen?.id;
-  // Le choix du repas apparaît sous une longue liste : on l'amène à l'écran et on l'annonce.
+  // Au premier choix, le repas à désigner apparaît sous la liste : on l'amène à l'écran, sans prendre le focus (les
+  // flèches du clavier parcourent encore les recettes).
+  const picked = !!chosen;
   useEffect(() => {
-    if (mode !== "add" || !chosenId) return;
-    targetBox.current?.scrollIntoView({ block: "nearest" });
-    targetBox.current?.focus({ preventScroll: true });
-  }, [mode, chosenId]);
+    if (mode === "add" && picked) targetBox.current?.scrollIntoView({ block: "nearest" });
+  }, [mode, picked]);
   const filters =
     mode !== "cake"
       ? (["ideas", "comfort", "quick", "pasta", "favorites", "all"] as const).map((f) => ({
@@ -360,12 +385,13 @@ export function RecipePickerSheet({
           </ChipToggle>
         ))}
       </div>
+      {error && <FormMessage tone="error">{error}</FormMessage>}
       <Button type="button" variant="outline" disabled={filtered.length === 0} onClick={pickRandom}>
-        {t.picker.randomCount(filtered.length)}
+        {loaded || error ? t.picker.randomCount(filtered.length) : t.loading}
       </Button>
       <fieldset className="flex max-h-[40dvh] flex-col gap-2 overflow-y-auto p-1">
         <legend className="sr-only">{t.picker.legend}</legend>
-        {list.length === 0 && <p className="t-small muted">{t.picker.empty}</p>}
+        {loaded && list.length === 0 && <p className="t-small muted">{t.picker.empty}</p>}
         {list.map((o) => (
           <label
             key={o.id}
@@ -387,15 +413,11 @@ export function RecipePickerSheet({
         ))}
       </fieldset>
       {mode === "add" && chosen && (
-        <fieldset
-          ref={targetBox}
-          tabIndex={-1}
-          className="flex flex-col gap-2 outline-none"
-          data-testid="add-target"
-        >
+        <fieldset ref={targetBox} className="flex flex-col gap-2" data-testid="add-target">
           <legend className="field-label mb-1">
             {freeSlots?.length ? t.add.slotLegend : t.add.replaceLegend}
           </legend>
+          {targets.length === 0 && <p className="t-small muted">{t.add.noTarget}</p>}
           {targets.map((x) => (
             <label
               key={x.value}
@@ -418,7 +440,7 @@ export function RecipePickerSheet({
         <Button
           type="button"
           className="flex-1"
-          disabled={!choice || pending || (mode === "add" && !target)}
+          disabled={!choice || pending || (mode === "add" && !targets.some((x) => x.value === target))}
           onClick={confirm}
         >
           {chosen

@@ -1,15 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { fr } from "@/i18n/fr";
+import { type IngredientOption, searchIngredients } from "@/lib/ingredient-search";
 
-export type IngredientOption = { key: string; label: string };
-
-const normalize = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
+export type { IngredientOption };
 
 /** Recherche dans les ingrédients du catalogue (ingrédients refusés). */
 export function IngredientPicker({
@@ -25,12 +20,16 @@ export function IngredientPicker({
 }) {
   const t = fr.onboarding.steps.diet;
   const [query, setQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
   const byKey = useMemo(() => new Map(options.map((o) => [o.key, o.label])), [options]);
-  const matches = useMemo(() => {
-    const q = normalize(query.trim());
-    if (!q) return [];
-    return options.filter((o) => !selected.includes(o.key) && normalize(o.label).includes(q)).slice(0, 8);
-  }, [options, query, selected]);
+  const matches = useMemo(
+    () =>
+      searchIngredients(
+        options.filter((o) => !selected.includes(o.key)),
+        query,
+      ),
+    [options, query, selected],
+  );
 
   return (
     <div className="flex flex-col gap-3">
@@ -38,6 +37,7 @@ export function IngredientPicker({
         {label}
       </label>
       <input
+        ref={search}
         id="refused-search"
         type="search"
         value={query}
@@ -57,6 +57,8 @@ export function IngredientPicker({
                   onClick={() => {
                     onChange([...selected, o.key]);
                     setQuery("");
+                    // La suggestion disparaît : le focus revient au champ, prêt pour l'ingrédient suivant.
+                    search.current?.focus();
                   }}
                 >
                   + {o.label}

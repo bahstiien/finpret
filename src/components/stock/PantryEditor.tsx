@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { EmptyState } from "@/components/ui/Layout";
 import { IngredientPicker } from "@/components/settings/IngredientPicker";
 import { useMenuAction } from "@/components/menu/useMenuAction";
@@ -25,8 +26,13 @@ export function PantryEditor({
   ingredients: { key: string; label: string }[];
 }) {
   const { run, pending } = useMenuAction();
+  const box = useRef<HTMLDivElement>(null);
+  // `aria-disabled` plutôt que `disabled` pendant l'enregistrement : un bouton désactivé perdrait le focus.
+  const act: typeof run = (action, after) => {
+    if (!pending) run(action, after);
+  };
   return (
-    <div className="flex flex-col gap-3" data-testid="pantry">
+    <div ref={box} tabIndex={-1} className="flex flex-col gap-3 outline-none" data-testid="pantry">
       {pantry.length === 0 && (
         <EmptyState
           icon="pot"
@@ -81,8 +87,8 @@ export function PantryEditor({
                     <button
                       type="button"
                       aria-label={t.less(p.label)}
-                      disabled={pending}
-                      onClick={() => run(() => setPantry(p.key, round(p.unit, Math.max(0, p.qty! - p.step))))}
+                      aria-disabled={pending}
+                      onClick={() => act(() => setPantry(p.key, round(p.unit, Math.max(0, p.qty! - p.step))))}
                       className="iconbtn text-xl font-bold"
                     >
                       −
@@ -90,8 +96,8 @@ export function PantryEditor({
                     <button
                       type="button"
                       aria-label={t.more(p.label)}
-                      disabled={pending}
-                      onClick={() => run(() => setPantry(p.key, round(p.unit, p.qty! + p.step)))}
+                      aria-disabled={pending}
+                      onClick={() => act(() => setPantry(p.key, round(p.unit, p.qty! + p.step)))}
                       className="iconbtn text-xl font-bold"
                     >
                       +
@@ -101,8 +107,8 @@ export function PantryEditor({
                 <button
                   type="button"
                   aria-pressed={p.qty === null}
-                  disabled={pending}
-                  onClick={() => run(() => setPantry(p.key, p.qty === null ? p.step : null))}
+                  aria-disabled={pending}
+                  onClick={() => act(() => setPantry(p.key, p.qty === null ? p.step : null))}
                   className="chiptg"
                 >
                   {t.enough}
@@ -110,8 +116,13 @@ export function PantryEditor({
                 <button
                   type="button"
                   aria-label={t.remove(p.label)}
-                  disabled={pending}
-                  onClick={() => run(() => setPantry(p.key, "remove"))}
+                  aria-disabled={pending}
+                  onClick={() =>
+                    act(
+                      () => setPantry(p.key, "remove"),
+                      () => box.current?.focus(),
+                    )
+                  }
                   className="iconbtn iconbtn--ghost"
                 >
                   <Icon name="close" className="ic" />

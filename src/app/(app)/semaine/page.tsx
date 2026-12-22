@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
-import {
-  type CanteenEntry,
-  type MenuMode,
-  MenuScreen,
-  type PickerOption,
-} from "@/components/menu/MenuScreen";
+import { type CanteenEntry, type MenuMode, MenuScreen } from "@/components/menu/MenuScreen";
 import { canteenCourses, canteenDays, duplicateGroups, withoutMeat } from "@/engine/canteen";
 import { isRemoved, slotMap } from "@/engine/week";
 import { NoWeek } from "@/components/menu/NoWeek";
-import { eligible } from "@/engine/season";
-import { monthOf } from "@/engine/compose";
 import { ChecklistCard, type ChecklistCardData } from "@/components/getting-started/ChecklistCard";
 import { TipBubble } from "@/components/getting-started/TipBubble";
 import { PrepTile, type PrepData } from "@/components/getting-started/PrepTile";
@@ -20,7 +13,7 @@ import { fr } from "@/i18n/fr";
 import { FEATURES } from "@/lib/features";
 import { addDays, formatLong, timeIn } from "@/lib/dates";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
-import { buildMenuView, canPrepareNext, flagOf } from "@/server/menu-view";
+import { buildMenuView, canPrepareNext } from "@/server/menu-view";
 import { householdCan, loadOffer, swapsUsed } from "@/server/entitlements-load";
 import { can, FREE_SWAPS_PER_WEEK } from "@/server/entitlements";
 import {
@@ -89,35 +82,6 @@ export default async function MenuPage({
     setting: ctx.settings.session.level,
   });
   const summary = await summarize(ctx, row.plan, env, level);
-  const month = monthOf(row.start_date);
-  const quick = (r: { steps?: string[]; prepMin?: number; blocks?: { active: number; passive: number }[] }) =>
-    !!r.steps || (r.prepMin ?? 0) + (r.blocks ?? []).reduce((s, b) => s + b.active + b.passive, 0) <= 30;
-  // Ces listes n'alimentent que les fenêtres de modification : inutile de les envoyer à un lecteur ou sur une semaine figée.
-  const editing = canEdit && !row.frozen;
-  const weekendOptions: PickerOption[] = (
-    editing ? [...env.lib.simples, ...env.lib.mains, ...env.lib.soups] : []
-  ).map((r) => ({
-    id: r.id,
-    name: r.n,
-    short: r.s,
-    flag: flagOf(r.o),
-    seasonal: eligible(env, r, month),
-    quick: quick(r),
-    favorite: env.ratings[r.id] === 1,
-    comfort: "comfort" in r && !!r.comfort,
-    pasta: "pasta" in r && !!r.pasta,
-    type: "steps" in r ? "simple" : env.soupById.has(r.id) ? "soup" : "main",
-  }));
-  const cakeOptions: PickerOption[] = (editing ? env.lib.cakes : []).map((c) => ({
-    id: c.id,
-    name: c.n,
-    short: c.n,
-    flag: null,
-    seasonal: !c.months || c.months.includes(month),
-    quick: false,
-    favorite: false,
-    type: c.t,
-  }));
   const active = ctx.members.filter((m) => !m.archived);
   const shortcuts = {
     family: {
@@ -271,8 +235,6 @@ export default async function MenuPage({
         sessionMinutes={row.frozen?.total ?? summary.sessionMinutes}
         sessionDay={fr.days[(ctx.settings.session.day + 6) % 7]!}
         frozen={!!row.frozen}
-        weekendOptions={weekendOptions}
-        cakeOptions={cakeOptions}
         shortcuts={shortcuts}
         childFactor={pm.childFactor}
         canteen={canteen}

@@ -28,6 +28,7 @@ const GAP = 12;
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [open, setOpen] = useState(false);
+  const [, setNudged] = useState(0);
   const nextId = useRef(0);
   const list = useRef<HTMLOListElement>(null);
 
@@ -43,6 +44,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const empty = toasts.length === 0;
   useEffect(() => {
     if (empty) setOpen(false);
+  }, [empty]);
+
+  // Next 15.5 : après une action serveur, l'écran rafraîchi reste parfois en attente jusqu'au prochain rendu (il
+  // n'arrivait qu'à la disparition du toast, 6 s plus tard). Tout changement d'état le débloque : on en provoque
+  // tant qu'un toast est là, l'attente ne dépasse donc pas 500 ms.
+  // shortcut: ne couvre que les actions qui affichent un toast, à retirer si une version de Next corrige l'attente.
+  useEffect(() => {
+    if (empty) return;
+    const nudge = setInterval(() => setNudged((n) => n + 1), 500);
+    return () => clearInterval(nudge);
   }, [empty]);
 
   // Place de chaque message, pile fermée (--d : écart de hauteur avec celui de devant) et dépliée (--up).
