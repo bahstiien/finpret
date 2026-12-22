@@ -312,6 +312,7 @@ export interface Freezer {
 
 export interface HouseholdIngredients {
   aisle: string;
+  allergens: string[] | null;
   created_at: Generated<string>;
   household_id: string;
   key: string;

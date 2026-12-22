@@ -34,13 +34,16 @@ export type Feature =
   | "print"
   | "canteen"
   | "canteen.alert"
-  | "household.members";
+  | "household.members"
+  | "recipe.import";
 
 /** Offre effective : l'essai se périme tout seul, un abonnement résilié ou impayé définitivement est gratuit. */
 export type Tier = "free" | "trial" | "subscribed";
 
 export const FREE_SWAPS_PER_WEEK = 3;
 export const MEMBER_LIMIT: Record<Tier, number> = { free: 2, trial: 8, subscribed: 8 };
+/** Recettes importées par lien et par mois. 30 est aussi le plafond de la base (`recipe_imports_quota`). */
+export const IMPORT_LIMIT: Record<Tier, number> = { free: 5, trial: 30, subscribed: 30 };
 
 const SUBSCRIBED_STATUSES = new Set(["active", "trialing", "past_due"]);
 
@@ -73,7 +76,10 @@ const ASSOCIATION_FREE: readonly Feature[] = ["canteen", "canteen.alert"];
 
 export type CanContext = {
   now?: Date;
-  /** `menu.swap` : changements déjà faits cette semaine. `household.members` : comptes déjà dans le foyer. */
+  /**
+   * `menu.swap` : changements déjà faits cette semaine. `household.members` : comptes déjà dans le foyer.
+   * `recipe.import` : imports du mois.
+   */
   used?: number;
 };
 
@@ -85,6 +91,7 @@ export function can(offer: HouseholdOffer, feature: Feature, ctx: CanContext = {
   if (ASSOCIATION_FREE.includes(feature)) return paid || offer.associationId !== null;
   if (feature === "menu.swap") return paid || (ctx.used ?? 0) < FREE_SWAPS_PER_WEEK;
   if (feature === "household.members") return (ctx.used ?? 0) < MEMBER_LIMIT[tier];
+  if (feature === "recipe.import") return (ctx.used ?? 0) < IMPORT_LIMIT[tier];
   return false;
 }
 

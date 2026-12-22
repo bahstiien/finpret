@@ -63,7 +63,9 @@ export function previewDishes(
   goals: readonly Goal[],
   keep: (r: Main) => boolean = () => true,
 ): Main[] {
-  let pool = lib.mains.filter((r) => keep(r) && dietAllows({ diet, allergens: [], refused: [] }, r));
+  let pool = lib.mains.filter(
+    (r) => keep(r) && dietAllows({ diet, allergens: [], refused: [] }, r, lib.ingredients),
+  );
   if (goals.includes("sportif")) {
     const rich = pool.filter((r) => (r.m[1] ?? 0) >= sportifMinProtein(diet));
     if (rich.length >= 3) pool = rich;

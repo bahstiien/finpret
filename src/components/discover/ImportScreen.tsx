@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, LinkButton } from "@/components/ui/Button";
 import { ChipToggle, Toggle } from "@/components/ui/Controls";
 import { FormMessage, SelectField, TextField } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
+import { ALLERGENS, type Allergen } from "@/engine/catalog/allergens";
 import { CAKE_TYPES, PROTEINS, UNITS } from "@/engine/catalog/schema";
+import { isSeasoning, readAllergens } from "@/engine/import/allergen-words";
 import { quality } from "@/engine/import/classify";
 import { draftToForm, EMPTY_DRAFT, type ImportForm } from "@/engine/import/to-recipe";
 import { fr } from "@/i18n/fr";
@@ -16,18 +18,42 @@ import { analyzeImport, saveImport } from "@/server/actions/imports";
 
 const t = fr.recipeImport;
 
-type CatalogIngredient = { key: string; label: string; unit: (typeof UNITS)[number]; aisle: string };
-type Line = ImportForm["lines"][number] & { uncertain: boolean; suggestions: string[] };
+type CatalogIngredient = {
+  key: string;
+  label: string;
+  unit: (typeof UNITS)[number];
+  aisle: string;
+  /** Créé par le foyer : c'est lui qui dit ses allergènes. */
+  own: boolean;
+  allergens: readonly Allergen[] | null;
+};
+type Line = ImportForm["lines"][number] & {
+  uncertain: boolean;
+  suggestions: string[];
+  /** « Oui » répondu à la question des allergènes, même si aucun n'est encore choisi. */
+  contains?: boolean;
+};
+type Quota = { left: number; limit: number; upgradeTo: number | null };
+
+const ALLERGEN_LIST = Object.entries(ALLERGENS) as [Allergen, string][];
+const allergenNames = (keys: readonly Allergen[]) =>
+  ALLERGEN_LIST.filter(([k]) => keys.includes(k))
+    .map(([, label]) => label)
+    .join(", ");
 
 export function ImportScreen({
   initialUrl,
   edit,
+  quota,
+  householdAllergens,
   ingredients,
   aisles,
   origins,
 }: {
   initialUrl: string;
   edit: { id: string; form: ImportForm } | null;
+  quota: Quota;
+  householdAllergens: string[];
   ingredients: CatalogIngredient[];
   aisles: [string, string][];
   origins: [string, string][];
@@ -92,6 +118,7 @@ export function ImportScreen({
         key={review.importId ?? edit?.id ?? "manual"}
         initial={review}
         editId={edit?.id ?? null}
+        householdAllergens={householdAllergens}
         ingredients={ingredients}
         aisles={aisles}
         origins={origins}
@@ -153,6 +180,15 @@ export function ImportScreen({
         </p>
         {error && <FormMessage tone="error">{error}</FormMessage>}
       </form>
+      <p className="t-small" data-testid="import-quota">
+        {t.left(quota.left, quota.limit)}
+        {quota.left === 0 && quota.upgradeTo && ` ${t.leftUpgrade(quota.upgradeTo)}`}
+      </p>
+      {quota.left === 0 && quota.upgradeTo && (
+        <LinkButton href="/settings/subscription" className="self-start">
+          {fr.upgrade.cta}
+        </LinkButton>
+      )}
     </section>
   );
 }
@@ -160,6 +196,7 @@ export function ImportScreen({
 function ReviewForm({
   initial,
   editId,
+  householdAllergens,
   ingredients,
   aisles,
   origins,
@@ -172,6 +209,7 @@ function ReviewForm({
     rewritten: boolean;
   };
   editId: string | null;
+  householdAllergens: string[];
   ingredients: CatalogIngredient[];
   aisles: [string, string][];
   origins: [string, string][];
@@ -190,6 +228,12 @@ function ReviewForm({
   const set = <K extends keyof ImportForm>(k: K, v: ImportForm[K]) => setForm((f) => ({ ...f, [k]: v }));
   const setLine = (i: number, patch: Partial<Line>) =>
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+  // Le foyer répond pour les ingrédients qu'il crée ou a créés ; le catalogue a sa propre table.
+  const asks = (l: Line) => (l.key ? !!byKey.get(l.key)?.own : !(l.toTaste && isSeasoning(l.label)));
+  const found = lines.flatMap((l) => (asks(l) ? l.allergens : l.key ? byKey.get(l.key)?.allergens : null) ?? []);
+  const unknown = lines.filter((l) => asks(l) && !l.allergens && l.label.trim()).map((l) => l.label);
+  const hit = found.some((a) => householdAllergens.includes(a));
+  const blocked = hit || (householdAllergens.length > 0 && unknown.length > 0);
   const q = quality(lines.map((l) => ({ key: l.key, toTaste: l.toTaste, uncertain: l.uncertain })));
 
   const submit = (plan: boolean) => {
@@ -209,6 +253,7 @@ function ReviewForm({
             unit: l.unit,
             aisle: l.aisle,
             toTaste: l.toTaste,
+            allergens: l.allergens,
           })),
         },
       });
@@ -311,8 +356,16 @@ function ReviewForm({
                       setLine(
                         i,
                         g
-                          ? { key: g.key, label: g.label, unit: g.unit, aisle: g.aisle, uncertain: false }
-                          : { key: null, uncertain: false },
+                          ? {
+                              key: g.key,
+                              label: g.label,
+                              unit: g.unit,
+                              aisle: g.aisle,
+                              uncertain: false,
+                              allergens: g.own && g.allergens ? [...g.allergens] : null,
+                              contains: false,
+                            }
+                          : { key: null, uncertain: false, allergens: null, contains: false },
                       );
                     }}
                   >
@@ -373,7 +426,10 @@ function ReviewForm({
                       id={`label-${i}`}
                       label={t.newIngredient}
                       value={l.label}
-                      onChange={(e) => setLine(i, { label: e.target.value })}
+                      // Autre nom, autre ingrédient : la réponse sur les allergènes ne suit pas.
+                      onChange={(e) =>
+                        setLine(i, { label: e.target.value, allergens: null, contains: false })
+                      }
                     />
                     <SelectField
                       id={`aisle-${i}`}
@@ -389,6 +445,7 @@ function ReviewForm({
                     </SelectField>
                   </div>
                 )}
+                {asks(l) && <AllergenField i={i} line={l} onChange={(patch) => setLine(i, patch)} />}
                 <Toggle
                   label={t.toTaste}
                   checked={l.toTaste}
@@ -413,6 +470,7 @@ function ReviewForm({
                 unit: "g",
                 aisle: "divers",
                 toTaste: false,
+                allergens: null,
                 uncertain: false,
                 suggestions: [],
               },
@@ -616,12 +674,24 @@ function ReviewForm({
         </Button>
       </fieldset>
 
+      {lines.length > 0 && (
+        <div
+          role="status"
+          data-testid="import-allergens"
+          className={`callout flex flex-col gap-1 ${blocked ? "tone-warning" : ""}`}
+        >
+          <p>{t.allergens.found(allergenNames(found))}</p>
+          {unknown.length > 0 && <p>{t.allergens.missing(unknown.join(", "))}</p>}
+          {blocked && <p className="font-bold">{hit ? t.allergens.blocked : t.allergens.blockedUnknown}</p>}
+        </div>
+      )}
+
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" busy={pending}>
           {editId ? t.update : t.save}
         </Button>
-        {!editId && (
+        {!editId && !blocked && (
           <Button type="button" variant="dark" disabled={pending} onClick={() => submit(true)}>
             {t.saveAndPlan}
           </Button>
@@ -639,6 +709,60 @@ const swap = <T,>(list: T[], a: number, b: number) => {
   [next[a], next[b]] = [next[b]!, next[a]!];
   return next;
 };
+
+/** « Contient un allergène ? » : tant que personne ne répond, la recette reste écartée des foyers allergiques. */
+function AllergenField({
+  i,
+  line,
+  onChange,
+}: {
+  i: number;
+  line: Line;
+  onChange: (patch: Pick<Line, "allergens" | "contains">) => void;
+}) {
+  const { likely } = readAllergens(line.label);
+  const some = line.contains || !!line.allergens?.length;
+  return (
+    <div className="flex flex-col gap-2">
+      <SelectField
+        id={`allergens-${i}`}
+        label={t.allergens.question}
+        value={some ? "some" : line.allergens ? "none" : "unknown"}
+        onChange={(e) =>
+          onChange(
+            e.target.value === "some"
+              ? { contains: true, allergens: likely.length ? likely : null }
+              : { contains: false, allergens: e.target.value === "none" ? [] : null },
+          )
+        }
+      >
+        {(["unknown", "none", "some"] as const).map((k) => (
+          <option key={k} value={k}>
+            {t.allergens[k]}
+          </option>
+        ))}
+      </SelectField>
+      {likely.length > 0 && <p className="t-small">{t.allergens.likely(allergenNames(likely))}</p>}
+      {some && (
+        <div role="group" aria-label={t.allergens.which(line.label)} className="flex flex-wrap gap-2">
+          {ALLERGEN_LIST.map(([key, label]) => {
+            const now = line.allergens ?? [];
+            const next = now.includes(key) ? now.filter((a) => a !== key) : [...now, key];
+            return (
+              <ChipToggle
+                key={key}
+                pressed={now.includes(key)}
+                onToggle={() => onChange({ contains: true, allergens: next.length ? next : null })}
+              >
+                {label}
+              </ChipToggle>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function NumberField({
   id,

@@ -1,6 +1,6 @@
 -- M8b : ingrédients du foyer et journal des imports (SPEC §8.8, §9).
 begin;
-select plan(12);
+select plan(19);
 
 insert into public.aisles (key, label, position) values ('m8_rayon', 'Rayon M8', 908);
 insert into public.ingredients (key, label, unit, aisle) values ('m8_ing', 'Ingrédient M8', 'g', 'm8_rayon');
@@ -65,13 +65,36 @@ select throws_ok(
   '23503', null, 'un autre foyer n''utilise pas l''ingrédient d''un foyer'
 );
 
--- Quota mensuel.
+-- Allergènes d'un ingrédient du foyer : inconnus par défaut, puis déclarés ; un code inventé est refusé.
 select tests.login_as(current_setting('t.admin')::uuid);
+select is((select allergens from public.household_ingredients where key = 'h_m8b_chia'), null, 'allergènes inconnus par défaut');
+update public.household_ingredients set allergens = '{sesame,arachides}' where key = 'h_m8b_chia';
+select is((select allergens from public.household_ingredients where key = 'h_m8b_chia'), '{sesame,arachides}'::text[],
+  'un membre déclare les allergènes de son ingrédient');
+select throws_ok(
+  $$ update public.household_ingredients set allergens = '{cacahuete}' where key = 'h_m8b_chia' $$,
+  '23514', null, 'un allergène hors liste est refusé'
+);
+
+-- Quota mensuel : seules les pages lues comptent (une seule jusqu'ici).
+select is(public.recipe_imports_used(current_setting('t.h')::uuid), 1, 'une page lue compte');
+insert into public.recipe_imports (household_id, url, status, method)
+select current_setting('t.h')::uuid, 'https://exemple.fr/ko' || g, 'failed', null from generate_series(1, 5) g
+union all select current_setting('t.h')::uuid, 'manual', 'validated', 'manual' from generate_series(1, 5) g;
+insert into public.recipe_imports (household_id, url, created_at)
+values (current_setting('t.h')::uuid, 'https://exemple.fr/perdu', now() - interval '11 minutes');
+select is(public.recipe_imports_used(current_setting('t.h')::uuid), 1,
+  'ni les échecs, ni la saisie à la main, ni une lecture interrompue ne comptent');
 insert into public.recipe_imports (household_id, url)
 select current_setting('t.h')::uuid, 'https://exemple.fr/' || g from generate_series(1, 29) g;
+select is(public.recipe_imports_used(current_setting('t.h')::uuid), 30, 'les lectures en cours réservent leur place');
 select throws_ok(
   format($$ insert into public.recipe_imports (household_id, url) values (%L, 'https://exemple.fr/31') $$, current_setting('t.h')),
   'P0001', null, 'au-delà de 30 imports par mois, la base refuse'
+);
+select lives_ok(
+  format($$ insert into public.recipe_imports (household_id, url, status, method) values (%L, 'manual', 'validated', 'manual') $$, current_setting('t.h')),
+  'la saisie à la main reste possible une fois la limite atteinte'
 );
 
 -- Supprimer l'ingrédient du foyer le retire des courses.

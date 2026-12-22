@@ -1,7 +1,7 @@
 "use server";
 
 import { ALLERGENS } from "@/engine/catalog/allergens";
-import { allIngredientKeys, recipeAllergens } from "@/engine/catalog/derive";
+import { allIngredientKeys, recipeAllergens, unknownAllergens } from "@/engine/catalog/derive";
 import { fill, fmtQ } from "@/engine/format";
 import { fr } from "@/i18n/fr";
 import type { ActionResult } from "@/server/errors";
@@ -14,8 +14,8 @@ export type RecipeDetails = {
   ingredients: string[];
   steps: string[];
   allergens: string[];
-  /** Contient des ingrédients créés à l'import, sans table d'allergènes. */
-  unverifiedAllergens: boolean;
+  /** Ingrédients du foyer dont on ignore les allergènes. */
+  unverifiedAllergens: string[];
 };
 
 /** Contenu d'une carte de Découvrir, lu à son ouverture : catalogue et recettes du foyer, consignes adaptées à ses appareils. */
@@ -33,8 +33,10 @@ export async function recipeDetailsAction(id: string): Promise<ActionResult<Reci
         (k) => `${env.lib.ingredients[k]?.l ?? k} : ${fmtQ(env.lib, k, r.ing[k]!)}`,
       ),
       steps: steps.map((s) => fill(env.lib, s, r.ing, 1)),
-      allergens: recipeAllergens(keys, false).map((a) => ALLERGENS[a]),
-      unverifiedAllergens: keys.some((k) => k.startsWith("h_")),
+      allergens: recipeAllergens(keys, env.lib.ingredients).map((a) => ALLERGENS[a]),
+      unverifiedAllergens: unknownAllergens(keys, env.lib.ingredients).map(
+        (k) => env.lib.ingredients[k]?.l ?? k,
+      ),
     },
   };
 }

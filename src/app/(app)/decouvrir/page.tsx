@@ -7,7 +7,13 @@ import { tipForTab } from "@/server/getting-started";
 
 import { ALLERGENS } from "@/engine/catalog/allergens";
 import type { Protein } from "@/engine/catalog/schema";
-import { allIngredientKeys, breakfastId, dietTags, recipeAllergens } from "@/engine/catalog/derive";
+import {
+  allIngredientKeys,
+  breakfastId,
+  dietTags,
+  recipeAllergens,
+  unknownAllergens,
+} from "@/engine/catalog/derive";
 import { monthOf, weekRecipeIds } from "@/engine/compose";
 import { adaptFreeText } from "@/engine/appliances";
 import { createEnv, dietAllows } from "@/engine/env";
@@ -102,12 +108,17 @@ export default async function DiscoverPage({
     p?: Protein;
   }) => {
     const keys = allIngredientKeys(r);
-    const allergens = recipeAllergens(keys, false);
+    const allergens = recipeAllergens(keys, lib.ingredients);
+    const unknown = unknownAllergens(keys, lib.ingredients).map((k) => lib.ingredients[k]?.l ?? k);
     const blocked = rules.allergens.filter((a) => (allergens as string[]).includes(a));
     const refused = rules.refused.filter((k) => keys.includes(k)).map((k) => lib.ingredients[k]?.l ?? k);
     const appliance = env.missing.get(r.id);
-    const dietOk = dietAllows(rules, r);
-    const reasons = [...blocked.map(allergenName), ...refused];
+    const dietOk = dietAllows(rules, r, lib.ingredients);
+    const reasons = [
+      ...blocked.map(allergenName),
+      ...(rules.allergens.length && unknown.length ? [fr.discover.unknownAllergens(unknown.join(", "))] : []),
+      ...refused,
+    ];
     return {
       excluded: !dietOk || !!appliance,
       dietOk,

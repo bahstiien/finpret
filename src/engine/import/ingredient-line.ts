@@ -58,6 +58,11 @@ const TASTE_WORDS =
 
 const PINCH = /\bpinc(é|e)es?(?!\p{L})|\bune? peu\b/iu;
 
+/** « quelques cacahuètes pour servir » : ni la quantité vague ni l'usage ne font partie du nom. */
+const VAGUE = /^(?:quelques?|un peu)\s+/i;
+const USAGE =
+  /\s+pour (?:servir|le service|(?:la )?d(?:é|e)co(?:ration)?|d(?:é|e)corer|le moule|le plat|parsemer|saupoudrer|la finition|le dressage)(?!\p{L}).*$/iu;
+
 /** Retire les articles et prépositions de tête : « de », « d' », « du », « des », « de la ». */
 const stripArticles = (s: string) =>
   s.replace(/^(?:de la |de l'|de l’|des |du |de |d'|d’|la |le |les |l'|l’)/i, "").trim();
@@ -119,7 +124,7 @@ export function parseIngredientLine(raw: string): ParsedLine {
     }
   }
 
-  s = stripArticles(s.trim());
+  s = stripArticles(s.replace(USAGE, "").trim().replace(VAGUE, ""));
   // Ce qui suit une virgule ou un tiret est une précision (« oignon, émincé »), sauf « sel, poivre ».
   const comma = s.search(/,| - /);
   if (comma > 0 && !TASTE_WORDS.test(s)) {
