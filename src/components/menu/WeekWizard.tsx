@@ -207,7 +207,7 @@ export function WeekWizard({
           {replaces && (
             <p className="tone-peach nb-flat inline-block px-3 py-1 text-sm font-bold">{t.meals.replaces}</p>
           )}
-          <div className="flex flex-col gap-4 [&_button]:scroll-mb-44" data-testid="wizard-meals">
+          <div className="flex flex-col gap-4 [&_button]:scroll-mb-24" data-testid="wizard-meals">
             {[1, 2, 3, 4, 5, 6, 7].map((d) => (
               <section key={d} className="flex flex-col gap-2">
                 <h2 className="t-3 capitalize">{fr.days[d - 1]}</h2>

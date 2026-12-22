@@ -8,6 +8,7 @@ import { TrialLine } from "@/components/billing/TrialLine";
 import { TipBubble } from "@/components/getting-started/TipBubble";
 import { PrepTile, type PrepData } from "@/components/getting-started/PrepTile";
 import { STEPS, type StepKey } from "@/engine/getting-started";
+import type { SessionLevel } from "@/engine/types";
 import { effectiveLevel, endTime, packaging, prepTile } from "@/engine/first-session";
 import { dur } from "@/engine/format";
 import { fr } from "@/i18n/fr";
@@ -168,12 +169,17 @@ export default async function MenuPage({
     const sessionPm = portionModelFor(ctx, sessionWeek.start_date);
     const pack = packaging(env, sessionWeek.plan, sessionPm);
     const weekId = sessionWeek.id;
-    const [all, seen, sessionSummary] = await Promise.all([
+    const timingFor = async (l: SessionLevel) => {
+      const { sessionMinutes } = await summarize(ctx, sessionWeek.plan, env, l);
+      return { duration: dur(sessionMinutes), end: endTime(ctx.settings.session.time, sessionMinutes) };
+    };
+    const [all, seen, beginner, confident] = await Promise.all([
       withSession((db) =>
         db.selectFrom("shopping_items").select("checked").where("week_id", "=", weekId).execute(),
       ),
       tipsSeen(authUser.id),
-      summarize(ctx, sessionWeek.plan, env, level),
+      timingFor("beginner"),
+      timingFor("confident"),
     ]);
     prep = {
       state: tileState,
@@ -182,8 +188,7 @@ export default async function MenuPage({
       fridge: pack.fridge,
       freezer: pack.freezer,
       shopping: { checked: all.filter((i) => i.checked).length, total: all.length },
-      duration: dur(sessionSummary.sessionMinutes),
-      end: endTime(ctx.settings.session.time, sessionSummary.sessionMinutes),
+      timing: { beginner, confident },
       level,
       isAdmin: household.role === "admin",
       tileDismissed: seen.includes(`prep_tile:${today}`),

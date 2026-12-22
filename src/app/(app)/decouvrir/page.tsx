@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { sql } from "kysely";
 import { DiscoverScreen, type DiscoverRecipe, type PlannedDish } from "@/components/discover/DiscoverScreen";
+import { FIRST } from "@/components/discover/first";
 import { TipBubble } from "@/components/getting-started/TipBubble";
 import { tipForTab } from "@/server/getting-started";
 
@@ -10,7 +11,6 @@ import { allIngredientKeys, breakfastId, dietTags, recipeAllergens } from "@/eng
 import { monthOf, weekRecipeIds } from "@/engine/compose";
 import { adaptFreeText } from "@/engine/appliances";
 import { createEnv, dietAllows } from "@/engine/env";
-import { fill, fmtQ } from "@/engine/format";
 import { originOf } from "@/engine/origins";
 import { eligible } from "@/engine/season";
 import { fr } from "@/i18n/fr";
@@ -109,7 +109,6 @@ export default async function DiscoverPage({
     const dietOk = dietAllows(rules, r);
     const reasons = [...blocked.map(allergenName), ...refused];
     return {
-      allergens: allergens.map(allergenName),
       excluded: !dietOk || !!appliance,
       dietOk,
       reasons: [
@@ -117,36 +116,33 @@ export default async function DiscoverPage({
         ...(appliance ? [fr.discover.needs[appliance]] : []),
       ],
       diets: dietTags(keys, r.p) as string[],
-      unverifiedAllergens: keys.some((k) => k.startsWith("h_")),
     };
   };
+  // Recherche par ingrédient : chaque nom n'est envoyé qu'une fois, les recettes n'en portent que les numéros.
+  const ingredientNumbers = new Map(Object.keys(lib.ingredients).map((k, i) => [k, i]));
   const ingredients = (ing: Record<string, number>) =>
-    Object.keys(ing).map((k) => `${lib.ingredients[k]?.l ?? k} : ${fmtQ(lib, k, ing[k]!)}`);
+    Object.keys(ing).flatMap((k) => ingredientNumbers.get(k) ?? []);
+  // Ni dimensions ni texte de remplacement : la liste complète part vers le navigateur, chaque champ compte mille fois.
+  const photo = (id: string, name: string) => {
+    const p = recipePhoto(id, name);
+    return p && { src: p.src, bg: p.bg };
+  };
 
   const recipes: DiscoverRecipe[] = [
-    ...[...env.mainById.values()].map((r) => ({
-      r,
-      kind: "main" as const,
-      steps: [...r.prep, ...r.blocks.flatMap((b) => b.a)],
-    })),
-    ...[...env.soupById.values()].map((r) => ({
-      r,
-      kind: "soup" as const,
-      steps: [...r.prep, ...r.blocks.flatMap((b) => b.a)],
-    })),
-    ...[...env.simpleById.values()].map((r) => ({ r, kind: "simple" as const, steps: r.steps })),
-  ].map(({ r, kind, steps }) => ({
+    ...[...env.mainById.values()].map((r) => ({ r, kind: "main" as const })),
+    ...[...env.soupById.values()].map((r) => ({ r, kind: "soup" as const })),
+    ...[...env.simpleById.values()].map((r) => ({ r, kind: "simple" as const })),
+  ].map(({ r, kind }) => ({
     id: r.id,
     kind,
     name: r.n,
     short: r.s,
-    photo: recipePhoto(r.id, r.n),
+    photo: photo(r.id, r.n),
     description: "d" in r ? r.d : null,
     flag: flagOf(r.o),
     region: originOf(r.o)?.region ?? null,
     origin: r.o ?? null,
     seasonal: eligible(env, r, month),
-    months: r.months ?? null,
     kcal: r.m[0],
     protein: r.m[1],
     freezes: "freeze" in r ? r.freeze : false,
@@ -154,7 +150,6 @@ export default async function DiscoverPage({
     feedback: feedbackOf(r.id),
     ...own(r.id, r),
     ingredients: ingredients(r.ing),
-    steps: steps.map((s) => fill(lib, s, r.ing, 1)),
     ...describe(r),
   }));
   const cakes: DiscoverRecipe[] = [...env.cakeById.values()].map((c) => ({
@@ -162,13 +157,12 @@ export default async function DiscoverPage({
     kind: "cake",
     name: c.n,
     short: c.n,
-    photo: recipePhoto(c.id, c.n),
+    photo: photo(c.id, c.n),
     description: `${c.tm} · ${c.parts}. ${c.kid}`,
     flag: null,
     region: null,
     origin: null,
     seasonal: !c.months || c.months.includes(month),
-    months: c.months ?? null,
     kcal: c.m[0],
     protein: c.m[1],
     freezes: false,
@@ -176,7 +170,6 @@ export default async function DiscoverPage({
     feedback: feedbackOf(c.id),
     ...own(c.id, c),
     ingredients: ingredients(c.ing),
-    steps: c.steps.map((s) => fill(lib, s, c.ing, 1)),
     ...describe(c),
   }));
 
@@ -241,11 +234,22 @@ export default async function DiscoverPage({
       ]
     : [];
 
+  // Les cartes affichées à l'arrivée partent d'abord ; le reste du catalogue suit dans la même réponse.
+  // shortcut: 100 ms laissent le temps d'écrire la page. Trop court, tout arrive quand même, mais le catalogue passe devant.
+  const origin = /^[a-z]{2}$/.test(params.origin ?? "") ? (params.origin ?? null) : null;
+  const all = [...recipes, ...cakes];
+  const mineOrDone = (r: DiscoverRecipe) => r.favorite || r.imported || !!r.cooked;
+  const head = new Set(
+    all.filter((r) => !mineOrDone(r) && !r.excluded && (!origin || r.origin === origin)).slice(0, FIRST),
+  );
+
   return (
     <DiscoverScreen
       dishes={dishes}
       tip={tip && <TipBubble key="tip" tip={tip} />}
-      recipes={[...recipes, ...cakes]}
+      first={all.filter((r) => head.has(r) || mineOrDone(r) || r.id === params.open)}
+      rest={new Promise((resolve) => setTimeout(() => resolve(all), 100))}
+      ingredientNames={Object.values(lib.ingredients).map((i) => i.l)}
       breakfasts={breakfasts}
       regions={[...new Set(recipes.map((r) => r.region).filter((x): x is string => !!x))]}
       // Semaine figée (session lancée) : plus de « Mettre au menu ».
@@ -255,7 +259,7 @@ export default async function DiscoverPage({
       canEdit={household.role !== "viewer"}
       openId={params.open ?? null}
       openPlan={params.plan === "1"}
-      initialOrigin={/^[a-z]{2}$/.test(params.origin ?? "") ? (params.origin ?? null) : null}
+      initialOrigin={origin}
       hasRestrictions={
         rules.allergens.length > 0 ||
         rules.refused.length > 0 ||

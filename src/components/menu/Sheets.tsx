@@ -47,6 +47,7 @@ export function GuestsSheet({
   meal,
   initial,
   custom,
+  dish,
   onRemove,
   onMove,
   shortcuts,
@@ -58,6 +59,8 @@ export function GuestsSheet({
   meal: "lunch" | "dinner";
   initial: { a: number; c: number };
   custom: boolean;
+  /** Plat prévu sur ce créneau, rappelé en tête. */
+  dish: string | null;
   /** Depuis la grille « Repas à prévoir » : retire le repas du créneau. */
   onRemove?: () => void;
   /** Depuis la grille, plat du batch : ouvre « Déplacer ». */
@@ -95,6 +98,7 @@ export function GuestsSheet({
   );
   return (
     <Sheet open onClose={onClose} title={t.guests.title(slotLabel(`${day}-${meal}`))}>
+      {dish && <p className="t-ui">{dish}</p>}
       <div className="grid grid-cols-2 gap-3">
         {tile("a", t.guests.adults, "tone-blue")}
         {tile("c", t.guests.children, "tone-pink")}

@@ -233,7 +233,9 @@ test("la veille de la session : Tile et Sheet de préparation", async ({ page })
   await expect(sheet.getByRole("radio", { name: "Débutant" })).toBeChecked();
   const before = await sheet.getByTestId("prep-duration").innerText();
   await sheet.getByRole("radio", { name: "À l'aise" }).click();
-  await expect(sheet.getByTestId("prep-duration")).not.toHaveText(before);
+  // Le choix et la durée changent tout de suite, sans attendre le serveur.
+  await expect(sheet.getByRole("radio", { name: "À l'aise" })).toBeChecked({ timeout: 500 });
+  await expect(sheet.getByTestId("prep-duration")).not.toHaveText(before, { timeout: 500 });
   await expect(async () => {
     const { n } = await adminDb()
       .selectFrom("events")

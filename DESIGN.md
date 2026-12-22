@@ -189,7 +189,7 @@ Les composants vivent dans `src/components/ui/` et s'importent depuis `@/compone
 - **Étiquettes** : `Pill` / `Badge` pour les états, `Sticker` (incliné, ombre dure) pour les nouveautés et les offres, `Stamp` pour le tampon du passeport, en encre `ink-fixed`.
 - **Messages** : `Callout`, `EmptyState`, `Toast` (`useToast()`), `Coachmark` (une seule bulle d'aide à la fois), `Skeleton`.
 - **Icônes** : `Icon`, en trait simple. Pas d'icônes Material ni d'emoji ; les origines sont des drapeaux dessinés.
-- **Focus** : visible et plein, 3 px en `--focus` décalé de 3 px.
+- **Focus** : visible et plein, 3 px en `--focus` décalé de 3 px. Violet sur les fonds clairs et sombres, encre sur les aplats de couleur (réglé par les classes `tone-*`). L'élément actif s'arrête toujours au-dessus des barres fixes.
 
 Pas encore portés depuis la maquette : `OfferBox` et `MealFrieze`, prévus pour le kit imprimé des associations.
 

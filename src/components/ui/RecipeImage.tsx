@@ -12,7 +12,7 @@ export function RecipeImage({
   priority = false,
   decorative = false,
 }: {
-  photo: RecipePhoto;
+  photo: Pick<RecipePhoto, "src" | "alt" | "bg">;
   sizes: string;
   className?: string;
   priority?: boolean;

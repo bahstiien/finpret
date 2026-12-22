@@ -59,6 +59,16 @@
     /* Barres de défilement aux couleurs Néo (héritées par tous les conteneurs) : pouce encre, rail crème. */
     scrollbar-color: var(--ink) var(--chip);
   }
+  /* Barres fixes du bas : l'élément qui prend le focus s'arrête au-dessus (WCAG 2.4.11). */
+  html:has(.tabbar) {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  /* Pied de l'onboarding : jusqu'à 260 px de haut. Sous 480 px de fenêtre (zoom fort), il n'est plus fixe. */
+  @media (min-height: 481px) {
+    html:has([data-bottom-bar]) {
+      scroll-padding-bottom: 17rem;
+    }
+  }
   * {
     scrollbar-width: thin;
   }
@@ -97,12 +107,8 @@
   }
   /* Bouton à ombre dure : survol = translate(2,2) ombre réduite, clic = translate(6,6) sans ombre. */
   :focus-visible {
-    outline: 3px solid var(--violet);
+    outline: 3px solid var(--focus);
     outline-offset: 3px;
-  }
-  /* Sur un aplat violet, le contour violet disparaît : on passe au jaune de la marque. */
-  .on-violet :focus-visible {
-    outline-color: var(--banana);
   }
 }
 
