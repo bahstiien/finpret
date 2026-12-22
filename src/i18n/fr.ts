@@ -650,6 +650,8 @@ export const fr = {
     back: "Retour",
     go: "Proposer mon menu",
     open: "Ouvrir le menu",
+    early:
+      "Ta session de cette semaine n'est pas lancée. Dès que le nouveau menu est prêt, Courses et Session passent à la semaine suivante.",
     stuck: "Ton menu est prêt, mais la page ne s'ouvre pas. Vérifie ta connexion puis ouvre-le.",
   },
   menuScreen: {
@@ -735,6 +737,7 @@ export const fr = {
     moveMeal: "Déplacer ce repas",
     review: {
       kicker: "Étape 3 sur 3 · Ton menu proposé",
+      kickerGuided: "Ton menu proposé",
       title: "Garde ce qui te tente, change le reste",
       lead: "Rien n'est figé avant ta session. Les plats que tu ne touches pas restent au menu.",
       progress: (n: number, total: number) => `${n} sur ${total}`,
@@ -765,6 +768,7 @@ export const fr = {
       cancel: "Garder ce menu",
     },
     quickSettings: "Réglages du menu",
+    pantry: "Garde-manger",
   },
   sheets: {
     loading: "Chargement…",

@@ -17,7 +17,8 @@ export const REQUIRED_STEPS: readonly StepKey[] = [
 
 /** Événements qui cochent une étape (SPEC_PRISE_EN_MAIN §4.1). */
 export const STEP_EVENTS: Partial<Record<StepKey, readonly string[]>> = {
-  adjust_meal: ["menu_swap", "menu_move", "menu_removed"],
+  // Session lancée : le menu est figé, il n'y a plus rien à ajuster.
+  adjust_meal: ["menu_swap", "menu_move", "menu_removed", "menu_validated", "session_started"],
   invite: ["invitation_sent"],
   shop: ["shopping_checked"],
   start_session: ["session_started"],

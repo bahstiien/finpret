@@ -43,8 +43,14 @@ describe("checklist « Ta première semaine »", () => {
     expect(s.next).toBe("adjust_meal");
   });
 
-  it.each(["menu_swap", "menu_move", "menu_removed"])("b. ajuster un repas : cochée par %s", (name) => {
+  it.each(["menu_swap", "menu_move", "menu_removed", "menu_validated"])("b. ajuster un repas : cochée par %s", (name) => {
     expect(done({ events: [ev(name)] })).toContain("adjust_meal");
+  });
+
+  it("b. ajuster un repas : cochée quand la session fige le menu, la liste peut se terminer", () => {
+    const events = ["shopping_checked", "session_started", "session_done"].map((n) => ev(n));
+    expect(done({ events: events.slice(0, 2) })).toContain("adjust_meal");
+    expect(computeChecklist(input({ events })).completed).toBe(true);
   });
 
   it("c. inviter : cochée par une invitation envoyée", () => {

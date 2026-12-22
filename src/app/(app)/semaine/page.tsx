@@ -239,7 +239,7 @@ export default async function MenuPage({
           autoCollapsed: checklist.state.autoCollapsed,
           isAdmin: checklist.isAdmin,
           sessionStarted: checklist.state.steps.start_session.done,
-          prepareNextStart: isCurrent && !next && canPrepareNext(today) ? nextStart : null,
+          prepareNextStart: isCurrent && !next ? nextStart : null,
         }
       : null;
   // Une seule carte d'action : la Tile de la veille, sinon la checklist, sinon le bandeau de session.
@@ -279,14 +279,8 @@ export default async function MenuPage({
         swapsLeft={swapsLeft}
         // Checklist réduite d'office (foyer de plus de 21 jours) : le bandeau de session reste visible.
         hideBanner={tileVisible || (!!checklistData && !checklistData.autoCollapsed)}
-        topSlot={
-          (checklistData || prep) && (
-            <>
-              {checklistData && !tileVisible && <ChecklistCard key="checklist" data={checklistData} />}
-              {prep && <PrepTile key="prep" data={prep} />}
-            </>
-          )
-        }
+        guide={checklistData && !tileVisible && <ChecklistCard key="checklist" data={checklistData} />}
+        topSlot={prep && <PrepTile key="prep" data={prep} />}
         dayTip={tip && <TipBubble key="tip" tip={tip} />}
         weeks={{
           isCurrent,

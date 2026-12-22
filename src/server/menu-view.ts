@@ -521,5 +521,5 @@ export function buildMenuView(
   };
 }
 
-/** Jeudi ou plus tard : on peut préparer la semaine suivante (§8.1). */
+/** Jeudi ou plus tard : préparer la semaine suivante est mis en avant (§8.1) ; les autres jours, un simple bouton. */
 export const canPrepareNext = (today: string) => [4, 5, 6, 7].includes(isoWeekday(today));

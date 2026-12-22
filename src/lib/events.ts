@@ -52,6 +52,7 @@ export const EVENT_NAMES = [
   "onboarding_message_sent",
   "menu_move",
   "menu_removed",
+  "menu_validated",
   "invitation_sent",
 ] as const;
 

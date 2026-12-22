@@ -472,7 +472,16 @@ export async function keepDishAction(weekId: string, recipeId: string, keep: boo
 
 /** « Valider mon menu » : fin de la revue ; les plats non touchés restent au menu. */
 export async function validateMenuAction(weekId: string) {
-  return editWeek(weekId, ({ plan }) => ({ plan: { ...plan, validated: true }, message: t.validated }));
+  const res = await editWeek(weekId, ({ plan }) => ({
+    plan: { ...plan, validated: true },
+    message: t.validated,
+  }));
+  // Prise en main (SPEC_PRISE_EN_MAIN §4.1) : garder le menu proposé coche aussi « Ajuster un repas ».
+  if (res.ok) {
+    const { user, household } = await requireHousehold("/semaine");
+    await trackEvent("menu_validated", { userId: user.id, householdId: household.id, dedupeKey: weekId });
+  }
+  return res;
 }
 
 /** Changer le goûter de la semaine. */

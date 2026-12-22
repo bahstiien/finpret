@@ -40,7 +40,9 @@ test("tunnel : repas, garde-manger, menu proposé, ajout d'une recette", async (
 
   // Écran 3 : revue du menu, sans le repas décoché.
   await expect(page).toHaveURL(/\/semaine\?vue=organiser/);
-  await expect(page.getByTestId("menu-review")).toContainText("Étape 3 sur 3");
+  // Nouveau foyer : « Ta première semaine » est la seule progression, la revue ne compte pas ses propres étapes.
+  await expect(page.getByTestId("checklist")).toBeVisible();
+  await expect(page.getByTestId("menu-review")).not.toContainText("Étape 3 sur 3");
 
   // Supprimer un plat, puis en remplacer un autre par n'importe quelle recette : les courses suivent.
   await page
