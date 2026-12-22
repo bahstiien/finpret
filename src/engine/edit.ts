@@ -2,6 +2,7 @@ import type { Main } from "./catalog/schema";
 import {
   addsPastaClash,
   bankBoxes,
+  capState,
   completeMains,
   type ComposeState,
   monthOf,
@@ -132,19 +133,28 @@ export function swap(
   if (!ids) return { ok: false, reason: "no_main" };
   const added = ids.filter((id) => !cur.includes(id));
   ids.forEach((id, i) => (w.groups[i]!.id = id));
+  // Objectifs devenus hors d'atteinte (régime changé, dernier plat de son genre) : la semaine les abandonne.
+  w.cm = st.needCm;
+  if (w.pastaNeed !== undefined) w.pastaNeed = st.pastaNeed!;
   w.doubles = w.doubles.filter((i) => byId(w.groups[i]!.id).freeze);
   return { ok: true, week: w, replaced: old, added };
 }
 
 /** Candidats au remplacement d'un plat de batch, et les contrôles partagés par `swap` et `alternatives`. */
 function mainSwap(env: Env, w: WeekPlan, settings: MenuSettings, idx: number, month: number) {
-  const st: ComposeState = { needCm: w.cm, pastaNeed: w.pastaNeed ?? null };
   const groups = w.groups.map((g) => g.meals);
   const cur = w.groups.map((g) => g.id);
   const byId = (id: string) => env.mainById.get(id)!;
+  const usable = env.lib.mains.filter((r) => eligible(env, r, month) && allowed(env, r));
   const cands = wshuffle(
     env,
-    env.lib.mains.filter((r) => !cur.includes(r.id) && eligible(env, r, month) && allowed(env, r)),
+    usable.filter((r) => !cur.includes(r.id)),
+  );
+  // Sans le plat remplacé : les autres plats de la semaine et tout ce qui peut le remplacer.
+  const st: ComposeState = capState(
+    [...cur.filter((_, i) => i !== idx).map(byId), ...cands],
+    { needCm: w.cm, pastaNeed: w.pastaNeed ?? null },
+    settings,
   );
   const okAt = (ids: string[]) =>
     ids.every((id, i) => byId(id).freeze || gMax(groups[i]!) <= byId(id).fridge);
