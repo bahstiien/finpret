@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { adminDb, dbConfigured, signInFromLoginPage, uniqueEmail, userIdOf, waitForMagicLink } from "./helpers/auth";
+import { fr } from "../../src/i18n/fr";
 import { completeOnboarding } from "./helpers/onboarding";
 
 // Inscription et connexion par mot de passe (audit du 21/12/2026, constats 1, 2, 4, 5, 22 et 23).
@@ -88,11 +89,12 @@ test("compte non confirmé : le dit et renvoie le lien ; mauvais mot de passe : 
 test("code d'association faux : message visible avec le focus, saisie conservée", async ({ page }) => {
   await page.goto("/login?mode=inscription");
   await fillSignup(page, uniqueEmail("code"));
+  await page.getByText(fr.login.assoCodeToggle).click();
   await page.getByLabel(/Code de ton association/).fill("FAUXCODE");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   const alert = page.getByRole("alert").filter({ hasText: "n’est pas reconnu" });
   await expect(alert).toBeInViewport({ ratio: 1 });
-  await expect(alert.locator("xpath=..")).toBeFocused();
+  await expect(page.getByLabel(/Code de ton association/)).toBeFocused();
   await expect(page.getByLabel(/Code de ton association/)).toHaveValue("FAUXCODE");
   await expect(page.getByTestId("terms")).toBeChecked();
 });
