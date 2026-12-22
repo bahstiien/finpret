@@ -1,6 +1,6 @@
 -- M8 : état partagé de la session (§8.5).
 begin;
-select plan(11);
+select plan(13);
 
 select set_config('t.admin', tests.create_user('admin-m8@test.local')::text, true);
 select set_config('t.viewer', tests.create_user('viewer-m8@test.local')::text, true);
@@ -36,6 +36,15 @@ select ok(
 );
 select public.session_timer(current_setting('t.w')::uuid, 'm2', 'done');
 select ok((select timers -> 0 ? 'doneAt' from public.sessions), 'OK termine le minuteur');
+
+-- Heure de fin donnée par le téléphone (minuteur lancé sans réseau).
+select public.session_start_timer(current_setting('t.w')::uuid, 'm3', 'Riz', 12, 4, '2027-03-01T10:12:00.500Z');
+select is((select t ->> 'endsAt' from public.sessions, jsonb_array_elements(timers) t where t ->> 'id' = 'm3'),
+  '2027-03-01T10:12:00Z', 'l''heure de fin du téléphone est gardée');
+select public.session_timer(current_setting('t.w')::uuid, 'm3', 'snooze', '2027-03-01T10:17:00Z');
+select public.session_timer(current_setting('t.w')::uuid, 'm3', 'snooze', '2027-03-01T10:17:00Z');
+select is((select t ->> 'endsAt' from public.sessions, jsonb_array_elements(timers) t where t ->> 'id' = 'm3'),
+  '2027-03-01T10:17:00Z', '+5 min rejoué ne s''ajoute pas deux fois');
 
 select is((public.session_ensure(current_setting('t.w')::uuid, 'sig-2')).tasks_done -> 'done', '{}'::jsonb,
   'des étapes modifiées remettent les coches à zéro');

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 /** Une Server Action inconnue du serveur : l'onglet tourne sur un build antérieur au dernier déploiement. */
-function isStaleAction(reason: unknown) {
+export function isStaleAction(reason: unknown) {
   const e = reason as { name?: string; message?: string } | null;
   return e?.name === "UnrecognizedActionError" || /Server Action .* was not found on the server/.test(e?.message ?? "");
 }

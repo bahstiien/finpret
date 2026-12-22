@@ -1,7 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { isStaleAction } from "@/components/ui/NewVersionGuard";
 import { FEATURES } from "@/lib/features";
+import { isNetworkError } from "@/lib/network-error";
+import { applyCommand, enqueue, loadQueue, saveQueue } from "@/lib/session-queue";
 import { useHouseholdEvents } from "@/lib/use-household-events";
 import { recordWeekEvent } from "@/server/actions/events";
 import {
@@ -64,15 +67,19 @@ export function SessionProvider({
   children: React.ReactNode;
 }) {
   const [row, setRow] = useState<SessionRow | null>(initial);
-  // Écritures locales en cours : les états reçus entre-temps sont plus anciens que l'état optimiste.
-  const writes = useRef(0);
+  // Envoi en cours : les états reçus entre-temps sont plus anciens que l'état affiché.
+  const sending = useRef<Promise<void> | null>(null);
   // N'applique un état reçu du serveur (relecture ou rendu de la page) que s'il est au moins aussi récent que l'état
-  // connu : le rendu qui suit « Commencer ma session » peut arriver après les premières coches.
+  // connu : le rendu qui suit « Commencer ma session » peut arriver après les premières coches. Les gestes pas encore
+  // enregistrés y sont toujours remis.
   const accept = useCallback((next: SessionRow | null) => {
+    // Lus tout de suite : React peut appliquer la mise à jour après le début d'un envoi.
+    const busy = !!sending.current;
+    const merged = next && loadQueue(next.week_id).reduce(applyCommand, next);
     setRow((cur) => {
-      if (!cur || !next || cur.week_id !== next.week_id) return next;
-      if (writes.current > 0) return cur;
-      return !cur.updated_at || !next.updated_at || next.updated_at >= cur.updated_at ? next : cur;
+      if (!cur || !merged || cur.week_id !== merged.week_id) return merged;
+      if (busy) return cur;
+      return !cur.updated_at || !merged.updated_at || merged.updated_at >= cur.updated_at ? merged : cur;
     });
   }, []);
 
@@ -84,37 +91,65 @@ export function SessionProvider({
     if (data) accept(data);
   }, [weekId, accept]);
 
+  // Envoie les gestes en attente dans l'ordre, puis relit une seule fois. Faute de réseau, tout reste en file ;
+  // une commande refusée par le serveur en sort (la relecture rétablit alors l'état).
+  const flush = useCallback(async () => {
+    if (!weekId) return;
+    if (sending.current) return sending.current;
+    const drain = async () => {
+      for (let command = loadQueue(weekId)[0]; command; command = loadQueue(weekId)[0]) {
+        try {
+          await runSessionCommand(command);
+        } catch (e) {
+          // Nouvelle version déployée : gardée aussi, `NewVersionGuard` propose de recharger.
+          if (isStaleAction(e)) return reportError(e);
+          if (isNetworkError(e)) return;
+        }
+        const sent = JSON.stringify(command);
+        saveQueue(weekId, loadQueue(weekId).filter((c) => JSON.stringify(c) !== sent));
+      }
+    };
+    sending.current = drain().finally(() => (sending.current = null));
+    await sending.current;
+    await reload();
+  }, [weekId, reload]);
+
+  // Gestes restés en attente : à l'ouverture, au retour du réseau, puis toutes les 15 s (serveur injoignable alors que
+  // le téléphone se croit en ligne). Au retour sur l'onglet, l'état est aussi relu.
   useEffect(() => {
     if (!weekId) return;
-    const onFocus = () => void reload();
+    const retry = () => {
+      if (loadQueue(weekId).length) void flush();
+    };
+    const onFocus = () => void flush();
+    retry();
+    const timer = setInterval(retry, 15_000);
+    window.addEventListener("online", retry);
     window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
-  }, [weekId, reload]);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("online", retry);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [weekId, flush]);
 
   // La synchronisation en direct entre appareils est REPORTÉE (SPEC_JANVIER) : sans elle, l'état reste relu au retour
   // sur l'onglet.
   useHouseholdEvents(
     FEATURES.sharedSession && weekId ? householdId : null,
     (change) => {
-      if (change.table === "sessions" && change.weekId === weekId && writes.current === 0) void reload();
+      if (change.table === "sessions" && change.weekId === weekId && !sending.current) void reload();
     },
-    () => void reload(),
+    () => void flush(),
   );
 
-  const call = useCallback(
-    async (command: SessionCommand | (() => Promise<void>)) => {
-      writes.current++;
-      try {
-        // Une écriture refusée ou perdue est rattrapée par la relecture qui suit.
-        await (typeof command === "function" ? command() : runSessionCommand(command)).catch(() => {});
-      } finally {
-        writes.current--;
-      }
-      // Une seule relecture, une fois toutes les écritures terminées.
-      if (writes.current === 0) await reload();
-    },
-    [reload],
-  );
+  /** Affiche le geste tout de suite, le garde dans le téléphone et l'envoie. */
+  const send = (command: SessionCommand) => {
+    saveQueue(weekId!, enqueue(loadQueue(weekId!), command));
+    setRow((r) => (r ? applyCommand(r, command) : r));
+    return flush();
+  };
+  const inMinutes = (minutes: number, from = Date.now()) => new Date(from + minutes * 60_000).toISOString();
 
   const value: Ctx = {
     row,
@@ -123,25 +158,15 @@ export function SessionProvider({
     vibration,
     start: async () => {
       // Lancement : fige aussi la semaine (menu, portions, étapes) côté serveur.
-      await call(() => startSessionAction(weekId!));
+      await startSessionAction(weekId!).catch(() => {});
+      await reload();
       void recordWeekEvent("session_started", weekId!);
     },
-    setStep: (step) => {
-      setRow((r) => (r ? { ...r, current_step: step } : r));
-      return call({ fn: "session_set_step", args: { p_week: weekId!, p_step: step } });
-    },
-    setTask: (key, done) => {
-      setRow((r) => {
-        if (!r) return r;
-        const d = { ...(r.tasks_done.done ?? {}) };
-        if (done) d[key] = true;
-        else delete d[key];
-        return { ...r, tasks_done: { ...r.tasks_done, done: d } };
-      });
-      return call({ fn: "session_set_task", args: { p_week: weekId!, p_key: key, p_done: done } });
-    },
+    setStep: (step) => send({ fn: "session_set_step", args: { p_week: weekId!, p_step: step } }),
+    setTask: (key, done) =>
+      send({ fn: "session_set_task", args: { p_week: weekId!, p_key: key, p_done: done } }),
     startTimer: (label, minutes, step) =>
-      call({
+      send({
         fn: "session_start_timer",
         args: {
           p_week: weekId!,
@@ -149,10 +174,24 @@ export function SessionProvider({
           p_label: label,
           p_minutes: minutes,
           p_step: step,
+          // Heure de fin prise au geste : un minuteur lancé sans réseau n'est pas décalé à l'envoi.
+          p_ends_at: inMinutes(minutes),
         },
       }),
-    timerAction: (id, action) =>
-      call({ fn: "session_timer", args: { p_week: weekId!, p_id: id, p_action: action } }),
+    timerAction: (id, action) => {
+      const endsAt = row?.timers.find((x) => x.id === id)?.endsAt;
+      return send({
+        fn: "session_timer",
+        args: {
+          p_week: weekId!,
+          p_id: id,
+          p_action: action,
+          ...(action === "snooze" && {
+            p_ends_at: inMinutes(5, Math.max(Date.now(), endsAt ? Date.parse(endsAt) : 0)),
+          }),
+        },
+      });
+    },
   };
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
