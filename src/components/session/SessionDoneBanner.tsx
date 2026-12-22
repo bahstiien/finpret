@@ -108,6 +108,19 @@ function FirstRecapCard({ recap }: { recap: NonNullable<SessionDoneResult["recap
       <LinkButton href="/semaine" className="self-start">
         {t.cta}
       </LinkButton>
+      {recap.offer && (
+        <div className="nb-flat tone-surface mt-2 flex flex-col gap-2 p-4" data-testid="first-session-offer">
+          <h3 className="t-ui">{t.offer.title}</h3>
+          <p>{t.offer.text}</p>
+          <p className="font-bold">
+            {recap.offer.association ? `${fr.subscription.yearlyAssociation}.` : t.offer.price}
+          </p>
+          {recap.offer.until && <p className="t-small">{t.offer.noCharge(recap.offer.until)}</p>}
+          <LinkButton href="/abonnement" variant="outline" size="sm" className="self-start">
+            {t.offer.cta}
+          </LinkButton>
+        </div>
+      )}
     </section>
   );
 }

@@ -122,7 +122,7 @@ Porter fidèlement les fonctions du prototype (`reference/menu-legacy.html`). Co
 | `portions.ts` | `mealPd`, `defaultGuests`, `guestsOf`, `kidF` |
 | `quantities.ts` | `totals`, `needs`, `fmtQ`, `fill`, `snapNum`, `packBest`, `packBuy`, `shopQ`, `pantryAfterWeek` |
 | `session.ts` | `buildSession` (planning, minuteurs, portionnage, ingrédients de session) |
-| `nutrition.ts` | Moyennes kcal et protéines par jour (vue impression) |
+| `nutrition.ts` | Totaux par jour, moyennes kcal et protéines par repas (vue impression) |
 
 ### 7.1 Entrées et sorties
 ```ts

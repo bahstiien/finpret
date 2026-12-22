@@ -336,17 +336,32 @@ export function SessionScreen({
           {step.ingredients && step.ingredients.length > 0 && (
             <Card tone="yellow" className="flex flex-col gap-1.5 !py-3" data-testid="session-ingredients">
               <h2 className="t-kicker">{t.needs}</h2>
-              {step.ingredients.some((x) => !x.again) && (
-                <ul className="grid gap-x-6 gap-y-0.5 min-[1280px]:grid-cols-2">
-                  {step.ingredients
-                    .filter((x) => !x.again)
-                    .map((x) => (
-                      <li key={x.text} className="t-ui font-bold">
-                        {x.text}
-                      </li>
-                    ))}
-                </ul>
-              )}
+              {(() => {
+                // Miller : au-delà de 7 lignes, les 6 premières restent visibles et le reste se replie.
+                const need = step.ingredients.filter((x) => !x.again);
+                const shown = need.length > 7 ? need.slice(0, 6) : need;
+                const rest = need.slice(shown.length);
+                const line = (x: (typeof need)[number]) => (
+                  <li key={x.text} className="t-ui font-bold">
+                    {x.text}
+                  </li>
+                );
+                return (
+                  <>
+                    {shown.length > 0 && (
+                      <ul className="grid gap-x-6 gap-y-0.5 min-[1280px]:grid-cols-2">{shown.map(line)}</ul>
+                    )}
+                    {rest.length > 0 && (
+                      <details>
+                        <summary className="t-small min-h-[var(--touch-session)] cursor-pointer content-center font-bold underline">
+                          {t.needsMore(rest.length)}
+                        </summary>
+                        <ul className="mt-1 grid gap-x-6 gap-y-0.5 min-[1280px]:grid-cols-2">{rest.map(line)}</ul>
+                      </details>
+                    )}
+                  </>
+                );
+              })()}
               {step.ingredients.some((x) => x.again) && (
                 <p className="t-small opacity-75">
                   {t.alreadyOut(step.ingredients.filter((x) => x.again).map((x) => x.name))}

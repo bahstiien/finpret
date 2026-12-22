@@ -24,6 +24,8 @@ type Props = {
   /** Part d'encre (0 à 1) d'une saison en cours. */
   fill?: number;
   isNew?: boolean;
+  /** Moment fort (fin de session, palier) : seul cas où le tampon est « frappé » en animation. */
+  celebrate?: boolean;
   /** Drapeau en bas à droite du tampon. */
   flag?: React.ReactNode;
   /** Petite taille (mobile) : 93 px au lieu de 108. */
@@ -74,6 +76,7 @@ export function Stamp({
   tone,
   fill = 0,
   isNew,
+  celebrate,
   flag,
   compact,
   onPress,
@@ -95,7 +98,7 @@ export function Stamp({
         <span className={`flex flex-none ${compact ? "scale-[.86]" : ""}`}>
           <span
             style={style}
-            className={`stamp ${square ? "stamp--sq" : ""} ${toneClass} ${earned && isNew ? "stamp--new" : ""}`}
+            className={`stamp ${square ? "stamp--sq" : ""} ${toneClass} ${earned && celebrate ? "stamp--new" : ""}`}
           >
             <span className="stamp-code">{code}</span>
             <span className="stamp-name">{name}</span>

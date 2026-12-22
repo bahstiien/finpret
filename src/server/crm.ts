@@ -1,6 +1,8 @@
 import "server-only";
 import { sql } from "kysely";
+import type { AdminPlan } from "@/lib/admin-board";
 import { withAdmin } from "@/server/db";
+import { effectivePlan } from "@/server/effective-plan";
 
 export const PAGE_SIZE = 50;
 
@@ -12,14 +14,14 @@ export type AccountRow = {
   email_verified: boolean;
   last_seen: string | null;
   households: number;
-  plan: string | null;
+  plan: AdminPlan | null;
   status: string | null;
 };
 
-/** Échappe `%`, `_` et `\` d'une saisie utilisée dans un ILIKE. */
-/** Dernière connexion (colonne posée à chaque session) ; repli sur les sessions encore ouvertes pour les comptes d'avant. */
-export const lastSeen = sql<string | null>`coalesce(u.last_login_at, (select max(se.updated_at) from auth.sessions se where se.user_id = u.id))`;
+/** Dernière visite ; pour les visites d'avant `last_seen_at`, la connexion ou le renouvellement de session le plus récent. */
+export const lastSeen = sql<string | null>`greatest(u.last_seen_at, u.last_login_at, (select max(se.updated_at) from auth.sessions se where se.user_id = u.id))`;
 
+/** Échappe `%`, `_` et `\` d'une saisie utilisée dans un ILIKE. */
 const likePattern = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 /** Tous les comptes (auth.users) avec foyers, dernière activité et offre du foyer actif : recherche, filtres et pagination. */
@@ -42,7 +44,7 @@ export async function listAccounts(opts: { q?: string; plan?: string; tag?: stri
         q = q.where(sql<boolean>`exists (select 1 from account_tags t where t.user_id = u.id and t.tag = ${tag})`);
       }
       if (opts.plan === "none") q = q.where("s.plan", "is", null);
-      else if (opts.plan) q = q.where("s.plan", "=", opts.plan as "trial" | "monthly" | "yearly" | "free");
+      else if (opts.plan) q = q.where(effectivePlan, "=", opts.plan as AdminPlan);
       return q;
     })();
     const total = Number(
@@ -57,7 +59,7 @@ export async function listAccounts(opts: { q?: string; plan?: string; tag?: stri
         sql<string | null>`coalesce(p.display_name, u.name)`.as("name"),
         lastSeen.as("last_seen"),
         sql<number>`(select count(*) from memberships m where m.user_id = u.id)`.as("households"),
-        "s.plan",
+        sql<AdminPlan | null>`${effectivePlan}`.as("plan"),
         "s.status",
       ])
       .orderBy("u.created_at", "desc")
@@ -99,7 +101,7 @@ export async function accountDetail(id: string) {
           "h.created_at",
           "h.association_id",
           "m.role",
-          "s.plan",
+          sql<AdminPlan | null>`${effectivePlan}`.as("plan"),
           "s.status",
           "s.trial_ends_at",
           "s.current_period_end",

@@ -5,6 +5,7 @@ import { fr } from "@/i18n/fr";
 import { notificationsSchema, parseSettings } from "@/lib/settings";
 import { type Db, rpc, withAdmin } from "@/server/db";
 import { sendEmail } from "@/server/email";
+import { unsubscribeUrl } from "@/server/emails";
 import { householdCan } from "@/server/entitlements-load";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { buildMenuView } from "@/server/menu-view";
@@ -42,7 +43,8 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 export function emailSender(baseUrl: string) {
-  return async (to: string, payload: Payload) => {
+  return async (to: string, payload: Payload, userId: string) => {
+    const unsub = unsubscribeUrl(userId, "reminders");
     const link = new URL(payload.url, baseUrl).toString();
     const sent = await sendEmail({
       to,
@@ -51,8 +53,10 @@ export function emailSender(baseUrl: string) {
 
 ${fr.notifications.emailOpen} : ${link}
 
-${fr.notifications.emailFooter}`,
-      html: `<p style="font-size:18px">${escapeHtml(payload.body)}</p><p><a href="${escapeHtml(link)}">${escapeHtml(fr.notifications.emailOpen)}</a></p><p style="color:#666;font-size:13px">${escapeHtml(fr.notifications.emailFooter)}</p>`,
+${fr.notifications.emailFooter}
+${fr.notifications.emailUnsubscribe} : ${unsub}`,
+      unsubscribeUrl: unsub,
+      html: `<p style="font-size:18px">${escapeHtml(payload.body)}</p><p><a href="${escapeHtml(link)}">${escapeHtml(fr.notifications.emailOpen)}</a></p><p style="color:#666;font-size:13px">${escapeHtml(fr.notifications.emailFooter)} <a href="${escapeHtml(unsub)}">${escapeHtml(fr.notifications.emailUnsubscribe)}</a></p>`,
     });
     return sent.ok;
   };

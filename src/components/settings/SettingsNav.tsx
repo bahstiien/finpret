@@ -22,7 +22,7 @@ export function SettingsShell({ groups, children }: { groups: SettingsGroup[]; c
   if (isIndex) return <div className="flex max-w-3xl flex-col gap-6">{children}</div>;
 
   return (
-    <div className="flex flex-col gap-4 min-[900px]:grid min-[900px]:grid-cols-[13rem_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-8">
+    <div className="flex flex-col gap-4 min-[900px]:grid min-[900px]:grid-cols-[208px_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-8">
       <div className="flex flex-col gap-2 min-[900px]:sticky min-[900px]:top-6">
         <Link
           href={hasIndex ? "/settings" : "/semaine"}

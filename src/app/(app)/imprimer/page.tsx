@@ -4,7 +4,7 @@ import { adaptFreeText } from "@/engine/appliances";
 import { canteenDays, withoutMeat } from "@/engine/canteen";
 import { breakfastId } from "@/engine/catalog/derive";
 import { dur, fmtQ } from "@/engine/format";
-import { dayTotals, dailyAverages } from "@/engine/nutrition";
+import { dayTotals, mealAverages, type DayTotal } from "@/engine/nutrition";
 import { isRemoved, slotMap } from "@/engine/week";
 import { fr } from "@/i18n/fr";
 import { addDays, formatLong } from "@/lib/dates";
@@ -47,7 +47,7 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
   const view = buildMenuView(ctx, env, row, pm, today);
   const summary = await summarize(ctx, row.plan, env);
   const tot = dayTotals(env, row.plan);
-  const avg = dailyAverages(env, row.plan);
+  const avg = mealAverages(env, row.plan);
   const map = slotMap(env, row.plan);
   const recipeOf = (id: string) =>
     env.mainById.get(id) ?? env.soupById.get(id) ?? env.simpleById.get(id) ?? null;
@@ -98,6 +98,11 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
       : null;
   };
 
+  const totalText = ({ m, meals, unknown, full }: DayTotal) =>
+    meals
+      ? (full ? t.totals(...m) : t.totalsShort(m[0], m[1])) + (unknown ? t.totalsUnknown(unknown) : "")
+      : null;
+
   const cake = view.cake ? env.cakeById.get(view.cake.id) : null;
   const data: PrintData = {
     title: t.title(formatLong(row.start_date)),
@@ -123,9 +128,9 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
         };
       }),
       thaw: d.thaw,
-      total: tot[d.day]![0] > 0 ? t.totals(...tot[d.day]!) : null,
+      total: totalText(tot[d.day]!),
     })),
-    average: t.averageText(avg.kcal, avg.protein),
+    average: avg ? t.averageText(avg.kcal, avg.protein) : t.averageUnknown,
     canteen: kids.map((k) => ({
       name: k.name,
       days: canteenDays(k, ctx.presence, row.start_date, ctx.alternatingFrom),
