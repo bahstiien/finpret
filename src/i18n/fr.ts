@@ -673,7 +673,7 @@ export const fr = {
       editGuests: (slot: string, guests: string) => `Modifier les convives : ${slot}, ${guests}`,
       sameDayFor: (slot: string) => `Cuisiné le jour même : ${slot}`,
       sameDayHint:
-        "« Cuisiné le jour même » concerne les plats de la session ; les soupes et les soirs simples se cuisinent déjà le jour même.",
+        "« Cuisiné le jour même » concerne les plats de la session. La soupe est préparée pendant la session, et les soirs simples se cuisinent déjà le jour même.",
     },
     stock: {
       title: "Qu'as-tu à finir ?",
@@ -1609,16 +1609,15 @@ export const fr = {
         durationHint: "De 1 h à 6 h",
         less: "Retirer 30 minutes",
         more: "Ajouter 30 minutes",
-        durationNote: "On choisit des recettes qui tiennent dans ce temps, cuissons en parallèle comprises.",
-        preview: (meals: number, duration: string, moment: string) =>
-          `${meals} repas · session de ${duration} max${moment ? `, ${moment}` : ""}`,
+        durationNote: "Si une session dépasse ce temps, on te prévient avant de commencer.",
+        preview: (meals: number, moment: string) => `${meals} repas${moment ? ` · session ${moment}` : ""}`,
       },
       generation: {
         kicker: "Préparation de ta semaine",
         title: "On te mijote ta semaine…",
         lead: "Ça prend quelques secondes.",
         dishes: "Les plats choisis, aucun en double",
-        session: "Ta session calée sur ton temps",
+        session: "Ta session, étape par étape",
         shopping: "Ta liste de courses",
         ongoing: "En cours",
         progress: "Préparation de ta semaine",
@@ -1630,7 +1629,7 @@ export const fr = {
         people: (n: number) => `${n} ${n > 1 ? "personnes" : "personne"}`,
         diet: (diet: string, restricted: boolean) =>
           `${diet}, ${restricted ? "avec restrictions" : "sans restriction"}`,
-        rhythm: (meals: number, duration: string) => `${meals} repas, session de ${duration} max`,
+        rhythm: (meals: number, duration: string) => `${meals} repas, durée maximale : ${duration}`,
         retry: "Réessayer",
         review: "Revoir mes réponses",
         contact: "Si ça recommence,",
