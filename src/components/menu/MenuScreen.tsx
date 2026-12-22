@@ -138,6 +138,7 @@ export function MenuScreen({
   weeks,
   canteen = {},
   initialMode,
+  guide,
   topSlot,
   hideBanner = false,
   dayTip,
@@ -165,6 +166,8 @@ export function MenuScreen({
   /** Cantine des enfants par date (§13), avec les bases en commun avec le dîner. */
   canteen?: Record<string, CanteenEntry[]>;
   initialMode: MenuMode;
+  /** Liste « Ta première semaine » : la seule progression affichée ; après le repas du jour une fois la semaine commencée. */
+  guide?: React.ReactNode;
   /** Carte d'aide de la prise en main ; `hideBanner` : elle prend la place du bandeau (une seule carte d'action). */
   topSlot?: React.ReactNode;
   hideBanner?: boolean;
@@ -301,6 +304,8 @@ export function MenuScreen({
       )}
     </section>
   );
+  const nextShown = weeks.canPrepareNext && canEdit && !hideBanner;
+  const guideLast = mode === "eat" && inWeek;
   const openRecipe = sheet?.kind === "recipe" ? recipeOf(sheet.recipeId) : null;
   const openDish =
     openRecipe && mode === "prep" ? view.dishes.find((d) => d.recipeId === openRecipe.recipeId) : undefined;
@@ -355,10 +360,16 @@ export function MenuScreen({
             )}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 max-[899px]:w-full">
           {weeks.hasNext && (
             <LinkButton href="/semaine?week=next" variant="secondary" size="sm">
               {t.nextWeek}
+            </LinkButton>
+          )}
+          {/* Le bandeau du jeudi au dimanche met cette action en avant ; sinon, elle reste accessible ici. */}
+          {canEdit && weeks.isCurrent && !weeks.hasNext && !nextShown && (
+            <LinkButton href={`/semaine/nouvelle?start=${weeks.nextStart}`} variant="secondary" size="sm">
+              {t.prepareNext}
             </LinkButton>
           )}
           {weeks.hasCurrent && (
@@ -374,6 +385,7 @@ export function MenuScreen({
         </div>
       </div>
 
+      {!guideLast && guide}
       {topSlot}
       {/* Pendant la revue, l'action principale est « Valider mon menu » : pas de second bouton banane. */}
       {!hideBanner && !reviewing && banner}
@@ -441,23 +453,27 @@ export function MenuScreen({
           {reviewing && (
             <Card className="flex flex-col gap-4" data-testid="menu-review">
               <div className="flex flex-col gap-1.5">
-                <p className="t-kicker">{t.review.kicker}</p>
+                <p className="t-kicker">{guide ? t.review.kickerGuided : t.review.kicker}</p>
                 <h2 className="t-2">{t.review.title}</h2>
                 <p>{t.review.lead}</p>
               </div>
-              <div className="flex flex-col gap-2">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="t-ui">{t.review.progressLabel}</span>
-                  <span className="mono font-bold" aria-live="polite" data-testid="review-progress">
-                    {t.review.progress(keptCount, reviewable.length)}
-                  </span>
-                </div>
-                <div className="nb-flat h-3.5 bg-surface" aria-hidden="true">
-                  <div
-                    className="h-full bg-violet"
-                    style={{ width: `${reviewable.length ? (keptCount / reviewable.length) * 100 : 0}%` }}
-                  />
-                </div>
+              <div className="flex flex-col gap-2 empty:hidden">
+                {!guide && (
+                  <>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="t-ui">{t.review.progressLabel}</span>
+                      <span className="mono font-bold" aria-live="polite" data-testid="review-progress">
+                        {t.review.progress(keptCount, reviewable.length)}
+                      </span>
+                    </div>
+                    <div className="nb-flat h-3.5 bg-surface" aria-hidden="true">
+                      <div
+                        className="h-full bg-violet"
+                        style={{ width: `${reviewable.length ? (keptCount / reviewable.length) * 100 : 0}%` }}
+                      />
+                    </div>
+                  </>
+                )}
                 {swapsLeft !== null && <p className="t-small">{t.review.swapsLeft(swapsLeft)}</p>}
               </div>
             </Card>
@@ -503,6 +519,7 @@ export function MenuScreen({
           {!reviewing && dishList}
         </>
       )}
+      {guideLast && guide}
 
       {sheet?.kind === "alt" && (
         <AlternativesSheet
@@ -686,7 +703,8 @@ function MoreMenu({
   return (
     <div
       ref={box}
-      className="relative"
+      // À droite sur téléphone : la liste s'ouvre vers la gauche, sans sortir de l'écran.
+      className="relative ml-auto"
       // Tab au-delà de la dernière action : la liste se referme. Pas sur un relatedTarget vide : Safari ne donne pas
       // le focus à un bouton cliqué, et fermer là ferait perdre le clic sur l'action.
       onBlur={(e) => {
@@ -713,6 +731,12 @@ function MoreMenu({
             <Link href={printHref} className={item}>
               <Icon name="print" className="size-5" />
               {t.print}
+            </Link>
+          </li>
+          <li>
+            <Link href="/semaine/garde-manger" className={item}>
+              <Icon name="fridge" className="size-5" />
+              {t.pantry}
             </Link>
           </li>
           {onRegenerate && (

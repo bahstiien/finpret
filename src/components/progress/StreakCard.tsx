@@ -20,10 +20,12 @@ function WeekStatus({ view }: { view: ProgressView }) {
   const s = streak.currentWeek;
   const meta =
     s === "todo"
-      ? t.statusMeta.todo(
-          formatDayAbbr(week.sessionOn),
-          week.sessionMinutes ? formatMinutes(week.sessionMinutes) : null,
-        )
+      ? week.late
+        ? t.statusMeta.late(formatDayAbbr(week.sessionOn).toLowerCase())
+        : t.statusMeta.todo(
+            formatDayAbbr(week.sessionOn),
+            week.sessionMinutes ? formatMinutes(week.sessionMinutes) : null,
+          )
       : s === "done"
         ? t.statusMeta.done
         : t.statusMeta[s](streak.current);

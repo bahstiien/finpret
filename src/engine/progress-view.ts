@@ -1,5 +1,6 @@
 import { addDays } from "../lib/dates";
 import { countryLabel, type Season, SEASON_STAMP_THRESHOLD, seasonOf } from "./passport";
+import { plannedSessionDate } from "./streak";
 
 /** Données d'affichage du passeport (SPEC_PROGRES §4.4) : calcul pur à partir du catalogue et des recettes cuisinées. */
 
@@ -189,9 +190,15 @@ export type SeasonCard = SeasonEntry & { state: "earned" | "current" | "missed" 
 
 /**
  * Saisons du passeport autour d'aujourd'hui : la saison en cours, les deux précédentes et la suivante.
- * Une saison passée sans ses 6 recettes est « manquée » (jamais rouge, voir la planche d'états).
+ * Une saison passée sans ses 6 recettes est « manquée » (jamais rouge, voir la planche d'états), sauf si elle était
+ * finie avant `since`, la création du foyer : elle n'est alors pas montrée.
  */
-export function seasonCards(today: string, counts: Map<string, number>, earnedKeys: Set<string>) {
+export function seasonCards(
+  today: string,
+  counts: Map<string, number>,
+  earnedKeys: Set<string>,
+  since: string,
+) {
   const { key } = seasonOf(today);
   const prev = (k: string) => seasonOf(addDays(seasonStart(k), -1)).key;
   const next = seasonOf(addDays(seasonEnd(key), 1)).key;
@@ -212,6 +219,20 @@ export function seasonCards(today: string, counts: Map<string, number>, earnedKe
   const p2 = prev(p1);
   return {
     current: card(key, "current"),
-    others: [card(p2, "missed"), card(p1, "missed"), card(next, "upcoming")],
+    others: [
+      ...[p2, p1].map((k) => card(k, "missed")).filter((s) => s.count > 0 || s.earned || seasonEnd(s.key) >= since),
+      card(next, "upcoming"),
+    ],
   };
+}
+
+/**
+ * Date à annoncer pour la session « à venir » de la semaine active, jamais passée. Sans menu cette semaine, c'est le
+ * prochain jour de session ; avec un menu et un jour passé, `late` : le mercredi, fin de la fenêtre de session.
+ */
+export function upcomingSession(active: string, sessionDay: number, today: string, hasPlan: boolean) {
+  let on = plannedSessionDate(active, sessionDay);
+  if (hasPlan && on < today) return { on: addDays(active, 2), late: true };
+  while (on < today) on = addDays(on, 7);
+  return { on, late: false };
 }

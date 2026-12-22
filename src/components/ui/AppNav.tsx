@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { fr } from "@/i18n/fr";
-import { signOut } from "@/server/actions/auth";
 import { Icon, type IconName } from "./Icon";
+import { SignOutForm } from "./SignOutForm";
 
 const TABS: { href: string; label: keyof typeof fr.nav; icon: IconName }[] = [
   { href: "/semaine", label: "menu", icon: "menu" },
@@ -119,11 +119,11 @@ export function AppNav({ shoppingLeft, userName }: { shoppingLeft: number; userN
               <Icon name="user" className="ic" />
               <span className="min-w-0 flex-1 truncate">{userName}</span>
             </Link>
-            <form action={signOut}>
+            <SignOutForm>
               <button type="submit" className="lnk min-h-11 pl-[2.75rem] text-sm">
                 {fr.appShell.signOut}
               </button>
-            </form>
+            </SignOutForm>
           </div>
         </div>
       </nav>

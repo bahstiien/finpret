@@ -96,7 +96,8 @@ const normalize = (s: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
-/** Cartes du catalogue affichées par paquet : tout rendre d'un coup (900+ cartes) faisait ramer la saisie. */
+/** Cartes affichées par paquet : tout rendre d'un coup (900+ cartes) faisait ramer la saisie. Le premier est court, une carte prend presque un écran de téléphone. */
+const FIRST = 8;
 const PAGE = 24;
 
 const byLastCooked = (a: DiscoverRecipe, b: DiscoverRecipe) =>
@@ -191,17 +192,18 @@ export function DiscoverScreen({
       ? [...list].sort(byLastCooked)
       : list;
   // Nombre de cartes affichées, remis à un paquet dès qu'un filtre change.
-  const filterKey = [search, region, origin, kind, seasonal, favorites, mine, done, vegetarian, showAll].join(
+  const filterKey = [segment, search, region, origin, kind, seasonal, favorites, mine, done, vegetarian, showAll].join(
     "|",
   );
-  const [more, setMore] = useState({ key: filterKey, n: PAGE });
-  const limit = more.key === filterKey ? more.n : PAGE;
+  const [more, setMore] = useState({ key: filterKey, n: FIRST });
+  const limit = more.key === filterKey ? more.n : FIRST;
   // La recette visée par un lien direct reste rendue même hors du premier paquet.
   const visible = shown.filter((r, i) => i < limit || r.id === openId);
 
   const bfList = breakfasts.filter(
     (b) => !query.trim() || normalize(b.name).includes(normalize(query.trim())),
   );
+  const total = segment === "recipes" ? shown.length : bfList.length;
 
   return (
     <>
@@ -416,20 +418,10 @@ export function DiscoverScreen({
               />
             ))}
           </ul>
-          {shown.length > limit && (
-            <Button
-              type="button"
-              variant="outline"
-              className="self-center"
-              onClick={() => setMore({ key: filterKey, n: limit + PAGE })}
-            >
-              {t.showMore(Math.min(PAGE, shown.length - limit))}
-            </Button>
-          )}
         </>
       ) : (
         <ul className="grid gap-3 min-[900px]:grid-cols-2">
-          {bfList.map((b) => (
+          {bfList.slice(0, limit).map((b) => (
             <Card as="li" padding="cozy" key={b.id} className="flex flex-col gap-2">
               {b.photo && (
                 <RecipeImage
@@ -446,6 +438,16 @@ export function DiscoverScreen({
             </Card>
           ))}
         </ul>
+      )}
+      {total > limit && (
+        <Button
+          type="button"
+          variant="outline"
+          className="self-center"
+          onClick={() => setMore({ key: filterKey, n: limit + PAGE })}
+        >
+          {t.showMore(Math.min(PAGE, total - limit))}
+        </Button>
       )}
       {target && week && (
         <PlanSheet recipe={target} week={week} dishes={dishes} onClose={() => setTarget(null)} />

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import type { IngredientOption } from "@/components/settings/IngredientPicker";
 import { Button, IconButton } from "@/components/ui/Button";
@@ -12,7 +13,8 @@ import { dur } from "@/engine/format";
 import { previewKey } from "@/engine/onboarding";
 import { fr } from "@/i18n/fr";
 import type { OnboardingInput } from "@/lib/onboarding";
-import { absencesFrom, plannedMeals, skipFromAnswers } from "@/lib/onboarding-answers";
+import { absencesFrom, ONBOARDING_STEPS, plannedMeals, skipFromAnswers } from "@/lib/onboarding-answers";
+import { clearDraft, readDraft, saveDraft } from "@/lib/onboarding-draft";
 import { completeOnboarding, retryFirstWeek } from "@/server/actions/onboarding";
 import type { OnboardingDishes } from "@/server/onboarding-data";
 import { DishPhoto } from "./DishPhoto";
@@ -31,7 +33,7 @@ import {
 export type { SchoolOption } from "./OnboardingSteps";
 
 const t = fr.onboarding.flow;
-const STEPS = ["household", "envies", "restrictions", "rhythm"] as const;
+const STEPS = ONBOARDING_STEPS;
 type Step = (typeof STEPS)[number];
 type Screen = "welcome" | Step | "generating" | "failure";
 
@@ -60,11 +62,19 @@ function householdErrors(data: OnboardingInput): HouseholdErrors | null {
 const countErrors = (e: HouseholdErrors) =>
   (e.name ? 1 : 0) + e.members.reduce((n, m) => n + (m.name ? 1 : 0) + (m.birthdate ? 1 : 0), 0);
 
+/** Identifiant du premier champ manquant, dans l'ordre de l'écran. */
+function firstMissing(e: HouseholdErrors) {
+  const i = e.members.findIndex((m) => m.name || m.birthdate);
+  if (i < 0) return "household-name";
+  return e.members[i]!.name ? `member-${i}` : `member-${i}-birth`;
+}
+
 /**
  * Onboarding (§5, refonte) : bienvenue, foyer (obligatoire), envies, restrictions, rythme, puis génération de la
  * première semaine. L'équipement garde la cuisine standard, ajustable depuis le récapitulatif.
  */
 export function OnboardingWizard({
+  userId,
   initial,
   ingredients,
   schools = [],
@@ -73,6 +83,8 @@ export function OnboardingWizard({
   fromAccount,
   recipe,
 }: {
+  /** Le brouillon gardé dans l'onglet n'est relu que par ce compte. */
+  userId: string;
   initial: OnboardingInput;
   ingredients: IngredientOption[];
   /** Écoles de l'association du code d'inscription (vide sans code valide). */
@@ -106,6 +118,29 @@ export function OnboardingWizard({
     // Une seule fois, pour proposer le nom à partir du prénom repris du compte.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Reprise après un rechargement : relue après l'hydratation, puis enregistrée à chaque réponse.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void readDraft(userId).then((draft) => {
+      if (!live) return;
+      if (draft) {
+        setData(draft.data);
+        setAnswers(draft.answers);
+        setNameTouched(draft.nameTouched);
+        setScreen(draft.screen);
+      }
+      setRestored(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [userId]);
+  useEffect(() => {
+    if (!restored || screen === "welcome" || screen === "generating") return;
+    saveDraft({ user: userId, screen: screen === "failure" ? "rhythm" : screen, nameTouched, data, answers });
+  }, [restored, userId, screen, nameTouched, data, answers]);
 
   /** Steppers Adultes / Enfants : ajoute ou retire des membres en fin de groupe, absences comprises. */
   const setCount = (kind: "adult" | "child", n: number) => {
@@ -143,6 +178,9 @@ export function OnboardingWizard({
   const next = () => {
     if (screen === "household" && errors) {
       setTried(true);
+      const field = document.getElementById(firstMissing(errors));
+      field?.scrollIntoView({ block: "center" });
+      field?.focus({ preventScroll: true });
       return;
     }
     const i = STEPS.indexOf(screen as Step);
@@ -157,8 +195,13 @@ export function OnboardingWizard({
   const run = (action: () => Promise<{ ok: false; error: string; retry?: true } | void>) => {
     setScreen("generating");
     window.scrollTo({ top: 0 });
+    // Réponses envoyées : le brouillon s'efface. Il revient si la génération échoue (retour à une étape).
+    clearDraft();
     startTransition(async () => {
-      const res = await action();
+      const res = await action().catch((e: unknown) => {
+        unstable_rethrow(e);
+        return { ok: false as const, error: fr.errors.generic, retry: undefined };
+      });
       // En cas de succès, l'action redirige vers le récapitulatif.
       if (!res) return;
       setError(res.error);

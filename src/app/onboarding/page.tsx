@@ -63,6 +63,7 @@ export default async function OnboardingPage({
 
   return (
     <OnboardingWizard
+      userId={user.id}
       initial={initial}
       ingredients={ingredients}
       schools={association?.schools ?? []}

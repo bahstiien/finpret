@@ -9,6 +9,7 @@ import {
   quarterTokens,
   seasonCards,
   seasonEnd,
+  upcomingSession,
 } from "./progress-view";
 
 const catalog = [
@@ -121,7 +122,7 @@ describe("badges", () => {
 
 describe("saisons du passeport", () => {
   it("en cours, deux précédentes, la suivante", () => {
-    const c = seasonCards("2026-11-06", new Map([["2026-summer", 6], ["2026-spring", 4], ["2026-autumn", 4]]), new Set());
+    const c = seasonCards("2026-11-06", new Map([["2026-summer", 6], ["2026-spring", 4], ["2026-autumn", 4]]), new Set(), "2026-04-01");
     expect(c.current).toMatchObject({ key: "2026-autumn", state: "current", count: 4 });
     expect(c.others.map((s) => [s.key, s.state])).toEqual([
       ["2026-spring", "missed"],
@@ -130,5 +131,39 @@ describe("saisons du passeport", () => {
     ]);
     expect(seasonEnd("2026-autumn")).toBe("2026-11-30");
     expect(seasonEnd("2028-winter")).toBe("2028-02-29");
+  });
+
+  it("ne montre pas comme manquées les saisons finies avant la création du foyer", () => {
+    const keys = (since: string, earned = new Set<string>()) =>
+      seasonCards("2026-12-21", new Map(), earned, since).others.map((s) => s.key);
+    expect(keys("2026-12-21")).toEqual(["2027-spring"]);
+    // Foyer créé en cours d'automne : l'automne compte.
+    expect(keys("2026-11-30")).toEqual(["2026-autumn", "2027-spring"]);
+    // Un tampon obtenu reste visible.
+    expect(keys("2026-12-21", new Set(["2026-summer"]))).toEqual(["2026-summer", "2027-spring"]);
+  });
+});
+
+describe("upcomingSession", () => {
+  // Lundi 21/12/2026 : semaine active du 21, session du dimanche 20 déjà passée.
+  it("sans menu cette semaine : le prochain jour de session", () => {
+    expect(upcomingSession("2026-12-21", 0, "2026-12-21", false)).toEqual({ on: "2026-12-27", late: false });
+  });
+  it("menu prévu, jour passé : possible jusqu'au mercredi", () => {
+    expect(upcomingSession("2026-12-21", 0, "2026-12-22", true)).toEqual({ on: "2026-12-23", late: true });
+  });
+  it("jour à venir ou aujourd'hui : inchangé", () => {
+    expect(upcomingSession("2026-12-28", 0, "2026-12-27", true)).toEqual({ on: "2026-12-27", late: false });
+    expect(upcomingSession("2026-12-28", 6, "2026-12-24", true)).toEqual({ on: "2026-12-26", late: false });
+  });
+  it("jamais de date passée, quel que soit le jour", () => {
+    for (let session = 0; session < 7; session++)
+      for (const [active, days] of [
+        ["2026-12-21", ["2026-12-21", "2026-12-22", "2026-12-23"]],
+        ["2026-12-28", ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"]],
+      ] as const)
+        for (const today of days)
+          for (const plan of [true, false])
+            expect(upcomingSession(active, session, today, plan).on >= today).toBe(true);
   });
 });

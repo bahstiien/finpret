@@ -550,8 +550,8 @@ export function ShoppingScreen({
         </aside>
 
         {/* Liste */}
-        <div className="flex min-w-0 flex-col gap-4 min-[900px]:col-start-2 min-[900px]:row-span-2 min-[900px]:row-start-1">
-          <div className="self-start">
+        <div className="flex min-w-0 flex-col gap-4 min-[900px]:col-start-2 min-[900px]:row-span-3 min-[900px]:row-start-1">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Segmented
               label={t.viewLabel}
               value={filter}
@@ -562,34 +562,10 @@ export function ShoppingScreen({
                 { value: "done", label: t.done(done) },
               ]}
             />
+            <a href="#ajouter" className="lnk t-ui inline-flex min-h-11 items-center min-[900px]:hidden">
+              {t.extras.title}
+            </a>
           </div>
-
-          <AddExtras
-            aisles={aisles}
-            habits={habits}
-            onList={onList}
-            readOnly={readOnly}
-            onAdd={add}
-            onRemove={(id) => run({ op: "delete", id })}
-          />
-
-          {baseUsed.length > 0 && (
-            <Card padding="sm" className="flex flex-col gap-2">
-              <h2 className="t-3">{t.base}</h2>
-              <p className="t-small muted">{t.baseHint}</p>
-              <div className="flex flex-wrap gap-2">
-                {baseUsed.map((b) => (
-                  <ChipToggle
-                    key={b.key}
-                    pressed={list.some((i) => i.source === "pantry_check" && i.ingredient_key === b.key)}
-                    onToggle={() => toggleBase(b)}
-                  >
-                    {b.label}
-                  </ChipToggle>
-                ))}
-              </div>
-            </Card>
-          )}
 
           {visible.length > 0 && done === visible.length && (
             <EmptyState
@@ -856,8 +832,41 @@ export function ShoppingScreen({
           </Button>
         </div>
 
+        {/* Ajouts et placard : sous la liste sur téléphone (on coche d'abord), dans la colonne de gauche sur grand écran. */}
+        <div
+          id="ajouter"
+          className="flex min-w-0 scroll-mt-4 flex-col gap-4 min-[900px]:col-start-1 min-[900px]:row-start-2"
+        >
+          <AddExtras
+            aisles={aisles}
+            habits={habits}
+            onList={onList}
+            readOnly={readOnly}
+            onAdd={add}
+            onRemove={(id) => run({ op: "delete", id })}
+          />
+
+          {baseUsed.length > 0 && (
+            <Card padding="sm" className="flex flex-col gap-2">
+              <h2 className="t-3">{t.base}</h2>
+              <p className="t-small muted">{t.baseHint}</p>
+              <div className="flex flex-wrap gap-2">
+                {baseUsed.map((b) => (
+                  <ChipToggle
+                    key={b.key}
+                    pressed={list.some((i) => i.source === "pantry_check" && i.ingredient_key === b.key)}
+                    onToggle={() => toggleBase(b)}
+                  >
+                    {b.label}
+                  </ChipToggle>
+                ))}
+              </div>
+            </Card>
+          )}
+        </div>
+
         {purchases && canWrite && (
-          <div className="flex min-w-0 flex-col gap-4 min-[900px]:col-start-1 min-[900px]:row-start-2">
+          <div className="flex min-w-0 flex-col gap-4 min-[900px]:col-start-1 min-[900px]:row-start-3">
             <WeekOpsPanel
               weekId={weekId}
               online={online}

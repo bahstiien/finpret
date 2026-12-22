@@ -1,3 +1,4 @@
+import { LinkButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import type { Impact } from "@/engine/antigaspi";
@@ -17,7 +18,7 @@ function Figure({ label, impact, id }: { label: string; impact: Impact; id: stri
   );
 }
 
-/** Anti-gaspi (écran Progrès) : ingrédients pris dans le stock par les sessions, ce mois-ci et depuis le début. */
+/** Anti-gaspi (écran Progrès) : ingrédients pris dans le garde-manger par les sessions, ce mois-ci et depuis le début. */
 export function AntigaspiCard({ month, total }: { month: Impact; total: Impact }) {
   return (
     <Card tone="green" className="flex flex-col gap-4" aria-labelledby="antigaspi-title" data-testid="antigaspi">
@@ -28,7 +29,12 @@ export function AntigaspiCard({ month, total }: { month: Impact; total: Impact }
         <Icon name="leaf" className="size-8" />
       </div>
       {total.count === 0 ? (
-        <p className="t-small">{t.empty}</p>
+        <>
+          <p className="t-small">{t.empty}</p>
+          <LinkButton href="/semaine/garde-manger" variant="outline" size="sm" className="self-start">
+            {t.open}
+          </LinkButton>
+        </>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           <Figure label={t.monthLabel} impact={month} id="antigaspi-month" />

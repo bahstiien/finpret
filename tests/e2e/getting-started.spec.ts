@@ -113,6 +113,13 @@ test("nouveau foyer : checklist de « 1 sur 6 » à la réussite, puis dispariti
   await expect(page.getByTestId("checklist-success")).toHaveCount(0);
 });
 
+test("« Valider mon menu » coche « Ajuster un repas »", async ({ page }) => {
+  await signUp(page, "pec-valider");
+  await page.getByTestId("validate-menu").click();
+  await expect(page.getByTestId("checklist-progress")).toHaveText("2 sur 6", { timeout: 15_000 });
+  await expect(page.locator('[data-step="adjust_meal"]')).toHaveAttribute("data-done", "true");
+});
+
 test("« Je cuisine seul·e » valide l'étape facultative", async ({ page }) => {
   await signUp(page, "pec-seul");
   await page.getByRole("button", { name: "Je cuisine seul·e" }).click();

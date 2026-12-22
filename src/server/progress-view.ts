@@ -12,6 +12,7 @@ import {
   type BadgeKey,
   quarterTokens,
   seasonCards,
+  upcomingSession,
   type CountryEntry,
   type PauseToken,
   type SeasonCard,
@@ -24,7 +25,6 @@ import {
   pausesUsedInQuarter,
   PAUSES_PER_QUARTER,
   type StreakState,
-  plannedSessionDate,
 } from "@/engine/streak";
 import { fr } from "@/i18n/fr";
 import { addDays, mondayOf, todayIn } from "@/lib/dates";
@@ -57,8 +57,8 @@ export type ProgressView = {
   seasonCards: { current: SeasonCard; others: SeasonCard[] };
   /** Jetons pris sur le trimestre de la semaine active, et date des prochains. */
   tokens: { used: PauseToken[]; renewOn: string };
-  /** Semaine active : lundi, jour de sa session et durée prévue (minutes) si le menu existe. */
-  week: { start: string; sessionOn: string; sessionMinutes: number | null };
+  /** Semaine active : lundi, jour de sa session (`late` : jour prévu passé, dernier jour possible) et durée (minutes). */
+  week: { start: string; sessionOn: string; late: boolean; sessionMinutes: number | null };
   /** Tampons et paliers inscrits mais jamais célébrés. */
   pending: PendingAchievement[];
 };
@@ -74,7 +74,7 @@ export async function loadProgressView(
   const today = todayIn(ctx.timezone);
   const active = activeWeekStart(today);
 
-  const [settings, streakRows, achievements, cooks, catalogRows, weekRow] = await withSession((db) =>
+  const [settings, streakRows, achievements, cooks, catalogRows, weekRow, { created_at: createdAt }] = await withSession((db) =>
     Promise.all([
       db.selectFrom("user_settings").select("notifications").where("user_id", "=", userId).executeTakeFirst(),
       db
@@ -117,6 +117,7 @@ export async function loadProgressView(
         .where("household_id", "=", householdId)
         .where("start_date", "=", active)
         .executeTakeFirst(),
+      db.selectFrom("households").select("created_at").where("id", "=", householdId).executeTakeFirstOrThrow(),
     ]),
   );
 
@@ -167,7 +168,7 @@ export async function loadProgressView(
   const earnedSeasons = new Set(achievements.filter((a) => a.kind === "season").map((a) => a.key));
 
   const counts = seasonCounts(records);
-  const sessionOn = plannedSessionDate(active, ctx.settings.session.day);
+  const session = upcomingSession(active, ctx.settings.session.day, today, !!plan);
   let sessionMinutes: number | null = null;
   if (plan && state.currentWeek === "todo") {
     try {
@@ -204,9 +205,9 @@ export async function loadProgressView(
       globalCooks,
     ),
     seasons: buildSeasons(today, counts, earnedSeasons),
-    seasonCards: seasonCards(today, counts, earnedSeasons),
+    seasonCards: seasonCards(today, counts, earnedSeasons, todayIn(ctx.timezone, new Date(createdAt))),
     tokens: { used: quarterTokens(history, active), renewOn: nextQuarterStart(active) },
-    week: { start: active, sessionOn, sessionMinutes },
+    week: { start: active, sessionOn: session.on, late: session.late, sessionMinutes },
     pending,
   };
 }
