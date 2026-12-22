@@ -76,7 +76,9 @@ export async function runTrialEnding(
           .executeTakeFirst(),
       );
       const prefs = notificationsSchema.parse(settings?.notifications ?? {});
-      if (prefs.consentAt && prefs.push) await deliver(deps, userId, { push: true, email: false }, payload);
+      // Pas de repli : l'e-mail de fin d'essai part juste après, sauf désinscription.
+      if (prefs.consentAt && prefs.push)
+        await deliver(deps, userId, { push: true, email: false, emailFallback: false }, payload);
       if (prefs.marketingEmails) {
         const email = await deps.emailOf(userId);
         if (email) await sendTrialEnding(email, userId, days);

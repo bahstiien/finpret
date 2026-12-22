@@ -145,7 +145,7 @@ function Layout({
             {unsubscribeUrl && (
               <Text style={{ margin: "10px 0 0", fontSize: 14, fontWeight: 700, lineHeight: "24px" }}>
                 <Link href={unsubscribeUrl} style={{ color: INK, textDecoration: "underline" }}>
-                  Se désinscrire en un clic
+                  Se désinscrire
                 </Link>
               </Text>
             )}

@@ -16,7 +16,7 @@ import {
 } from "./edit";
 import { createEnv } from "./env";
 import { fill, fmtQ, packBuy, shopQ, snapNum } from "./format";
-import { dailyAverages } from "./nutrition";
+import { mealAverages } from "./nutrition";
 import { ageOn, householdPortions, legacyPortions, mealPd, portionForAge } from "./portions";
 import { applyPantryChanges, needs, pantryAfterWeek, totals } from "./quantities";
 import { seededRandom } from "./random";
@@ -372,10 +372,11 @@ describe("garde-manger, totaux et session", () => {
     expect(s.steps).toHaveLength(1);
   });
 
-  it("calcule les moyennes nutritionnelles par jour", () => {
+  it("calcule les moyennes nutritionnelles par repas", () => {
     const { e, week } = generate(8);
-    const avg = dailyAverages(e, week);
-    expect(avg.kcal).toBeGreaterThan(500);
+    const avg = mealAverages(e, week)!;
+    expect(avg.kcal).toBeGreaterThan(300);
+    expect(avg.kcal).toBeLessThan(900);
     expect(avg.protein).toBeGreaterThan(20);
   });
 });
