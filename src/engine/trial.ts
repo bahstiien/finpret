@@ -25,6 +25,17 @@ export function trialReminderDue(
   return (TRIAL_REMINDER_DAYS as readonly number[]).includes(days) ? days : null;
 }
 
+/** Dernier jour de l'essai à la date du foyer (`AAAA-MM-JJ`), ou null si aucun essai ne court. */
+export function trialLastDay(
+  offer: { plan: string; trialEndsAt: string | Date | null },
+  timeZone: string,
+  now: Date = new Date(),
+): string | null {
+  if (offer.plan !== "trial" || !offer.trialEndsAt) return null;
+  const end = new Date(offer.trialEndsAt);
+  return end > now ? todayIn(timeZone, end) : null;
+}
+
 /** Fin d'essai à reporter sur l'abonnement Stripe (secondes Unix), ou null : Stripe exige au moins 48 h d'avance et au plus 730 jours. */
 export function checkoutTrialEnd(trialEndsAt: string | Date | null | undefined, now: Date = new Date()): number | null {
   if (!trialEndsAt) return null;
@@ -32,4 +43,12 @@ export function checkoutTrialEnd(trialEndsAt: string | Date | null | undefined, 
   const ahead = end - now.getTime();
   if (!(ahead >= 49 * 3600_000) || ahead > 730 * 86400_000) return null; // 1 h de marge sur les 48 h
   return Math.floor(end / 1000);
+}
+
+/** Fin d'essai transmise à Stripe Checkout : seulement si le foyer est encore à l'essai (sinon prélèvement immédiat). */
+export function offerTrialEnd(
+  offer: { plan: string; trialEndsAt: string | Date | null },
+  now: Date = new Date(),
+): number | null {
+  return offer.plan === "trial" ? checkoutTrialEnd(offer.trialEndsAt, now) : null;
 }

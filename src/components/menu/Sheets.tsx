@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
@@ -24,6 +25,7 @@ import {
   setCakeAction,
   setGuestsAction,
   setWeekendAction,
+  undoAlternativeAction,
   type PickerOption,
   pickerOptionsAction,
 } from "@/server/actions/menu";
@@ -523,11 +525,10 @@ export function AlternativesSheet({
       const res = await pickAlternativeAction(weekId, dish.kind, dish.index, chosen.id);
       if (!res.ok) return toast(res.error, "error");
       onClose();
-      // shortcut: l'annulation ne rend pas le changement consommé, à revoir si le quota gratuit gêne.
       toast(res.data.message, "info", {
         label: ta.undo,
         onClick: () =>
-          replaceDishAction(weekId, dish.kind, dish.index, dish.recipeId).then((r) =>
+          undoAlternativeAction(weekId).then((r) =>
             toast(r.ok ? r.data.message : r.error, r.ok ? "info" : "error"),
           ),
       });
@@ -593,6 +594,14 @@ export function AlternativesSheet({
       {swapsLeft !== null && (
         <p className="nb-sm tone-yellow t-small px-3 py-2" data-testid="swap-quota">
           {ta.free} {ta.quota(swapsLeft)}
+          {blocked && (
+            <>
+              {" "}
+              <Link href="/settings/subscription" className="lnk">
+                {ta.quotaCta}
+              </Link>
+            </>
+          )}
         </p>
       )}
       <Button type="button" disabled={!chosen || pending || blocked} onClick={confirm}>

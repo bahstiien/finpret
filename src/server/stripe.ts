@@ -18,6 +18,13 @@ export function stripeConfig(env: NodeJS.ProcessEnv = process.env): StripeConfig
   };
 }
 
+/** Coupon d'association : première année de l'annuel d'un foyer rattaché, si le coupon est configuré. */
+export const hasAssociationDiscount = (
+  associationId: string | null | undefined,
+  plan: "monthly" | "yearly",
+  cfg: Pick<StripeConfig, "associationCoupon"> = stripeConfig(),
+) => !!associationId && plan === "yearly" && !!cfg.associationCoupon;
+
 export const stripeAvailable = () => !!process.env.STRIPE_SECRET_KEY;
 
 /** Client Stripe (clé secrète, serveur uniquement). */

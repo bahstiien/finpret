@@ -8,7 +8,7 @@ import { z } from "zod";
 import { fr } from "@/i18n/fr";
 import { FEATURES } from "@/lib/features";
 import { rpc } from "@/server/db";
-import { can } from "@/server/entitlements";
+import { inviteBlock } from "@/server/entitlements";
 import { sendHouseholdInvitation } from "@/server/emails";
 import { loadOffer } from "@/server/entitlements-load";
 import { type ActionResult, toUserMessage } from "@/server/errors";
@@ -101,8 +101,8 @@ export async function createInvitation(_prev: InviteState, formData: FormData): 
           .where("expires_at", ">", new Date().toISOString())
           .executeTakeFirstOrThrow(),
       ]);
-      const used = Number(members.n) + Number(pending.n);
-      if (!can(offer, "household.members", { used })) return null;
+      const block = inviteBlock(offer, Number(members.n), Number(pending.n));
+      if (block) return block;
       const row = await db
         .insertInto("invitations")
         .values({ household_id: householdId, role: parsed.data.role, email: parsed.data.email })
@@ -113,7 +113,7 @@ export async function createInvitation(_prev: InviteState, formData: FormData): 
         : undefined;
       return { token: row.token, householdName: h?.name };
     });
-    if (!created) return { error: fr.errors.members_limit };
+    if (typeof created === "string") return { error: fr.errors[created] };
     ({ token, householdName } = created);
   } catch (e) {
     return { error: toUserMessage(e) };

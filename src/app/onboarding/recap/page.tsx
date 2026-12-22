@@ -5,10 +5,13 @@ import { OnboardingRecap, type RecapDay } from "@/components/onboarding/Onboardi
 import { anyRecipe } from "@/engine/env";
 import { isPlanned, shortSkip } from "@/engine/starter";
 import { plannedSessionDate } from "@/engine/streak";
+import { trialLastDay } from "@/engine/trial";
 import { fr } from "@/i18n/fr";
 import { starterRecipe } from "@/lib/onboarding";
 import { formatLong, formatShort, todayIn } from "@/lib/dates";
+import { associationNameOf } from "@/server/associations";
 import { buildMenuView } from "@/server/menu-view";
+import { loadOffer } from "@/server/entitlements-load";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { requireHousehold, withSession } from "@/server/session";
 import { engineEnvFor, summarize } from "@/server/weeks";
@@ -33,8 +36,8 @@ export default async function OnboardingRecapPage({
 
   // Enfants à la cantine (code d'association), essai de l'association.
   const children = ctx.members.filter((m) => m.kind === "child");
-  const { canteen, trial } = await withSession(async (db) => {
-    const canteen = children.length
+  const canteen = await withSession(async (db) =>
+    children.length
       ? await db
           .selectFrom("member_schools")
           .select(["member_id", "canteen_days"])
@@ -44,16 +47,10 @@ export default async function OnboardingRecapPage({
             children.map((c) => c.id),
           )
           .execute()
-      : [];
-    const trial = await db
-      .selectFrom("households as h")
-      .innerJoin("associations as a", "a.id", "h.association_id")
-      .leftJoin("subscriptions as s", "s.household_id", "h.id")
-      .select(["a.name", "s.trial_ends_at", "s.plan"])
-      .where("h.id", "=", household.id)
-      .executeTakeFirst();
-    return { canteen, trial };
-  });
+      : [],
+  );
+  const association = await associationNameOf(household.id);
+  const trialEnd = trialLastDay(await loadOffer(household.id), ctx.timezone);
 
   const days: RecapDay[] = view.days
     .map((d) => ({
@@ -91,11 +88,7 @@ export default async function OnboardingRecapPage({
       recipe={recipe ? { name: recipe.s, planned: isPlanned(week.plan, recipe.id) } : null}
       failed={erreur === "1"}
       resize={resizable && <ResizeWeek start={week.start_date} short={short} recipe={recipeId} />}
-      trial={
-        trial && trial.plan === "trial" && trial.trial_ends_at
-          ? { association: trial.name, until: formatShort(trial.trial_ends_at.slice(0, 10)) }
-          : null
-      }
+      trial={trialEnd ? { association, until: formatLong(trialEnd) } : null}
     />
   );
 }

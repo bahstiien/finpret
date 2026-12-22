@@ -2,18 +2,16 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/Button";
-import { CopyButton } from "@/components/ui/CopyButton";
-import { Card } from "@/components/ui/Card";
 import { FormMessage, SelectField, TextField } from "@/components/ui/Field";
 import { fr } from "@/i18n/fr";
 import { FEATURES } from "@/lib/features";
+import { InviteLink } from "@/components/settings/InviteLink";
 import { createInvitation, type InviteState } from "@/server/actions/households";
 
 const t = fr.settingsHousehold;
 
 export function InviteForm({ householdId, householdName }: { householdId: string; householdName: string }) {
   const [state, action, pending] = useActionState<InviteState, FormData>(createInvitation, {});
-  const link = state.token ? `${window.location.origin}/join/${state.token}` : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -36,34 +34,7 @@ export function InviteForm({ householdId, householdName }: { householdId: string
         </Button>
       </form>
 
-      {link && (
-        <Card as="div" tone="banane" padding="cozy" className="flex flex-col gap-3">
-          <label htmlFor="invite-link" className="field-label">
-            {t.inviteLink}
-          </label>
-          <input
-            id="invite-link"
-            readOnly
-            value={link}
-            onFocus={(e) => e.currentTarget.select()}
-            className="input mono"
-          />
-          <div className="flex flex-wrap gap-2">
-            <CopyButton text={link} label={t.copy} copiedLabel={t.copied} variant="dark" />
-            {"share" in navigator && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() =>
-                  navigator.share({ text: t.shareText(householdName), url: link }).catch(() => {})
-                }
-              >
-                {t.share}
-              </Button>
-            )}
-          </div>
-        </Card>
-      )}
+      {state.token && <InviteLink key={state.token} token={state.token} householdName={householdName} />}
     </div>
   );
 }

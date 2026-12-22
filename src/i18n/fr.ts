@@ -260,6 +260,8 @@ export const fr = {
     pending: "En attente",
     expiresOn: (date: string) => `expire le ${date}`,
     revoke: "Révoquer",
+    showLink: "Voir le lien",
+    hideLink: "Masquer le lien",
     noPending: "Aucune invitation en attente.",
   },
   appShell: {
@@ -277,6 +279,9 @@ export const fr = {
       "Nous n'avons pas pu résilier ton abonnement. Rien n'a été supprimé : réessaie dans un instant ou écris-nous.",
     members_limit:
       "Ton foyer a atteint le nombre de comptes de son offre. Passe à l'offre payante pour en ajouter.",
+    members_max: "Ton foyer a atteint le maximum de 8 comptes.",
+    members_pending:
+      "Une invitation en attente occupe déjà la place. Renvoie son lien, ci-dessous, ou révoque-la pour en créer une autre.",
     upgrade: "Cette option fait partie de l'offre payante. Découvre-la dans Abonnement.",
     last_admin: "Le foyer doit garder au moins un administrateur. Nomme quelqu'un d'autre avant.",
     too_many_households: "Tu fais déjà partie de 5 foyers, c'est le maximum.",
@@ -291,7 +296,7 @@ export const fr = {
   /** Fonction réservée à l'offre payante (SPEC_JANVIER §4). */
   upgrade: {
     title: "Cette option fait partie de l'offre payante",
-    body: "Essaie gratuitement ou abonne-toi pour la débloquer.",
+    body: "Abonne-toi pour la débloquer.",
     cta: "Voir l'abonnement",
   },
   asso: assoFr,
@@ -871,7 +876,8 @@ export const fr = {
       quota: (n: number) =>
         n > 0
           ? `Remplacer le plat utilise 1 de tes ${n} changement${n > 1 ? "s" : ""} gratuit${n > 1 ? "s" : ""} de la semaine.`
-          : "Tu as utilisé tes changements gratuits de la semaine. Passe à l'abonnement pour en faire d'autres.",
+          : "Tu as utilisé tes changements gratuits de la semaine.",
+      quotaCta: "Passe à l'abonnement pour en faire d'autres",
       confirm: (name: string) => `Mettre ${name} au menu`,
       choose: "Choisis un plat",
       keep: "Finalement, je garde ce plat",
@@ -1376,6 +1382,7 @@ export const fr = {
     weekGone: "Cette semaine n'existe plus. Recharge la page.",
     weekStarted: "La semaine a commencé : génère un nouveau menu pour ajouter ce repas.",
     unknownRecipe: "Cette recette n'est pas disponible.",
+    nothingToUndo: "Le menu a changé depuis : ce remplacement ne s'annule plus.",
     replaced: (old: string, added: string[]) =>
       `${old} remplacé par ${added.join(" et ") || "un autre plat"}. Courses et session mises à jour.`,
     swapFailed: {
@@ -1634,8 +1641,12 @@ export const fr = {
         title: "Ta semaine est fin prête.",
         lead: (meals: number) =>
           `Voici tes ${meals} repas. C'est un brouillon : si un plat ne te dit rien, tu le remplaces depuis l'app.`,
-        trial: "Essai gratuit de 30 jours activé",
-        trialLead: (date: string, asso: string) => `Jusqu'au ${date}, avec ${asso}.`,
+        trial: "14 jours offerts, sans carte",
+        trialAsso: "30 jours offerts, sans carte",
+        trialLead: (date: string, asso: string | null) =>
+          asso
+            ? `Tout est ouvert jusqu'au ${date}, avec ${asso}.`
+            : `Ils comptent à partir du lundi de ton premier menu : tout est ouvert jusqu'au ${date}.`,
         meals: "Repas",
         mealsHint: "prévus cette semaine",
         shopping: "Courses",

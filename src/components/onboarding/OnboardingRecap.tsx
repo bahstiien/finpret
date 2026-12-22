@@ -37,7 +37,7 @@ export function OnboardingRecap({
   summary: WeekSummary;
   session: string;
   days: RecapDay[];
-  trial: { association: string; until: string } | null;
+  trial: { association: string | null; until: string } | null;
   /** Recette choisie avant l'inscription : placée dans la semaine ou non. */
   recipe: { name: string; planned: boolean } | null;
   /** La semaine n'a pas pu être recomposée. */
@@ -60,7 +60,7 @@ export function OnboardingRecap({
         </div>
 
         {trial && (
-          <Callout tone="success" icon="check" title={t.trial}>
+          <Callout tone="success" icon="check" title={trial.association ? t.trialAsso : t.trial}>
             {t.trialLead(trial.until, trial.association)}
           </Callout>
         )}

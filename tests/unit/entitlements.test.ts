@@ -10,6 +10,7 @@ import {
   type Feature,
   FREE_SWAPS_PER_WEEK,
   type HouseholdOffer,
+  inviteBlock,
   MEMBER_LIMIT,
   tierOf,
 } from "@/server/entitlements";
@@ -100,5 +101,16 @@ describe("onboarding (prise en main)", () => {
     for (const offer of [free, trial, expired, monthly, asso(free), asso(monthly)]) {
       expect(can(offer, "onboarding", { now: NOW })).toBe(true);
     }
+  });
+});
+
+describe("inviteBlock", () => {
+  it("distingue l'invitation en attente, la limite de l'offre et le maximum", () => {
+    expect(inviteBlock(free, 1, 0, NOW)).toBeNull();
+    expect(inviteBlock(expired, 1, 1, NOW)).toBe("members_pending");
+    expect(inviteBlock(free, 2, 0, NOW)).toBe("members_limit");
+    expect(inviteBlock(trial, 1, 1, NOW)).toBeNull();
+    expect(inviteBlock(monthly, 7, 1, NOW)).toBe("members_pending");
+    expect(inviteBlock(monthly, 8, 0, NOW)).toBe("members_max");
   });
 });

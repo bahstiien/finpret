@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ChildSchoolForm } from "@/components/settings/ChildSchoolForm";
 import { HouseholdDetailsForm, MembersForm } from "@/components/settings/HouseholdForms";
 import { InviteForm } from "@/components/settings/InviteForm";
+import { PendingInviteLink } from "@/components/settings/InviteLink";
 import { RoleSelect } from "@/components/settings/RoleSelect";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { Card } from "@/components/ui/Card";
@@ -48,7 +49,7 @@ export default async function HouseholdSettingsPage() {
       .execute();
     const invitations = await db
       .selectFrom("invitations")
-      .select(["id", "role", "email", "expires_at"])
+      .select(["id", "role", "email", "expires_at", "token"])
       .where("household_id", "=", household.id)
       .where("accepted_at", "is", null)
       .where("expires_at", ">", new Date().toISOString())
@@ -179,7 +180,14 @@ export default async function HouseholdSettingsPage() {
                     · {fr.roles[inv.role]} · {t.expiresOn(dateFr.format(new Date(inv.expires_at)))}
                   </span>
                 </span>
-                <ActionForm action={revokeInvitation} fields={{ invitationId: inv.id }} label={t.revoke} />
+                <span className="flex flex-wrap items-start gap-2">
+                  <PendingInviteLink
+                    token={inv.token}
+                    householdName={household.name}
+                    who={inv.email ?? fr.roles[inv.role]}
+                  />
+                  <ActionForm action={revokeInvitation} fields={{ invitationId: inv.id }} label={t.revoke} />
+                </span>
               </li>
             ))}
           </ul>

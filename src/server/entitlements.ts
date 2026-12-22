@@ -87,3 +87,15 @@ export function can(offer: HouseholdOffer, feature: Feature, ctx: CanContext = {
   if (feature === "household.members") return (ctx.used ?? 0) < MEMBER_LIMIT[tier];
   return false;
 }
+
+/** Pourquoi une nouvelle invitation est refusée (clé de `fr.errors`), ou null : place prise par une invitation, offre, maximum. */
+export function inviteBlock(
+  offer: HouseholdOffer,
+  members: number,
+  pending: number,
+  now?: Date,
+): "members_pending" | "members_limit" | "members_max" | null {
+  if (can(offer, "household.members", { used: members + pending, now })) return null;
+  if (can(offer, "household.members", { used: members, now })) return "members_pending";
+  return members < MEMBER_LIMIT.subscribed ? "members_limit" : "members_max";
+}

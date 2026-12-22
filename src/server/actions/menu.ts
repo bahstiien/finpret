@@ -31,7 +31,7 @@ import { toMenuSettings } from "@/lib/settings";
 import { sql } from "kysely";
 import { json, withAdmin } from "@/server/db";
 import type { Feature } from "@/server/entitlements";
-import { countSwaps, householdCan, loadOffer, swapsUsed } from "@/server/entitlements-load";
+import { countSwaps, householdCan, lastSwap, type LastSwap, loadOffer, swapsUsed } from "@/server/entitlements-load";
 import { can, FREE_SWAPS_PER_WEEK } from "@/server/entitlements";
 import { type ActionResult, toUserMessage } from "@/server/errors";
 import { trackEvent } from "@/server/events";
@@ -55,14 +55,14 @@ const slotKey = z.string().regex(/^[1-7]-(lunch|dinner)$/);
 const meal = z.enum(["lunch", "dinner"]);
 const day = z.number().int().min(1).max(7);
 
+/** `swap` : changement journalisé, pour pouvoir l'annuler ; `undoes` : changement rendu au quota par cette écriture. */
+type Edited = { plan: WeekPlan; message: string; swap?: Omit<LastSwap, "id">; undoes?: string };
+
 type Edit = (input: {
   env: Env;
   plan: WeekPlan;
   ctx: HouseholdContext;
-}) =>
-  | { plan: WeekPlan; message: string }
-  | { error: string }
-  | Promise<{ plan: WeekPlan; message: string } | { error: string }>;
+}) => Edited | { error: string } | Promise<Edited | { error: string }>;
 
 async function editWeek(
   weekId: string,
@@ -102,10 +102,11 @@ async function editWeek(
     const locked = lockedFor(before, await loadLockState(weekId));
     if (touched.some((uid) => locked.has(uid))) return { ok: false, error: t.locked };
   }
+  const swapProps = { week: weekId, ...res.swap };
   let written: { id: string }[] | "quota";
   try {
-    // Avec quota : clé de service (le décompte lit `events`), d'où le filtre explicite sur le foyer.
-    written = await (quota ? withAdmin : withSession)(async (db) => {
+    // Avec quota ou annulation : clé de service (`events`), d'où le filtre explicite sur le foyer.
+    written = await (quota || res.undoes ? withAdmin : withSession)(async (db) => {
       if (quota) {
         await sql`select pg_advisory_xact_lock(hashtext(${`swaps:${weekId}`}))`.execute(db);
         if ((await countSwaps(db, household.id, weekId)) >= FREE_SWAPS_PER_WEEK) return "quota";
@@ -126,8 +127,15 @@ async function editWeek(
             name: "menu_swap",
             user_id: user.id,
             household_id: household.id,
-            props: json({ week: weekId }),
+            props: json(swapProps),
           })
+          .execute();
+      }
+      if (res.undoes && rows.length) {
+        await db
+          .updateTable("events")
+          .set({ props: sql`props || '{"undone": true}'::jsonb` })
+          .where("id", "=", Number(res.undoes))
           .execute();
       }
       return rows;
@@ -139,7 +147,7 @@ async function editWeek(
   if (!written.length) return { ok: false, error: t.conflict };
   await syncShoppingItems(ctx, env, { id: weekId, plan: res.plan });
   if (feature === "menu.swap" && !quota) {
-    await trackEvent("menu_swap", { userId: user.id, householdId: household.id, props: { week: weekId } });
+    await trackEvent("menu_swap", { userId: user.id, householdId: household.id, props: swapProps });
   }
   // Prise en main (SPEC_PRISE_EN_MAIN §4.1) : « Déplacer » coche l'étape « Ajuster un repas ».
   if (feature === "menu.move") {
@@ -505,10 +513,32 @@ export async function pickAlternativeAction(
       return {
         plan: { ...res.week, kept },
         message: t.replaced(shortOf(env, res.replaced), [shortOf(env, recipeId).toLowerCase()]),
+        swap: { kind, index, from: res.replaced, to: recipeId },
       };
     },
     "menu.swap",
   );
+}
+
+/**
+ * Annule la dernière « Autre idée » : le plat d'avant revient à sa place et le changement est rendu au quota. Le plat
+ * remis est celui du journal, pas un choix du navigateur : annuler ne permet donc pas de changer gratuitement.
+ */
+export async function undoAlternativeAction(weekId: string) {
+  return editWeek(weekId, async ({ env, plan, ctx }) => {
+    const last = await withAdmin((db) => lastSwap(db, ctx.id, weekId));
+    if (!last) return { error: t.nothingToUndo };
+    const { kind, index, from, to } = last;
+    const now = kind === "soup" ? plan.soup : kind === "simple" ? plan.simples[index] : plan.groups[index];
+    if (now?.id !== to) return { error: t.nothingToUndo };
+    const res = replaceDish(env, plan, kind, index, from);
+    if (!res.ok) return { error: t.replaceFailed[res.reason] };
+    return {
+      plan: { ...res.week, kept: (res.week.kept ?? []).filter((x) => x !== to) },
+      message: t.replaced(shortOf(env, to), [shortOf(env, from).toLowerCase()]),
+      undoes: last.id,
+    };
+  });
 }
 
 /** « Je garde » (ou l'annuler) pendant la revue du menu proposé. */
