@@ -83,7 +83,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
       <Breadcrumbs crumbs={crumbs} />
       <article className="flex flex-col gap-8">
         <header className="grid items-center gap-6 min-[1000px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[1000px]:gap-10">
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="recipe-intro flex min-w-0 flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
               {flag && (
                 <span className="inline-flex items-center gap-2">
@@ -133,7 +133,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
               photo={r.photo}
               sizes="(min-width: 1240px) 560px, (min-width: 1000px) 45vw, 100vw"
               priority
-              className="nb-lg w-full max-[999px]:order-first min-[1000px]:rotate-[1.5deg]"
+              className="recipe-hero nb-lg w-full max-[999px]:order-first min-[1000px]:rotate-[1.5deg]"
             />
           )}
         </header>

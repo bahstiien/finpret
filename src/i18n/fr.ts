@@ -111,6 +111,7 @@ export const fr = {
     or: "ou",
     apple: "Continuer avec Apple",
     google: "Continuer avec Google",
+    required: "Ce champ est à remplir.",
     invalidEmail: "Cette adresse e-mail ne semble pas valide.",
     invalidName: "Indique ton prénom (60 caractères au plus).",
     passwordTooShort: "Ton mot de passe doit faire 8 caractères au moins.",
@@ -118,7 +119,6 @@ export const fr = {
     codeUnknown: "Ce code d’association n’est pas reconnu. Vérifie-le ou laisse le champ vide.",
     badCredentials:
       "Cet e-mail et ce mot de passe ne vont pas ensemble. Vérifie-les, ou réinitialise ton mot de passe.",
-    badCredentialsTitle: "Connexion impossible",
     notVerified:
       "Ton adresse n’est pas encore confirmée. On vient de te renvoyer le lien : ouvre-le, puis reconnecte-toi.",
     failed: "La connexion n'a pas abouti. Réessaie dans un instant.",
@@ -1192,6 +1192,7 @@ export const fr = {
     nothingToShare: "Tout est coché : il n'y a rien à envoyer.",
     shared: (n: number) => `Liste envoyée (${n} articles).`,
     copied: (n: number) => `Liste copiée (${n} articles) : colle-la dans Notes ou Messages.`,
+    swipeDelete: "Supprimer",
     copyFailed: "La copie n'a pas fonctionné sur cet appareil.",
     kicker: "Triée par rayon",
     whereIAm: "Où j'en suis",

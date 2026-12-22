@@ -26,8 +26,8 @@ Néo-brutalisme : aplats francs, bordures noires épaisses, ombres dures, rien d
 - **Espacements** : pas de 4 (4, 8, 12, 16, 20, 24, 32, 40, 48, 64). Marge d'écran 16 px mobile, 40 px desktop.
 - **Cibles tactiles** : `--touch-min` 44, `--touch-main` 52 (boutons md, champs), `--touch-session` 60 (session guidée).
 - **Inclinaisons** : `--tilt-l`, `--tilt-1`, `--tilt-r`, `--tilt-2`, `--tilt-sticker`. Une ou deux pièces inclinées par écran, jamais un texte long.
-- **Durées** : `--t-fast` 90 ms (survol, clic), `--t-enter` 180 ms (écran, feuille, toast, élément de liste qui se pose), `--t-stagger` 40 ms (décalage dans une liste), `--t-stamp` 360 ms ; courbes par paliers (`steps`), aucun fondu.
-- **Classes de mouvement** : `.page-enter` (écran, via `app/(app)/template.tsx`), `.stagger` (enfants d'une liste), `.sheet[open]`, `.toast`, `.btn[aria-busy]` (prop `busy` de `Button`). Toutes coupées par `prefers-reduced-motion`.
+- **Durées** : `--t-fast` 90 ms (survol, clic), `--t-enter` 180 ms (écran, feuille, toast, élément de liste qui se pose), `--t-stagger` 40 ms (décalage dans une liste), `--t-fold` 270 ms (réponse qui se déplie, chiffre qui roule), `--t-stamp` 360 ms, `--t-morph` 450 ms (photo de carte vers fiche) ; courbes par paliers (`steps`), aucun fondu.
+- **Classes de mouvement** : `.page-enter` (écran, via `app/(app)/template.tsx`), `.stagger` (enfants d'une liste), `.sheet[open]`, `.toast`, `.btn[aria-busy]` (prop `busy` de `Button`), `.toasts` (pile), `.tick` (`NumberTicker`), `.copy-ic` (`CopyButton`), `.faq`. Toutes coupées par `prefers-reduced-motion`.
 - **Z-index** : `--z-timers` 25, `--z-nav` 30, `--z-coach` 40, `--z-sheet` 60.
 
 ## Thème
