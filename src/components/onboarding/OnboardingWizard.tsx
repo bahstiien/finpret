@@ -319,11 +319,7 @@ export function OnboardingWizard({
             <p className="t-small m-0" aria-live="polite">
               {screen === "household"
                 ? t.household.preview(people, meals)
-                : t.rhythm.preview(
-                    meals,
-                    dur(data.rhythm.session.maxMinutes),
-                    answers.precise ? "" : t.rhythm.moments[answers.moment].short,
-                  )}
+                : t.rhythm.preview(meals, answers.precise ? "" : t.rhythm.moments[answers.moment].short)}
             </p>
           </div>
         )}

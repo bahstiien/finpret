@@ -30,7 +30,7 @@ export const FEEDBACK_FORMS: Record<FeedbackKey, { title: string; lead: string; 
         options: [
           { v: "temps", label: "Pas encore eu le temps, j'attends le bon week-end" },
           { v: "recettes", label: "Les recettes ne me tentaient pas, ou ne collaient pas à mon foyer" },
-          { v: "duree", label: "Cuisiner 2 h 30 d'affilée, ça me fait un peu peur" },
+          { v: "duree", label: "Cuisiner longtemps d'affilée, ça me fait un peu peur" },
           { v: "compris", label: "Je n'ai pas bien compris par où commencer" },
           { v: "prix", label: "Le prix de l'abonnement après l'essai" },
           { v: "autre", label: "Autre chose" },
@@ -46,7 +46,7 @@ export const FEEDBACK_FORMS: Record<FeedbackKey, { title: string; lead: string; 
       {
         id: "duree",
         type: "choice",
-        label: "Combien de temps ça t'a pris, à peu près ? (on annonce 2 h 30)",
+        label: "Combien de temps ça t'a pris ?",
         required: true,
         options: [
           { v: "lt2", label: "Moins de 2 h" },
@@ -87,7 +87,7 @@ export const FEEDBACK_FORMS: Record<FeedbackKey, { title: string; lead: string; 
         options: [
           { v: "temps", label: "Le temps : jamais le bon week-end" },
           { v: "recettes", label: "Les recettes ne me tentaient pas, ou ne collaient pas à mon foyer" },
-          { v: "duree", label: "Cuisiner 2 h 30 d'affilée, ça me fait un peu peur" },
+          { v: "duree", label: "Cuisiner longtemps d'affilée, ça me fait un peu peur" },
           { v: "compris", label: "Je n'ai pas bien compris par où commencer" },
           { v: "prix", label: "Le prix de l'abonnement" },
           { v: "ailleurs", label: "J'ai trouvé une autre solution" },
