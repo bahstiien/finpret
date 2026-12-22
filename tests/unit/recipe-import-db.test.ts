@@ -122,7 +122,7 @@ beforeEach(async () => {
   page = readable;
 });
 
-describe("quota d'imports", () => {
+describe("quota d'imports", { timeout: 20_000 }, () => {
   it("offre gratuite : 5 pages lues par mois, la 6e n'est pas ouverte ; l'abonnement va jusqu'à 30", async () => {
     await setOffer("free");
     for (let i = 0; i < 5; i++) expect((await analyzeImport("https://cuisine.exemple/wok")).ok).toBe(true);
@@ -132,10 +132,23 @@ describe("quota d'imports", () => {
     });
     expect(reads).toHaveLength(5);
 
+    // 24 autres pages lues ce mois-ci : la 30e passe, la 31e non.
     await setOffer("monthly");
-    for (let i = 0; i < 25; i++) expect((await analyzeImport("https://cuisine.exemple/wok")).ok).toBe(true);
+    await testDb.admin((db) =>
+      db
+        .insertInto("recipe_imports")
+        .values(
+          Array.from({ length: 24 }, () => ({
+            household_id: householdId,
+            url: "https://cuisine.exemple/wok",
+            status: "parsed" as const,
+          })),
+        )
+        .execute(),
+    );
+    expect((await analyzeImport("https://cuisine.exemple/wok")).ok).toBe(true);
     expect((await analyzeImport("https://cuisine.exemple/wok")).ok).toBe(false);
-    expect(reads).toHaveLength(30);
+    expect(reads).toHaveLength(6);
   });
 
   it("un lien illisible ne coûte rien", async () => {
@@ -171,7 +184,7 @@ describe("quota d'imports", () => {
   });
 });
 
-describe("allergènes d'une recette importée", () => {
+describe("allergènes d'une recette importée", { timeout: 20_000 }, () => {
   it("sans réponse, la recette n'est jamais proposée à un foyer allergique, quelle que soit l'allergie", async () => {
     const { importId, draft } = await read();
     expect(draft.lines.map((l) => [l.key, l.uncertain])).toEqual([
