@@ -25,10 +25,13 @@ const emailSchema = z.object({
   next: z.string().optional(),
 });
 
+/** Champ en cause : le formulaire y écrit le message et le fait trembler. */
+type AuthFieldName = "email" | "password" | "code";
+
 /** Résultat des formulaires à mot de passe : `verify` quand un lien de confirmation vient de partir. */
 export type PasswordState =
   | { status: "idle" }
-  | { status: "error"; message: string; title?: string; fields?: { name?: string; email?: string } }
+  | { status: "error"; message: string; field?: AuthFieldName; fields?: { email?: string } }
   | { status: "verify"; email: string }
   | { status: "sent"; email: string }
   | { status: "done" };
@@ -47,7 +50,7 @@ const loginSchema = z.object({
 export async function signInWithPassword(_prev: PasswordState, formData: FormData): Promise<PasswordState> {
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success)
-    return { status: "error", title: fr.login.badCredentialsTitle, message: fr.login.badCredentials };
+    return { status: "error", message: fr.login.badCredentials, field: "password" };
   const { email, password, remember } = parsed.data;
   const fields = { email };
 
@@ -66,7 +69,7 @@ export async function signInWithPassword(_prev: PasswordState, formData: FormDat
     // 403 : adresse pas encore confirmée (Better Auth renvoie alors le lien de confirmation).
     if (e instanceof APIError && e.statusCode === 403)
       return { status: "error", message: fr.login.notVerified, fields };
-    return { status: "error", title: fr.login.badCredentialsTitle, message: fr.login.badCredentials, fields };
+    return { status: "error", message: fr.login.badCredentials, field: "password", fields };
   }
   redirect(next);
 }
@@ -92,6 +95,7 @@ export async function signUpWithPassword(_prev: PasswordState, formData: FormDat
         : fields.has("email")
           ? fr.login.invalidEmail
           : fr.login.passwordTooShort,
+      field: (["email", "password"] as const).find((f) => !fields.has("terms") && fields.has(f)),
     };
   }
   const { email, password, news } = parsed.data;
@@ -102,7 +106,7 @@ export async function signUpWithPassword(_prev: PasswordState, formData: FormDat
   // Un code saisi doit désigner une association approuvée : sinon on le dit, plutôt que de l'ignorer en silence.
   const code = normalizeCode(parsed.data.code ?? "");
   const association = code ? await approvedAssociation(code) : null;
-  if (code && !association) return { status: "error", message: fr.login.codeUnknown, fields };
+  if (code && !association) return { status: "error", message: fr.login.codeUnknown, field: "code", fields };
 
   const next = safeNext(parsed.data.next ?? "/onboarding", "/onboarding");
   try {

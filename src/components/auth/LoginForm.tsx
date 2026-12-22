@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Callout } from "@/components/ui/Layout";
 import { Icon } from "@/components/ui/Icon";
 import { Pill } from "@/components/ui/Pill";
 import { Segmented } from "@/components/ui/Segmented";
-import { FormMessage, TextField } from "@/components/ui/Field";
+import { FormMessage } from "@/components/ui/Field";
+import { AuthField } from "@/components/auth/AuthField";
 import { Checkbox } from "@/components/ui/Extras";
 import { fr } from "@/i18n/fr";
 import { FEATURES } from "@/lib/features";
@@ -60,10 +60,10 @@ export function LoginForm({
 function PasswordLogin({ next, initialError }: { next: string; initialError?: string }) {
   const [state, action, pending] = useActionState<PasswordState, FormData>(signInWithPassword, { status: "idle" });
   const error =
-    state.status === "error"
-      ? { title: state.title, message: state.message }
+    state.status === "error" && !state.field
+      ? state.message
       : state.status === "idle" && initialError
-        ? { title: undefined, message: initialError }
+        ? initialError
         : undefined;
 
   return (
@@ -73,13 +73,11 @@ function PasswordLogin({ next, initialError }: { next: string; initialError?: st
         <p className="t-small muted">{t.welcomeBackLead}</p>
       </div>
       {error && (
-        <Callout tone="error" title={error.title}>
-          {error.message}
-        </Callout>
+        <FormMessage tone="error">{error}</FormMessage>
       )}
       <form action={action} className="flex flex-col gap-5">
         <input type="hidden" name="next" value={next} />
-        <TextField
+        <AuthField
           id="login-email"
           name="email"
           type="email"
@@ -90,12 +88,13 @@ function PasswordLogin({ next, initialError }: { next: string; initialError?: st
           defaultValue={state.status === "error" ? state.fields?.email : undefined}
           required
         />
-        <TextField
+        <AuthField
           id="login-password"
           name="password"
           type="password"
           label={t.password}
           autoComplete="current-password"
+          failure={state.status === "error" && state.field === "password" ? state : undefined}
           required
         />
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -114,6 +113,7 @@ function PasswordLogin({ next, initialError }: { next: string; initialError?: st
 
 function Signup({ next }: { next: string }) {
   const [state, action, pending] = useActionState<PasswordState, FormData>(signUpWithPassword, { status: "idle" });
+  const failure = (field: string) => (state.status === "error" && state.field === field ? state : undefined);
 
   if (state.status === "verify") {
     return (
@@ -130,11 +130,12 @@ function Signup({ next }: { next: string }) {
         <h2 className="t-2">{t.createTitle}</h2>
         <p className="t-small muted">{t.createLead}</p>
       </div>
-      {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
+      {state.status === "error" && !state.field && <FormMessage tone="error">{state.message}</FormMessage>}
       <form action={action} className="flex flex-col gap-5">
         <input type="hidden" name="next" value={next === "/semaine" ? "/onboarding" : next} />
-        <TextField
+        <AuthField
           id="signup-email"
+          failure={failure("email")}
           name="email"
           type="email"
           label={t.email}
@@ -144,8 +145,9 @@ function Signup({ next }: { next: string }) {
           defaultValue={state.status === "error" ? state.fields?.email : undefined}
           required
         />
-        <TextField
+        <AuthField
           id="signup-password"
+          failure={failure("password")}
           name="password"
           type="password"
           label={t.newPassword}
@@ -155,10 +157,11 @@ function Signup({ next }: { next: string }) {
           help={t.newPasswordHelp}
           required
         />
-        <details open={state.status === "error" && state.message === t.codeUnknown}>
+        <details open={failure("code") !== undefined}>
           <summary className="lnk min-h-11 cursor-pointer content-center">{t.assoCodeToggle}</summary>
-          <TextField
+          <AuthField
             id="signup-code"
+            failure={failure("code")}
             name="code"
             label={t.assoCode}
             mono
@@ -235,7 +238,7 @@ function Alternatives({ next, mode }: { next: string; mode: AuthMode }) {
         ) : (
           <form action={action} className="flex flex-col gap-3">
             <input type="hidden" name="next" value={next} />
-            <TextField
+            <AuthField
               id="magic-email"
               name="email"
               type="email"
