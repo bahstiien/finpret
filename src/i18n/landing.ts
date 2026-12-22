@@ -1,5 +1,5 @@
 /**
- * Textes de l'accueil (« Ce soir ? Déjà prêt. »). Tutoiement, espaces insécables avant « ? : ; ! ».
+ * Textes de l'accueil. Tutoiement, espaces insécables avant « ? : ; ! ».
  *
  * Règle éditoriale : chaque chiffre ou fonction annoncé ici doit exister dans le produit. Les chiffres de
  * l'exemple de semaine (`example`) et du catalogue sont vérifiés par `src/engine/landing-example.test.ts`,
@@ -7,9 +7,6 @@
  */
 
 const hm = (minutes: number) => `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
-/** Personnes à table à un repas de l'exemple : 4 le soir (3,25 portions), 2 le midi (les enfants sont à la cantine). */
-export const atTable = (portions: number) => (portions > 2 ? 4 : 2);
-
 /** Exemple de semaine : sortie du moteur (graine 1, semaine du 1er mars 2027, réglages par défaut, plus un mixeur plongeant). */
 export const landingExample = {
   weekStart: "2027-03-01",
@@ -141,16 +138,7 @@ export const landingExample = {
 const ex = landingExample;
 export const shoppingCount = ex.shopping.reduce((n, g) => n + g.items.length, 0);
 
-/**
- * Compte rond par défaut, préfixé de « + » : à la dizaine sous 100, à la cinquantaine au-delà
- * (59 → « +50 », 249 → « +200 », 1 020 → « +1 000 »). Toujours inférieur ou égal au vrai nombre.
- */
-export const plusRound = (n: number) => {
-  const step = n < 100 ? 10 : 50;
-  return `+${(n - (n % step)).toLocaleString("fr-FR").replace(/\s/g, " ")}`;
-};
-
-/** Questions de l'essentiel (page /faq) ; l'accueil en reprend quatre. */
+/** Questions de l'essentiel (page /faq). */
 export const faqEssentiel = [
   {
     q: "Qu'est-ce que le batch cooking ?",
@@ -188,115 +176,78 @@ export const faqEssentiel = [
   { q: "Combien ça coûte ?", a: "5,99 € par mois, ou 49,99 € par an (soit 4,17 € par mois)." },
 ] as const;
 
-const faqHome = [1, 4, 5, 7].map((i) => faqEssentiel[i]!);
-
-/** Accueil « Ce soir ? Déjà prêt. » : typographie géante, téléphone animé, aplats du DS. */
+/** Accueil « Cuisine dimanche. Mange toute la semaine. ». Les couples et triplets isolent le groupe de mots à ne pas couper. */
 export const home = {
-  nav: { pill: "Ta semaine, en quatre écrans", login: "Connexion", start: "Commencer" },
+  nav: { home: "Fin Prêt, accueil", login: "Connexion" },
+  cta: "Préparer ma semaine",
+  offer: ["14", "jours offerts,", "sans carte"],
   hero: {
-    h1: "Batch cooking en famille : ce soir ? Déjà prêt.",
-    sticker: "Batch cooking en famille",
-    /** Deux lignes géantes ; le mot de droite se remplit pendant l'histoire du téléphone (insécable avant « ? »). */
-    words: ["Ce", "Soir ?", "Déjà", "Prêt."],
-    lead: "Fin Prêt choisit le menu de saison de ton foyer, trie les courses par rayon et te guide pendant une seule session. En semaine, plus rien à décider.",
-    cta: "Préparer ma semaine",
-    load: "Ta charge mentale",
-    loadLevels: ["Lourde", "En baisse", "Légère", "Envolée"],
-    worries: ["On mange quoi cette semaine ?", "Il faut faire les courses", "Quand est-ce que je cuisine ?", "Décongeler quoi, déjà ?"],
-    band: (recipes: string) => [`${recipes} recettes`, `${ex.meals} repas`, "1 session le dimanche", `${shoppingCount} articles, 1 liste`, "14 jours offerts"],
+    h1: [
+      ["Cuisine", "dimanche."],
+      ["Mange toute", "la semaine."],
+    ],
+    lead: ["L'application de batch cooking en famille :", "cinq plats, dix repas, une session."],
   },
-  statement: {
-    pill: "Ce qui disparaît",
-    /** Mots qui se remplissent au défilement ; [texte, aplat, encre] pour les mots encadrés. */
-    words: [["Zéro", "var(--pink)", "var(--ink)"], "dîner", "à", "inventer.", ["Une session", "var(--violet-strong)", "var(--on-violet)"], "le", "dimanche."] as const,
-    cta: "Préparer ma semaine",
-  },
-  steps: {
-    menu: {
-      pill: "1 · Le menu se compose",
-      word: "Menu.",
-      lead: `${ex.meals} repas de saison pour ton foyer, en ${ex.recipes} recettes.`,
-      control: "Tu gardes la main : tu changes un plat, tu déplaces un repas, tu dis qui est à table. Les quantités suivent.",
+  week: {
+    label: "Un exemple de semaine : cinq recettes, dix repas",
+    note: ["Semaine", "d'exemple"],
+    lunch: "Midi",
+    dinner: "Soir",
+    /** Recettes de l'exemple : la clé est la classe CSS et la photo détourée (`public/accueil/<clé>.webp`). */
+    dishes: {
+      agneau: { id: "x2_an_agneau_confit_pommes_de_terre", name: "agneau confit" },
+      pates: { id: "pates_saumon", name: "pâtes au saumon" },
+      veloute: { id: "veloute_choufleur", name: "velouté chou-fleur" },
+      curry: { id: "x_curry_pois_chiches_epinards", name: "curry pois chiches" },
+      bolo: { id: "x2_hp_bolognaise_dinde_lentilles", name: "bolognaise" },
     },
-    courses: {
-      pill: "2 · Les courses se trient",
-      word: "Courses.",
-      lead: `${shoppingCount} articles en ${ex.shopping.length} rayons, en contenants du commerce. Vous cochez à deux, la liste reste lisible sans réseau.`,
-    },
-    session: {
-      pill: "3 · La session te guide",
-      word: "Session.",
-      lead: `Une seule séance, le jour que tu choisis. Les étapes dans l'ordre, les minuteurs en parallèle, ${ex.boxes} boîtes étiquetées à la fin.`,
-      cta: "Commencer ma première semaine",
-    },
-  },
-  catalogue: {
-    pill: "Le catalogue",
-    title: (n: string) => `${n} recettes`,
-    outline: "qui donnent faim.",
-    cta: "Voir les recettes",
-    cards: [
-      { kind: "plat", label: "Plats", text: "Mijotés, gratins, currys : ils se gardent et se réchauffent.", tone: "var(--banane)", ink: "var(--ink)", id: "x4_ragu_paleron", name: "Ragù de paleron" },
-      { kind: "soupe", label: "Soupes", text: "Veloutés et soupes complètes, avec ce qu'il faut à table.", tone: "var(--green)", ink: "var(--ink)", id: "veloute_choufleur", name: "Velouté chou-fleur" },
-      { kind: "simple", label: "Dîners express", text: "Pour les soirs sans boîte prévue.", tone: "var(--blue)", ink: "var(--ink)", id: "pizza", name: "Pizza maison" },
-      { kind: "gouter", label: "Goûters", text: "Faits maison, à préparer en famille.", tone: "var(--violet-strong)", ink: "var(--on-violet)", id: "c-muffins", name: "Muffins aux fruits rouges" },
+    /** [jour, midi, soir] : la semaine d'exemple du moteur. */
+    days: [
+      ["Lundi", "agneau", "pates"],
+      ["Mardi", "pates", "veloute"],
+      ["Mercredi", "curry", "bolo"],
+      ["Jeudi", "bolo", "veloute"],
+      ["Vendredi", "curry", "agneau"],
     ],
   },
-  proof: {
-    pill: "La preuve",
-    title: "Noir sur",
-    outline: "blanc.",
-    lead: `Une vraie semaine générée par l'application : ${ex.household.replace(/, qui/, " qui")}.`,
-    stats: [
-      { label: "Repas prêts", n: String(ex.meals) },
-      { label: "De cuisine, une fois", n: hm(ex.sessionMinutes) },
-      { label: "Articles, une liste", n: String(shoppingCount) },
+  sunday: {
+    title: ["Fin Prêt fait la liste.", "Toi, tu cuisines."],
+    lead: `Les courses sont triées par rayon. Dimanche, l'application te dit quoi lancer, et quand : cinq plats en ${hm(ex.sessionMinutes)} environ.`,
+    shopping: `Écran Courses de l'application : articles triés par rayon, 8 sur ${shoppingCount} déjà cochés.`,
+    session:
+      "Écran de session de l'application : étape 15 sur 21, à l'heure, fondre les poireaux des pâtes au saumon, minuteur de 12 minutes.",
+    dish: "Les pâtes au saumon, terminées",
+  },
+  evening: {
+    title: ["Mercredi soir.", "Deux minutes."],
+    lead: [
+      "La bolognaise passe au",
+      "micro-ondes",
+      ". Les pâtes au saumon demandent 15 à 25 minutes. L'application te dit la veille quoi décongeler.",
     ],
-    cta: "Recevoir ma première semaine",
-    ticket: {
-      label: "Ticket de la semaine d'exemple",
-      head: "Fin Prêt · ta semaine",
-      week: "Semaine du 1er mars",
-      more: (n: number) => `… et ${n} autres articles`,
-      recipes: "Recettes",
-      session: "Session du dimanche",
-      ready: "Repas prêts",
-      toDecide: "Repas à décider",
-      bye: "Merci, à dimanche",
-    },
+    dish: "Assiette de bolognaise de dinde et lentilles, prête à servir",
   },
   pricing: {
-    pill: "Tarifs",
-    days: "14",
-    title: "jours",
-    outline: "pour essayer.",
+    title: "14 jours pour goûter.",
+    lead: "Sans carte. Ensuite, gratuit ou abonnement.",
     plans: [
-      { name: "Gratuit", price: "0 €", per: "pour toujours", note: "Sans carte bancaire", items: ["Menu de saison chaque semaine", "Liste de courses par rayon", "Session guidée", "3 changements de plat par semaine"], cta: "Commencer gratuitement" },
-      { name: "Au mois", price: "5,99 €", per: "/ mois", note: "Sans engagement", items: ["Tout le gratuit", "Changements de plat illimités", "Déplacer un repas, ajouter des invités", "Rappels du soir et de décongélation", "Garde-manger, impression, 8 comptes"], cta: "Choisir le mois" },
-      { name: "À l'année", price: "49,99 €", per: "/ an", note: "Soit 4,17 € par mois", items: ["Tout le mensuel", "Payé une fois par an", "21,89 € d'économie sur l'année"], cta: "Essayer 14 jours offerts", badge: "−30 %" },
+      { name: "Gratuit", price: "0 €", text: "Menu, courses, session. Trois changements par semaine." },
+      { name: "Au mois, sans engagement", price: "5,99 €", text: "En plus : changements illimités, invités, rappels." },
+      { name: "À l'année", price: "49,99 €", text: "Soit 4,17 € par mois." },
     ],
   },
-  asso: {
-    pill: "Associations de parents d'élèves",
-    title: "Une asso,",
-    outline: "toute une école.",
-    lead: "Vous êtes au bureau d'une association de parents d'élèves ? Proposez Fin Prêt aux familles de l'école : elles profitent d'une offre réservée, et chaque abonnement soutient les projets de votre association.",
-    offer: { kicker: "Pour les familles", big: "30 jours", title: "offerts avec le code de l'association", text: ["Puis ", "39,99 €", " la première année au lieu de ", "49,99 €", "."] },
-    canteen: { kicker: "La cantine", title: "Les menus de l'école, dans la semaine de chaque famille", text: "Vous publiez les menus de la cantine. Les familles rattachées les retrouvent dans l'app, et Fin Prêt signale quand le dîner prévu ressemble au déjeuner." },
-    kit: { kicker: "Le kit à imprimer", band: "Fin Prêt × votre école", line: "10 repas, une session le dimanche.", offer: "30 jours offerts", code: "{{code}}", text: "Une affiche et un flyer avec le code de votre association." },
-    cta: "Voir l'offre associations",
-    code: "J'ai un code d'association",
-  },
-  faq: { title: "Les questions", more: "Toutes les questions fréquentes", items: faqHome },
-  final: {
-    title: "Dimanche prochain, tu es fin prêt.",
-    cta: "Créer mon compte",
-    login: "J'ai déjà un compte",
-    wordmark: "Fin prêt",
-    bar: "14 jours offerts, sans carte",
-    barCta: "S'inscrire",
+  faq: {
+    title: "Et chez toi ?",
+    items: [
+      { q: "Forcément le dimanche ?", a: "Non. Tu choisis le jour de ta session." },
+      { q: "Et la cantine ?", a: "Tu dis qui est à table à chaque repas. Les quantités et la liste suivent." },
+      { q: "Un plat ne plaît pas ?", a: "Tu le changes. Le catalogue compte plus de 1 000 recettes, goûters compris." },
+      { q: "Allergies, végétarien ?", a: "Oui, avec des filtres. En cas d'allergie, vérifie toujours les étiquettes." },
+    ],
+    more: "Autres questions",
   },
   footer: {
+    title: ["Dimanche prochain,", "tu es fin prêt."],
     nav: "Pied de page",
     legal: "Informations légales",
     /** Pages publiques du catalogue : liens toujours actifs, pour que les robots les découvrent depuis l'accueil. */
@@ -304,9 +255,8 @@ export const home = {
       { href: "/recettes", label: "Recettes" },
       { href: "/menus", label: "Menus de la semaine" },
       { href: "/batch-cooking", label: "Guides batch cooking" },
-      { href: "/faq", label: "Questions fréquentes" },
     ],
-    links: [{ href: "/associations", label: "Associations" }],
+    links: [{ href: "/associations", label: "Associations de parents" }],
     legalLinks: [
       { href: "/cgu", label: "CGU" },
       { href: "/cgv", label: "CGV" },
@@ -314,71 +264,4 @@ export const home = {
       { href: "/mentions-legales", label: "Mentions légales" },
     ],
   },
-} as const;
-
-/** Réplique des écrans mobiles réels (Semaine, Courses, Session) pour le téléphone animé de l'accueil. Export à part : le seul texte chargé côté client. */
-export const homePhone = {
-  account: "Mon compte",
-  more: "Plus d'actions",
-  tabs: ["Menu", "Découvrir", "Courses", "Session"],
-  left: "Articles restants",
-  semaine: {
-    kicker: "Semaine du 1er mars",
-    title: "Menu de la semaine",
-    helloPlan: "Bonjour, Sam 👋 ",
-    helloEat: "Bonsoir, Sam 👋 Ce soir : ",
-    tonight: "bolognaise dinde-lentilles",
-    banner: { kicker: "Dimanche · session", title: `Toute la semaine en ${hm(ex.sessionMinutes)}`, cta: "C'est parti" },
-    seg: ["Au jour le jour", "Organiser"],
-    segLabel: "Vue du menu",
-    today: "aujourd'hui",
-    easy: "Facile",
-    how: {
-      reheat: "Réchauffe et sers.",
-      pasta: "Cuis les pâtes, réchauffe doucement la sauce.",
-      thaw: "Sortie du congélateur la veille. Réchauffe et sers.",
-    },
-    /** Semaine d'exemple du moteur : [jour, midi, soir], chaque repas [recette (index de recipesList), libellé, geste]. */
-    week: [
-      ["LUN 1", [2, "Midi · à réchauffer", "reheat"], [0, "Soir · 15 à 25 min", "pasta"]],
-      ["MAR 2", [0, "Midi · 15 à 25 min", "pasta"], [4, "Soir · à réchauffer", "reheat"]],
-      ["MER 3", [3, "Midi · à réchauffer", "reheat"], [1, "Soir · à réchauffer", "reheat"]],
-      ["JEU 4", [1, "Midi · du congélateur", "thaw"], [4, "Soir · à réchauffer", "reheat"]],
-      ["VEN 5", [3, "Midi · du congélateur", "thaw"], [2, "Soir · du congélateur", "thaw"]],
-    ],
-    snack: { label: "Goûter", name: "Gâteau au yaourt et pépites de chocolat", parts: ". 8 parts." },
-    thaw: { lead: "Avant de dormir :", text: " sors la bolognaise dinde-lentilles du congélateur." },
-  },
-  courses: {
-    kicker: "Triée par rayon",
-    title: "Courses",
-    share: "Partager la liste",
-    progress: "Où j'en suis",
-    of: (n: number) => `${n} / ${shoppingCount} articles`,
-    segLabel: "Filtre des courses",
-    seg: (n: number) => [`Tout · ${shoppingCount}`, `À faire · ${shoppingCount - n}`, `Réglé · ${n}`],
-    aisles: [
-      ["Viande et poisson", [["Pavés de saumon", "3 pavés de 125 g"], ["Haché de dinde", "790 g"], ["Épaule d'agneau désossée", "920 g"]]],
-      ["Crèmerie et œufs", [["Fromage blanc", "1 pot de 500 g"], ["Parmesan râpé", "100 g"], ["Œufs", "1"]]],
-    ],
-  },
-  session: {
-    oven: { dish: "Agneau confit", where: "cuisson · four", more: "+5 min" },
-    band: `14:00 → fin prévue ${hm(14 * 60 + ex.sessionMinutes).replace(" h ", ":")}`,
-    step: `Étape 4 sur ${ex.sessionSteps.length}`,
-    onTime: "À l'heure",
-    back: "Revenir au menu",
-    where: "Plaque 1",
-    at: "14:34",
-    title: "Mijoter la bolognaise",
-    meta: "Bolognaise dinde-lentilles · étape 2 sur 3 de la recette · 10 min de travail + 25 min de cuisson",
-    need: "Il te faut",
-    needs: "Haché de dinde 790 g, lentilles corail 500 g, tomates concassées 4 boîtes",
-    tasks: ["Faire revenir la dinde", "Ajouter lentilles et tomates", "Couvrir, feu doux"],
-    launch: "Lancer le minuteur de 25 min",
-    launched: "Minuteur lancé",
-    prev: "Étape précédente",
-    next: "Étape suivante",
-  },
-  notif: { title: "Fin Prêt · avant de dormir", text: "Sors la bolognaise dinde-lentilles du congélateur pour demain midi." },
 } as const;

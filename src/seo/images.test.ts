@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { home, landingExample } from "@/i18n/landing";
+import { home } from "@/i18n/landing";
 import { getRecipe, RECIPES, slugOf } from "./catalog";
 import { recipePhoto } from "./images";
 
@@ -18,8 +18,11 @@ describe("photos des recettes", () => {
     expect(recipePhoto("inconnue", "x")).toBeNull();
   });
 
-  it("couvrent les cartes du catalogue et la semaine du téléphone de l'accueil", () => {
-    for (const { id } of [...home.catalogue.cards, ...landingExample.recipesList])
-      expect(getRecipe(slugOf(id))?.photo, id).toBeTruthy();
+  it("existent, détourées, pour les plats de l'accueil, qui mènent à une vraie page de recette", () => {
+    for (const [dish, { id }] of Object.entries(home.week.dishes)) {
+      for (const file of [`${dish}.webp`, ...[400, 500, 800].map((w) => `${dish}-${w}.avif`)])
+        expect(existsSync(path.join("public/accueil", file)), file).toBe(true);
+      expect(getRecipe(slugOf(id)), id).toBeTruthy();
+    }
   });
 });
