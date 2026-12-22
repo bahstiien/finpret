@@ -156,6 +156,12 @@ test.describe("mobile", () => {
     await page.getByTestId("menu-greeting").filter({ hasText: "Camille" }).waitFor();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+    // Menu « Plus » : entièrement dans l'écran, et il mène au garde-manger.
+    await page.getByRole("button", { name: "Plus d'actions" }).click();
+    const pantry = page.getByRole("link", { name: "Garde-manger" });
+    await expect(pantry).toBeInViewport({ ratio: 1 });
+    await pantry.click();
+    await expect(page).toHaveURL(/\/semaine\/garde-manger$/);
   });
 });
 

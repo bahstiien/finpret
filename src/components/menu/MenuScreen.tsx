@@ -349,7 +349,7 @@ export function MenuScreen({
             )}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 max-[899px]:w-full">
           {weeks.hasNext && (
             <LinkButton href="/semaine?week=next" variant="secondary" size="sm">
               {t.nextWeek}
@@ -692,7 +692,8 @@ function MoreMenu({
   return (
     <div
       ref={box}
-      className="relative"
+      // À droite sur téléphone : la liste s'ouvre vers la gauche, sans sortir de l'écran.
+      className="relative ml-auto"
       // Tab au-delà de la dernière action : la liste se referme. Pas sur un relatedTarget vide : Safari ne donne pas
       // le focus à un bouton cliqué, et fermer là ferait perdre le clic sur l'action.
       onBlur={(e) => {
