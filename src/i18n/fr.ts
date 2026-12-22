@@ -104,6 +104,8 @@ export const fr = {
     verifyTitle: "Vérifie ta boîte mail",
     verifySent: (email: string) =>
       `On t’a envoyé un lien à ${email}. Ouvre-le pour confirmer ton adresse et ouvrir ton compte.`,
+    unsentTitle: "Le lien n’est pas parti",
+    unsent: "L’envoi n’a pas marché de notre côté. Attends un instant, puis appuie sur « Renvoyer le lien ».",
     verifyHint: "Rien reçu ? Regarde dans les indésirables, et vérifie que ton adresse est la bonne.",
     resend: "Renvoyer le lien",
     resent: (email: string) => `C’est reparti : un nouveau lien arrive à ${email}.`,
@@ -124,10 +126,14 @@ export const fr = {
       "Cet e-mail et ce mot de passe ne vont pas ensemble. Vérifie-les, ou réinitialise ton mot de passe.",
     notVerified:
       "Ton adresse n’est pas encore confirmée. On vient de te renvoyer le lien : ouvre-le, puis reconnecte-toi.",
+    notVerifiedUnsent:
+      "Ton adresse n’est pas encore confirmée, et le lien n’est pas parti. Réessaie dans un instant.",
     failed: "La connexion n'a pas abouti. Réessaie dans un instant.",
     signupFailed: "L’inscription n’a pas abouti. Réessaie dans un instant.",
-    tooMany: "Trop de liens demandés pour cette adresse. Réessaie dans une heure.",
+    tooMany: "Trop de liens demandés. Réessaie dans une heure.",
     tooManyAttempts: "Trop d’essais. Réessaie dans quelques minutes.",
+    tooManyLogins:
+      "Trop d’essais. Réessaie dans 15 minutes, ou reçois un lien de connexion par e-mail, juste en dessous.",
     providerUnavailable: "Ce mode de connexion n'est pas encore disponible.",
     linkExpired: "Ce lien de connexion a expiré ou a déjà servi. Demande-en un nouveau.",
     forgotTitle: "Mot de passe oublié",
@@ -139,7 +145,8 @@ export const fr = {
     resetTitle: "Un nouveau mot de passe",
     resetLead: "Choisis-en un que tu n’utilises nulle part ailleurs.",
     resetSubmit: "Enregistrer",
-    resetDone: "C’est fait : ton mot de passe a changé. Tu peux te connecter.",
+    resetDone:
+      "C’est fait : ton mot de passe a changé et tous tes appareils sont déconnectés. Tu peux te connecter.",
     resetInvalid: "Ce lien a expiré ou a déjà servi. Demande-en un nouveau.",
     backToLogin: "Retour à la connexion",
   },

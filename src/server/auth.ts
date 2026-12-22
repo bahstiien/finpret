@@ -1,7 +1,9 @@
 import "server-only";
+import * as Sentry from "@sentry/nextjs";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins/magic-link";
+import { after } from "next/server";
 import pg from "pg";
 import { FEATURES } from "@/lib/features";
 import { sendExistingAccount, sendMagicLink, sendPasswordReset, sendVerificationEmail } from "@/server/emails";
@@ -55,7 +57,11 @@ async function deliverLink(
   const sent = await send(email, url);
   if (!sent.ok && sent.reason === "not_configured" && process.env.NODE_ENV !== "production")
     console.info(`[auth] ${kind} pour ${email} : ${url}`);
-  else if (!sent.ok) throw new Error("Envoi de l'e-mail impossible.");
+  else if (!sent.ok) {
+    const error = new Error(`Envoi de l'e-mail impossible (${kind}) : ${sent.reason}`);
+    Sentry.captureException(error);
+    throw error;
+  }
 }
 
 function createAuth() {
@@ -130,11 +136,16 @@ function createAuth() {
       maxPasswordLength: 128,
       requireEmailVerification: true,
       resetPasswordTokenExpiresIn: 60 * 60,
-      sendResetPassword: async ({ user, url }) => deliverLink("réinitialisation", user.email, url, sendPasswordReset),
+      // Un intrus déjà connecté ne doit pas survivre au changement de mot de passe.
+      revokeSessionsOnPasswordReset: true,
+      // Après la réponse : attendre l'envoi dirait, par le temps de réponse, que l'adresse a un compte.
+      sendResetPassword: async ({ user, url }) =>
+        after(() => deliverLink("réinitialisation", user.email, url, sendPasswordReset)),
     },
     emailVerification: {
-      sendOnSignUp: true,
-      sendOnSignIn: true,
+      // Envoyé par les actions serveur (sendConfirmation) : Better Auth tairait un envoi raté.
+      sendOnSignUp: false,
+      sendOnSignIn: false,
       autoSignInAfterVerification: true,
       expiresIn: 60 * 60 * 24,
       sendVerificationEmail: async ({ user, url }) => deliverLink("confirmation", user.email, url, sendVerificationEmail),

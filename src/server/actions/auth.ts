@@ -35,9 +35,12 @@ type AuthFieldName = "email" | "password" | "code";
 export type PasswordState =
   | { status: "idle" }
   | { status: "error"; message: string; field?: AuthFieldName; fields?: SignupFields }
-  | { status: "verify"; email: string; next: string; fields: SignupFields }
+  | { status: "verify"; email: string; next: string; fields: SignupFields; unsent?: boolean }
   | { status: "sent"; email: string }
   | { status: "done" };
+
+/** Échec inattendu (base ou envoi en panne) : noté dans le journal, l'écran ne dit que « réessaie ». */
+const logFailure = (what: string, e: unknown) => console.error(`[auth] ${what} :`, e);
 
 const emailField = z.string().trim().toLowerCase().pipe(z.email().max(254));
 const passwordField = z.string().min(8).max(128);
@@ -60,7 +63,7 @@ export async function signInWithPassword(_prev: PasswordState, formData: FormDat
   // 10 essais par quart d'heure et par adresse, et par adresse IP : freine la devinette de mots de passe.
   const ip = await clientIp();
   if (!allow(`pwlogin:${email}`, 10, 900_000) || !allow(`pwlogin-ip:${ip}`, 30, 900_000))
-    return { status: "error", message: fr.login.tooManyAttempts, fields };
+    return { status: "error", message: fr.login.tooManyLogins, fields };
 
   const next = safeNext(parsed.data.next ?? "/semaine");
   try {
@@ -69,11 +72,21 @@ export async function signInWithPassword(_prev: PasswordState, formData: FormDat
       headers: await headers(),
     });
   } catch (e) {
-    // 403 : adresse pas encore confirmée (Better Auth renvoie alors le lien de confirmation). `isAPIError` et non
-    // `instanceof` : Next embarque deux copies de la librairie, donc deux classes APIError.
-    if (isAPIError(e) && e.statusCode === 403)
+    // `isAPIError` et non `instanceof` : Next embarque deux copies de la librairie, donc deux classes APIError.
+    const code = isAPIError(e) ? e.statusCode : undefined;
+    if (code === 401) return { status: "error", message: fr.login.badCredentials, field: "password", fields };
+    // 403 : bon mot de passe, adresse pas encore confirmée.
+    if (code === 403) {
+      try {
+        await sendConfirmation(email, next);
+      } catch (sendError) {
+        logFailure("envoi de la confirmation", sendError);
+        return { status: "error", message: fr.login.notVerifiedUnsent, fields };
+      }
       return { status: "error", message: fr.login.notVerified, fields };
-    return { status: "error", message: fr.login.badCredentials, field: "password", fields };
+    }
+    logFailure("connexion", e);
+    return { status: "error", message: fr.login.failed, fields };
   }
   redirect(next);
 }
@@ -120,6 +133,7 @@ export async function signUpWithPassword(_prev: PasswordState, formData: FormDat
   if (code && !association) return { status: "error", message: fr.login.codeUnknown, field: "code", fields };
 
   const next = safeNext(parsed.data.next ?? "/onboarding", "/onboarding");
+  let unsent = false;
   try {
     const res = await auth().api.signUpEmail({
       // Le prénom est demandé une seule fois, à l'étape Foyer de l'onboarding.
@@ -134,10 +148,17 @@ export async function signUpWithPassword(_prev: PasswordState, formData: FormDat
     if (created) {
       await recordTermsAcceptance(res.user.id);
       if (news === "on") await enableMarketingEmails(res.user.id);
-    } else if (allow(`existing:${email}`, 3, 3_600_000)) {
-      await sendExistingAccountLink(email, next).catch((e) => console.error("[auth] compte déjà existant :", e));
     }
-  } catch {
+    const send = async () => {
+      if (created) await sendConfirmation(email, next);
+      else if (allow(`existing:${email}`, 3, 3_600_000)) await sendExistingAccountLink(email, next);
+    };
+    await atLeastOneSecond(send()).catch((e) => {
+      logFailure("envoi du lien d'inscription", e);
+      unsent = true;
+    });
+  } catch (e) {
+    logFailure("inscription", e);
     return { status: "error", message: fr.login.signupFailed, fields };
   }
   if (association) {
@@ -149,7 +170,15 @@ export async function signUpWithPassword(_prev: PasswordState, formData: FormDat
       maxAge: 60 * 60 * 24 * 30,
     });
   }
-  return { status: "verify", email, next, fields };
+  return { status: "verify", email, next, fields, unsent };
+}
+
+/** Durée plancher : le temps de réponse ne doit pas dire si l'adresse a un compte. */
+const atLeastOneSecond = (send: Promise<void>) => Promise.all([send, new Promise((r) => setTimeout(r, 1000))]);
+
+/** E-mail de confirmation de l'adresse ; échoue si l'envoi échoue. */
+async function sendConfirmation(email: string, next: string) {
+  await auth().api.sendVerificationEmail({ body: { email, callbackURL: next }, headers: await headers() });
 }
 
 async function enableMarketingEmails(userId: string) {
@@ -185,13 +214,13 @@ export async function resendSignupLink(_prev: LoginState, formData: FormData): P
       db.selectFrom("auth.users").select("email_verified").where("email", "=", email).executeTakeFirst(),
     );
     if (user?.email_verified) await sendExistingAccountLink(email, next);
-    else await auth().api.sendVerificationEmail({ body: { email, callbackURL: next }, headers: await headers() });
+    else await sendConfirmation(email, next);
   };
   try {
-    // Durée plancher : le temps de réponse ne doit pas dire si l'adresse a un compte.
-    await Promise.all([send(), new Promise((r) => setTimeout(r, 1000))]);
-  } catch {
-    return { status: "error", message: fr.login.failed };
+    await atLeastOneSecond(send());
+  } catch (e) {
+    logFailure("renvoi du lien", e);
+    return { status: "error", message: fr.login.unsent };
   }
   return { status: "sent", email };
 }
@@ -203,13 +232,15 @@ export async function requestPasswordReset(_prev: PasswordState, formData: FormD
   const parsed = forgotSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: fr.login.invalidEmail };
   const { email } = parsed.data;
-  if (!allow(`reset:${email}`, 5, 3_600_000)) return { status: "error", message: fr.login.tooMany };
+  if (!allow(`reset-ip:${await clientIp()}`, 20, 3_600_000) || !allow(`reset:${email}`, 5, 3_600_000))
+    return { status: "error", message: fr.login.tooMany };
   try {
     await auth().api.requestPasswordReset({
       body: { email, redirectTo: "/login/nouveau" },
       headers: await headers(),
     });
-  } catch {
+  } catch (e) {
+    logFailure("mot de passe oublié", e);
     return { status: "error", message: fr.login.failed };
   }
   return { status: "sent", email };
@@ -223,8 +254,10 @@ export async function resetPassword(_prev: PasswordState, formData: FormData): P
   if (!parsed.success) return { status: "error", message: fr.login.passwordTooShort };
   try {
     await auth().api.resetPassword({ body: { newPassword: parsed.data.password, token: parsed.data.token } });
-  } catch {
-    return { status: "error", message: fr.login.resetInvalid };
+  } catch (e) {
+    if (isAPIError(e)) return { status: "error", message: fr.login.resetInvalid };
+    logFailure("nouveau mot de passe", e);
+    return { status: "error", message: fr.errors.generic };
   }
   return { status: "done" };
 }
@@ -242,8 +275,8 @@ export async function signInWithEmail(_prev: LoginState, formData: FormData): Pr
   });
   if (!parsed.success) return { status: "error", message: fr.login.invalidEmail };
 
-  // 5 liens par heure et par adresse (SPEC_JANVIER §8) : freine l'envoi en rafale.
-  if (!allow(`login:${parsed.data.email}`, 5, 3_600_000))
+  // 5 liens par heure et par adresse (SPEC_JANVIER §8), 20 par adresse IP : freine l'envoi en rafale, même vers des inconnus.
+  if (!allow(`login-ip:${await clientIp()}`, 20, 3_600_000) || !allow(`login:${parsed.data.email}`, 5, 3_600_000))
     return { status: "error", message: fr.login.tooMany };
   const next = safeNext(parsed.data.next ?? "/semaine");
   try {
@@ -251,7 +284,8 @@ export async function signInWithEmail(_prev: LoginState, formData: FormData): Pr
       body: { email: parsed.data.email, callbackURL: next, errorCallbackURL: errorUrl(next) },
       headers: await headers(),
     });
-  } catch {
+  } catch (e) {
+    logFailure("lien de connexion", e);
     return { status: "error", message: fr.login.failed };
   }
   return { status: "sent", email: parsed.data.email };

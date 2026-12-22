@@ -136,7 +136,7 @@ function Signup({ next }: { next: string }) {
   if (state.status === "verify" && state !== corrected)
     return (
       <Answer state={state}>
-        <VerifyScreen email={state.email} next={state.next} onChangeEmail={() => setCorrected(state)} />
+        <VerifyScreen {...state} onChangeEmail={() => setCorrected(state)} />
       </Answer>
     );
 
@@ -205,14 +205,29 @@ function Signup({ next }: { next: string }) {
   );
 }
 
-function VerifyScreen({ email, next, onChangeEmail }: { email: string; next: string; onChangeEmail: () => void }) {
+function VerifyScreen({
+  email,
+  next,
+  unsent,
+  onChangeEmail,
+}: {
+  email: string;
+  next: string;
+  /** Le premier envoi a échoué : l'écran le dit tant qu'aucun lien n'est parti. */
+  unsent?: boolean;
+  onChangeEmail: () => void;
+}) {
   const [state, action, pending] = useActionState<LoginState, FormData>(resendSignupLink, { status: "idle" });
+  const sent = state.status === "sent";
+  const missing = unsent && !sent;
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="t-2">{t.verifyTitle}</h2>
-      <FormMessage tone="success">{state.status === "sent" ? t.resent(email) : t.verifySent(email)}</FormMessage>
-      {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
-      <p className="t-small muted">{t.verifyHint}</p>
+      <h2 className="t-2">{missing ? t.unsentTitle : t.verifyTitle}</h2>
+      {!missing && <FormMessage tone="success">{sent ? t.resent(email) : t.verifySent(email)}</FormMessage>}
+      {(missing || state.status === "error") && (
+        <FormMessage tone="error">{state.status === "error" ? state.message : t.unsent}</FormMessage>
+      )}
+      {!missing && <p className="t-small muted">{t.verifyHint}</p>}
       <form action={action}>
         <input type="hidden" name="email" value={email} />
         <input type="hidden" name="next" value={next} />

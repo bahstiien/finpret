@@ -104,7 +104,14 @@ export async function signInFromLoginPage(page: Page, email: string) {
   await page.goto(await waitForMagicLink(email, since));
 }
 
+/** Adresse IP au hasard : inscriptions et liens sont limités par heure et par adresse. */
+export function randomIp() {
+  const byte = () => Math.floor(Math.random() * 256);
+  return { "x-forwarded-for": `10.${byte()}.${byte()}.${byte()}` };
+}
+
 export async function submitLoginForm(page: Page, email: string) {
+  await page.context().setExtraHTTPHeaders(randomIp());
   // Les parcours publics ouvrent l'onglet Inscription ; le lien magique est sur l'onglet Connexion.
   if (new URL(page.url()).searchParams.get("mode") === "inscription") {
     await page.getByRole("radio", { name: "Connexion" }).click();
