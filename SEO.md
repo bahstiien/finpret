@@ -50,7 +50,7 @@ Toutes les recettes publiées ont une photo (`src/seo/photos.json`, produite par
 
 ## Données structurées
 
-- Recettes : `Recipe` (name, image, description, recipeIngredient, recipeInstructions en `HowToStep`, prepTime, cookTime, totalTime en ISO 8601, recipeYield, recipeCategory, recipeCuisine, nutrition) + `BreadcrumbList`. Les temps ne sont émis que s'ils existent dans le seed (les dîners express n'ont pas de durée). La nutrition vient des macros du seed (estimation par portion adulte).
+- Recettes : `Recipe` (name, image, description, recipeIngredient, recipeInstructions en `HowToStep` avec nom et ancre `#etape-n`, prepTime, cookTime, totalTime en ISO 8601, recipeYield, recipeCategory, recipeCuisine, nutrition) + `BreadcrumbList`. Les temps ne sont émis que s'ils existent dans le seed (les dîners express n'ont pas de durée). La nutrition vient des macros du seed (estimation par portion adulte). Search Console suggère aussi `video`, `aggregateRating` et une image par étape : absents exprès, la page n'en affiche pas.
 - Menus et hubs : `ItemList` + `FAQPage` + `BreadcrumbList`. Index : `BreadcrumbList`.
 
 **Tester** :

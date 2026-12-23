@@ -17,6 +17,9 @@ export function isoDuration(minutes: number): string {
 
 const publisher = { "@type": "Organization", name: BRAND, url: SITE_URL };
 
+/** Nom court d'une étape : son premier membre de phrase (« 1 c.s. d'huile » et « 1,2 kg » ne coupent pas). */
+export const stepName = (text: string) => text.split(/\s?[,:;](?=\s)|\s\(|\.(?=\s+\p{Lu}|\s*$)/u)[0]!.trim();
+
 export function recipeJsonLd(r: RecipeView, imageUrl: string, description: string, lastmod: string) {
   const n = r.nutrition;
   return {
@@ -37,7 +40,13 @@ export function recipeJsonLd(r: RecipeView, imageUrl: string, description: strin
     ...(r.vegetarian && { suitableForDiet: "https://schema.org/VegetarianDiet" }),
     keywords: [r.short, r.batch ? "batch cooking" : "recette", r.freezable ? "congélation" : null].filter(Boolean).join(", "),
     recipeIngredient: r.ingredients.map((i) => `${i.qty} ${i.label}`.trim()),
-    recipeInstructions: r.steps.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
+    recipeInstructions: r.steps.map((text, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      name: stepName(text),
+      text,
+      url: abs(`/recettes/${r.slug}#etape-${i + 1}`),
+    })),
     ...(n && {
       nutrition: {
         "@type": "NutritionInformation",
