@@ -32,6 +32,17 @@ test("un allergène coché masque ses recettes dans Découvrir, sauf avec « Aff
     page.getByTestId("recipe-pad_thai").getByRole("button", { name: "Mettre au menu" }),
   ).toHaveCount(0);
 
+  // Quantités et étapes : absentes de la liste, chargées à l'ouverture de la carte. Une coupure se dit et se rattrape.
+  const padThai = page.getByTestId("recipe-pad_thai");
+  await page.context().setOffline(true);
+  await padThai.getByText("Ingrédients et étapes").click();
+  await expect(padThai).toContainText("Impossible de charger cette recette");
+  await page.context().setOffline(false);
+  await padThai.getByRole("button", { name: "Réessayer" }).click();
+  await expect(padThai).toContainText("Cacahuètes");
+  await expect(padThai.getByRole("listitem").last()).toBeVisible();
+  await expect(padThai).toContainText("Allergènes : ");
+
   // Mettre une recette autorisée au menu du samedi midi.
   await search.fill("");
   await page.getByRole("button", { name: "Afficher tout" }).click();

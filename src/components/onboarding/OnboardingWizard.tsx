@@ -305,7 +305,10 @@ export function OnboardingWizard({
         )}
       </main>
 
-      <footer className="sticky bottom-0 flex flex-col gap-3 border-t-[length:var(--bw)] border-line bg-surface px-4 pt-3 pb-4">
+      <footer
+        data-bottom-bar
+        className="sticky bottom-0 flex flex-col gap-3 border-t-[length:var(--bw)] border-line bg-surface px-4 pt-3 pb-4 [@media(max-height:480px)]:static"
+      >
         {error && <FormMessage tone="error">{error}</FormMessage>}
         {screen === "household" && tried && errors && (
           <p role="alert" className="t-small m-0 flex items-center gap-2 font-bold">

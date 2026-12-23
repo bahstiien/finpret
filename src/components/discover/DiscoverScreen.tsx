@@ -3,19 +3,21 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { countryLabel } from "@/engine/passport";
-import { useDeferredValue, useEffect, useMemo, useState, useTransition } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState, useTransition } from "react";
 import { Flag } from "@/components/menu/Flag";
 import { FeedbackChips } from "@/components/menu/Sheets";
 import { useMenuAction } from "@/components/menu/useMenuAction";
 import { Button } from "@/components/ui/Button";
 import { ChipToggle } from "@/components/ui/Controls";
-import { SelectField } from "@/components/ui/Field";
+import { FormMessage, SelectField } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { useToast } from "@/components/ui/Toast";
 import { fr } from "@/i18n/fr";
 import { formatShort } from "@/lib/dates";
 import { FEATURES } from "@/lib/features";
+import { isNetworkError } from "@/lib/network-error";
+import { type RecipeDetails, recipeDetailsAction } from "@/server/actions/discover";
 import { deleteImportedRecipe } from "@/server/actions/imports";
 import { feedbackAction, replaceDishAction, setCakeAction, setWeekendAction } from "@/server/actions/menu";
 import type { Flag as FlagData } from "@/server/menu-view";
@@ -24,6 +26,7 @@ import { EmptyState, PageHeader } from "@/components/ui/Layout";
 import { Card } from "@/components/ui/Card";
 import { RecipeImage } from "@/components/ui/RecipeImage";
 import type { RecipePhoto } from "@/seo/images";
+import { FIRST } from "./first";
 import { SuggestSheet } from "./SuggestSheet";
 
 const t = fr.discover;
@@ -35,14 +38,13 @@ export type DiscoverRecipe = {
   name: string;
   short: string;
   /** Photo du plat (recettes du catalogue illustrées) ; null pour les imports et les recettes sans visuel. */
-  photo: RecipePhoto | null;
+  photo: Pick<RecipePhoto, "src" | "bg"> | null;
   description: string | null;
   flag: FlagData;
   region: string | null;
   /** Code pays de la recette (filtre du passeport des saveurs). */
   origin: string | null;
   seasonal: boolean;
-  months: number[] | null;
   kcal: number;
   protein: number;
   freezes: boolean;
@@ -58,12 +60,8 @@ export type DiscoverRecipe = {
   inWeek: boolean;
   /** Macros inconnues (import sans nutrition). */
   macrosUnknown: boolean;
-  /** Contient des ingrédients créés à l'import, sans table d'allergènes. */
-  /** Ingrédients du foyer dont on ignore les allergènes. */
-  unverifiedAllergens: string[];
-  ingredients: string[];
-  steps: string[];
-  allergens: string[];
+  /** Numéros dans `ingredientNames`, pour la recherche. Quantités, étapes et allergènes : `recipeDetailsAction`. */
+  ingredients: number[];
   excluded: boolean;
   /** Faux : régime ou allergie. Une recette exclue pour un seul appareil absent reste dans « Mes recettes » et « Déjà faites ». */
   dietOk: boolean;
@@ -97,15 +95,16 @@ const normalize = (s: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
-/** Cartes affichées par paquet : tout rendre d'un coup (900+ cartes) faisait ramer la saisie. Le premier est court, une carte prend presque un écran de téléphone. */
-const FIRST = 8;
+/** Cartes affichées par paquet : tout rendre d'un coup (900+ cartes) faisait ramer la saisie. */
 const PAGE = 24;
 
 const byLastCooked = (a: DiscoverRecipe, b: DiscoverRecipe) =>
   (b.cooked?.last ?? "").localeCompare(a.cooked?.last ?? "");
 
 export function DiscoverScreen({
-  recipes,
+  first,
+  rest,
+  ingredientNames,
   breakfasts,
   regions,
   week,
@@ -120,7 +119,11 @@ export function DiscoverScreen({
   dishes: PlannedDish[];
   /** Bulle de la prise en main, ancrée sous le titre. */
   tip?: React.ReactNode;
-  recipes: DiscoverRecipe[];
+  /** Recettes affichées à l'arrivée (premières cartes, « Mes recettes », « Déjà faites », lien direct). */
+  first: DiscoverRecipe[];
+  /** Toutes les recettes, `first` comprises, dans le même ordre : elles arrivent après l'affichage. */
+  rest: Promise<DiscoverRecipe[]>;
+  ingredientNames: string[];
   breakfasts: Breakfast[];
   regions: string[];
   week: { id: string; start: string } | null;
@@ -132,6 +135,15 @@ export function DiscoverScreen({
   /** `?origin=jp` : catalogue filtré sur un pays (tampon vide du passeport). */
   initialOrigin: string | null;
 }) {
+  const [all, setAll] = useState<DiscoverRecipe[] | null>(null);
+  useEffect(() => {
+    let stale = false;
+    rest.then((list) => !stale && setAll(list));
+    return () => {
+      stale = true;
+    };
+  }, [rest]);
+  const recipes = all ?? first;
   const [segment, setSegment] = useState<"recipes" | "breakfasts">("recipes");
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState("");
@@ -158,8 +170,14 @@ export function DiscoverScreen({
   // La saisie reste fluide : le filtrage suit avec un temps de retard si besoin.
   const search = normalize(useDeferredValue(query).trim());
   const haystack = useMemo(
-    () => new Map(recipes.map((r) => [r.id, normalize([r.name, ...r.ingredients].join("\n"))])),
-    [recipes],
+    () =>
+      new Map(
+        recipes.map((r) => [
+          r.id,
+          normalize([r.name, ...r.ingredients.map((i) => ingredientNames[i])].join("\n")),
+        ]),
+      ),
+    [recipes, ingredientNames],
   );
   const list = useMemo(() => {
     const q = search;
@@ -194,9 +212,19 @@ export function DiscoverScreen({
       ? [...list].sort(byLastCooked)
       : list;
   // Nombre de cartes affichées, remis à un paquet dès qu'un filtre change.
-  const filterKey = [segment, search, region, origin, kind, seasonal, favorites, mine, done, vegetarian, showAll].join(
-    "|",
-  );
+  const filterKey = [
+    segment,
+    search,
+    region,
+    origin,
+    kind,
+    seasonal,
+    favorites,
+    mine,
+    done,
+    vegetarian,
+    showAll,
+  ].join("|");
   const [more, setMore] = useState({ key: filterKey, n: FIRST });
   const limit = more.key === filterKey ? more.n : FIRST;
   // La recette visée par un lien direct reste rendue même hors du premier paquet.
@@ -380,9 +408,9 @@ export function DiscoverScreen({
             </section>
           )}
           <p className="t-small muted mono" aria-live="polite">
-            {t.count(shown.length)}
+            {all ? t.count(shown.length) : fr.sheets.loading}
           </p>
-          {list.length === 0 && (
+          {all && list.length === 0 && (
             <EmptyState
               icon={favorites && !query.trim() ? "sparkle" : "search"}
               title={(favorites && !query.trim() ? empty.discoverNoFavorite : empty.discoverNoResult).title}
@@ -480,8 +508,23 @@ function RecipeCard({
   const toast = useToast();
   const [removing, startRemove] = useTransition();
   const { run, pending } = useMenuAction();
-  // Ingrédients et étapes construits seulement à l'ouverture (×900 cartes sinon).
+  // Quantités et étapes chargées seulement à l'ouverture : pour tout le catalogue, elles pesaient plus que le reste.
   const [expanded, setExpanded] = useState(open);
+  const [details, setDetails] = useState<RecipeDetails | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => {
+    setError(null);
+    recipeDetailsAction(r.id).then(
+      (res) => (res.ok ? setDetails(res.data) : setError(res.error)),
+      (e: unknown) => {
+        setError(t.detailsError);
+        if (!isNetworkError(e)) throw e;
+      },
+    );
+  }, [r.id]);
+  useEffect(() => {
+    if (expanded) load();
+  }, [expanded, load]);
   const remove = () => {
     if (!window.confirm(r.inWeek ? t.confirmRemoveInWeek : t.confirmRemove)) return;
     startRemove(async () => {
@@ -497,7 +540,7 @@ function RecipeCard({
     >
       {r.photo && (
         <RecipeImage
-          photo={r.photo}
+          photo={{ ...r.photo, alt: r.name }}
           sizes="(min-width: 900px) 45vw, 100vw"
           decorative
           className={`card-photo aspect-[16/10] ${r.excluded ? "opacity-60 grayscale" : ""}`}
@@ -550,24 +593,36 @@ function RecipeCard({
       )}
       <details open={open || undefined} onToggle={(e) => e.currentTarget.open && setExpanded(true)}>
         <summary className="t-ui min-h-11 cursor-pointer content-center">{t.details}</summary>
-        {expanded && (
+        {error ? (
+          <div className="flex flex-col items-start gap-2 pt-2">
+            <FormMessage tone="error">{error}</FormMessage>
+            <Button type="button" variant="outline" size="sm" onClick={load}>
+              {fr.common.retry}
+            </Button>
+          </div>
+        ) : (
+          expanded && !details && <p className="t-small muted pt-2">{fr.sheets.loading}</p>
+        )}
+        {details && (
           <div className="flex flex-col gap-2 pt-2">
             <h3 className="t-label">{t.ingredientsFor4}</h3>
             <ul className="list-disc pl-4 text-sm">
-              {r.ingredients.map((i) => (
+              {details.ingredients.map((i) => (
                 <li key={i}>{i}</li>
               ))}
             </ul>
             <h3 className="t-label">{fr.menuScreen.steps}</h3>
             <ol className="list-decimal pl-4 text-sm">
-              {r.steps.map((s, i) => (
+              {details.steps.map((s, i) => (
                 <li key={i}>{s}</li>
               ))}
             </ol>
-            {r.allergens.length > 0 && <p className="t-small muted">{t.allergens(r.allergens.join(", "))}</p>}
-            {r.unverifiedAllergens.length > 0 && (
+            {details.allergens.length > 0 && (
+              <p className="t-small muted">{t.allergens(details.allergens.join(", "))}</p>
+            )}
+            {details.unverifiedAllergens.length > 0 && (
               <p className="callout tone-warning text-sm font-bold">
-                {t.unverifiedAllergens(r.unverifiedAllergens.join(", "))}
+                {t.unverifiedAllergens(details.unverifiedAllergens.join(", "))}
               </p>
             )}
             {!r.imported && (

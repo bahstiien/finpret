@@ -921,6 +921,7 @@ export const fr = nbAll({
     notYourDiet: "ne correspond pas au régime du foyer",
     needs: { oven: "il faut un four", mixing: "il faut un mixeur ou un blender" },
     details: "Ingrédients et étapes",
+    detailsError: "Impossible de charger cette recette. Vérifie ta connexion, puis réessaie.",
     ingredientsFor4: "Ingrédients pour 4 portions",
     allergens: (list: string) => `Allergènes : ${list}.`,
     plan: "Mettre au menu",
