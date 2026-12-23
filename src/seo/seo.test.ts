@@ -3,7 +3,7 @@ import { RECIPES } from "./catalog";
 import { COMBINATIONS, MIN_RECIPES_PER_MENU, menuSlug } from "./config";
 import { EXAMPLES, examplesFor } from "./exemples";
 import { HUBS, hubsFor } from "./hubs";
-import { breadcrumbJsonLd, faqJsonLd, isoDuration, itemListJsonLd, recipeJsonLd } from "./jsonld";
+import { breadcrumbJsonLd, faqJsonLd, isoDuration, itemListJsonLd, recipeJsonLd, stepName } from "./jsonld";
 import { MENUS } from "./menus";
 import { clamp, DESCRIPTION_MAX, hubDescription, hubTitle, menuDescription, menuTitle, recipeDescription, recipeTitle, TITLE_MAX } from "./meta";
 import { seoPaths } from "./paths";
@@ -130,6 +130,12 @@ describe("JSON-LD", () => {
     }
     const steps = ld.recipeInstructions as { "@type": string }[];
     expect(steps.every((s) => s["@type"] === "HowToStep")).toBe(true);
+  });
+  it("nomme chaque étape par son premier membre de phrase", () => {
+    expect(stepName("Coupe 1,2 kg de paleron en cubes, puis 2 carottes.")).toBe("Coupe 1,2 kg de paleron en cubes");
+    expect(stepName("Fais dorer la viande dans 1 c.s. d'huile. Ajoute les oignons.")).toBe("Fais dorer la viande dans 1 c.s. d'huile");
+    expect(stepName("Sauce : 150 g de skyr.")).toBe("Sauce");
+    expect(RECIPES.flatMap((r) => r.steps).filter((s) => !stepName(s))).toEqual([]);
   });
   it("produit ItemList, FAQPage et BreadcrumbList", () => {
     expect(itemListJsonLd("x", [{ name: "a", path: "/recettes/a" }]).itemListElement[0]!.url).toBe("https://finpret.app/recettes/a");

@@ -175,7 +175,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
               />
               <ol className="flex flex-col gap-3.5">
                 {r.steps.map((s, i) => (
-                  <li key={i} className="card flex items-start gap-4">
+                  <li key={i} id={`etape-${i + 1}`} className="card flex scroll-mt-6 items-start gap-4">
                     <span className="t-hero w-16 flex-none text-[56px] leading-[.8]" aria-hidden="true">
                       {String(i + 1).padStart(2, "0")}
                     </span>
