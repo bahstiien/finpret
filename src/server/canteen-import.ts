@@ -13,8 +13,6 @@ import { callModel, fetchPublic, llmAvailable } from "@/server/recipe-fetch";
  * Écart avec la spec : pas de passage par Storage ni d'Edge Function (extraction dans l'action serveur).
  */
 
-export const MAX_MENU_BYTES = 5 * 1024 * 1024;
-
 export type MenuKind = "pdf" | "html" | "image";
 
 /** Type réel d'un fichier d'après ses premiers octets (le nom et le type annoncés ne comptent pas). */

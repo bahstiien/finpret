@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Toggle } from "@/components/ui/Controls";
 import { FormMessage, TextField } from "@/components/ui/Field";
 import { fr } from "@/i18n/fr";
+import { fitMenuFile } from "@/lib/menu-file";
 import type { CanteenSettings } from "@/lib/settings";
 import {
   importCanteenFile,
@@ -163,10 +164,14 @@ function ChildCanteen({
                 const f = e.target.files?.[0];
                 e.target.value = "";
                 if (!f) return;
-                const data = new FormData();
-                data.set("memberId", kid.id);
-                data.set("file", f);
-                run(() => importCanteenFile(data));
+                run(async () => {
+                  const ready = await fitMenuFile(f);
+                  if (!ready) return { ok: false, error: t.tooBig };
+                  const data = new FormData();
+                  data.set("memberId", kid.id);
+                  data.set("file", ready);
+                  return importCanteenFile(data);
+                });
               }}
             />
           </div>

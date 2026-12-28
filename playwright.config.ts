@@ -47,6 +47,8 @@ export default defineConfig({
       APP_URL: `http://localhost:${PORT}`,
       // Aucun e-mail réel pendant les tests, même si .env.local contient une clé Brevo.
       BREVO_API_KEY: "",
+      // Ni appel payant à l'IA.
+      ANTHROPIC_API_KEY: "",
       // Webhook Stripe signé par les tests (helpers/stripe.ts), sans appel au réseau.
       ...stripeTestEnv(),
     },

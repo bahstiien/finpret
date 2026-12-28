@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { sql } from "kysely";
-import { activeWeekStart, localDate } from "../../src/engine/streak";
+import { activeWeekStart, localDate, quarterIndex } from "../../src/engine/streak";
 import { adminDb, dbConfigured, householdIdOf, signInFromLoginPage, uniqueEmail } from "./helpers/auth";
 import { completeOnboarding } from "./helpers/onboarding";
 
@@ -117,11 +117,18 @@ test("planifier une pause diminue les jetons, l'annuler les rend", async ({ page
   await page.getByTestId("plan-pause").click();
   const dialog = page.getByRole("dialog", { name: "Planifier une pause" });
   // Deux gestes : choisir la semaine, puis poser la pause.
-  await dialog.getByRole("radio").first().check();
+  const week = dialog.getByRole("radio").first();
+  // En fin de trimestre, la première semaine proposée est déjà dans le suivant : le compteur affiché ne bouge pas.
+  const active = activeWeekStart(localDate(new Date(), "Europe/Paris"));
+  const sameQuarter = quarterIndex(await week.inputValue()) === quarterIndex(active);
+  await week.check();
   await dialog.getByTestId("confirm-pause").click();
   await expect(page.getByTestId("toast")).toContainText("Pause posée");
   await page.keyboard.press("Escape");
-  await expect(page.getByTestId("pauses-left")).toContainText("1 pause disponible", AFTER_ACTION);
+  await expect(page.getByTestId("pauses-left")).toContainText(
+    sameQuarter ? "1 pause disponible" : "2 pauses disponibles",
+    AFTER_ACTION,
+  );
   await page.getByTestId("plan-pause").click();
   await dialog.locator('[data-planned="true"]').getByRole("button", { name: /^Annuler la pause/ }).click();
   await expect(page.getByTestId("toast")).toContainText("Pause annulée");
