@@ -6,8 +6,11 @@ import { Button, LinkButton } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/Segmented";
 import { Sheet } from "@/components/ui/Sheet";
 import { Tile } from "@/components/ui/Tile";
+import { useToast } from "@/components/ui/Toast";
+import { useNudge } from "@/components/ui/useNudge";
 import type { SessionLevel } from "@/engine/types";
 import { fr } from "@/i18n/fr";
+import { isNetworkError } from "@/lib/network-error";
 import {
   dismissPrepTileAction,
   prepSheetOpenedAction,
@@ -25,9 +28,8 @@ export type PrepData = {
   fridge: number;
   freezer: number;
   shopping: { checked: number; total: number };
-  /** Durée formatée (« 3 h 30 ») et heure de fin prévue (« 17:30 »). */
-  duration: string;
-  end: string;
+  /** Pour chaque niveau : durée formatée (« 3 h 30 ») et heure de fin prévue (« 17:30 »), affichées dès le choix. */
+  timing: Record<SessionLevel, { duration: string; end: string }>;
   level: SessionLevel;
   isAdmin: boolean;
   /** Tile déjà fermée aujourd'hui : la Sheet reste ouvrable par le lien `?prep=1`. */
@@ -39,8 +41,23 @@ export type PrepData = {
 export function PrepTile({ data }: { data: PrepData }) {
   const [open, setOpen] = useState(data.initialOpen);
   const [hidden, setHidden] = useState(data.tileDismissed);
-  const [, start] = useTransition();
+  const [level, setLevel] = useState(data.level);
+  const [pending, start] = useTransition();
+  const toast = useToast();
+  // « Plus tard » ramène la checklist, qui vient du serveur.
+  useNudge(pending);
   const title = data.state === "eve" ? t.titleEve : t.titleToday;
+
+  const pickLevel = (v: SessionLevel) => {
+    setLevel(v);
+    start(() =>
+      setFirstSessionLevelAction(v).catch((e: unknown) => {
+        if (!isNetworkError(e)) throw e;
+        setLevel(level);
+        toast(fr.errors.network, "error");
+      }),
+    );
+  };
 
   const show = () => {
     setOpen(true);
@@ -99,7 +116,9 @@ export function PrepTile({ data }: { data: PrepData }) {
             <h3 id="prep-duration" className="t-ui">
               {p.durationTitle}
             </h3>
-            <p data-testid="prep-duration">{p.duration(data.duration, data.end)}</p>
+            <p data-testid="prep-duration">
+              {p.duration(data.timing[level].duration, data.timing[level].end)}
+            </p>
           </section>
           <section aria-labelledby="prep-level" className="flex flex-col gap-2">
             <h3 id="prep-level" className="t-ui">
@@ -107,12 +126,12 @@ export function PrepTile({ data }: { data: PrepData }) {
             </h3>
             <Segmented<SessionLevel>
               label={p.levelLabel}
-              value={data.level}
+              value={level}
               options={[
                 { value: "beginner", label: p.beginner },
                 { value: "confident", label: p.confident },
               ]}
-              onChange={(v) => start(() => setFirstSessionLevelAction(v))}
+              onChange={pickLevel}
             />
             <p className="t-small muted">{p.levelHint}</p>
           </section>

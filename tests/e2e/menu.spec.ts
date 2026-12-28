@@ -96,6 +96,13 @@ test("écran Menu : générer, changer, retirer, déplacer, convives, week-end",
   // Qui est à table ? Un adulte de plus au déjeuner du lundi.
   await page.getByRole("button", { name: /^lundi midi : .+à table/ }).click();
   const guests = page.getByRole("dialog");
+  // Le plat du créneau est rappelé en tête de la feuille (relu tant que l'échange précédent s'affiche ; `\s` : espaces insécables).
+  await expect(async () => {
+    const label = await page.locator('[data-slot="1-lunch"]').getAttribute("aria-label");
+    await expect(guests).toContainText(label!.replace(/^lundi\smidi\s:\s(.+),\s\d+\sà\stable.*$/, "$1"), {
+      timeout: 500,
+    });
+  }).toPass({ timeout: 10_000 });
   await guests.getByRole("button", { name: "Adultes : plus" }).click();
   await guests.getByRole("button", { name: /^Valider · 3 parts$/ }).click();
   await expect(toast).toContainText("Convives enregistrés");

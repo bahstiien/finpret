@@ -40,7 +40,7 @@ export function Toggle({
       />
       <span
         aria-hidden="true"
-        className="toggle peer-checked:[background:var(--violet)] peer-checked:[&>.toggle-knob]:translate-x-6 peer-checked:[&>.toggle-knob]:bg-banana peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-violet"
+        className="toggle peer-checked:[background:var(--violet)] peer-checked:[&>.toggle-knob]:translate-x-6 peer-checked:[&>.toggle-knob]:bg-banana peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-(color:--focus)"
       >
         <span className="toggle-knob" />
       </span>

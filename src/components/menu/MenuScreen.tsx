@@ -558,6 +558,7 @@ export function MenuScreen({
           meal={sheet.meal}
           initial={sheet.counts}
           custom={sheet.custom}
+          dish={view.grid.find((c) => c.day === sheet.day && c.meal === sheet.meal)?.name ?? null}
           onRemove={
             sheet.fromGrid
               ? () =>
@@ -901,9 +902,16 @@ function PlanGrid({
   const weekendGaps = view.grid.some((c) => c.day > 5 && c.state === "empty");
   // Placement : écrit en entier pour Tailwind. Position d'un élément : ligne `d` (0 = en-têtes) et colonne `col` sur mobile, transposées dès 560 px.
   const pos =
-    "[grid-row:var(--mr)] [grid-column:var(--mc)] min-[560px]:[grid-row:var(--dr)] min-[560px]:[grid-column:var(--dc)]";
+    "[grid-row:var(--mr)] [grid-column:var(--mc)] max-[559px]:@max-[14rem]:[grid-row:var(--sr)] max-[559px]:@max-[14rem]:[grid-column:var(--sc)] min-[560px]:[grid-row:var(--dr)] min-[560px]:[grid-column:var(--dc)]";
   const at = (d: number, col: number) =>
-    ({ "--mr": d + 1, "--mc": col, "--dr": col, "--dc": d + 1 }) as React.CSSProperties;
+    ({
+      "--mr": d + 1,
+      "--mc": col,
+      "--dr": col,
+      "--dc": d + 1,
+      "--sr": 2 * d + (col === 3 ? 1 : 0),
+      "--sc": 2,
+    }) as React.CSSProperties;
   return (
     <Card padding="cozy" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -927,114 +935,133 @@ function PlanGrid({
       </div>
       {/*
         Grille des repas : 7 colonnes (jours) dès 560 px ; en dessous, une ligne par jour et deux colonnes (midi, soir),
-        pour garder des cases d'au moins 44 px. Chaque case porte son créneau dans son nom accessible.
+        pour garder des cases d'au moins 44 px. Texte très agrandi (moins de 14 rem de large) : une ligne par repas, sinon
+        les noms s'écrivent deux lettres par ligne. Chaque case porte son créneau dans son nom accessible.
       */}
-      <div
-        role="group"
-        aria-label={t.grid.title}
-        onClickCapture={onClickCapture}
-        data-testid="plan-grid"
-        className="grid grid-cols-[auto_1fr_1fr] gap-1 select-none [-webkit-touch-callout:none] min-[560px]:grid-cols-[auto_repeat(7,1fr)]"
-      >
-        {(["lunch", "dinner"] as const).map((m, i) => (
-          <span
-            key={m}
-            aria-hidden="true"
-            style={at(0, i + 2)}
-            className={`${pos} t-label self-end text-center min-[560px]:self-center min-[560px]:pr-1 min-[560px]:text-left`}
-          >
-            {fr.meals[m]}
-          </span>
-        ))}
-        {[1, 2, 3, 4, 5, 6, 7].flatMap((d) => [
-          <span
-            key={d}
-            aria-hidden="true"
-            style={at(d, 1)}
-            className={`${pos} t-label grid place-items-center px-2 ${d === view.todayIndex ? "tone-banane" : ""}`}
-          >
-            {fr.daysAbbr[d - 1]}
-          </span>,
-          ...(["lunch", "dinner"] as const).map((m) => {
-            const c = cell(d, m);
-            const k = `${d}-${m}`;
-            const slot = `${fr.days[d - 1]} ${fr.meals[m].toLowerCase()}`;
-            const dnd = bind(k, c.name, movable && (c.state === "on" || c.state === "set"));
-            // Week-end cuisiné sur place ; préparé pendant la session, il se lit comme la semaine.
-            if (d > 5 && (c.state === "set" || c.state === "empty")) {
+      <div className="@container">
+        <div
+          role="group"
+          aria-label={t.grid.title}
+          onClickCapture={onClickCapture}
+          data-testid="plan-grid"
+          className="grid grid-cols-[auto_1fr_1fr] gap-1 select-none [-webkit-touch-callout:none] max-[559px]:@max-[14rem]:grid-cols-[auto_1fr] min-[560px]:grid-cols-[auto_repeat(7,1fr)]"
+        >
+          {(["lunch", "dinner"] as const).map((m, i) => (
+            <span
+              key={m}
+              aria-hidden="true"
+              style={at(0, i + 2)}
+              className={`${pos} t-label self-end text-center max-[559px]:@max-[14rem]:hidden min-[560px]:self-center min-[560px]:pr-1 min-[560px]:text-left`}
+            >
+              {fr.meals[m]}
+            </span>
+          ))}
+          {[1, 2, 3, 4, 5, 6, 7].flatMap((d) => [
+            <span
+              key={d}
+              aria-hidden="true"
+              style={at(d, 1)}
+              className={`${pos} t-label grid place-items-center px-2 max-[559px]:@max-[14rem]:hidden ${d === view.todayIndex ? "tone-banane" : ""}`}
+            >
+              {fr.daysAbbr[d - 1]}
+            </span>,
+            // Une ligne par repas : le jour et le repas devant chaque case.
+            ...(["lunch", "dinner"] as const).map((m, i) => (
+              <span
+                key={`${d}-${m}-label`}
+                aria-hidden="true"
+                style={at(d, i + 2)}
+                className={`t-label hidden [grid-row:var(--sr)] [grid-column:1] content-center px-1 max-[559px]:@max-[14rem]:grid ${d === view.todayIndex ? "tone-banane" : ""}`}
+              >
+                <span>{fr.daysAbbr[d - 1]}</span>
+                <span>{fr.meals[m]}</span>
+              </span>
+            )),
+            ...(["lunch", "dinner"] as const).map((m) => {
+              const c = cell(d, m);
+              const k = `${d}-${m}`;
+              const slot = `${fr.days[d - 1]} ${fr.meals[m].toLowerCase()}`;
+              const dnd = bind(k, c.name, movable && (c.state === "on" || c.state === "set"));
+              // Week-end cuisiné sur place ; préparé pendant la session, il se lit comme la semaine.
+              if (d > 5 && (c.state === "set" || c.state === "empty")) {
+                return (
+                  <button
+                    key={k}
+                    {...dnd}
+                    style={at(d, m === "lunch" ? 2 : 3)}
+                    type="button"
+                    disabled={!canEdit}
+                    onClick={() => onWeekend(k)}
+                    aria-label={c.name ? t.grid.weekendSet(slot, c.name) : t.grid.weekendEmpty(slot)}
+                    className={`${pos} ${dragClass(k)} grid min-h-11 w-full min-w-0 place-items-center overflow-hidden rounded-r1 border-[length:var(--bw)] border-line ${
+                      c.state === "set" ? "tone-banane" : "tone-surface border-dashed"
+                    }`}
+                  >
+                    {c.state === "set" ? (
+                      c.dish !== null ? (
+                        <CellDish c={c} />
+                      ) : (
+                        <Icon name="check" className="size-5" />
+                      )
+                    ) : canEdit ? (
+                      <Icon name="plus" className="size-5" />
+                    ) : (
+                      "–"
+                    )}
+                  </button>
+                );
+              }
+              const on = c.state === "on";
+              const replace = c.state === "removed";
+              if (c.state === "set") {
+                return (
+                  <button
+                    key={k}
+                    {...dnd}
+                    style={at(d, m === "lunch" ? 2 : 3)}
+                    type="button"
+                    disabled={!canEdit}
+                    aria-haspopup="dialog"
+                    onClick={() => onWeekend(k)}
+                    aria-label={t.grid.weekendSet(slot, c.name ?? "")}
+                    className={`${pos} ${dragClass(k)} grid min-h-11 w-full min-w-0 place-items-center overflow-hidden rounded-r1 border-[length:var(--bw)] border-line tone-banane`}
+                  >
+                    {c.dish !== null ? <CellDish c={c} /> : <Icon name="check" className="size-5" />}
+                  </button>
+                );
+              }
               return (
                 <button
                   key={k}
                   {...dnd}
                   style={at(d, m === "lunch" ? 2 : 3)}
                   type="button"
-                  disabled={!canEdit}
-                  onClick={() => onWeekend(k)}
-                  aria-label={c.name ? t.grid.weekendSet(slot, c.name) : t.grid.weekendEmpty(slot)}
-                  className={`${pos} ${dragClass(k)} grid h-11 w-full min-w-0 place-items-center overflow-hidden rounded-r1 border-[length:var(--bw)] border-line ${
-                    c.state === "set" ? "tone-banane" : "tone-surface border-dashed"
+                  disabled={!canEdit || pending}
+                  aria-pressed={on}
+                  aria-haspopup="dialog"
+                  onClick={() => (on ? onGuests(c) : onWeekend(k, replace ? "restore" : "add"))}
+                  aria-label={
+                    on
+                      ? t.grid.on(slot, c.name ?? "", c.counts.a + c.counts.c)
+                      : replace
+                        ? t.grid.removedCell(slot)
+                        : t.grid.off(slot)
+                  }
+                  className={`${pos} ${dragClass(k)} mono grid min-h-11 w-full min-w-0 place-items-center overflow-hidden rounded-r1 border-[length:var(--bw)] border-line ${
+                    // Le jour courant est signalé par l'en-tête de colonne : le jaune reste celui du « jour même ».
+                    on
+                      ? "tone-violet"
+                      : replace
+                        ? "tone-yellow border-dashed border-violet"
+                        : "tone-chip muted"
                   }`}
                 >
-                  {c.state === "set" ? (
-                    c.dish !== null ? (
-                      <CellDish c={c} />
-                    ) : (
-                      <Icon name="check" className="size-5" />
-                    )
-                  ) : canEdit ? (
-                    <Icon name="plus" className="size-5" />
-                  ) : (
-                    "–"
-                  )}
+                  {on ? <CellDish c={c} /> : "–"}
                 </button>
               );
-            }
-            const on = c.state === "on";
-            const replace = c.state === "removed";
-            if (c.state === "set") {
-              return (
-                <button
-                  key={k}
-                  {...dnd}
-                  style={at(d, m === "lunch" ? 2 : 3)}
-                  type="button"
-                  disabled={!canEdit}
-                  aria-haspopup="dialog"
-                  onClick={() => onWeekend(k)}
-                  aria-label={t.grid.weekendSet(slot, c.name ?? "")}
-                  className={`${pos} ${dragClass(k)} grid h-11 w-full min-w-0 place-items-center overflow-hidden rounded-r1 border-[length:var(--bw)] border-line tone-banane`}
-                >
-                  {c.dish !== null ? <CellDish c={c} /> : <Icon name="check" className="size-5" />}
-                </button>
-              );
-            }
-            return (
-              <button
-                key={k}
-                {...dnd}
-                style={at(d, m === "lunch" ? 2 : 3)}
-                type="button"
-                disabled={!canEdit || pending}
-                aria-pressed={on}
-                aria-haspopup="dialog"
-                onClick={() => (on ? onGuests(c) : onWeekend(k, replace ? "restore" : "add"))}
-                aria-label={
-                  on
-                    ? t.grid.on(slot, c.name ?? "", c.counts.a + c.counts.c)
-                    : replace
-                      ? t.grid.removedCell(slot)
-                      : t.grid.off(slot)
-                }
-                className={`${pos} ${dragClass(k)} mono grid h-11 w-full min-w-0 place-items-center overflow-hidden rounded-r1 border-[length:var(--bw)] border-line ${
-                  // Le jour courant est signalé par l'en-tête de colonne : le jaune reste celui du « jour même ».
-                  on ? "tone-violet" : replace ? "tone-yellow border-dashed border-violet" : "tone-chip muted"
-                }`}
-              >
-                {on ? <CellDish c={c} /> : "–"}
-              </button>
-            );
-          }),
-        ])}
+            }),
+          ])}
+        </div>
       </div>
       {canEdit && <p className="t-small muted">{t.grid.dragHint}</p>}
       {drag && (
@@ -1066,10 +1093,12 @@ function PlanGrid({
  */
 function CellDish({ c }: { c: MenuView["grid"][number] }) {
   return (
-    <span className="flex w-full min-w-0 items-center justify-center gap-1.5 overflow-hidden px-1.5">
+    <span className="flex w-full min-w-0 items-center justify-center gap-1.5 overflow-hidden px-1.5 py-1">
       {c.dish !== null && <span className="shrink-0 text-base font-bold">{letterOf(c.dish)}</span>}
       {/* Texte blanc sur violet : 16 px gras au minimum (design system). */}
-      <span className="min-w-0 truncate font-sans text-base font-bold min-[560px]:hidden">{c.name}</span>
+      <span className="min-w-0 font-sans text-base leading-tight font-bold break-words hyphens-auto [hyphenate-limit-chars:10] max-[359px]:[hyphenate-limit-chars:6] max-[559px]:@max-[14rem]:[hyphenate-limit-chars:6] min-[560px]:hidden">
+        {c.name}
+      </span>
       {c.custom && (
         <span className="t-small underline decoration-2 underline-offset-4">{c.counts.a + c.counts.c}</span>
       )}
