@@ -29,6 +29,7 @@
   "recipes.kind": "\"main\" | \"soup\" | \"simple\" | \"cake\" | \"breakfast\"",
   "recipes.protein": "\"volaille\" | \"boeuf\" | \"porc\" | \"poisson\" | \"veg\" | null",
   "recipes.status": "\"draft\" | \"validated\"",
+  "school_items.kind": "\"sign\" | \"pay\" | \"bring\" | \"date\"",
   "school_menus.status": "\"draft\" | \"published\"",
   "shopping_issues.decision": "\"open\" | \"search_elsewhere\" | \"no_more\"",
   "shopping_issues.kind": "\"not_found\"",

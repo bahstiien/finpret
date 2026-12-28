@@ -8,6 +8,7 @@ const PREFS: NotificationPrefs = {
   emailFallback: true,
   dinner: { enabled: true, time: "17:30" },
   thaw: { enabled: true, time: "20:30" },
+  school: { enabled: true, time: "19:00" },
   shoppingReady: true,
   sessionStart: true,
   consentAt: "2026-10-01T10:00:00Z",

@@ -68,6 +68,20 @@ export async function GET() {
         .where("household_id", "=", hid)
         .orderBy("created_at")
         .execute(),
+      canteenMenus: memberIds.length
+        ? await db
+            .selectFrom("canteen_menus")
+            .selectAll()
+            .where("member_id", "in", memberIds)
+            .orderBy("date")
+            .execute()
+        : [],
+      schoolItems: await db
+        .selectFrom("school_items")
+        .selectAll()
+        .where("household_id", "=", hid)
+        .orderBy("date")
+        .execute(),
     };
   });
 

@@ -589,6 +589,21 @@ export interface RecipeSuggestions {
   user_id: string | null;
 }
 
+export interface SchoolItems {
+  created_at: Generated<string>;
+  created_by: string | null;
+  date: string;
+  done_at: string | null;
+  done_by: string | null;
+  household_id: string;
+  id: Generated<string>;
+  kind: "sign" | "pay" | "bring" | "date";
+  label: string;
+  member_id: string;
+  paper_id: string;
+  time: string | null;
+}
+
 export interface SchoolMenus {
   association_id: string | null;
   dairy: string | null;
@@ -757,6 +772,7 @@ export interface DB {
   recipe_imports: RecipeImports;
   recipe_suggestions: RecipeSuggestions;
   recipes: Recipes;
+  school_items: SchoolItems;
   school_menus: SchoolMenus;
   schools: Schools;
   sessions: Sessions;

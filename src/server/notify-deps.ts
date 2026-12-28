@@ -1,7 +1,9 @@
 import "server-only";
 import webpush from "web-push";
-import type { NotificationKind, NotificationPrefs } from "@/engine/notifications";
+import type { LocalTime, NotificationKind, NotificationPrefs } from "@/engine/notifications";
+import { reminderText } from "@/engine/school-notes";
 import { fr } from "@/i18n/fr";
+import { addDays } from "@/lib/dates";
 import { notificationsSchema, parseSettings } from "@/lib/settings";
 import { type Db, rpc, withAdmin } from "@/server/db";
 import { sendEmail } from "@/server/email";
@@ -10,6 +12,7 @@ import { householdCan } from "@/server/entitlements-load";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { buildMenuView } from "@/server/menu-view";
 import type { NotifyDeps, Payload, Recipient, Subscription } from "@/server/notify";
+import { loadSchoolItems } from "@/server/school-notes";
 import { emailOf } from "@/server/users";
 import { currentAndNext, engineEnvFor } from "@/server/weeks";
 
@@ -48,7 +51,8 @@ export function emailSender(baseUrl: string) {
     const link = new URL(payload.url, baseUrl).toString();
     const sent = await sendEmail({
       to,
-      subject: payload.body,
+      // Mots de l'école : pas de prénom dans l'objet, que le service d'envoi garde dans ses journaux.
+      subject: payload.kind === "school" ? payload.title : payload.body,
       text: `${payload.body}
 
 ${fr.notifications.emailOpen} : ${link}
@@ -136,8 +140,30 @@ async function recipients(db: Db): Promise<Recipient[]> {
   });
 }
 
+/** Mots de l'école de demain (spec-papiers-ecole.md §4) : avec ou sans semaine prévue, quelle que soit l'offre. */
+async function schoolContent(db: Db, householdId: string, today: string): Promise<string | null> {
+  const tomorrow = addDays(today, 1);
+  const items = await loadSchoolItems(db, householdId, { from: tomorrow, to: tomorrow });
+  if (!items.length) return null;
+  const children = await db
+    .selectFrom("members")
+    .select(["id", "name"])
+    .where("household_id", "=", householdId)
+    .where("kind", "=", "child")
+    .where("archived", "=", false)
+    .orderBy("name")
+    .execute();
+  return reminderText(items, children);
+}
+
 /** Contenu d'un rappel, calculé par le moteur à partir de la semaine du foyer. */
-async function content(db: Db, householdId: string, kind: NotificationKind): Promise<string | number | null> {
+async function content(
+  db: Db,
+  householdId: string,
+  kind: NotificationKind,
+  local: LocalTime,
+): Promise<string | number | null> {
+  if (kind === "school") return schoolContent(db, householdId, local.date);
   // Rappels du dîner et de décongélation : offre payante (SPEC_JANVIER §8).
   if (
     (kind === "dinner" || kind === "thaw") &&
@@ -171,7 +197,7 @@ async function content(db: Db, householdId: string, kind: NotificationKind): Pro
 export function createNotifyDeps(baseUrl: string): NotifyDeps {
   return {
     recipients: () => withAdmin(recipients),
-    content: (householdId, kind) => withAdmin((db) => content(db, householdId, kind)),
+    content: (householdId, kind, local) => withAdmin((db) => content(db, householdId, kind, local)),
     claim: async (userId, kind, day, payload) => {
       const data = await withAdmin((db) =>
         rpc<boolean>(db, "claim_notification", {

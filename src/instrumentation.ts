@@ -11,6 +11,8 @@ export function register() {
     dsn,
     environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
     tracesSampleRate: 0,
+    // Ce que les familles saisissent (données d'enfants comprises) ne part jamais avec une erreur.
+    dataCollection: { httpBodies: [] },
   });
 }
 

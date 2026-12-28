@@ -68,6 +68,15 @@ export const formatDayAbbr = (iso: string) => {
   const s = dayDate.format(new Date(`${iso}T12:00:00Z`)).replace(/ 1 /, " 1er ");
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
+const headingDate = new Intl.DateTimeFormat("fr-FR", {
+  weekday: "short",
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+/** « ven. 8 janvier », « sam. 1er mai » */
+export const formatDayShort = (iso: string) =>
+  headingDate.format(new Date(`${iso}T12:00:00Z`)).replace(/ 1 /, " 1er ");
 /** « 2 h 30 », « 45 min » */
 export const formatMinutes = (min: number) => {
   const h = Math.floor(min / 60);

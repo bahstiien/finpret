@@ -7,7 +7,8 @@ import { type Db, json, withAdmin } from "@/server/db";
 import { trackEvent } from "@/server/events";
 import { requireHousehold } from "@/server/session";
 
-const tipKey = z.enum([...TIP_KEYS, ...FIRST_SESSION_TIPS]);
+// `school_reminder` : « Non merci » sur la carte de rappel des mots de l'école.
+const tipKey = z.enum([...TIP_KEYS, ...FIRST_SESSION_TIPS, "school_reminder"]);
 const level = z.enum(["beginner", "confident"]);
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 

@@ -5,12 +5,15 @@ import { canteenDays, withoutMeat } from "@/engine/canteen";
 import { breakfastId } from "@/engine/catalog/derive";
 import { dur, fmtQ } from "@/engine/format";
 import { dayTotals, mealAverages, type DayTotal } from "@/engine/nutrition";
+import { picnicKeys } from "@/engine/school-notes";
 import { isRemoved, slotMap } from "@/engine/week";
 import { fr } from "@/i18n/fr";
 import { addDays, formatLong } from "@/lib/dates";
+import { FEATURES } from "@/lib/features";
 import { toEquipment } from "@/lib/settings";
 import { loadHouseholdContext, portionModelFor } from "@/server/household-context";
 import { buildMenuView } from "@/server/menu-view";
+import { loadSchoolItems } from "@/server/school-notes";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Layout";
 import { UpgradeCard } from "@/components/ui/UpgradeCard";
@@ -58,7 +61,12 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
     .map((m) => map[`1-${m}`]!.r.s.toLowerCase());
 
   const kids = ctx.members.filter((m) => m.kind === "child" && !m.archived);
-  const { menus, breakfasts } = await withSession(async (db) => ({
+  const { menus, breakfasts, school } = await withSession(async (db) => ({
+    // Jours de pique-nique : pas de cantine sur la feuille non plus (mots de l'école, §6).
+    school:
+      FEATURES.schoolPapers && kids.length
+        ? await loadSchoolItems(db, household.id, { from: row.start_date, to: addDays(row.start_date, 4) })
+        : [],
     menus: kids.length
       ? await db
           .selectFrom("canteen_menus")
@@ -98,6 +106,7 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
       : null;
   };
 
+  const picnics = picnicKeys(school);
   const totalText = ({ m, meals, unknown, full }: DayTotal) =>
     meals
       ? (full ? t.totals(...m) : t.totalsShort(m[0], m[1])) + (unknown ? t.totalsUnknown(unknown) : "")
@@ -135,7 +144,7 @@ export default async function PrintPage({ searchParams }: { searchParams: Promis
       name: k.name,
       days: canteenDays(k, ctx.presence, row.start_date, ctx.alternatingFrom),
       menus: menus
-        .filter((m) => m.member_id === k.id)
+        .filter((m) => m.member_id === k.id && !picnics.has(`${k.id}:${m.date}`))
         .map((m) => ({
           day: fr.days[(new Date(`${m.date}T12:00:00Z`).getUTCDay() + 6) % 7]!,
           text: ctx.settings.canteen.noMeat.includes(k.id) ? withoutMeat(m.text) : m.text,
