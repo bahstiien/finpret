@@ -56,10 +56,11 @@ test("l'export contient les mots de l'école, et ils s'effacent 30 jours après 
 }) => {
   test.setTimeout(120_000);
   const { db, householdId, leo, lines } = await family(page, "ecole-export");
+  // 30 jours : la dernière date gardée, même si un autre test lance le planificateur au même moment.
   await db
     .insertInto("school_items")
     .values([
-      line(householdId, leo, "gourde", addDays(today(), -40)),
+      line(householdId, leo, "gourde", addDays(today(), -30)),
       line(householdId, leo, "cahier", today()),
     ])
     .execute();
@@ -68,12 +69,16 @@ test("l'export contient les mots de l'école, et ils s'effacent 30 jours après 
   expect(exported.schoolItems.map((i: { label: string }) => i.label)).toEqual(["gourde", "cahier"]);
   expect(exported.canteenMenus).toEqual([]);
 
-  // Le planificateur efface, que la fonction soit ouverte ou non.
+  // Le planificateur efface à 31 jours, que la fonction soit ouverte ou non.
+  await db
+    .insertInto("school_items")
+    .values(line(householdId, leo, "bonnet", addDays(today(), -31)))
+    .execute();
   const res = await page.request.get("/api/cron/notify", {
     headers: { authorization: `Bearer ${cronSecret()}` },
   });
   expect(res.ok()).toBe(true);
-  expect((await lines()).map((i) => i.label)).toEqual(["cahier"]);
+  expect((await lines()).map((i) => i.label)).toEqual(["gourde", "cahier"]);
 });
 
 test("drapeau coupé : ni écran, ni bouton, ni entrée de menu (AC-17)", async ({ page }) => {
@@ -233,7 +238,15 @@ test("rappel de la veille : la carte d'activation, puis un message par compte sa
     .not.toBeNull();
   await card.getByRole("button", { name: "Par e-mail" }).click();
   await expect(card).toHaveCount(0);
-  expect(await settingsOf()).toMatchObject({ email: true, school: { enabled: true, time: "19:00" } });
+  // Un seul message promis : les autres rappels sont coupés, leurs heures gardées.
+  expect(await settingsOf()).toMatchObject({
+    email: true,
+    school: { enabled: true, time: "19:00" },
+    dinner: { enabled: false, time: "17:30" },
+    thaw: { enabled: false, time: "20:30" },
+    shoppingReady: false,
+    sessionStart: false,
+  });
   expect((await settingsOf()).consentAt).toBeTruthy();
   const accepted = JSON.stringify(await settingsOf());
   await db

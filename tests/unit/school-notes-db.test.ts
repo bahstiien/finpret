@@ -53,7 +53,7 @@ beforeAll(async () => {
       .values({ id: CHILD, household_id: HOUSEHOLD, name: "Léo", kind: "child" })
       .execute();
   });
-});
+}, 60_000);
 afterAll(() => testDb.close());
 
 const today = todayIn("Europe/Paris");

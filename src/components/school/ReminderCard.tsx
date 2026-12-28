@@ -34,6 +34,11 @@ export function ReminderCard({ settings }: { settings: NotificationSettings }) {
         const res = await saveNotifications({
           ...settings,
           [channel]: true,
+          // La carte promet un seul message : les autres rappels restent coupés, à rallumer dans les réglages.
+          dinner: { ...settings.dinner, enabled: false },
+          thaw: { ...settings.thaw, enabled: false },
+          shoppingReady: false,
+          sessionStart: false,
           school: { ...settings.school, enabled: true },
           consentAt: settings.consentAt ?? new Date().toISOString(),
         });
