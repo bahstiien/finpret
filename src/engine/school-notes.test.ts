@@ -242,6 +242,10 @@ describe("hintOf (§6)", () => {
       expect([text, hint("bring", text), hint("date", text)]).toEqual([text, "picnic", "picnic"]);
     expect(hint("pay", "5 € pour le pique-nique")).toBeNull();
     expect(hint("sign", "autorisation pique-nique")).toBeNull();
+    // Le midi seulement : le pique-nique de la fête de l'école ne cache pas la cantine.
+    expect(hint("date", "pique-nique au parc", "11:30")).toBe("picnic");
+    expect(hint("date", "pique-nique de la fête", "15:00")).toBeNull();
+    expect(hint("date", "pique-nique de la fête", "18:30")).toBe("evening");
   });
 
   it("reconnaît un gâteau à apporter seulement", () => {

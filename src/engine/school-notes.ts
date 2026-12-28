@@ -108,7 +108,9 @@ export type Hint = "picnic" | "cake" | "evening";
 /** Ce que la semaine peut faire d'une ligne, reconnu à son texte : ni colonne, ni question à l'IA. */
 export function hintOf({ kind, label, time }: { kind: ItemKind; label: string; time: string | null }) {
   const text = plain(label).replaceAll("-", " ");
-  if ((kind === "bring" || kind === "date") && /pique ?nique|panier ?repas/.test(text)) return "picnic";
+  // Un rendez-vous à partir de 15 h (fête de l'école le soir) ne remplace pas la cantine du midi.
+  const lunch = kind === "bring" || (kind === "date" && (!time || time < "15:00"));
+  if (lunch && /pique ?nique|panier ?repas/.test(text)) return "picnic";
   if (kind === "bring" && /gateau|cake|crepe|gouter a partager/.test(text)) return "cake";
   if (kind === "date" && time && time >= "17:00" && time <= "21:00") return "evening";
   return null;
