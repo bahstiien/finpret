@@ -13,6 +13,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import type { CanteenCourses } from "@/engine/canteen";
 import { dur } from "@/engine/format";
 import { fr } from "@/i18n/fr";
+import type { SchoolItem } from "@/engine/school-notes";
 import { formatShort } from "@/lib/dates";
 import { FLASH_KEY } from "@/lib/flash";
 import {
@@ -29,6 +30,8 @@ import {
   validateMenuAction,
 } from "@/server/actions/menu";
 import type { DishCard, MenuView } from "@/server/menu-view";
+import type { Child } from "@/components/school/school";
+import { SchoolBlock } from "@/components/school/SchoolBlock";
 import { WeekBoard } from "./WeekBoard";
 import { Flag } from "./Flag";
 import { AlternativesSheet, GuestsSheet, MoveSheet, RecipePickerSheet, RecipeSheet } from "./Sheets";
@@ -137,6 +140,7 @@ export function MenuScreen({
   childFactor,
   weeks,
   canteen = {},
+  school = null,
   initialMode,
   guide,
   topSlot,
@@ -165,6 +169,8 @@ export function MenuScreen({
   };
   /** Cantine des enfants par date (§13), avec les bases en commun avec le dîner. */
   canteen?: Record<string, CanteenEntry[]>;
+  /** Mots de l'école de la semaine ; null : fonction coupée ou foyer sans enfant. */
+  school?: { items: SchoolItem[]; kids: Child[]; today: string } | null;
   initialMode: MenuMode;
   /** Liste « Ta première semaine » : la seule progression affichée ; après le repas du jour une fois la semaine commencée. */
   guide?: React.ReactNode;
@@ -386,6 +392,7 @@ export function MenuScreen({
             printHref={`/imprimer?week=${view.start}`}
             onRegenerate={editable ? () => router.push(`/semaine/nouvelle?start=${view.start}`) : null}
             settings={canEdit}
+            school={!!school}
           />
         </div>
       </div>
@@ -441,19 +448,42 @@ export function MenuScreen({
       {mode === "eat" && dayTip}
 
       {mode === "eat" ? (
-        <WeekBoard
-          view={view}
-          selected={selected}
-          onSelect={setSelected}
-          onOpen={open}
-          // Une ligne par enfant, dans le même ordre chaque jour (vide les jours sans cantine).
-          extraFor={(d) =>
-            canteenKids.map((name) => {
-              const c = canteen[d.iso]?.find((x) => x.name === name);
-              return c ? <CanteenBlock key={name} entry={c} current={d.day === selected} /> : null;
-            })
-          }
-        />
+        <>
+          <WeekBoard
+            view={view}
+            selected={selected}
+            onSelect={setSelected}
+            onOpen={open}
+            // Une ligne par enfant, dans le même ordre chaque jour (vide les jours sans cantine), puis celle de
+            // l'école, seulement si la semaine affichée a au moins un mot.
+            extraFor={(d) => {
+              const rows = canteenKids.map((name) => {
+                const c = canteen[d.iso]?.find((x) => x.name === name);
+                return c ? <CanteenBlock key={name} entry={c} current={d.day === selected} /> : null;
+              });
+              if (!school?.items.length) return rows;
+              const items = school.items.filter((i) => i.date === d.iso);
+              return [
+                ...rows,
+                items.length ? (
+                  <SchoolBlock
+                    key="school"
+                    items={items}
+                    kids={school.kids}
+                    today={school.today}
+                    canEdit={canEdit}
+                  />
+                ) : null,
+              ];
+            }}
+          />
+          {school && canEdit && (
+            <LinkButton href="/semaine/ecole/ajouter" variant="ghost" size="sm" className="self-start">
+              <Icon name="plus" className="ic" />
+              {fr.school.add}
+            </LinkButton>
+          )}
+        </>
       ) : (
         <>
           {reviewing && (
@@ -655,10 +685,12 @@ function MoreMenu({
   printHref,
   onRegenerate,
   settings,
+  school,
 }: {
   printHref: string;
   onRegenerate: (() => void) | null;
   settings: boolean;
+  school: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -720,6 +752,14 @@ function MoreMenu({
               {t.pantry}
             </Link>
           </li>
+          {school && (
+            <li>
+              <Link href="/semaine/ecole" className={item}>
+                <Icon name="school" className="size-5" />
+                {fr.school.title}
+              </Link>
+            </li>
+          )}
           {onRegenerate && (
             <li>
               <button

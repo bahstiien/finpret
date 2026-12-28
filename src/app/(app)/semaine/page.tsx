@@ -26,6 +26,7 @@ import {
   tipsSeen,
 } from "@/server/getting-started";
 import { schoolMenusFor } from "@/server/school-canteen";
+import { loadSchoolItems } from "@/server/school-notes";
 import { getProfile, getUser, requireHousehold, withSession } from "@/server/session";
 import { currentAndNext, engineEnvFor, summarize } from "@/server/weeks";
 
@@ -62,18 +63,27 @@ export default async function MenuPage({
       user?.email?.split("@")[0] ??
       "",
   };
-  if (!row) return <NoWeek header={header} canEdit={canEdit} start={nextStart} />;
+  // Cantine et mots de l'école : ce qui concerne les enfants du foyer.
+  const kids = ctx.members.filter((m) => m.kind === "child" && !m.archived);
+  // Mots de l'école (spec-papiers-ecole.md §2.1) : rien n'apparaît sans enfant.
+  const hasSchool = FEATURES.schoolPapers && kids.length > 0;
+  if (!row) return <NoWeek header={header} canEdit={canEdit} start={nextStart} school={hasSchool} />;
 
   // Chargements indépendants les uns des autres : en parallèle plutôt qu'à la file.
   // Offre : cantine gratuite pour un foyer rattaché à une association (D12), payante sinon.
   // Prise en main (SPEC_PRISE_EN_MAIN §4.1, §4.2) : checklist du foyer et bulle de l'onglet, décidées côté serveur.
-  const [env, first, canCanteen, canAlert, checklist, tip] = await Promise.all([
+  const [env, first, canCanteen, canAlert, checklist, tip, schoolItems] = await Promise.all([
     engineEnvFor(ctx),
     firstSessionInfo(household.id),
     householdCan(household.id, "canteen"),
     householdCan(household.id, "canteen.alert"),
     syncChecklist(household.id, { isAdmin: household.role === "admin" }),
     tipForTab("menu", { userId: authUser.id, householdId: household.id, timezone: ctx.timezone }),
+    hasSchool
+      ? withSession((db) =>
+          loadSchoolItems(db, household.id, { from: row.start_date, to: addDays(row.start_date, 6) }),
+        )
+      : [],
   ]);
   const pm = portionModelFor(ctx, row.start_date);
   const view = buildMenuView(ctx, env, row, pm, today);
@@ -96,7 +106,6 @@ export default async function MenuPage({
 
   // Cantine (§13) : menus validés des enfants les jours de cantine, et alerte doublon avec le dîner.
   const canteen: Record<string, CanteenEntry[]> = {};
-  const kids = ctx.members.filter((m) => m.kind === "child" && !m.archived);
   if (kids.length && canCanteen) {
     const dates = Array.from({ length: 5 }, (_, i) => addDays(row.start_date, i));
     const slots = slotMap(env, row.plan);
@@ -245,6 +254,9 @@ export default async function MenuPage({
         shortcuts={shortcuts}
         childFactor={pm.childFactor}
         canteen={canteen}
+        school={
+          hasSchool ? { items: schoolItems, kids: kids.map(({ id, name }) => ({ id, name })), today } : null
+        }
         initialMode={initialMode}
         swapsLeft={swapsLeft}
         // Checklist réduite d'office (foyer de plus de 21 jours) : le bandeau de session reste visible.

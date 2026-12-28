@@ -121,7 +121,8 @@ export function itemText({
   return time ? t.at(label, clock(time)) : label;
 }
 
-const andList = (names: string[]) =>
+/** « Léo », « Léo et Emma », « Léo, Emma et Zoé ». */
+export const andList = (names: string[]) =>
   names.length > 1 ? `${names.slice(0, -1).join(", ")} ${t.and} ${names.at(-1)}` : (names[0] ?? "");
 
 export type ReminderItem = {

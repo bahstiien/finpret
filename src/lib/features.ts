@@ -32,4 +32,6 @@ export const FEATURES = {
   associations: true,
   /** Cantine saisie par enfant ou par lien (M10) : remplacée par les menus d'école publiés par l'association. */
   householdCanteen: true,
+  /** Mots de l'école (spec-papiers-ecole.md) : saisie, page École, bloc de la semaine et rappel de la veille. */
+  schoolPapers: false,
 } as const;

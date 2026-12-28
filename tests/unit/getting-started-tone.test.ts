@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { engineFr } from "@/i18n/engine";
+import { fr } from "@/i18n/fr";
 import { gettingStartedFr } from "@/i18n/getting-started";
 
 /** Principe 4 de SPEC_PRISE_EN_MAIN : jamais culpabilisant. */
@@ -7,7 +9,8 @@ const FORBIDDEN = [/pas encore/i, /n['’]as pas/i, /aurais dû/i, /en retard/i,
 function strings(value: unknown): string[] {
   if (typeof value === "string") return [value];
   // Les fonctions de texte reçoivent des valeurs d'exemple pour tous leurs paramètres.
-  if (typeof value === "function") return strings((value as (...a: unknown[]) => unknown)(3, 6, "3 h", "17:30"));
+  if (typeof value === "function")
+    return strings((value as (...a: unknown[]) => unknown)(3, 6, "3 h", "17:30"));
   if (value && typeof value === "object") return Object.values(value).flatMap(strings);
   return [];
 }
@@ -30,5 +33,12 @@ describe("textes de la prise en main", () => {
   });
   it("aucun texte ne contient undefined ni NaN", () => {
     expect(all.filter((s) => /undefined|NaN/.test(s))).toEqual([]);
+  });
+});
+
+describe("textes des mots de l'école (spec-papiers-ecole.md §12)", () => {
+  const all = [...strings(fr.school), ...strings(engineFr.school)];
+  it.each(FORBIDDEN.map((re) => [String(re), re] as const))("aucun texte ne contient %s", (_name, re) => {
+    expect(all.filter((s) => re.test(s))).toEqual([]);
   });
 });
