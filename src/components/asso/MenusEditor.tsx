@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormMessage, TextField } from "@/components/ui/Field";
 import { fr } from "@/i18n/fr";
+import { fitMenuFile } from "@/lib/menu-file";
 import { importSchoolMenus, type MenuState, publishAllDrafts, saveSchoolMenu } from "@/server/actions/asso";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
@@ -117,7 +118,15 @@ export function MenusEditor({
   /** Lien relu chaque semaine pour cette école, s'il y en a un. */
   menuUrl: string | null;
 }) {
-  const [importState, importAction, importing] = useActionState<MenuState, FormData>(importSchoolMenus, {});
+  const [importState, importAction, importing] = useActionState<MenuState, FormData>(async (prev, data) => {
+    const file = data.get("file");
+    if (file instanceof File && file.size > 0) {
+      const ready = await fitMenuFile(file);
+      if (!ready) return { error: t.importTooBig };
+      data.set("file", ready);
+    }
+    return importSchoolMenus(prev, data);
+  }, {});
   const [publishState, publishAction, publishing] = useActionState<MenuState, FormData>(publishAllDrafts, {});
   const [adding, setAdding] = useState(false);
   const drafts = rows.some((r) => r.status === "draft" && !r.readOnly);

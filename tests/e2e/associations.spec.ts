@@ -8,6 +8,7 @@ import {
   uniqueEmail,
   userIdOf,
 } from "./helpers/auth";
+import { heavyPdf, heavyPhoto } from "./helpers/files";
 import { fillHousehold, finishOnboarding } from "./helpers/onboarding";
 import { PARTNERSHIP_VERSION } from "../../src/lib/legal";
 
@@ -234,6 +235,19 @@ test("publication des menus : l'éditeur publie, la famille voit le menu et une 
     .execute();
   try {
     await page.goto("/asso/menus");
+    // Fichiers lourds : la photo est réduite et part (sans clé d'IA pendant les tests), le PDF de plus de 5 Mo est refusé.
+    const file = page.getByLabel("Fichier du menu (PDF ou photo)");
+    const read = page.getByRole("button", { name: "Lire le menu" });
+    await file.setInputFiles({ name: "menu.jpg", mimeType: "image/jpeg", buffer: await heavyPhoto() });
+    await read.click();
+    await expect(page.getByText("La lecture des photos n'est pas encore disponible")).toBeVisible({
+      timeout: 20_000,
+    });
+    const pdf = heavyPdf(Buffer.from("%PDF-1.4\nstartxref\n0\n%%EOF\n"), 7);
+    await file.setInputFiles({ name: "menu.pdf", mimeType: "application/pdf", buffer: pdf });
+    await read.click();
+    await expect(page.getByText("Ce fichier est trop lourd (5 Mo au plus).")).toBeVisible();
+
     await page.getByRole("button", { name: "Ajouter un jour" }).click();
     const form = page.getByTestId("menu-new");
     const monday = new Date();

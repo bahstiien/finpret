@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   ...(process.platform === "win32" ? {} : { output: "standalone" as const }),
   reactStrictMode: true,
   poweredByHeader: false,
+  // Menus de cantine jusqu'à 5 Mo (MAX_MENU_BYTES) : au-delà de la limite (1 Mo par défaut), Next fait planter la page.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   images: { formats: ["image/avif", "image/webp"] },
   // Anciennes adresses /app/* (liens d'e-mails déjà envoyés, PWA installées, favoris) : redirection permanente.
   async redirects() {

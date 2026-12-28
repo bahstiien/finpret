@@ -4,15 +4,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fr } from "@/i18n/fr";
 import { todayIn } from "@/lib/dates";
+import { MAX_MENU_BYTES } from "@/lib/menu-file";
 import type { ActionResult } from "@/server/errors";
-import {
-  MAX_MENU_BYTES,
-  type MenuImport,
-  importError,
-  menusFromFile,
-  menusFromUrl,
-  sniff,
-} from "@/server/canteen-import";
+import { type MenuImport, importError, menusFromFile, menusFromUrl, sniff } from "@/server/canteen-import";
 import { requireHousehold, withSession } from "@/server/session";
 
 /** Menus de la cantine (§13) : saisie, import d'un fichier (PDF, photo) ou d'un lien, validation. */

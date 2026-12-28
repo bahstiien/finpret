@@ -7,15 +7,10 @@ import { z } from "zod";
 import { codeFromName, isValidCode, normalizeCode, withSuffix } from "@/lib/association-code";
 import { todayIn } from "@/lib/dates";
 import { PARTNERSHIP_VERSION } from "@/lib/legal";
+import { MAX_MENU_BYTES } from "@/lib/menu-file";
 import { fr } from "@/i18n/fr";
 import { requireManager, requireAssociation } from "@/server/asso-session";
-import {
-  MAX_MENU_BYTES,
-  type MenuImportError,
-  type MenuImport,
-  menusFromFile,
-  menusFromUrl,
-} from "@/server/canteen-import";
+import { type MenuImportError, type MenuImport, menusFromFile, menusFromUrl } from "@/server/canteen-import";
 import { notifyCanteenPublished } from "@/server/canteen-notify";
 import { storeSchoolMenus } from "@/server/school-canteen";
 import { importsThisMonth, MAX_IMPORTS_PER_MONTH } from "@/server/asso-quota";

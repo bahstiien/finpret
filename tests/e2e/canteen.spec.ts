@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { textPdf } from "../../scripts/lib/text-pdf.mjs";
+import { heavyPdf, heavyPhoto } from "./helpers/files";
 import { adminDb, dbConfigured, householdIdOf, signInFromLoginPage, uniqueEmail } from "./helpers/auth";
 import { completeOnboarding } from "./helpers/onboarding";
 
@@ -83,10 +84,27 @@ test("menus de la cantine importés d'un PDF, validés, puis alerte doublon dans
   await page.goto("/settings/canteen");
   const card = page.getByTestId("canteen-Léo");
   await expect(card).toContainText("Cantine : lundi, mardi, mercredi, jeudi, vendredi");
-  await card.getByTestId("canteen-pdf-Léo").setInputFiles({
+  const input = card.getByTestId("canteen-pdf-Léo");
+
+  // Photo de téléphone (plus de 5 Mo) : réduite avant l'envoi, elle arrive au serveur (sans clé d'IA pendant les tests).
+  const sent = page.waitForRequest((q) => q.method() === "POST" && q.url().includes("/settings/canteen"));
+  await input.setInputFiles({ name: "menu.jpg", mimeType: "image/jpeg", buffer: await heavyPhoto() });
+  await expect(card.getByText("La lecture des photos n'est pas encore disponible")).toBeVisible({
+    timeout: 20_000,
+  });
+  expect(Number((await (await sent).allHeaders())["content-length"])).toBeLessThan(5 * 1024 * 1024);
+
+  // Un PDF ne se réduit pas : au-delà de 5 Mo, un message ; à 2 Mo (plus que la limite de Next par défaut), il est lu.
+  await input.setInputFiles({
     name: "menus.pdf",
     mimeType: "application/pdf",
-    buffer: textPdf(lines),
+    buffer: heavyPdf(textPdf(lines), 7),
+  });
+  await expect(card.getByText("Ce fichier est trop lourd (5 Mo au plus).")).toBeVisible();
+  await input.setInputFiles({
+    name: "menus.pdf",
+    mimeType: "application/pdf",
+    buffer: heavyPdf(textPdf(lines), 2),
   });
   await expect(card.getByText("5 menus lus : vérifie-les puis valide.")).toBeVisible({ timeout: 20_000 });
   const pending = card.getByTestId("canteen-pending");
