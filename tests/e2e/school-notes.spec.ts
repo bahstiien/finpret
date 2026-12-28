@@ -219,7 +219,7 @@ test("rappel de la veille : la carte d'activation, puis un message par compte sa
 
   // Ce compte ne reçoit rien : la carte le propose, « Par e-mail » suffit (§2.7).
   await page.goto("/semaine/ecole");
-  await expect(card).toContainText("Un seul message, à 19");
+  await expect(card).toContainText("Un rappel la veille, à 19");
   // Un parent coche avant que les rappels soient acceptés : le planificateur d'un autre test ne peut rien envoyer avant.
   const box = page.getByRole("checkbox", { name: /^Léo, autorisation piscine/ });
   // `click` et non `check` : la ligne cochée part dans « Fait ou passé », replié.
@@ -238,7 +238,7 @@ test("rappel de la veille : la carte d'activation, puis un message par compte sa
     .not.toBeNull();
   await card.getByRole("button", { name: "Par e-mail" }).click();
   await expect(card).toHaveCount(0);
-  // Un seul message promis : les autres rappels sont coupés, leurs heures gardées.
+  // La carte ne propose que ce rappel-là : les autres sont coupés, leurs heures gardées.
   expect(await settingsOf()).toMatchObject({
     email: true,
     school: { enabled: true, time: "19:00" },
@@ -335,4 +335,232 @@ test("« Non merci » : la carte de rappel ne revient pas", async ({ page }) => 
   await page.reload();
   await expect(page.getByTestId("school-upcoming")).toBeVisible();
   await expect(page.getByTestId("school-reminder")).toHaveCount(0);
+});
+
+/** La semaine prochaine, créée au besoin : ses jours sont à venir quel que soit le jour où le test tourne. */
+async function nextWeek(db: ReturnType<typeof adminDb>, householdId: string) {
+  const monday = addDays(today(), 7 - ((new Date(`${today()}T12:00:00Z`).getUTCDay() + 6) % 7));
+  const weeks = await db
+    .selectFrom("weeks")
+    .select(["id", "start_date", "plan"])
+    .where("household_id", "=", householdId)
+    .execute();
+  const found = weeks.find((w) => w.start_date === monday);
+  const week =
+    found ??
+    (await db
+      .insertInto("weeks")
+      .values({
+        household_id: householdId,
+        start_date: monday,
+        status: "draft",
+        plan: JSON.stringify({ ...(weeks[0]!.plan as object), start: monday }),
+      })
+      .returning(["id", "start_date", "plan"])
+      .executeTakeFirstOrThrow());
+  return { id: week.id as string, monday, plan: week.plan };
+}
+
+const DAY_NAMES = ["lundi", "mardi", "mercredi", "jeudi", "vendredi"];
+/** Touche un jour dans la frise de la semaine. */
+const pickDay = (page: Page, name: string) =>
+  page.getByRole("button", { name: new RegExp(`^${name} \\d+`) }).click();
+
+test("pique-nique : pas de cantine ce jour-là pour cet enfant, un seul article même touché deux fois (AC-13, AC-14)", async ({
+  page,
+  context,
+}) => {
+  test.skip(!FEATURES.schoolPapers, "Drapeau schoolPapers coupé");
+  test.setTimeout(150_000);
+  const { db, householdId, leo, lines } = await family(page, "ecole-pique");
+  const zoe = (
+    await db
+      .insertInto("members")
+      .values({ household_id: householdId, name: "Zoé", kind: "child", birthdate: "2019-04-02" })
+      .returning("id")
+      .executeTakeFirstOrThrow()
+  ).id;
+  const { monday } = await nextWeek(db, householdId);
+  const tuesday = addDays(monday, 1);
+  // Les deux enfants mangent à la cantine toute la semaine.
+  await db
+    .insertInto("presence_rules")
+    .values(
+      [leo, zoe].flatMap((member_id) =>
+        [1, 2, 3, 4, 5].map((weekday) => ({
+          member_id,
+          weekday,
+          meal: "lunch" as const,
+          present: false,
+          week_parity: "all" as const,
+        })),
+      ),
+    )
+    .execute();
+  const menu = (member_id: string, date: string, text: string) => ({
+    member_id,
+    date,
+    text,
+    source: "manual" as const,
+    validated: true,
+  });
+  await db
+    .insertInto("canteen_menus")
+    .values([
+      menu(leo, monday, "Purée de lundi"),
+      menu(leo, tuesday, "Gratin de Léo"),
+      menu(zoe, tuesday, "Colin de Zoé"),
+    ])
+    .execute();
+  await db
+    .insertInto("school_items")
+    .values(line(householdId, leo, "pique-nique", tuesday))
+    .execute();
+
+  // Le second parent, sur une page restée sur « Ajouter aux courses ».
+  const second = await context.newPage();
+  await second.goto("/semaine/ecole");
+
+  await page.goto("/semaine?week=next&vue=semaine");
+  await pickDay(page, "mardi");
+  await expect(page.getByTestId("canteen-today")).toHaveCount(1);
+  await expect(page.getByTestId("canteen-today")).toContainText("Cantine de Zoé");
+  await expect(page.getByText("Gratin de Léo")).toHaveCount(0);
+  await expect(page.getByTestId("canteen-day").filter({ hasText: "Purée de lundi" })).toHaveCount(1);
+
+  const block = page.getByTestId("school-block");
+  await block.getByRole("button", { name: /^Ajouter aux courses/ }).click();
+  await expect(block.getByRole("button", { name: /^Dans tes courses/ })).toBeDisabled();
+  await second.getByRole("button", { name: /^Ajouter aux courses/ }).click();
+  await expect(second.getByRole("button", { name: /^Dans tes courses/ })).toBeDisabled();
+  const id = (await lines())[0]!.id;
+  const articles = await db
+    .selectFrom("shopping_items")
+    .select(["id", "label"])
+    .where("household_id", "=", householdId)
+    .where("source", "=", "manual")
+    .where("label", "like", "Pique-nique%")
+    .execute();
+  expect(articles).toEqual([{ id, label: "Pique-nique de Léo" }]);
+
+  // La semaine imprimée suit.
+  await page.goto(`/imprimer?week=${monday}`);
+  await expect(page.getByText("Colin de Zoé")).toHaveCount(1);
+  await expect(page.getByText("Purée de lundi")).toHaveCount(1);
+  await expect(page.getByText("Gratin de Léo")).toHaveCount(0);
+});
+
+test("gâteau et soir de réunion : le menu ne change qu'au toucher, et plus du tout une fois figé (AC-15)", async ({
+  page,
+}) => {
+  test.skip(!FEATURES.schoolPapers, "Drapeau schoolPapers coupé");
+  test.setTimeout(150_000);
+  const { db, householdId, leo } = await family(page, "ecole-semaine");
+  const week = await nextWeek(db, householdId);
+  type Plan = {
+    cake: string | null;
+    groups: { id: string; meals: { day: number; meal: string }[] }[];
+    removed?: string[];
+    weekend?: Record<string, string>;
+  };
+  // Un dîner de semaine préparé pendant la session : c'est ce soir-là qu'il y a réunion.
+  const planned = (week.plan as Plan).groups.flatMap((g) =>
+    g.meals.filter((m) => m.meal === "dinner" && m.day <= 5).map((m) => ({ id: g.id, day: m.day })),
+  )[0]!;
+  const date = addDays(week.monday, planned.day - 1);
+  const key = `${planned.day}-dinner`;
+  await db
+    .insertInto("school_items")
+    .values([
+      line(householdId, leo, "un gâteau", date),
+      { ...line(householdId, leo, "réunion de parents", date), kind: "date" as const, time: "18:00" },
+    ])
+    .execute();
+  const plan = async () =>
+    (await db.selectFrom("weeks").select("plan").where("id", "=", week.id).executeTakeFirstOrThrow())
+      .plan as Plan;
+  const hints = async () =>
+    (
+      await db
+        .selectFrom("events")
+        .select("props")
+        .where("household_id", "=", householdId)
+        .where("name", "=", "school_to_week")
+        .execute()
+    )
+      .map((e) => (e.props as { hint: string }).hint)
+      .sort();
+  /** Ce dîner-là à cuisiner le jour même (`setFresh`). */
+  const cookThatEvening = async () => {
+    const now = await plan();
+    const next = {
+      ...now,
+      removed: [...(now.removed ?? []), key],
+      weekend: { ...now.weekend, [key]: planned.id },
+    };
+    await db
+      .updateTable("weeks")
+      .set({ plan: JSON.stringify(next) })
+      .where("id", "=", week.id)
+      .execute();
+  };
+  const block = page.getByTestId("school-block");
+  const evening = block.getByTestId("school-evening");
+  const cook = block.getByRole("button", { name: "Le cuisiner en session" });
+  const open = async () => {
+    await page.goto("/semaine?week=next&vue=semaine");
+    await pickDay(page, DAY_NAMES[planned.day - 1]!);
+  };
+
+  await open();
+  await expect(evening).toContainText(/Ce soir-là\s: .+, à réchauffer\./);
+  await expect(cook).toHaveCount(0);
+
+  await block.getByRole("button", { name: "Choisir le gâteau" }).click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toContainText("C'est le goûter de la semaine, avec ses portions habituelles.");
+  const other = sheet.getByRole("radio", { checked: false }).first();
+  const cake = await other.getAttribute("value");
+  await other.check();
+  await sheet.getByRole("button", { name: "Choisir ce goûter" }).click();
+  await expect.poll(async () => (await plan()).cake).toBe(cake);
+  // L'événement part une fois la réponse reçue : quitter la page avant le perdrait.
+  await expect.poll(hints).toEqual(["cake"]);
+
+  await cookThatEvening();
+  await open();
+  await expect(evening).toContainText("Réunion à 18 h.");
+  await cook.click();
+  await expect.poll(async () => (await plan()).weekend?.[key]).toBeUndefined();
+  await expect(evening).toContainText("à réchauffer");
+  await expect.poll(hints).toEqual(["cake", "evening"]);
+
+  // Session lancée : plus de bouton qui change le menu, le gâteau va aux courses.
+  const counts = Object.fromEntries(
+    [1, 2, 3, 4, 5, 6, 7].flatMap((d) => ["lunch", "dinner"].map((m) => [`${d}-${m}`, { a: 2, c: 1 }])),
+  );
+  const base = Object.fromEntries(Object.keys(counts).map((k) => [k, 2.6]));
+  const frozen = {
+    at: new Date().toISOString(),
+    total: 90,
+    steps: [],
+    portions: { counts, base, childFactor: 0.6 },
+  };
+  await db
+    .updateTable("weeks")
+    .set({ frozen: JSON.stringify(frozen) })
+    .where("id", "=", week.id)
+    .execute();
+  await open();
+  await expect(evening).toContainText("à réchauffer");
+  // Ce soir-là à cuisiner le jour même : rien à dire de plus que la ligne.
+  await cookThatEvening();
+  const before = await plan();
+  await open();
+  await expect(block).toContainText("réunion de parents à 18 h");
+  await expect(evening).toHaveCount(0);
+  await expect(block.getByRole("button", { name: "Choisir le gâteau" })).toHaveCount(0);
+  await block.getByRole("button", { name: /^Ajouter aux courses : Léo, un gâteau/ }).click();
+  await expect(block.getByRole("button", { name: /^Dans tes courses/ })).toBeDisabled();
+  expect(await plan()).toEqual(before);
 });

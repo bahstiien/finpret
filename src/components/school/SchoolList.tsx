@@ -5,11 +5,11 @@ import { Button, IconButton, LinkButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
-import { groupItems, type ItemRow, type SchoolItem, weekdayOf } from "@/engine/school-notes";
+import { groupItems, hintOf, type ItemRow, type SchoolItem, weekdayOf } from "@/engine/school-notes";
 import { fr } from "@/i18n/fr";
-import { formatDayShort, formatShort } from "@/lib/dates";
+import { formatDayShort, formatShort, mondayOf } from "@/lib/dates";
 import { deleteItemsAction, saveItemsAction } from "@/server/actions/school-notes";
-import { type Child, fullName, SchoolCheck, useSchoolChecks } from "./school";
+import { AddToShopping, canAct, type Child, fullName, SchoolCheck, useSchoolChecks } from "./school";
 
 const t = fr.school;
 
@@ -19,11 +19,14 @@ export function SchoolList({
   kids,
   today,
   canEdit,
+  weeks,
 }: {
   items: SchoolItem[];
   kids: Child[];
   today: string;
   canEdit: boolean;
+  /** Lundis des semaines qui ont un menu : sans menu, pas de courses où ajouter. */
+  weeks: string[];
 }) {
   const { shown, check, run, toast } = useSchoolChecks(items);
   const [removing, setRemoving] = useState<ItemRow | null>(null);
@@ -79,14 +82,19 @@ export function SchoolList({
               .filter((r) => r.date === date)
               .map((row) => (
                 <li key={row.ids.join()} className="row !py-0">
-                  <SchoolCheck row={row} kids={kids} canEdit={canEdit} onCheck={check}>
-                    {row.late && <span className="t-small muted">{t.late(formatDayShort(row.date))}</span>}
-                    {row.repeat && (
-                      <span className="t-small muted">
-                        {t.repeat(weekdayOf(row.date), formatShort(row.repeat.until))}
-                      </span>
-                    )}
-                  </SchoolCheck>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <SchoolCheck row={row} kids={kids} canEdit={canEdit} onCheck={check}>
+                      {row.late && <span className="t-small muted">{t.late(formatDayShort(row.date))}</span>}
+                      {row.repeat && (
+                        <span className="t-small muted">
+                          {t.repeat(weekdayOf(row.date), formatShort(row.repeat.until))}
+                        </span>
+                      )}
+                    </SchoolCheck>
+                    {canAct(row, today, canEdit) &&
+                      (row.kind === "bring" || hintOf(row) === "picnic") &&
+                      weeks.includes(mondayOf(row.date)) && <AddToShopping row={row} kids={kids} />}
+                  </div>
                   {canEdit && (
                     <IconButton
                       type="button"

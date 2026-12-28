@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   expandRepeat,
   groupItems,
+  hintOf,
   isSensitive,
+  mergeChildren,
+  picnicKeys,
   reminderText,
   resolveDate,
   type ItemKind,
@@ -222,5 +225,51 @@ describe("groupItems (§2.8)", () => {
       ids,
     );
     expect(upcoming.map((r) => r.label)).toEqual(["gourde", "mot", "5 €", "maillot"]);
+  });
+});
+
+describe("hintOf (§6)", () => {
+  const hint = (kind: ItemKind, label: string, time: string | null = null) => hintOf({ kind, label, time });
+
+  it("reconnaît un pique-nique avec ou sans accent ni tiret, jamais à payer ni à rendre", () => {
+    for (const text of [
+      "Pique-nique",
+      "PIQUENIQUE au parc",
+      "pique nique",
+      "panier-repas",
+      "Panier repas froid",
+    ])
+      expect([text, hint("bring", text), hint("date", text)]).toEqual([text, "picnic", "picnic"]);
+    expect(hint("pay", "5 € pour le pique-nique")).toBeNull();
+    expect(hint("sign", "autorisation pique-nique")).toBeNull();
+  });
+
+  it("reconnaît un gâteau à apporter seulement", () => {
+    for (const text of ["un gâteau", "Gateaux", "cake salé", "des crêpes", "goûter à partager"])
+      expect([text, hint("bring", text)]).toEqual([text, "cake"]);
+    expect(hint("pay", "gâteau")).toBeNull();
+    expect(hint("date", "vente de gâteaux")).toBeNull();
+  });
+
+  it("reconnaît un soir de réunion entre 17 h et 21 h", () => {
+    expect(hint("date", "réunion", "17:00")).toBe("evening");
+    expect(hint("date", "réunion", "21:00")).toBe("evening");
+    expect(hint("date", "réunion", "16:30")).toBeNull();
+    expect(hint("date", "réunion", "21:01")).toBeNull();
+    expect(hint("date", "réunion")).toBeNull();
+  });
+
+  it("liste les enfants et jours sans cantine, coché ou non", () => {
+    const items = [
+      item({ label: "pique-nique", date: "2027-01-12" }),
+      item({ memberId: "emma", label: "pique-nique", date: "2027-01-12", doneAt: "2027-01-11" }),
+      item({ label: "maillot", date: "2027-01-13" }),
+    ];
+    expect([...picnicKeys(items)]).toEqual(["leo:2027-01-12", "emma:2027-01-12"]);
+  });
+
+  it("dit qu'une ligne réunie est dans les courses si l'un des enfants l'est", () => {
+    const [row] = mergeChildren([item({}), item({ memberId: "emma", inShopping: true })], TODAY, ids);
+    expect(row).toMatchObject({ memberIds: ["leo", "emma"], inShopping: true });
   });
 });

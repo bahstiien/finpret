@@ -29,6 +29,7 @@ import {
   type PickerOption,
   pickerOptionsAction,
 } from "@/server/actions/menu";
+import { schoolToWeekAction } from "@/server/actions/school-notes";
 import type { FeedbackAction } from "@/engine/feedback";
 import type { MenuView, RecipeDetail } from "@/server/menu-view";
 import { Flag } from "./Flag";
@@ -236,9 +237,12 @@ export function RecipePickerSheet({
   freeSlots,
   replaceable,
   replacing,
+  fromSchool,
   onClose,
 }: {
   mode: "weekend" | "cake" | "add" | "replace";
+  /** Mode « cake » ouvert depuis un mot de l'école : texte d'aide, et le choix est compté. */
+  fromSchool?: boolean;
   weekId: string;
   slot: string;
   current: string | null;
@@ -350,7 +354,13 @@ export function RecipePickerSheet({
     }
     return mode === "weekend"
       ? run(() => setWeekendAction(weekId, slot, choice), onClose)
-      : run(() => setCakeAction(weekId, choice!), onClose);
+      : run(
+          () => setCakeAction(weekId, choice!),
+          () => {
+            if (fromSchool) void schoolToWeekAction({ hint: "cake" }).catch(() => {});
+            onClose();
+          },
+        );
   };
   // Remplacer : seulement un plat du même type que la recette choisie.
   const swaps = (replaceable ?? []).filter((d) => d.kind === chosen?.type);
@@ -374,6 +384,7 @@ export function RecipePickerSheet({
               : t.picker.cakeTitle
       }
     >
+      {fromSchool && <p className="t-small muted">{fr.school.cakeHelp}</p>}
       {batch && (
         <Button type="button" variant="outline" disabled={pending} onClick={batch.onPick}>
           <Icon name="pot" className="ic" />

@@ -47,6 +47,7 @@ export default async function SchoolPage() {
         kids={kids}
         today={todayIn(ctx.timezone)}
         canEdit={household.role !== "viewer"}
+        weeks={ctx.weeks.map((w) => w.start_date)}
       />
       <LinkButton href="/semaine" variant="outline" className="self-start">
         {fr.settings.back}

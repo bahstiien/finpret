@@ -1,12 +1,15 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
+import { useNudge } from "@/components/ui/useNudge";
 import { andList, itemText, type ItemRow, type SchoolItem } from "@/engine/school-notes";
 import { fr } from "@/i18n/fr";
 import { formatLong } from "@/lib/dates";
 import { isNetworkError } from "@/lib/network-error";
-import { setDoneAction } from "@/server/actions/school-notes";
+import { addToShoppingAction, setDoneAction } from "@/server/actions/school-notes";
 import type { ActionResult } from "@/server/errors";
 
 /** Ce que la page École et la carte du jour partagent : la case d'une ligne et les actions. */
@@ -17,6 +20,8 @@ export type Child = { id: string; name: string };
 export function useSchoolAction() {
   const toast = useToast();
   const [pending, startTransition] = useTransition();
+  // Une action qui réussit ne montre pas de message : sans ce réveil, l'écran rafraîchi peut ne jamais arriver.
+  useNudge(pending);
   const run = <T,>(action: () => Promise<ActionResult<T>>, after?: (data: T) => void, before?: () => void) =>
     startTransition(async () => {
       before?.();
@@ -87,5 +92,30 @@ export function SchoolCheck({
         {children}
       </span>
     </label>
+  );
+}
+
+/** Les boutons de la semaine (§6) : ligne non cochée, à partir d'aujourd'hui, compte qui peut modifier. */
+export const canAct = (row: ItemRow, today: string, canEdit: boolean) =>
+  canEdit && !row.done && row.date >= today;
+
+/** « Ajouter aux courses », puis « Dans tes courses » tant que l'article existe. */
+export function AddToShopping({ row, kids }: { row: ItemRow; kids: Child[] }) {
+  const { run, pending } = useSchoolAction();
+  const label = row.inShopping ? fr.school.inShopping : fr.school.addShopping;
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="mb-2.5 self-start"
+      disabled={row.inShopping || pending}
+      aria-label={`${label} : ${fullName(row, kids)}`}
+      data-sentry-element="school"
+      onClick={() => run(() => addToShoppingAction({ ids: row.ids }))}
+    >
+      <Icon name={row.inShopping ? "check" : "basket"} className="ic" />
+      {label}
+    </Button>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { type CanteenEntry, type MenuMode, MenuScreen } from "@/components/menu/MenuScreen";
 import { canteenCourses, canteenDays, duplicateGroups, withoutMeat } from "@/engine/canteen";
+import { picnicKeys } from "@/engine/school-notes";
 import { isRemoved, slotMap } from "@/engine/week";
 import { NoWeek } from "@/components/menu/NoWeek";
 import { ChecklistCard, type ChecklistCardData } from "@/components/getting-started/ChecklistCard";
@@ -113,6 +114,8 @@ export default async function MenuPage({
       const day = dates.indexOf(date) + 1;
       return isRemoved(row.plan, day, "dinner") ? null : (slots[`${day}-dinner`]?.r ?? null);
     };
+    // Un jour de pique-nique, pas de cantine pour cet enfant, ni d'alerte doublon (mots de l'école, §6).
+    const picnics = picnicKeys(schoolItems);
     // Enfant « sans viande » : seul le plat sans viande compte, à l'affichage comme pour l'alerte.
     const lunchOf = (memberId: string, text: string) =>
       ctx.settings.canteen.noMeat.includes(memberId) ? withoutMeat(text) : text;
@@ -120,6 +123,7 @@ export default async function MenuPage({
     const school = await schoolMenusFor(kids, dates);
     const covered = new Set(school.map((m) => `${m.memberId}:${m.date}`));
     for (const m of school) {
+      if (picnics.has(`${m.memberId}:${m.date}`)) continue;
       const text = lunchOf(m.memberId, m.text);
       (canteen[m.date] ??= []).push({
         name: m.name,
@@ -148,7 +152,7 @@ export default async function MenuPage({
       : [];
     for (const m of menus) {
       const kid = kids.find((k) => k.id === m.member_id)!;
-      if (covered.has(`${kid.id}:${m.date}`)) continue;
+      if (covered.has(`${kid.id}:${m.date}`) || picnics.has(`${kid.id}:${m.date}`)) continue;
       const day = dates.indexOf(m.date) + 1;
       if (!canteenDays(kid, ctx.presence, row.start_date, ctx.alternatingFrom).includes(day)) continue;
       const text = lunchOf(kid.id, m.text);
@@ -255,7 +259,14 @@ export default async function MenuPage({
         childFactor={pm.childFactor}
         canteen={canteen}
         school={
-          hasSchool ? { items: schoolItems, kids: kids.map(({ id, name }) => ({ id, name })), today } : null
+          hasSchool
+            ? {
+                items: schoolItems,
+                kids: kids.map(({ id, name }) => ({ id, name })),
+                today,
+                cakeOn: ctx.settings.menu.cake.enabled,
+              }
+            : null
         }
         initialMode={initialMode}
         swapsLeft={swapsLeft}

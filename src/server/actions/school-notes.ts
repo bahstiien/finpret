@@ -2,14 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { ITEM_KINDS } from "@/engine/school-notes";
+import { classify } from "@/engine/extras";
+import { andList, hintOf, ITEM_KINDS, mergeChildren } from "@/engine/school-notes";
 import { fr } from "@/i18n/fr";
-import { addDays, todayIn } from "@/lib/dates";
+import { addDays, mondayOf, todayIn } from "@/lib/dates";
 import { FEATURES } from "@/lib/features";
 import type { ActionResult } from "@/server/errors";
 import { trackEvent } from "@/server/events";
 import { loadHouseholdContext } from "@/server/household-context";
 import { allow } from "@/server/rate-limit";
+import { loadSchoolItems } from "@/server/school-notes";
 import { requireHousehold, withSession } from "@/server/session";
 
 /**
@@ -161,4 +163,81 @@ export async function deleteItemsAction(input: { ids: string[] }): Promise<Actio
   );
   refresh();
   return { ok: true, data: undefined };
+}
+
+/**
+ * « Ajouter aux courses » (§6) : l'article va dans la semaine qui contient la date et prend l'identifiant de la ligne,
+ * ce qui interdit le doublon. Rien d'autre que des identifiants ne vient du navigateur.
+ */
+export async function addToShoppingAction(input: { ids: string[] }): Promise<ActionResult> {
+  const who = await editor();
+  if (!who) return { ok: false, error: fr.errors.forbidden };
+  const parsed = z.object({ ids }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: fr.errors.generic };
+  const { user, household } = who;
+
+  const ctx = await loadHouseholdContext(household.id);
+  const children = ctx.members.filter((m) => m.kind === "child" && !m.archived);
+  const items = await withSession((db) => loadSchoolItems(db, household.id));
+  // Une ligne affichée, plusieurs enfants compris : un seul article, à l'identifiant du premier.
+  const row = mergeChildren(
+    items.filter((i) => parsed.data.ids.includes(i.id)),
+    todayIn(ctx.timezone),
+    children.map((c) => c.id),
+  )[0];
+  const picnic = row && hintOf(row) === "picnic";
+  if (!row || (row.kind !== "bring" && !picnic)) return { ok: false, error: fr.errors.generic };
+  // Déjà ajouté sous l'identifiant d'un autre enfant de la ligne : pas de second article.
+  if (row.inShopping) {
+    refresh();
+    return { ok: true, data: undefined };
+  }
+  const week = ctx.weeks.find((w) => w.start_date === mondayOf(row.date));
+  if (!week) return { ok: false, error: t.noWeek };
+
+  const names = andList(children.filter((c) => row.memberIds.includes(c.id)).map((c) => c.name));
+  let added = 0;
+  try {
+    const inserted = await withSession((db) =>
+      db
+        .insertInto("shopping_items")
+        .values({
+          id: row.ids[0]!,
+          household_id: household.id,
+          week_id: week.id,
+          source: "manual",
+          label: picnic ? t.picnicOf(names) : row.label,
+          // Sans les prénoms : « Rose » rangerait le pique-nique à l'épicerie.
+          aisle: classify(picnic ? t.picnic : row.label),
+        })
+        .onConflict((oc) => oc.column("id").doNothing())
+        .returning("id")
+        .execute(),
+    );
+    added = inserted.length;
+  } catch (error) {
+    console.error("mot de l'école non ajouté aux courses :", (error as { code?: string }).code);
+    return { ok: false, error: fr.errors.generic };
+  }
+  if (added)
+    await trackEvent("school_to_week", {
+      userId: user.id,
+      householdId: household.id,
+      props: { hint: picnic ? "picnic" : "shopping" },
+    });
+  refresh();
+  revalidatePath("/courses");
+  return { ok: true, data: undefined };
+}
+
+/** Gâteau choisi ou dîner passé en session depuis un mot (§10) : le menu a déjà été changé par son action. */
+export async function schoolToWeekAction(input: { hint: "cake" | "evening" }): Promise<void> {
+  const who = await editor();
+  const parsed = z.object({ hint: z.enum(["cake", "evening"]) }).safeParse(input);
+  if (!who || !parsed.success) return;
+  await trackEvent("school_to_week", {
+    userId: who.user.id,
+    householdId: who.household.id,
+    props: parsed.data,
+  });
 }

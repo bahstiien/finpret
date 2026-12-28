@@ -57,6 +57,7 @@ export const EVENT_NAMES = [
   // Mots de l'école (spec-papiers-ecole.md §10) : des nombres et des types, jamais de texte.
   "school_items_saved",
   "school_item_done",
+  "school_to_week",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];

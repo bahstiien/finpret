@@ -29,9 +29,10 @@ import {
   toggleGridSlot,
   validateMenuAction,
 } from "@/server/actions/menu";
+import { schoolToWeekAction } from "@/server/actions/school-notes";
 import type { DishCard, MenuView } from "@/server/menu-view";
 import type { Child } from "@/components/school/school";
-import { SchoolBlock } from "@/components/school/SchoolBlock";
+import { type Evening, SchoolBlock } from "@/components/school/SchoolBlock";
 import { WeekBoard } from "./WeekBoard";
 import { Flag } from "./Flag";
 import { AlternativesSheet, GuestsSheet, MoveSheet, RecipePickerSheet, RecipeSheet } from "./Sheets";
@@ -115,7 +116,8 @@ type Sheet =
     }
   | { kind: "move"; from: string }
   | { kind: "weekend"; key: string; batch?: "add" | "restore" }
-  | { kind: "cake" }
+  /** `fromSchool` : ouverte depuis un mot « gâteau » (aide et mesure). */
+  | { kind: "cake"; fromSchool?: boolean }
   | { kind: "add" }
   | { kind: "replace"; dish: DishCard & { kind: "main" | "soup" | "simple" } }
   | { kind: "recipe"; recipeId: string }
@@ -170,7 +172,7 @@ export function MenuScreen({
   /** Cantine des enfants par date (§13), avec les bases en commun avec le dîner. */
   canteen?: Record<string, CanteenEntry[]>;
   /** Mots de l'école de la semaine ; null : fonction coupée ou foyer sans enfant. */
-  school?: { items: SchoolItem[]; kids: Child[]; today: string } | null;
+  school?: { items: SchoolItem[]; kids: Child[]; today: string; cakeOn: boolean } | null;
   initialMode: MenuMode;
   /** Liste « Ta première semaine » : la seule progression affichée ; après le repas du jour une fois la semaine commencée. */
   guide?: React.ReactNode;
@@ -217,6 +219,22 @@ export function MenuScreen({
   const recipeOf = (id: string) => view.recipes.find((r) => r.recipeId === id) ?? null;
   const open = (recipeId: string) => {
     if (recipeOf(recipeId)) setSheet({ kind: "recipe", recipeId });
+  };
+  // Soir de réunion (mots de l'école, §6) : le menu ne change que si le parent touche le bouton.
+  const eveningOf = (d: MenuView["days"][number]): Evening => {
+    const dinner = d.meals.find((m) => m.meal === "dinner" && !m.removed);
+    // Un soir simple se cuisine le soir et n'entre pas dans la session.
+    if (!dinner || dinner.kind === "simple") return null;
+    if (dinner.kind !== "weekend") return { reheat: dinner.name.toLowerCase() };
+    const fresh = view.dishes.find((x) => x.kind === "weekend" && x.fresh?.keys[0] === dinner.key)?.fresh;
+    if (!editable || !fresh?.canToggle) return null;
+    return {
+      cook: () =>
+        run(
+          () => setFreshAction(view.weekId, fresh.keys, false),
+          () => void schoolToWeekAction({ hint: "evening" }).catch(() => {}),
+        ),
+    };
   };
   const dishActions = (d: DishCard, after?: () => void, hideSwap = false) => (
     <DishActions
@@ -472,6 +490,10 @@ export function MenuScreen({
                     kids={school.kids}
                     today={school.today}
                     canEdit={canEdit}
+                    evening={eveningOf(d)}
+                    onCake={
+                      editable && school.cakeOn ? () => setSheet({ kind: "cake", fromSchool: true }) : null
+                    }
                   />
                 ) : null,
               ];
@@ -670,6 +692,7 @@ export function MenuScreen({
           weekId={view.weekId}
           slot=""
           current={view.cake?.id ?? null}
+          fromSchool={sheet.fromSchool}
           onClose={() => setSheet(null)}
         />
       )}

@@ -92,9 +92,31 @@ const SENSITIVE = [
 
 /** Vrai si la ligne parle de santé, de garde, de religion, ou porte un lien, un contact ou un IBAN. */
 export function isSensitive(label: string): boolean {
-  const text = label.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const text = plain(label);
   return SENSITIVE.some((r) => r.test(text));
 }
+
+/** Sans accents ni majuscules. */
+const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+// ---------------------------------------------------------------------------
+// Agir sur la semaine (§6)
+// ---------------------------------------------------------------------------
+
+export type Hint = "picnic" | "cake" | "evening";
+
+/** Ce que la semaine peut faire d'une ligne, reconnu à son texte : ni colonne, ni question à l'IA. */
+export function hintOf({ kind, label, time }: { kind: ItemKind; label: string; time: string | null }) {
+  const text = plain(label).replaceAll("-", " ");
+  if ((kind === "bring" || kind === "date") && /pique ?nique|panier ?repas/.test(text)) return "picnic";
+  if (kind === "bring" && /gateau|cake|crepe|gouter a partager/.test(text)) return "cake";
+  if (kind === "date" && time && time >= "17:00" && time <= "21:00") return "evening";
+  return null;
+}
+
+/** « enfant:date » des pique-niques : ces jours-là, la cantine de cet enfant n'a pas lieu. */
+export const picnicKeys = (items: SchoolItem[]) =>
+  new Set(items.filter((i) => hintOf(i) === "picnic").map((i) => `${i.memberId}:${i.date}`));
 
 // ---------------------------------------------------------------------------
 // Textes d'une ligne et rappel de la veille (§4)
@@ -194,6 +216,8 @@ export type SchoolItem = {
   date: string;
   time: string | null;
   doneAt: string | null;
+  /** Un article des courses porte déjà l'identifiant de cette ligne. */
+  inShopping?: boolean;
 };
 
 export type ItemRow = {
@@ -205,6 +229,8 @@ export type ItemRow = {
   date: string;
   time: string | null;
   done: boolean;
+  /** L'une des lignes réunies est déjà dans les courses. */
+  inShopping: boolean;
   /** À rendre ou à payer dont la date est passée. */
   late: boolean;
   /** Répétition : dernière date, et toutes les lignes à venir (celle-ci comprise). */
@@ -226,6 +252,7 @@ export function mergeChildren(items: SchoolItem[], today: string, children: stri
     if (row) {
       row.ids.push(i.id);
       row.memberIds.push(i.memberId);
+      row.inShopping ||= !!i.inShopping;
     } else {
       rows.set(key, {
         ids: [i.id],
@@ -235,6 +262,7 @@ export function mergeChildren(items: SchoolItem[], today: string, children: stri
         date: i.date,
         time: i.time,
         done,
+        inShopping: !!i.inShopping,
         late: !done && i.date < today && (i.kind === "sign" || i.kind === "pay"),
         repeat: null,
       });
