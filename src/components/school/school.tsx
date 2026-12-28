@@ -76,6 +76,8 @@ export function SchoolCheck({
         checked={row.done}
         disabled={!canEdit}
         aria-label={fullName(row, kids)}
+        // Sentry note sinon l'intitulé (prénom et objet) des éléments touchés.
+        data-sentry-element="school"
         onChange={(e) => onCheck(row.ids, e.target.checked)}
       />
       <span className="flex min-w-0 flex-col [overflow-wrap:anywhere]">

@@ -121,6 +121,8 @@ export const notificationsSchema = z.object({
   emailFallback: z.boolean().default(true),
   dinner: z.object({ enabled: z.boolean(), time: hhmm }).default({ enabled: true, time: "17:30" }),
   thaw: z.object({ enabled: z.boolean(), time: hhmm }).default({ enabled: true, time: "20:30" }),
+  /** Mots de l'école, la veille (spec-papiers-ecole.md §5.5). */
+  school: z.object({ enabled: z.boolean(), time: hhmm }).default({ enabled: true, time: "19:00" }),
   shoppingReady: z.boolean().default(true),
   sessionStart: z.boolean().default(true),
   /** Date du consentement explicite aux notifications (RGPD). */

@@ -1,6 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
 import { FEATURES } from "../../src/lib/features";
-import { adminDb, dbConfigured, householdIdOf, signInFromLoginPage, uniqueEmail } from "./helpers/auth";
+import {
+  adminDb,
+  createUser,
+  dbConfigured,
+  householdIdOf,
+  signInFromLoginPage,
+  uniqueEmail,
+  userIdOf,
+} from "./helpers/auth";
 import { cronSecret } from "./helpers/cron";
 import { completeOnboarding } from "./helpers/onboarding";
 
@@ -174,4 +182,144 @@ test("saisie à la main avec répétition : une date retirée, cochée, supprim�
   await expect(page.getByTestId("toast")).toContainText("Reconnecte-toi pour modifier.");
   await expect(upcoming.getByRole("checkbox")).not.toBeChecked();
   await page.context().setOffline(false);
+});
+
+test("rappel de la veille : la carte d'activation, puis un message par compte sauf si l'un a coché", async ({
+  page,
+}) => {
+  test.skip(!FEATURES.schoolPapers, "Drapeau schoolPapers coupé");
+  test.setTimeout(150_000);
+  const { email, db, householdId, leo } = await family(page, "ecole-rappel");
+  const tomorrow = addDays(today(), 1);
+  await db
+    .insertInto("school_items")
+    .values(line(householdId, leo, "autorisation piscine", tomorrow))
+    .execute();
+  const parent = await userIdOf(email);
+  const other = await createUser(uniqueEmail("ecole-autre"));
+  await db
+    .insertInto("memberships")
+    .values({ household_id: householdId, user_id: other, role: "member" })
+    .execute();
+  const users = [parent, other];
+  const settingsOf = async () =>
+    (
+      await db
+        .selectFrom("user_settings")
+        .select(["notifications", "tips_seen"])
+        .where("user_id", "=", parent)
+        .executeTakeFirstOrThrow()
+    ).notifications as { email?: boolean; consentAt?: string; school?: { enabled: boolean; time: string } };
+  const card = page.getByTestId("school-reminder");
+
+  // Ce compte ne reçoit rien : la carte le propose, « Par e-mail » suffit (§2.7).
+  await page.goto("/semaine/ecole");
+  await expect(card).toContainText("Un seul message, à 19");
+  // Un parent coche avant que les rappels soient acceptés : le planificateur d'un autre test ne peut rien envoyer avant.
+  const box = page.getByRole("checkbox", { name: /^Léo, autorisation piscine/ });
+  // `click` et non `check` : la ligne cochée part dans « Fait ou passé », replié.
+  await box.click();
+  await expect
+    .poll(
+      async () =>
+        (
+          await db
+            .selectFrom("school_items")
+            .select("done_at")
+            .where("household_id", "=", householdId)
+            .executeTakeFirstOrThrow()
+        ).done_at,
+    )
+    .not.toBeNull();
+  await card.getByRole("button", { name: "Par e-mail" }).click();
+  await expect(card).toHaveCount(0);
+  expect(await settingsOf()).toMatchObject({ email: true, school: { enabled: true, time: "19:00" } });
+  expect((await settingsOf()).consentAt).toBeTruthy();
+  const accepted = JSON.stringify(await settingsOf());
+  await db
+    .insertInto("user_settings")
+    .values({ user_id: other, notifications: accepted })
+    .onConflict((oc) => oc.column("user_id").doUpdateSet({ notifications: accepted }))
+    .execute();
+
+  // Aujourd'hui, 19 h 05 à Paris.
+  const hour = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Paris",
+    hour: "2-digit",
+    hourCycle: "h23",
+  });
+  const offset = Number(hour.format(new Date(`${today()}T12:00:00Z`))) - 12;
+  const at = `${today()}T${19 - offset}:05:00Z`;
+  const cron = async () => {
+    const res = await page.request.get(`/api/cron/notify?at=${encodeURIComponent(at)}`, {
+      headers: { authorization: `Bearer ${cronSecret()}` },
+    });
+    expect(res.ok()).toBe(true);
+  };
+  const log = () =>
+    db
+      .selectFrom("notification_log")
+      .select(["user_id", "kind", "day", "payload"])
+      .where("user_id", "in", users)
+      .where("kind", "=", "school")
+      .execute();
+
+  // Tout est coché : personne ne reçoit rien (AC-08).
+  await cron();
+  expect(await log()).toEqual([]);
+
+  // Décoché : un message par compte, une seule fois (AC-07), sans prénom ni objet dans le journal (AC-09).
+  await page.getByText("Fait ou passé").click();
+  await box.click();
+  await expect
+    .poll(
+      async () =>
+        (
+          await db
+            .selectFrom("school_items")
+            .select("done_at")
+            .where("household_id", "=", householdId)
+            .executeTakeFirstOrThrow()
+        ).done_at,
+    )
+    .toBeNull();
+  await cron();
+  await cron();
+  const sent = await log();
+  expect(sent.map((l) => l.user_id).sort()).toEqual([...users].sort());
+  expect(sent[0]).toMatchObject({ day: today(), payload: { body: "", url: "/semaine/ecole" } });
+  expect(JSON.stringify(sent)).not.toMatch(/Léo|piscine/);
+
+  // Le réglage se retrouve dans le profil.
+  await page.goto("/settings/profile");
+  await expect(page.getByRole("switch", { name: "Mots de l'école, la veille" })).toBeChecked();
+});
+
+test("« Non merci » : la carte de rappel ne revient pas", async ({ page }) => {
+  test.skip(!FEATURES.schoolPapers, "Drapeau schoolPapers coupé");
+  test.setTimeout(120_000);
+  const { db, householdId, leo, email } = await family(page, "ecole-non");
+  await db
+    .insertInto("school_items")
+    .values(line(householdId, leo, "cahier", today()))
+    .execute();
+  await page.goto("/semaine/ecole");
+  await page.getByTestId("school-reminder").getByRole("button", { name: "Non merci" }).click();
+  await expect(page.getByTestId("school-reminder")).toHaveCount(0);
+  const parent = await userIdOf(email);
+  await expect
+    .poll(
+      async () =>
+        (
+          await db
+            .selectFrom("user_settings")
+            .select("tips_seen")
+            .where("user_id", "=", parent)
+            .executeTakeFirstOrThrow()
+        ).tips_seen,
+    )
+    .toContain("school_reminder");
+  await page.reload();
+  await expect(page.getByTestId("school-upcoming")).toBeVisible();
+  await expect(page.getByTestId("school-reminder")).toHaveCount(0);
 });

@@ -93,6 +93,7 @@ export function SchoolList({
                       icon="close"
                       className="shrink-0"
                       label={t.remove(fullName(row, kids))}
+                      data-sentry-element="school"
                       onClick={() => (row.repeat ? setRemoving(row) : remove(row.ids))}
                     />
                   )}

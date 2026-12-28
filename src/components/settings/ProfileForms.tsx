@@ -9,9 +9,10 @@ import type { NotificationSettings } from "@/lib/settings";
 import type { ActionResult } from "@/server/errors";
 import { FEATURES } from "@/lib/features";
 import { recordProgressEvent } from "@/server/actions/progress";
-import { removePushSubscription, savePushSubscription, sendTestNotification } from "@/server/actions/push";
+import { removePushSubscription, sendTestNotification } from "@/server/actions/push";
 import { saveNotifications, saveProfile } from "@/server/actions/settings";
 import { SaveStatus, useAutosave } from "./Autosave";
+import { subscribeDevice } from "./push-device";
 
 const t = fr.settings.profile;
 const ok = (res: ActionResult) => (res.ok ? { ok: true as const, data: undefined } : res);
@@ -33,35 +34,6 @@ export function ProfileNameForm({ initial }: { initial: string }) {
   );
 }
 
-/** Clé publique VAPID (base64url) → tableau d'octets attendu par `pushManager.subscribe`. */
-function vapidKey(base64: string) {
-  const padded = (base64 + "=".repeat((4 - (base64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
-  return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
-}
-
-/** Abonne cet appareil aux notifications push ; renvoie un message d'erreur, ou null si c'est fait. */
-async function subscribeDevice(): Promise<string | null> {
-  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    return `${t.pushUnavailable} ${t.iosHint}`;
-  }
-  if (!publicKey) return t.pushNotConfigured;
-  if ((await Notification.requestPermission()) !== "granted") return t.pushDenied;
-  try {
-    const registration = await navigator.serviceWorker.ready;
-    const sub =
-      (await registration.pushManager.getSubscription()) ??
-      (await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: vapidKey(publicKey),
-      }));
-    const res = await savePushSubscription(sub.toJSON(), navigator.userAgent);
-    return res.ok ? null : res.error;
-  } catch {
-    return t.pushUnavailable;
-  }
-}
-
 async function unsubscribeDevice() {
   if (!("serviceWorker" in navigator)) return;
   const registration = await navigator.serviceWorker.getRegistration();
@@ -70,6 +42,9 @@ async function unsubscribeDevice() {
   await removePushSubscription(sub.endpoint);
   await sub.unsubscribe();
 }
+
+/** Rappels à heure réglable. */
+const TIMED = FEATURES.schoolPapers ? (["dinner", "thaw", "school"] as const) : (["dinner", "thaw"] as const);
 
 export function NotificationsForm({ initial }: { initial: NotificationSettings }) {
   const save = useCallback(async (v: NotificationSettings) => ok(await saveNotifications(v)), []);
@@ -119,7 +94,7 @@ export function NotificationsForm({ initial }: { initial: NotificationSettings }
         checked={v.trialEmail}
         onChange={(trialEmail) => update((d) => ({ ...d, trialEmail }))}
       />
-      {(["dinner", "thaw"] as const).map((k) => (
+      {TIMED.map((k) => (
         <div key={k} className="flex flex-wrap items-end gap-3">
           <div className="flex-1">
             <Toggle

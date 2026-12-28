@@ -3,7 +3,7 @@
  * à l'heure locale du foyer. Pur : l'heure courante et le fuseau sont des entrées.
  */
 
-export type NotificationKind = "dinner" | "thaw" | "shopping" | "session";
+export type NotificationKind = "dinner" | "thaw" | "shopping" | "session" | "school";
 /** Notifications hors planning horaire : menus de cantine publiés, fin d'essai (SPEC_JANVIER §8). */
 export type ExtraKind = "canteen_published" | "trial_ending" | "streak_paused" | "renewal_notice" | "onboarding";
 
@@ -14,6 +14,7 @@ export type NotificationPrefs = {
   emailFallback: boolean;
   dinner: { enabled: boolean; time: string };
   thaw: { enabled: boolean; time: string };
+  school: { enabled: boolean; time: string };
   shoppingReady: boolean;
   sessionStart: boolean;
   consentAt: string | null;
@@ -97,6 +98,7 @@ export function dueNotifications(
   const due: NotificationKind[] = [];
   if (prefs.dinner.enabled && daily(prefs.dinner.time)) due.push("dinner");
   if (prefs.thaw.enabled && daily(prefs.thaw.time)) due.push("thaw");
+  if (prefs.school.enabled && daily(prefs.school.time)) due.push("school");
   if (prefs.shoppingReady && inWindow(now, ofWeek(schedule.shoppingDay, hm(SHOPPING_TIME)), window))
     due.push("shopping");
   if (prefs.sessionStart) {
@@ -113,6 +115,7 @@ export const NOTIFICATION_URL: Record<NotificationKind | "test", string> = {
   thaw: "/semaine",
   shopping: "/courses",
   session: "/session",
+  school: "/semaine/ecole",
   test: "/semaine",
 };
 

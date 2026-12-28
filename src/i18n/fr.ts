@@ -514,6 +514,7 @@ export const fr = nbAll({
       trialEmail: "Rappel de fin d’essai par e-mail",
       dinner: "Le plat du soir",
       thaw: "Avant de dormir : à sortir du congélateur",
+      school: "Mots de l'école, la veille",
       shoppingReady: "Courses prêtes",
       sessionStart: "Début de la session",
       time: "Heure",
@@ -573,6 +574,7 @@ export const fr = nbAll({
       `Même base qu'à la cantine ce midi : ${groups}. Tu peux changer le plat du soir.`,
   },
   notifications: {
+    school: { title: "Demain à l'école" },
     dinner: { title: "Ce soir", body: (text: string) => `Ce soir : ${text}.` },
     thaw: {
       title: "Avant de dormir",
@@ -1948,5 +1950,12 @@ export const fr = nbAll({
     removeAll: "Toutes les dates à venir",
     removed: "Supprimé.",
     back: "Retour",
+    reminder: {
+      title: "On te prévient la veille ?",
+      text: (time: string) => `Un seul message, à ${time}, avec tout ce qu'il faut pour le lendemain.`,
+      push: "Sur ce téléphone",
+      email: "Par e-mail",
+      no: "Non merci",
+    },
   },
 } as const);

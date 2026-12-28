@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { todayIn, addDays } from "@/lib/dates";
 import { deleteItemsAction, saveItemsAction, setDoneAction } from "@/server/actions/school-notes";
+import { type Payload, runNotifications } from "@/server/notify";
+import { createNotifyDeps } from "@/server/notify-deps";
 import { purgeSchoolItems } from "@/server/school-notes";
 import { createTestDb, type TestDb } from "./pglite-db";
 
@@ -14,6 +16,17 @@ const USER = "00000000-0000-4000-8000-0000000000b1";
 
 const { flags, events } = vi.hoisted(() => ({ flags: { schoolPapers: true }, events: [] as unknown[] }));
 vi.mock("@/lib/features", () => ({ FEATURES: flags }));
+const mails: { subject: string; text: string }[] = [];
+vi.mock("@/server/email", () => ({
+  sendEmail: async (mail: { subject: string; text: string }) => {
+    mails.push(mail);
+    return { ok: true };
+  },
+}));
+vi.mock("@/server/db", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/db")>()),
+  withAdmin: (fn: Parameters<TestDb["admin"]>[0]) => testDb.admin(fn),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("@/server/events", () => ({ trackEvent: async (...e: unknown[]) => void events.push(e) }));
 vi.mock("@/server/session", () => ({
@@ -91,6 +104,87 @@ describe("actions", () => {
     expect(await setDoneAction({ ids: [row.id], done: false })).toMatchObject({ ok: false });
     expect(await deleteItemsAction({ ids: [row.id] })).toMatchObject({ ok: false });
     flags.schoolPapers = true;
+  });
+});
+
+describe("rappel de la veille (AC-07, AC-08, AC-09)", () => {
+  const OTHER = "00000000-0000-4000-8000-0000000000b2";
+  // Jeudi 7 janvier 2027, 19 h 05 à Paris ; ce foyer n'a aucun menu.
+  const NOW = new Date("2027-01-07T18:05:00Z");
+  const sent: { userId: string; payload: Payload }[] = [];
+  const run = () => {
+    const deps = createNotifyDeps("http://localhost");
+    return runNotifications(
+      {
+        ...deps,
+        sendEmail: (to, payload, userId) => {
+          sent.push({ userId, payload });
+          return deps.sendEmail(to, payload, userId);
+        },
+      },
+      NOW,
+    );
+  };
+
+  beforeAll(async () => {
+    const notifications = JSON.stringify({ email: true, consentAt: "2027-01-01T10:00:00Z" });
+    await testDb.admin(async (db) => {
+      await db.insertInto("auth.users").values({ id: OTHER, email: "autre@test.local" }).execute();
+      for (const user_id of [USER, OTHER]) {
+        await db.insertInto("memberships").values({ household_id: HOUSEHOLD, user_id }).execute();
+        await db
+          .insertInto("user_settings")
+          .values({ user_id, notifications })
+          .onConflict((oc) => oc.column("user_id").doUpdateSet({ notifications }))
+          .execute();
+      }
+      await db.deleteFrom("school_items").execute();
+      await db
+        .insertInto("school_items")
+        .values({
+          household_id: HOUSEHOLD,
+          member_id: CHILD,
+          paper_id: HOUSEHOLD,
+          kind: "sign",
+          label: "autorisation piscine",
+          date: "2027-01-08",
+          done_at: "2027-01-07T10:00:00Z",
+        })
+        .execute();
+    });
+  });
+
+  it("n'envoie rien à personne quand un parent a tout coché avant 19 h", async () => {
+    expect((await run()).sent).toBe(0);
+    expect(await testDb.rows("notification_log")).toHaveLength(0);
+  });
+
+  it("n'envoie rien quand le drapeau est coupé (AC-17)", async () => {
+    await testDb.admin((db) => db.updateTable("school_items").set({ done_at: null }).execute());
+    flags.schoolPapers = false;
+    expect(await run()).toMatchObject({ due: 0, sent: 0 });
+    flags.schoolPapers = true;
+    expect(await testDb.rows("notification_log")).toHaveLength(0);
+  });
+
+  it("envoie un message à chaque compte, et le journal ne garde ni prénom ni objet", async () => {
+    expect((await run()).sent).toBe(2);
+    expect(sent.map((s) => s.userId).sort()).toEqual([USER, OTHER].sort());
+    expect(sent[0]!.payload).toEqual({
+      kind: "school",
+      title: "Demain à l'école",
+      body: "Léo\u00a0: autorisation piscine à rendre.",
+      url: "/semaine/ecole",
+      day: "2027-01-07",
+    });
+    // L'e-mail garde le texte dans le corps, jamais dans l'objet.
+    expect(mails[0]!.subject).toBe("Demain à l'école");
+    expect(mails[0]!.text).toContain("autorisation piscine à rendre");
+    const log = await testDb.rows("notification_log");
+    expect(log).toHaveLength(2);
+    expect(JSON.stringify(log)).not.toMatch(/Léo|piscine/);
+    // Un deuxième passage du planificateur ne renvoie rien.
+    expect((await run()).sent).toBe(0);
   });
 });
 

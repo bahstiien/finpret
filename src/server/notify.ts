@@ -11,6 +11,7 @@ import {
 } from "@/engine/notifications";
 import { fr } from "@/i18n/fr";
 import { FEATURES } from "@/lib/features";
+import { nb } from "@/lib/typography";
 
 /**
  * Envoi des rappels (§12) : appelé toutes les 15 min par le planificateur. Pour chaque compte dont l'heure
@@ -68,7 +69,10 @@ export function payloadFor(
         ? t.thaw.body(String(value))
         : kind === "shopping"
           ? t.shopping.body(Number(value))
-          : t[kind].body;
+          : kind === "school"
+            ? // Le texte vient des mots saisis : déjà rédigé par le moteur.
+              nb(String(value))
+            : t[kind].body;
   return { kind, title: t[kind].title, body, url: NOTIFICATION_URL[kind], day };
 }
 
@@ -105,6 +109,7 @@ export async function runNotifications(deps: NotifyDeps, now = new Date()) {
     const local = localTime(now, r.timezone);
     for (const { kind, day } of dueNotifications(r.prefs, r.schedule, local)) {
       if (!FEATURES.shoppingSessionNotifications && (kind === "shopping" || kind === "session")) continue;
+      if (!FEATURES.schoolPapers && kind === "school") continue;
       summary.due++;
       const cacheKey = `${r.householdId}:${kind}:${day}`;
       if (!contentCache.has(cacheKey)) contentCache.set(cacheKey, deps.content(r.householdId, kind, local));
@@ -114,7 +119,9 @@ export async function runNotifications(deps: NotifyDeps, now = new Date()) {
         continue;
       }
       const payload = payloadFor(kind, value, day);
-      if (!(await deps.claim(r.userId, kind, day, payload))) {
+      // Données d'enfants : le journal d'envoi garde la date et le type, jamais le texte.
+      const logged = kind === "school" ? { ...payload, body: "" } : payload;
+      if (!(await deps.claim(r.userId, kind, day, logged))) {
         summary.duplicates++;
         continue;
       }

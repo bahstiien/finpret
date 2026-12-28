@@ -7,6 +7,7 @@ const PREFS: NotificationPrefs = {
   emailFallback: true,
   dinner: { enabled: true, time: "17:30" },
   thaw: { enabled: true, time: "20:30" },
+  school: { enabled: true, time: "19:00" },
   shoppingReady: true,
   sessionStart: true,
   consentAt: "2026-10-01T10:00:00Z",
@@ -79,5 +80,19 @@ describe("autoPausedNoticeDue", () => {
   it("pas un autre jour, pas une autre semaine", () => {
     expect(autoPausedNoticeDue("2027-02-08", at("2027-02-12T09:00:00Z"))).toBe(false); // vendredi
     expect(autoPausedNoticeDue("2027-02-01", at("2027-02-11T09:00:00Z"))).toBe(false);
+  });
+});
+
+describe("rappel des mots de l'école", () => {
+  // Dimanche 1er novembre 2026, 19 h 01 à Paris : il annonce le lundi, sans règle spéciale.
+  const sunday = "2026-11-01T18:01:00Z";
+
+  it("part à 19 h, aussi le dimanche", () => {
+    expect(kinds(sunday)).toEqual(["school"]);
+  });
+
+  it("ne part ni réglage coupé, ni sans consentement", () => {
+    expect(kinds(sunday, { ...PREFS, school: { enabled: false, time: "19:00" } })).toEqual([]);
+    expect(kinds(sunday, { ...PREFS, consentAt: null })).toEqual([]);
   });
 });
