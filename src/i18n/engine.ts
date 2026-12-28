@@ -4,6 +4,27 @@ export const engineFr = {
     mix: "Mixe au mixeur plongeant jusqu'à obtenir une texture lisse.",
     needsOven: "Cette recette demande un four, que tu n'as pas noté dans tes appareils : change-la depuis le menu.",
   },
+  school: {
+    months: [
+      "janvier",
+      "février",
+      "mars",
+      "avril",
+      "mai",
+      "juin",
+      "juillet",
+      "août",
+      "septembre",
+      "octobre",
+      "novembre",
+      "décembre",
+    ],
+    and: "et",
+    toSign: (what: string) => `${what} à rendre`,
+    toPay: (what: string) => `${what} à payer`,
+    at: (what: string, time: string) => `${what} à ${time}`,
+    more: (n: number) => `Et ${n} autre${n > 1 ? "s" : ""} chose${n > 1 ? "s" : ""} dans l'app.`,
+  },
   session: {
     nothing: {
       name: "Rien à cuisiner",

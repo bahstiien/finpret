@@ -1,12 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { refreshCanteenFeeds } from "@/server/canteen-feeds";
 import { isCronRequest } from "@/server/cron-auth";
+import { withAdmin } from "@/server/db";
 import { runFeedbackEmails } from "@/server/feedback-emails";
 import { runGettingStartedMessages } from "@/server/getting-started-messages";
 import { runNotifications } from "@/server/notify";
 import { createNotifyDeps } from "@/server/notify-deps";
 import { runStreakPausedNotifications } from "@/server/streak-notify";
 import { runRenewalNotices } from "@/server/renewal-notice";
+import { purgeSchoolItems } from "@/server/school-notes";
 import { runTrialEnding } from "@/server/trial-ending";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +29,8 @@ export async function GET(request: NextRequest) {
   const renewal = await runRenewalNotices(base, now);
   const gettingStarted = await runGettingStartedMessages(base, now);
   const feedback = await runFeedbackEmails(now);
+  // Après les rappels : les mots de l'école s'effacent 30 jours après leur date.
+  const schoolPurged = await withAdmin((db) => purgeSchoolItems(db, now));
   // En dernier : la lecture des liens de menus (dimanche soir) peut être lente, elle ne retarde pas les rappels.
   const canteenFeeds = await refreshCanteenFeeds(base, now).catch(() => null);
   return NextResponse.json({
@@ -36,6 +40,7 @@ export async function GET(request: NextRequest) {
     renewalNotice: renewal,
     gettingStarted,
     feedback,
+    schoolPurged,
     canteenFeeds,
   });
 }
