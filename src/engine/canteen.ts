@@ -42,10 +42,13 @@ export const FOOD_GROUPS: [string, string[]][] = [
   ["légumineuses", ["lentille", "pois chiche", "haricots rouges", "flageolet"]],
 ];
 
-/** `groupsOf` du prototype. */
+// Un mot-clé ne compte qu'en début de mot : « bœuf » n'est pas un « œuf », « chorizo » n'est pas du « riz ».
+const GROUP_RES = FOOD_GROUPS.map(([g, keys]) => [g, new RegExp(`(?<!\\p{L})(${keys.join("|")})`, "u")] as const);
+
+/** `groupsOf` du prototype, sauf qu'il ne reconnaît pas un mot-clé au milieu d'un mot. */
 export function groupsOf(text: string | null | undefined): string[] {
   const t = (text ?? "").toLowerCase();
-  return FOOD_GROUPS.filter(([, keys]) => keys.some((k) => t.includes(k))).map(([g]) => g);
+  return GROUP_RES.filter(([, re]) => re.test(t)).map(([g]) => g);
 }
 
 /** `recipeGroups` du prototype : nom de la recette et libellés de ses ingrédients. */

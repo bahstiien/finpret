@@ -257,6 +257,7 @@ export const home = nbAll({
       { href: "/recettes", label: "Recettes" },
       { href: "/menus", label: "Menus de la semaine" },
       { href: "/batch-cooking", label: "Guides batch cooking" },
+      { href: "/menu-de-la-semaine/cantine", label: "Dîners selon la cantine" },
     ],
     links: [{ href: "/associations", label: "Associations de parents" }],
     legalLinks: [

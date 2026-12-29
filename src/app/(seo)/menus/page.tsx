@@ -1,5 +1,6 @@
 import { JsonLd } from "@/components/associations/JsonLd";
 import { Breadcrumbs, LinkCard, PageFrame } from "@/components/seo/Shell";
+import { cantineFr } from "@/i18n/cantine";
 import { breadcrumbJsonLd, type Crumb } from "@/seo/jsonld";
 import { EXAMPLES } from "@/seo/exemples";
 import { pageMetadata } from "@/seo/meta";
@@ -40,6 +41,9 @@ export default function MenusIndex() {
           </li>
         ))}
       </ul>
+      <LinkCard href="/menu-de-la-semaine/cantine" kicker="Outil gratuit" tone="tone-menu" title={cantineFr.linkLabel}>
+        <span className="t-small">{cantineFr.teaser}</span>
+      </LinkCard>
     </PageFrame>
   );
 }

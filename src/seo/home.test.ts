@@ -36,7 +36,12 @@ describe("accueil", () => {
   });
 
   it("le pied de page lie les pages publiques du catalogue", () => {
-    expect(home.footer.explore.map((l) => l.href)).toEqual(["/recettes", "/menus", "/batch-cooking"]);
+    expect(home.footer.explore.map((l) => l.href)).toEqual([
+      "/recettes",
+      "/menus",
+      "/batch-cooking",
+      "/menu-de-la-semaine/cantine",
+    ]);
   });
 
   it("la FAQ a des sections et des questions uniques", () => {

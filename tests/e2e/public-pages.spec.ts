@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { cantineFr } from "../../src/i18n/cantine";
 import { home } from "../../src/i18n/landing";
 
 const faq = { href: "/faq", label: home.faq.more };
@@ -17,6 +18,31 @@ test("pages légales et FAQ : liées depuis l'accueil et affichées", async ({ p
   }
   // La FAQ affiche ses questions (26 au lancement).
   expect(await page.locator("details.faq").count()).toBeGreaterThan(10);
+});
+
+test("dîners selon la cantine : exemple, menu collé, autres idées, texte illisible", async ({ page }) => {
+  const t = cantineFr.tool;
+  await page.goto("/menu-de-la-semaine/cantine");
+  const picks = page.locator('section[aria-labelledby="diners"] li');
+  await expect(page.getByRole("heading", { name: t.exampleTitle })).toBeVisible();
+  await expect(picks).toHaveCount(4);
+
+  // Par rôle : la section « Où trouver le menu de la cantine » porte presque le même nom que le champ.
+  const field = page.getByRole("textbox", { name: t.label });
+  await field.fill("Lundi : colin, riz\nMardi : pizza");
+  await page.getByRole("button", { name: t.submit }).click();
+  await expect(page.getByRole("heading", { name: t.resultTitle })).toBeVisible();
+  await expect(picks).toHaveCount(2);
+  await expect(picks.first()).toContainText("riz, poisson");
+  await expect(picks.first().getByRole("link")).toHaveAttribute("href", /^\/recettes\//);
+  const first = await picks.allInnerTexts();
+  await page.getByRole("button", { name: t.more }).click();
+  await expect.poll(() => picks.allInnerTexts()).not.toEqual(first);
+
+  await field.fill("Carottes, poulet, riz");
+  await page.getByRole("button", { name: t.submit }).click();
+  await expect(page.getByText(t.unreadable)).toBeVisible();
+  await expect(picks).toHaveCount(4);
 });
 
 // Régression #63 : la règle :root des couleurs avait disparu du CSS minifié de production (fond, bordures, ombres).

@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { ORIGINS } from "@/engine/origins";
 import { shareFonts } from "@/app/api/share/fonts";
+import { cantineFr } from "@/i18n/cantine";
 import { displayName, getRecipe, RECIPES } from "@/seo/catalog";
 import { getHub, HUBS } from "@/seo/hubs";
 import { EXAMPLES, getExample } from "@/seo/exemples";
@@ -16,6 +17,7 @@ export function generateStaticParams() {
     ...MENUS.map((m) => ({ type: "menus", slug: m.slug })),
     ...HUBS.map((h) => ({ type: "batch-cooking", slug: h.slug })),
     ...EXAMPLES.map((e) => ({ type: "menu-de-la-semaine", slug: e.slug })),
+    { type: "menu-de-la-semaine", slug: "cantine" },
     ...["recettes", "menus", "batch-cooking"].map((type) => ({ type, slug: "index" })),
   ];
 }
@@ -43,6 +45,9 @@ function describe(type: string, slug: string): Described | null {
     return m ? { kicker: "MENU DE LA SEMAINE", title: m.h1, foot: `${m.recipes.length} dîners + liste de courses`, stamp: null } : null;
   }
   if (type === "menu-de-la-semaine") {
+    if (slug === "cantine") {
+      return { kicker: "OUTIL GRATUIT", title: cantineFr.title, foot: cantineFr.shareFoot, stamp: null };
+    }
     const e = getExample(slug);
     return e ? { kicker: "MENU DE LA SEMAINE", title: e.h1, foot: "5 dîners + liste de courses", stamp: null } : null;
   }

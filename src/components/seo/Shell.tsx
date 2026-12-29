@@ -56,6 +56,7 @@ export function SeoFooter() {
     ["/menu-de-la-semaine/avec-liste-de-courses", "Menu et liste de courses"],
     ["/menu-de-la-semaine/2-adultes-2-enfants", "Menu pour 2 adultes et 2 enfants"],
     ["/menu-de-la-semaine/vegetarien", "Menu végétarien"],
+    ["/menu-de-la-semaine/cantine", "Dîners selon la cantine"],
     ["/menus", "Menus de la semaine"],
     ["/batch-cooking", "Batch cooking"],
     ["/faq", "Questions fréquentes"],
