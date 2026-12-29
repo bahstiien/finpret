@@ -61,7 +61,7 @@ export const bastaFr = nbAll({
   why: {
     title: "Pourquoi choisir Fin Prêt",
     items: [
-      { icon: "tag", title: "Moins cher", text: `${monthly} par mois contre ${eur("9,99")}, ${yearly} par an contre ${eur("59,99")}.` },
+      { icon: "tag", title: `${monthly} par mois`, text: `Ou ${yearly} par an. Le site de Basta affiche ${eur("9,99")} par mois ou ${eur("59,99")} par an.` },
       { icon: "sparkle", title: "Gratuit pour de bon", text: "Menu, liste de courses et session restent gratuits après l'essai." },
       { icon: "clock", title: "Deux fois plus d'essai", text: `${trialDays} jours sans carte, contre 7 jours chez Basta.` },
       { icon: "users", title: "Pensé pour la famille", text: "Portions selon l'âge, midis à la cantine retirés, foyer partagé." },
