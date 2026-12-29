@@ -1,4 +1,5 @@
 import { BASTA_CHECKED, BASTA_PATH } from "@/i18n/basta";
+import { MEALIME_CHECKED, MEALIME_PATH } from "@/i18n/mealime";
 import { RECIPES } from "./catalog";
 import { EXAMPLES, EXAMPLES_LASTMOD } from "./exemples";
 import { INDEXABLE_HUBS } from "./hubs";
@@ -13,6 +14,7 @@ export function seoPaths(): { path: string; priority: number; lastmod?: string }
     { path: "/menu-de-la-semaine/cantine", priority: 0.9, lastmod: "2026-12-29" },
     ...SEO_INDEX_PATHS.map((path) => ({ path, priority: 0.8 })),
     { path: BASTA_PATH, priority: 0.7, lastmod: BASTA_CHECKED },
+    { path: MEALIME_PATH, priority: 0.7, lastmod: MEALIME_CHECKED },
     ...(INDEXABLE_HUBS.length ? [{ path: "/batch-cooking", priority: 0.8 }] : []),
     ...INDEXABLE_HUBS.map((h) => ({ path: `/batch-cooking/${h.slug}`, priority: 0.8 })),
     ...INDEXABLE_MENUS.map((m) => ({ path: `/menus/${m.slug}`, priority: 0.7 })),

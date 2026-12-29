@@ -1,9 +1,7 @@
 import { JsonLd } from "@/components/associations/JsonLd";
-import { Photo } from "@/components/home/Photo";
+import { CompareHeader, CompareScreens, CompareTable, Reasons } from "@/components/seo/Compare";
 import { Breadcrumbs, Faq, PageFrame, SectionHead } from "@/components/seo/Shell";
-import { Icon } from "@/components/ui/Icon";
 import { BASTA_PATH, bastaFr as t } from "@/i18n/basta";
-import { home } from "@/i18n/landing";
 import { SHARE_IMAGE } from "@/seo/config";
 import { breadcrumbJsonLd, faqJsonLd, type Crumb } from "@/seo/jsonld";
 import { pageMetadata } from "@/seo/meta";
@@ -21,17 +19,6 @@ const crumbs: Crumb[] = [
   { name: "Accueil", path: "/" },
   { name: t.crumb, path: BASTA_PATH },
 ];
-
-const CELL = "border-2 border-[var(--ink)] p-2 align-top";
-
-/** Un aplat par argument, texte encre ou blanc selon le ton (DESIGN.md, « un domaine, un aplat »). */
-const WHY_TONES = ["tone-banane", "tone-green", "tone-peach", "tone-violet", "tone-pink", "tone-blue"];
-
-const MARKS = {
-  yes: { tone: "tone-green", sign: <Icon name="check" className="size-4" /> },
-  no: { tone: "tone-pink", sign: <Icon name="close" className="size-4" /> },
-  unknown: { tone: "tone-chip", sign: "?" },
-} as const;
 
 /** Deux semaines en cases : les jours d'essai sont remplis (le texte à côté donne le chiffre). */
 function Days({ on, color }: { on: number; color: string }) {
@@ -54,27 +41,7 @@ export default function AlternativeBastaPage() {
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={faqJsonLd(t.faq)} />
       <Breadcrumbs crumbs={crumbs} />
-      <header className="grid items-center gap-6 min-[900px]:grid-cols-[3fr_2fr]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <h1 className="t-1">{t.title}</h1>
-          <p className="t-body max-w-[640px] text-lg">{t.lead}</p>
-          <p className="t-small">{t.checked}</p>
-        </div>
-        <div aria-hidden="true" className="flex items-center justify-center">
-          {["agneau", "pates", "curry"].map((dish, i) => (
-            <Photo
-              key={dish}
-              name={dish}
-              alt=""
-              width={1000}
-              height={1000}
-              sizes="(max-width: 899px) 40vw, 190px"
-              loading="eager"
-              className={`block w-2/5 ${i === 1 ? "relative z-10 -mx-6" : ""}`}
-            />
-          ))}
-        </div>
-      </header>
+      <CompareHeader title={t.title} lead={t.lead} checked={t.checked} />
 
       <section aria-label={t.duel.label} className="relative grid grid-cols-2 gap-3 min-[900px]:gap-6">
         {t.duel.sides.map((s) => {
@@ -98,22 +65,7 @@ export default function AlternativeBastaPage() {
         </span>
       </section>
 
-      <section aria-labelledby="pourquoi" className="flex flex-col gap-3">
-        <SectionHead id="pourquoi" title={t.why.title} />
-        <ul className="grid gap-4 sm:grid-cols-2 min-[900px]:grid-cols-3">
-          {t.why.items.map((r, i) => (
-            <li key={r.title} className="card flex items-start gap-3 sm:flex-col">
-              <span aria-hidden="true" className={`grid size-12 shrink-0 place-items-center border-2 border-line ${WHY_TONES[i]}`}>
-                <Icon name={r.icon} className="size-6" />
-              </span>
-              <div className="flex flex-col gap-1">
-                <h3 className="t-3">{r.title}</h3>
-                <p className="t-body">{r.text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Reasons title={t.why.title} items={t.why.items} />
 
       <section aria-labelledby="cout" className="flex flex-col gap-3">
         <SectionHead id="cout" title={t.cost.title} />
@@ -145,73 +97,13 @@ export default function AlternativeBastaPage() {
         <p className="t-small">{t.cost.note}</p>
       </section>
 
-      <section aria-labelledby="comparatif" className="flex flex-col gap-3">
-        <SectionHead id="comparatif" title={t.compare.title} />
-        {/* Trois colonnes à largeur fixe : lisibles sans défilement horizontal sur un téléphone de 375 px. */}
-        <table className="t-small w-full table-fixed hyphens-auto break-words border-collapse bg-surface text-left">
-          <thead>
-            <tr>
-              {t.compare.head.map((h) => (
-                <th key={h} scope="col" className={`t-ui ${CELL} ${h === finpret ? "tone-violet" : "tone-chip"}`}>
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {t.compare.rows.map((row) => (
-              <tr key={row.label}>
-                <th scope="row" className={CELL}>
-                  <Icon name={row.icon} className="mb-1 size-5" />
-                  <span className="block">{row.label}</span>
-                </th>
-                {[row.finpret, row.basta].map((cell, i) => {
-                  const mark = row.marks && MARKS[row.marks[i]!];
-                  return (
-                    <td key={i} className={CELL}>
-                      {mark && (
-                        <span
-                          aria-hidden="true"
-                          className={`mono mb-1 grid size-6 place-items-center border-2 border-line font-bold ${mark.tone}`}
-                        >
-                          {mark.sign}
-                        </span>
-                      )}
-                      {cell}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <CompareTable
+        title={t.compare.title}
+        head={t.compare.head}
+        rows={t.compare.rows.map((r) => ({ ...r, cells: [r.finpret, r.basta] }))}
+      />
 
-      <section aria-labelledby="images" className="flex flex-col gap-3">
-        <SectionHead id="images" title={t.screens.title} />
-        <div className="mx-auto grid w-full max-w-[640px] grid-cols-2 gap-4">
-          {(
-            [
-              ["ecran-courses", 1818, home.sunday.shopping, t.screens.courses],
-              ["ecran-session", 1595, home.sunday.session, t.screens.session],
-            ] as const
-          ).map(([name, height, alt, caption]) => (
-            <figure key={name} className="flex flex-col gap-2">
-              <div className="nb overflow-hidden">
-                <Photo
-                  name={name}
-                  alt={alt}
-                  width={840}
-                  height={height}
-                  sizes="(max-width: 899px) 50vw, 310px"
-                  className="block h-80 min-[900px]:h-96 [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-top"
-                />
-              </div>
-              <figcaption className="t-small">{caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
+      <CompareScreens title={t.screens.title} courses={t.screens.courses} session={t.screens.session} />
 
       <Faq items={t.faq} />
 
