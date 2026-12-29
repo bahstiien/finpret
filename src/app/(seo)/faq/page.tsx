@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/associations/JsonLd";
 import { Breadcrumbs, Faq, PageFrame } from "@/components/seo/Shell";
 import { BASTA_PATH, bastaFr } from "@/i18n/basta";
 import { faqFr as t } from "@/i18n/faq";
+import { MEALIME_PATH, mealimeFr } from "@/i18n/mealime";
 import { SHARE_IMAGE } from "@/seo/config";
 import { breadcrumbJsonLd, faqJsonLd, type Crumb } from "@/seo/jsonld";
 
@@ -54,6 +55,9 @@ export default function FaqPage() {
         </Link>
         <Link href={BASTA_PATH} className="lnk inline-flex min-h-11 items-center">
           {bastaFr.link}
+        </Link>
+        <Link href={MEALIME_PATH} className="lnk inline-flex min-h-11 items-center">
+          {mealimeFr.link}
         </Link>
       </p>
     </PageFrame>
