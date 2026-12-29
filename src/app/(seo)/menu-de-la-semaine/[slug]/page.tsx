@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/associations/JsonLd";
 import { Breadcrumbs, Faq, LinkCard, PageFrame, SectionHead } from "@/components/seo/Shell";
 import { RecipeImage } from "@/components/ui/RecipeImage";
+import { cantineFr } from "@/i18n/cantine";
 import { displayName } from "@/seo/catalog";
 import { SIGNUP_PATH } from "@/seo/config";
 import { dayOffset, EXAMPLES, getExample, portionLabel } from "@/seo/exemples";
@@ -196,6 +197,9 @@ export default async function ExamplePage({ params }: { params: Promise<{ slug: 
               <span className="t-small">{o.teaser}</span>
             </LinkCard>
           ))}
+          <LinkCard href="/menu-de-la-semaine/cantine" kicker="Outil gratuit" tone="tone-menu" title={cantineFr.linkLabel}>
+            <span className="t-small">{cantineFr.teaser}</span>
+          </LinkCard>
         </div>
       </section>
     </PageFrame>

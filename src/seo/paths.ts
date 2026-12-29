@@ -9,6 +9,7 @@ export const SEO_INDEX_PATHS = ["/recettes", "/menus"] as const;
 export function seoPaths(): { path: string; priority: number; lastmod?: string }[] {
   return [
     ...EXAMPLES.map((e) => ({ path: e.path, priority: 0.9, lastmod: EXAMPLES_LASTMOD })),
+    { path: "/menu-de-la-semaine/cantine", priority: 0.9, lastmod: "2026-12-29" },
     ...SEO_INDEX_PATHS.map((path) => ({ path, priority: 0.8 })),
     ...(INDEXABLE_HUBS.length ? [{ path: "/batch-cooking", priority: 0.8 }] : []),
     ...INDEXABLE_HUBS.map((h) => ({ path: `/batch-cooking/${h.slug}`, priority: 0.8 })),

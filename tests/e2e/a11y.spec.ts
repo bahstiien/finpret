@@ -21,7 +21,7 @@ async function audit(page: Page, name: string) {
 }
 
 test("pages publiques", async ({ page }) => {
-  for (const path of ["/", "/login"]) {
+  for (const path of ["/", "/login", "/menu-de-la-semaine/cantine"]) {
     await page.goto(path);
     await audit(page, path);
   }
