@@ -215,20 +215,7 @@ export default function AlternativeBastaPage() {
 
       <Faq items={t.faq} />
 
-      <section aria-labelledby="sources" className="flex flex-col gap-2">
-        <SectionHead id="sources" title={t.sources.title} />
-        <p className="t-small">{t.sources.intro}</p>
-        <ul className="flex flex-wrap gap-x-5">
-          {t.sources.links.map(([label, href]) => (
-            <li key={href}>
-              <a href={href} rel="nofollow" className="lnk t-small inline-flex min-h-11 items-center">
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className="t-small">{t.sources.trademark}</p>
-      </section>
+      <p className="t-small">{t.trademark}</p>
     </PageFrame>
   );
 }

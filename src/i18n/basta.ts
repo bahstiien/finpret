@@ -7,7 +7,10 @@ import type { IconName } from "@/components/ui/Icon";
 /**
  * Page comparative : publicité comparative (Code de la consommation, L122-1 et suivants). Elle argumente pour Fin Prêt
  * (choix des arguments), mais chaque fait reste objectif, vérifiable et sans dénigrement.
- * Tout ce qui est dit de Basta vient de app-basta.com et de ses fiches App Store et Google Play (voir `sources`).
+ * Tout ce qui est dit de Basta vient de ces trois pages, à garder ici comme preuve même si la page ne les affiche pas :
+ * https://www.app-basta.com/
+ * https://apps.apple.com/fr/app/id6752601333
+ * https://play.google.com/store/apps/details?id=com.app.bastacooking&hl=fr
  * Avant de changer un fait sur Basta ou d'avancer `BASTA_CHECKED`, relire ces trois sources.
  */
 export const BASTA_PATH = "/alternative-basta-batchcooking";
@@ -28,7 +31,7 @@ type Reason = { icon: IconName; title: string; text: string };
 export const bastaFr = nbAll({
   metaTitle: "Alternative à Basta Batchcooking : prix et comparatif",
   metaDescription:
-    "L'alternative à Basta Batchcooking : offre gratuite, 5,99 € par mois, 14 jours d'essai sans carte. Comparatif des prix et fonctions, sources à l'appui.",
+    "L'alternative à Basta Batchcooking : offre gratuite, 5,99 € par mois, 14 jours d'essai sans carte. Comparatif des prix et des fonctions.",
   crumb: "Alternative à Basta",
   title: "Alternative à Basta Batchcooking",
   lead: `Le batch cooking en famille à partir de ${eur("0")}. Fin Prêt coûte ${monthly} par mois ou ${yearly} par an, contre ${eur("9,99")} et ${eur("59,99")} affichés par Basta.`,
@@ -162,17 +165,8 @@ export const bastaFr = nbAll({
       a: "Oui, sur iPhone et Android, sans rien télécharger : tu l'ouvres dans le navigateur et tu peux l'ajouter à l'écran d'accueil. Il n'est ni sur l'App Store ni sur Google Play.",
     },
   ],
-  sources: {
-    title: "Sources",
-    intro: `Consultées le ${checked} :`,
-    links: [
-      ["Le site de Basta", "https://www.app-basta.com/"],
-      ["Sa fiche App Store", "https://apps.apple.com/fr/app/id6752601333"],
-      ["Sa fiche Google Play", "https://play.google.com/store/apps/details?id=com.app.bastacooking&hl=fr"],
-    ],
-    trademark:
-      "Le nom Basta Batchcooking et la marque Basta appartiennent à leur éditeur. Fin Prêt n'a aucun lien avec lui.",
-  },
+  trademark:
+    "Le nom Basta Batchcooking et la marque Basta appartiennent à leur éditeur. Fin Prêt n'a aucun lien avec lui.",
   /** Ancre des liens entrants (/batch-cooking et /faq). */
   link: "Basta Batchcooking ou Fin Prêt : le comparatif",
 });
