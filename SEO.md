@@ -13,6 +13,7 @@ Couche de pages publiques, indexables et rendues côté serveur, générées à 
 | `/batch-cooking` | index des hubs | `src/seo/hubs.ts` |
 | `/batch-cooking/{theme}` | introduction, menus et recettes liés, FAQ | `HUB_DEFS` |
 | `/menu-de-la-semaine/{slug}` | 3 exemples de semaine éditoriaux (avec liste de courses ; 2 adultes + 2 enfants ; végétarien) : portions, 5 dîners, organisation, courses, CTA de personnalisation | `src/seo/exemples.ts` |
+| `/alternative-basta-batchcooking` | comparatif avec Basta Batchcooking (publicité comparative : avant de changer un fait, relire les sources citées et avancer `BASTA_CHECKED`) | `src/i18n/basta.ts` |
 | `/og/{type}/{slug}` | image de partage 1200×630 générée | `src/app/og/` |
 | `/sitemap.xml`, `/robots.txt` | indexation | `src/app/sitemap.ts`, `src/app/robots.ts` |
 

@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ComponentProps, CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { buttonClass } from "@/components/ui/Button";
 import { home } from "@/i18n/landing";
 import { FEATURES } from "@/lib/features";
 import { slugOf } from "@/seo/catalog";
 import { SIGNUP_PATH } from "@/seo/config";
 import { HomeMotion } from "./HomeMotion";
+import { Photo } from "./Photo";
 
 const vars = (v: Record<string, number>) => v as CSSProperties;
 
@@ -92,20 +93,6 @@ function Week() {
         </li>
       ))}
     </ol>
-  );
-}
-
-/**
- * Photo de `public/accueil`, déjà déclinée en 400, 500 et 800 px (AVIF, sinon WebP). Pas de `next/image` ici : dans
- * Next 15, un visiteur qui part pendant la première préparation d'une photo la bloque pour tous jusqu'au redémarrage.
- */
-function Photo({ name, alt, className, sizes, ...img }: ComponentProps<"img"> & { name: string; alt: string }) {
-  const srcSet = [400, 500, 800].map((w) => `/accueil/${name}-${w}.avif ${w}w`).join(", ");
-  return (
-    <picture className={className}>
-      <source type="image/avif" srcSet={srcSet} sizes={sizes} />
-      <img src={`/accueil/${name}.webp`} alt={alt} loading="lazy" decoding="async" {...img} />
-    </picture>
   );
 }
 

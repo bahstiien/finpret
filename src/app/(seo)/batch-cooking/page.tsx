@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { JsonLd } from "@/components/associations/JsonLd";
 import { Breadcrumbs, LinkCard, PageFrame } from "@/components/seo/Shell";
+import { BASTA_PATH, bastaFr } from "@/i18n/basta";
 import { HUBS, INDEXABLE_HUBS } from "@/seo/hubs";
 import { breadcrumbJsonLd, type Crumb } from "@/seo/jsonld";
 import { pageMetadata } from "@/seo/meta";
@@ -38,6 +40,11 @@ export default function BatchCookingIndex() {
           </li>
         ))}
       </ul>
+      <p className="t-body text-center">
+        <Link href={BASTA_PATH} className="lnk inline-flex min-h-11 items-center">
+          {bastaFr.link}
+        </Link>
+      </p>
     </PageFrame>
   );
 }
