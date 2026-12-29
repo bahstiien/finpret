@@ -21,6 +21,12 @@ describe("bases alimentaires (FOOD_GROUPS du prototype)", () => {
     expect(groupsOf(null)).toEqual([]);
   });
 
+  it("ne reconnaît pas un mot-clé au milieu d'un autre mot", () => {
+    expect(groupsOf("Sauté de bœuf")).toEqual(["bœuf"]);
+    expect(groupsOf("Boeuf bourguignon, chorizo")).toEqual(["bœuf"]);
+    expect(groupsOf("Œuf dur, l'omelette")).toEqual(["œufs"]);
+  });
+
   it("lit les bases d'une recette par son nom et ses ingrédients", () => {
     const r = LIB.mains.find((m) => m.ing.patescompletes) ?? LIB.mains[0]!;
     expect(recipeGroups(LIB, r)).toContain("pâtes");
