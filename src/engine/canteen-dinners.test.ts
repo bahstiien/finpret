@@ -64,6 +64,13 @@ describe("dîners sans doublon", () => {
     }
   });
 
+  it("propose d'autres dîners pour un autre menu, les mêmes pour le même", () => {
+    const pool = Array.from({ length: 60 }, (_, i) => ({ slug: `diner-${i}`, groups: [] }));
+    const week = (text: string) => dinnersFor([{ day: 1, text }], pool).map((p) => p.dinner!.slug)[0];
+    expect(week("Colin, riz")).toBe(week("Colin, riz"));
+    expect(new Set(["Colin", "Poulet", "Steak", "Omelette", "Pizza", "Lentilles"].map(week)).size).toBeGreaterThan(3);
+  });
+
   it("dit quand il ne reste rien plutôt que de proposer un doublon", () => {
     expect(dinnersFor([{ day: 1, text: "Omelette" }], [options[2]!])[0]!.dinner).toBeNull();
   });
