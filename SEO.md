@@ -10,6 +10,7 @@ Couche de pages publiques, indexables et rendues côté serveur, générées à 
 | `/recettes/{slug}` | recette complète (ingrédients pour 4, étapes, conservation et congélation, astuce enfants, nutrition) | `RECIPES` |
 | `/menus` | index des menus indexables | `src/seo/menus.ts` |
 | `/menus/{slug}` | 5 repas, planning de batch cooking, liste de courses consolidée, FAQ | `COMBINATIONS` (`src/seo/config.ts`) |
+| `/alternative-basta-batchcooking` | comparatif avec Basta Batchcooking (publicité comparative : avant de changer un fait, relire les sources listées en tête de `src/i18n/basta.ts` et avancer `BASTA_CHECKED`) | `src/i18n/basta.ts` |
 | `/batch-cooking` | index des hubs | `src/seo/hubs.ts` |
 | `/batch-cooking/{theme}` | introduction, menus et recettes liés, FAQ | `HUB_DEFS` |
 | `/menu-de-la-semaine/{slug}` | 3 exemples de semaine éditoriaux (avec liste de courses ; 2 adultes + 2 enfants ; végétarien) : portions, 5 dîners, organisation, courses, CTA de personnalisation | `src/seo/exemples.ts` |

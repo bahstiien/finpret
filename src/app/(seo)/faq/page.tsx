@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/associations/JsonLd";
 import { Breadcrumbs, Faq, PageFrame } from "@/components/seo/Shell";
+import { BASTA_PATH, bastaFr } from "@/i18n/basta";
 import { faqFr as t } from "@/i18n/faq";
 import { SHARE_IMAGE } from "@/seo/config";
 import { breadcrumbJsonLd, faqJsonLd, type Crumb } from "@/seo/jsonld";
@@ -47,9 +48,12 @@ export default function FaqPage() {
       {t.sections.map((s) => (
         <Faq key={s.id} id={s.id} title={s.title} items={s.items} />
       ))}
-      <p className="t-body">
-        <Link href="/contact" className="lnk">
+      <p className="t-body flex flex-wrap gap-x-5">
+        <Link href="/contact" className="lnk inline-flex min-h-11 items-center">
           {t.contact}
+        </Link>
+        <Link href={BASTA_PATH} className="lnk inline-flex min-h-11 items-center">
+          {bastaFr.link}
         </Link>
       </p>
     </PageFrame>
