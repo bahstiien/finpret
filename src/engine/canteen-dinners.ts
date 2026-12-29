@@ -60,7 +60,7 @@ export function readCanteenWeek(text: string, today: string): CanteenLunch[] {
   return dated.length >= named.length ? oneWeek(dated, today) : named;
 }
 
-/** Ordre stable, différent pour chaque `round`. */
+/** Ordre stable pour un même texte. */
 function rank(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
@@ -69,15 +69,17 @@ function rank(text: string): number {
 
 /**
  * Un dîner par midi, jamais deux fois le même, sans base commune avec le midi. À choix égal, le dîner qui répète le
- * moins les bases des autres soirs. `round` change la proposition. `null` si tout dîner restant ferait doublon.
+ * moins les bases des autres soirs. Même menu et même `round` : même proposition. `null` si tout dîner restant ferait doublon.
  */
 export function dinnersFor<T extends DinnerOption>(
   lunches: readonly CanteenLunch[],
   options: readonly T[],
   round = 0,
 ): DinnerPick<T>[] {
+  // Le menu entre dans le tirage : sinon tout le monde verrait d'abord les mêmes dîners que l'exemple.
+  const seed = `${round}#${lunches.map((l) => l.text).join("#")}`;
   const order = options
-    .map((o) => [rank(`${round}#${o.slug}`), o] as const)
+    .map((o) => [rank(`${seed}#${o.slug}`), o] as const)
     .sort((a, b) => a[0] - b[0])
     .map(([, o]) => o);
   const used = new Set<string>();
